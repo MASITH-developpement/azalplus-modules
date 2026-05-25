@@ -1,0 +1,166 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Notaires
+# =============================================================================
+# Gestion des notaires partenaires
+# Suite: AZALIMMO
+
+nom: Notaires
+nom_pluriel: Notaires
+icone: scale
+menu: Immobilier
+description: "Notaires partenaires"
+ordre_menu: 5
+suites: [AZALIMMO]
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+
+  - nom: civilite
+    type: select
+    groupe: Identification
+    libelle: "Civilite"
+    options:
+      - Me
+      - Mme
+    defaut: Me
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: prenom
+    type: text
+    groupe: Identification
+    libelle: "Prenom"
+
+  - nom: etude
+    type: text
+    groupe: Etude
+    libelle: "Nom etude"
+    obligatoire: true
+
+  - nom: adresse
+    type: textarea
+    groupe: Etude
+    libelle: "Adresse"
+
+  - nom: code_postal
+    type: text
+    groupe: Etude
+    libelle: "Code postal"
+
+  - nom: ville
+    type: text
+    groupe: Etude
+    libelle: "Ville"
+
+  - nom: telephone
+    type: tel
+    groupe: Contact
+    libelle: "Telephone"
+
+  - nom: fax
+    type: tel
+    groupe: Contact
+    libelle: "Fax"
+
+  - nom: email
+    type: email
+    groupe: Contact
+    libelle: "Email"
+
+  - nom: site_web
+    type: url
+    groupe: Contact
+    libelle: "Site web"
+
+  - nom: assistante
+    type: text
+    groupe: Contact
+    libelle: "Assistante"
+
+  - nom: email_assistante
+    type: email
+    groupe: Contact
+    libelle: "Email assistante"
+
+  - nom: specialites
+    type: tags
+    groupe: Competences
+    libelle: "Specialites"
+
+  - nom: zone_intervention
+    type: text
+    groupe: Competences
+    libelle: "Zone intervention"
+
+  - nom: nb_dossiers
+    type: number
+    groupe: Statistiques
+    libelle: "Nb dossiers"
+
+  - nom: delai_moyen_jours
+    type: number
+    groupe: Statistiques
+    libelle: "Delai moyen (j)"
+
+  - nom: note_collaboration
+    type: number
+    groupe: Statistiques
+    libelle: "Note (1-5)"
+
+  - nom: partenaire_privilegie
+    type: boolean
+    groupe: Partenariat
+    libelle: "Partenaire privilegie"
+    defaut: false
+
+  - nom: convention_signee
+    type: boolean
+    groupe: Partenariat
+    libelle: "Convention signee"
+
+  - nom: date_convention
+    type: date
+    groupe: Partenariat
+    libelle: "Date convention"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Actif
+      - Inactif
+    defaut: Actif
+
+affichage_liste:
+  - code
+  - nom
+  - etude
+  - ville
+  - nb_dossiers
+  - statut
+
+actions:
+  - voir_dossiers
+  - envoyer_dossier
+  - generer_convention

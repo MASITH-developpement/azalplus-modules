@@ -1,0 +1,542 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Entreprise (Parametres Tenant)
+# =============================================================================
+# Configuration de l'entreprise pour chaque tenant.
+# Une seule entree par tenant (singleton par tenant).
+#
+# Utilise par:
+# - Generation PDF (en-tete, pied de page)
+# - Portail client (informations entreprise)
+# - Nouveaux documents (auto-population)
+# =============================================================================
+
+nom: Entreprise
+nom_affichage: Mon Entreprise
+icone: landmark
+menu: Paramètres
+groupe_principal: systeme
+description: Informations et parametres de votre entreprise
+
+champs:
+  # -----------------------------------------------------
+  # Identification legale
+  # -----------------------------------------------------
+  - nom: nom
+    type: text
+    groupe: Identification
+    obligatoire: true
+    description: Nom commercial de l'entreprise
+    autocompletion: true
+
+  - nom: raison_sociale
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: Raison sociale (si differente du nom)
+    autocompletion: true
+
+  - nom: forme_juridique
+    type: select
+    groupe: Informations
+    obligatoire: false
+    options: [SARL, SAS, SA, EURL, SASU, SCI, SNC, EI, MICRO, ASSOCIATION, AUTRE]
+    description: Forme juridique
+
+  - nom: siret
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: Numero SIRET (14 chiffres)
+    autocompletion: true
+
+  - nom: siren
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: Numero SIREN (9 chiffres)
+    autocompletion: true
+
+  - nom: tva_intracommunautaire
+    type: text
+    groupe: Montants
+    obligatoire: false
+    description: Numero de TVA intracommunautaire (ex FR12345678901)
+    autocompletion: true
+
+  - nom: code_naf
+    type: text
+    groupe: Identification
+    obligatoire: false
+    description: Code NAF / APE
+    autocompletion: true
+
+  - nom: capital_social
+    type: number
+    groupe: Informations
+    obligatoire: false
+    description: Capital social en euros
+
+  - nom: rcs
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: RCS (Registre du Commerce et des Societes)
+    autocompletion: true
+
+  # -----------------------------------------------------
+  # Adresse du siege
+  # -----------------------------------------------------
+  - nom: adresse
+    type: text
+    groupe: Contact
+    obligatoire: false
+    description: Adresse complete (rue, numero)
+    autocompletion: true
+
+  - nom: adresse_complement
+    type: text
+    groupe: Contact
+    obligatoire: false
+    description: Complement d'adresse (batiment, etage, etc.)
+    autocompletion: true
+
+  - nom: code_postal
+    type: text
+    groupe: Identification
+    obligatoire: false
+    description: Code postal
+    autocompletion: true
+
+  - nom: ville
+    type: text
+    groupe: Contact
+    obligatoire: false
+    description: Ville
+    autocompletion: true
+
+  - nom: pays
+    type: text
+    groupe: Contact
+    obligatoire: false
+    defaut: France
+    description: Pays
+    autocompletion: true
+
+  # -----------------------------------------------------
+  # Contact
+  # -----------------------------------------------------
+  - nom: telephone
+    type: tel
+    groupe: Contact
+    obligatoire: false
+    description: Telephone principal
+
+  - nom: telephone_secondaire
+    type: tel
+    groupe: Contact
+    obligatoire: false
+    description: Telephone secondaire
+
+  - nom: fax
+    type: tel
+    groupe: Contact
+    obligatoire: false
+    description: Numero de fax
+
+  - nom: email
+    type: email
+    groupe: Contact
+    obligatoire: false
+    description: Email principal de l'entreprise
+    autocompletion: true
+
+  - nom: email_facturation
+    type: email
+    groupe: Contact
+    obligatoire: false
+    description: Email pour les factures
+    autocompletion: true
+
+  - nom: site_web
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: Site web de l'entreprise
+    autocompletion: true
+
+  # -----------------------------------------------------
+  # Reseaux sociaux
+  # -----------------------------------------------------
+  - nom: linkedin
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: URL LinkedIn
+
+  - nom: twitter
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: URL Twitter/X
+
+  - nom: facebook
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: URL Facebook
+
+  - nom: instagram
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: URL Instagram
+
+  # -----------------------------------------------------
+  # Logo et branding
+  # -----------------------------------------------------
+  - nom: logo_url
+    type: text
+    groupe: Fichiers
+    obligatoire: false
+    description: URL du logo de l'entreprise
+
+  - nom: logo_filename
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: Nom du fichier logo (stocke dans uploads/logos/)
+
+  - nom: favicon_url
+    type: text
+    groupe: Fichiers
+    obligatoire: false
+    description: URL du favicon
+
+  - nom: couleur_primaire
+    type: text
+    groupe: Informations
+    obligatoire: false
+    defaut: "#2563EB"
+    description: Couleur primaire de la marque (hex)
+
+  - nom: couleur_secondaire
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: Couleur secondaire de la marque (hex)
+
+  # -----------------------------------------------------
+  # Informations bancaires
+  # -----------------------------------------------------
+  - nom: iban
+    type: text
+    chiffre: true
+    groupe: Informations
+    obligatoire: false
+    description: IBAN du compte bancaire principal
+    autocompletion: true
+
+  - nom: bic
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: Code BIC/SWIFT
+    autocompletion: true
+
+  - nom: banque
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: Nom de la banque
+    autocompletion: true
+
+  - nom: titulaire_compte
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: Titulaire du compte bancaire
+    autocompletion: true
+
+  # -----------------------------------------------------
+  # Conditions commerciales par defaut
+  # -----------------------------------------------------
+  - nom: conditions_paiement_defaut
+    type: select
+    groupe: Informations
+    obligatoire: false
+    defaut: NET_30
+    options: [COMPTANT, NET_15, NET_30, NET_45, NET_60, NET_90, FIN_DE_MOIS]
+    description: Conditions de paiement par defaut
+
+  - nom: devise_defaut
+    type: text
+    groupe: Informations
+    obligatoire: false
+    defaut: EUR
+    description: Devise par defaut
+
+  - nom: taux_tva_defaut
+    type: number
+    groupe: Montants
+    obligatoire: false
+    defaut: 20.0
+    description: Taux de TVA par defaut (%)
+
+  - nom: regime_tva
+    type: select
+    groupe: Montants
+    obligatoire: false
+    defaut: NORMAL
+    options: [NORMAL, FRANCHISE, SIMPLIFIEE, MINI, EXONERE]
+    description: Regime de TVA
+
+  # -----------------------------------------------------
+  # Mentions legales (documents)
+  # -----------------------------------------------------
+  - nom: mentions_legales
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Mentions legales affichees en pied de documents
+
+  - nom: conditions_generales_vente
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Conditions generales de vente
+
+  - nom: mention_devis
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Mentions specifiques aux devis
+
+  - nom: mention_facture
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Mentions specifiques aux factures (ex penalites de retard)
+
+  - nom: texte_pied_facture
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Texte libre en pied de facture
+
+  # -----------------------------------------------------
+  # Parametres de numerotation
+  # -----------------------------------------------------
+  - nom: prefixe_devis
+    type: text
+    groupe: Informations
+    obligatoire: false
+    defaut: DEV
+    description: Prefixe des numeros de devis
+
+  - nom: prefixe_facture
+    type: text
+    groupe: Informations
+    obligatoire: false
+    defaut: FAC
+    description: Prefixe des numeros de facture
+
+  - nom: prefixe_avoir
+    type: text
+    groupe: Informations
+    obligatoire: false
+    defaut: AVO
+    description: Prefixe des numeros d'avoir
+
+  - nom: format_numero
+    type: text
+    groupe: Identification
+    obligatoire: false
+    defaut: "{PREFIXE}-{ANNEE}-{NUMERO:05d}"
+    description: Format des numeros de documents
+
+  # -----------------------------------------------------
+  # Representant legal
+  # -----------------------------------------------------
+  - nom: representant_civilite
+    type: select
+    groupe: Informations
+    obligatoire: false
+    options: [Mr, Mme, Melle]
+    description: Civilite du representant legal
+
+  - nom: representant_nom
+    type: text
+    groupe: Identification
+    obligatoire: false
+    description: Nom du representant legal
+    autocompletion: true
+
+  - nom: representant_fonction
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: Fonction du representant (Gerant, President, etc.)
+    autocompletion: true
+
+  - nom: representant_email
+    type: email
+    groupe: Contact
+    obligatoire: false
+    description: Email du representant legal
+    autocompletion: true
+
+  - nom: representant_telephone
+    type: tel
+    groupe: Contact
+    obligatoire: false
+    description: Telephone du representant legal
+
+  # -----------------------------------------------------
+  # Assurances et garanties
+  # -----------------------------------------------------
+  - nom: assurance_rc_pro
+    type: text
+    groupe: Assurances
+    obligatoire: false
+    description: Numero police assurance RC professionnelle
+    autocompletion: true
+
+  - nom: assureur_rc_pro
+    type: text
+    groupe: Assurances
+    obligatoire: false
+    description: Nom de l'assureur RC professionnelle (ex AXA, MAAF)
+    autocompletion: true
+
+  - nom: assurance_decennale
+    type: text
+    groupe: Assurances
+    obligatoire: false
+    description: Numero police assurance decennale (batiment)
+    autocompletion: true
+
+  - nom: assureur_decennale
+    type: text
+    groupe: Assurances
+    obligatoire: false
+    description: Nom de l'assureur decennale (ex SMABTP, AXA)
+    autocompletion: true
+
+  - nom: garantie_financiere
+    type: text
+    groupe: Assurances
+    obligatoire: false
+    description: Garantie financiere (immobilier)
+    autocompletion: true
+
+  # -----------------------------------------------------
+  # Horaires d'ouverture
+  # -----------------------------------------------------
+  - nom: horaires_ouverture
+    type: json
+    groupe: Informations
+    obligatoire: false
+    defaut: '{"lundi": "08:00-18:00", "mardi": "08:00-18:00", "mercredi": "08:00-18:00", "jeudi": "08:00-18:00", "vendredi": "08:00-18:00", "samedi": "fermé", "dimanche": "fermé"}'
+    description: Horaires d'ouverture par jour
+
+  - nom: horaires_texte
+    type: text
+    groupe: Informations
+    obligatoire: false
+    defaut: "Lun-Ven 8h-18h"
+    description: Horaires en texte simple (pour affichage)
+
+  - nom: accepte_urgences
+    type: boolean
+    groupe: Informations
+    obligatoire: false
+    defaut: false
+    description: Accepte les urgences hors horaires
+
+  - nom: telephone_urgences
+    type: tel
+    groupe: Contact
+    obligatoire: false
+    description: Telephone pour les urgences (si different du principal)
+
+  # -----------------------------------------------------
+  # Parametres techniques
+  # -----------------------------------------------------
+  - nom: timezone
+    type: text
+    groupe: Informations
+    obligatoire: false
+    defaut: Europe/Paris
+    description: Fuseau horaire
+
+  - nom: langue
+    type: select
+    groupe: Informations
+    obligatoire: false
+    defaut: fr
+    options: [fr, en, es, de, it, pt]
+    description: Langue par defaut
+
+  - nom: format_date
+    type: text
+    groupe: Dates
+    obligatoire: false
+    defaut: DD/MM/YYYY
+    description: Format d'affichage des dates
+
+  - nom: separateur_milliers
+    type: text
+    groupe: Informations
+    obligatoire: false
+    defaut: " "
+    description: Separateur des milliers
+
+  - nom: separateur_decimal
+    type: text
+    groupe: Informations
+    obligatoire: false
+    defaut: ","
+    description: Separateur decimal
+
+  # -----------------------------------------------------
+  # Metadonnees
+  # -----------------------------------------------------
+  - nom: actif
+    type: boolean
+    groupe: Statut
+    obligatoire: false
+    defaut: true
+    description: Entreprise active
+
+  - nom: created_by
+    type: relation
+    groupe: Informations
+    obligatoire: false
+    relation: Utilisateurs
+    autocompletion: true
+
+  - nom: updated_by
+    type: relation
+    groupe: Informations
+    obligatoire: false
+    relation: Utilisateurs
+    autocompletion: true
+
+# Actions disponibles
+actions:
+  - modifier
+  - telecharger_logo
+  - supprimer_logo
+  - previsualiser_pdf
+
+# Page personnalisee
+pages:
+  - chemin: "/ui/parametres/entreprise"
+    nom: "Parametres de l'entreprise"
+    description: "Configurer les informations de votre entreprise"

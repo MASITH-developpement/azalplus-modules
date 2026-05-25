@@ -1,0 +1,321 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Site Web (No-Code)
+# =============================================================================
+# Chaque tenant peut créer son site vitrine sans coder.
+# Les pages sont éditables via l'interface AZALPLUS.
+#
+# Philosophie : 1 tenant = 1 site web personnalisable
+# Le moteur génère automatiquement le HTML depuis les données YAML/DB.
+# =============================================================================
+
+nom: Site Web
+nom_pluriel: Pages du site
+icone: globe
+menu: Site Web
+description: "Créez et gérez votre site vitrine professionnel sans coder"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 15
+
+champs:
+  # ==========================================================================
+  # PAGE
+  # ==========================================================================
+  - nom: titre
+    type: text
+    groupe: Page
+    libelle: "Titre de la page"
+    obligatoire: true
+    autocompletion: true
+
+  - nom: slug
+    type: text
+    groupe: Page
+    libelle: "URL de la page"
+    obligatoire: true
+    unique: true
+    description: "Ex: accueil, contact, services, tarifs (sans espaces ni accents)"
+
+  - nom: type_page
+    type: select
+    groupe: Page
+    libelle: "Type"
+    obligatoire: true
+    options:
+      - ACCUEIL
+      - PAGE
+      - CONTACT
+      - SERVICES
+      - TARIFS
+      - GALERIE
+      - TEMOIGNAGES
+      - FAQ
+      - MENTIONS_LEGALES
+      - CGV
+    defaut: PAGE
+
+  - nom: ordre
+    type: number
+    groupe: Page
+    libelle: "Ordre dans le menu"
+    defaut: 10
+
+  - nom: dans_menu
+    type: boolean
+    groupe: Page
+    libelle: "Afficher dans le menu"
+    defaut: true
+
+  - nom: publiee
+    type: boolean
+    groupe: Page
+    libelle: "Publiée"
+    defaut: false
+
+  # ==========================================================================
+  # SEO
+  # ==========================================================================
+  - nom: meta_titre
+    type: text
+    groupe: SEO
+    libelle: "Titre SEO"
+    description: "Titre affiché dans Google (max 60 caractères)"
+    autocompletion: true
+
+  - nom: meta_description
+    type: textarea
+    groupe: SEO
+    libelle: "Description SEO"
+    description: "Description affichée dans Google (max 160 caractères)"
+    autocompletion: true
+
+  - nom: meta_mots_cles
+    type: text
+    groupe: SEO
+    libelle: "Mots-clés"
+    description: "Séparés par des virgules"
+    autocompletion: true
+
+  - nom: indexable
+    type: boolean
+    groupe: SEO
+    libelle: "Indexable par Google"
+    defaut: true
+
+  # ==========================================================================
+  # CONTENU (sections de la page)
+  # ==========================================================================
+  - nom: sections
+    type: json
+    groupe: Contenu
+    libelle: "Sections de la page"
+    description: >
+      Liste de sections. Chaque section a un type et du contenu.
+      Types: hero, texte, services, galerie, temoignages, faq, contact, cta, tarifs
+
+  # ==========================================================================
+  # HERO (section d'en-tête)
+  # ==========================================================================
+  - nom: hero_titre
+    type: text
+    groupe: Hero
+    libelle: "Titre principal"
+    autocompletion: true
+    description: "Ex: Dépannage Électrique & Plomberie 24/7"
+
+  - nom: hero_sous_titre
+    type: textarea
+    groupe: Hero
+    libelle: "Sous-titre"
+    autocompletion: true
+    description: "Ex: Intervention en 3h dans tout le département 04"
+
+  - nom: hero_image
+    type: text
+    groupe: Hero
+    libelle: "Image de fond"
+    description: "URL de l'image ou chemin vers le fichier uploadé"
+
+  - nom: hero_bouton_texte
+    type: text
+    groupe: Hero
+    libelle: "Texte du bouton"
+    defaut: "Appeler maintenant"
+
+  - nom: hero_bouton_lien
+    type: text
+    groupe: Hero
+    libelle: "Lien du bouton"
+    defaut: "tel:"
+    description: "tel:0675788758, #contact, /tarifs, etc."
+
+  - nom: hero_bouton_secondaire_texte
+    type: text
+    groupe: Hero
+    libelle: "Bouton secondaire (texte)"
+
+  - nom: hero_bouton_secondaire_lien
+    type: text
+    groupe: Hero
+    libelle: "Bouton secondaire (lien)"
+
+  # ==========================================================================
+  # SERVICES
+  # ==========================================================================
+  - nom: services
+    type: json
+    groupe: Services
+    libelle: "Liste des services"
+    description: "[{titre, description, icone, prix_a_partir}]"
+
+  # ==========================================================================
+  # TÉMOIGNAGES
+  # ==========================================================================
+  - nom: temoignages
+    type: json
+    groupe: Temoignages
+    libelle: "Témoignages clients"
+    description: "[{nom, note, texte, photo, date}]"
+
+  # ==========================================================================
+  # FAQ
+  # ==========================================================================
+  - nom: faq
+    type: json
+    groupe: FAQ
+    libelle: "Questions fréquentes"
+    description: "[{question, reponse}]"
+
+  # ==========================================================================
+  # GALERIE PHOTOS
+  # ==========================================================================
+  - nom: galerie
+    type: json
+    groupe: Galerie
+    libelle: "Photos"
+    description: "[{url, legende, categorie}]"
+
+  # ==========================================================================
+  # TARIFS
+  # ==========================================================================
+  - nom: tarifs
+    type: json
+    groupe: Tarifs
+    libelle: "Grille tarifaire"
+    description: "[{prestation, prix, unite, description}]"
+
+  # ==========================================================================
+  # CONTACT
+  # ==========================================================================
+  - nom: formulaire_contact
+    type: boolean
+    groupe: Contact
+    libelle: "Afficher le formulaire de contact"
+    defaut: true
+
+  - nom: carte_google_maps
+    type: boolean
+    groupe: Contact
+    libelle: "Afficher la carte Google Maps"
+    defaut: true
+
+  - nom: horaires
+    type: json
+    groupe: Contact
+    libelle: "Horaires d'ouverture"
+    description: "[{jour, horaire}] Ex: [{jour:'Lundi-Vendredi', horaire:'8h-18h'}]"
+
+  # ==========================================================================
+  # APPARENCE
+  # ==========================================================================
+  - nom: couleur_primaire
+    type: text
+    groupe: Apparence
+    libelle: "Couleur principale"
+    defaut: "#2563EB"
+
+  - nom: couleur_secondaire
+    type: text
+    groupe: Apparence
+    libelle: "Couleur secondaire"
+    defaut: "#DC2626"
+
+  - nom: logo
+    type: text
+    groupe: Apparence
+    libelle: "Logo"
+    description: "URL du logo"
+
+  - nom: favicon
+    type: text
+    groupe: Apparence
+    libelle: "Favicon"
+
+  - nom: police
+    type: select
+    groupe: Apparence
+    libelle: "Police de caractères"
+    options:
+      - Inter
+      - Poppins
+      - Roboto
+      - Open Sans
+      - Montserrat
+      - Lato
+    defaut: Inter
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - BROUILLON
+      - PUBLIEE
+      - ARCHIVEE
+    defaut: BROUILLON
+
+# =============================================================================
+# AFFICHAGE
+# =============================================================================
+affichage_liste:
+  - titre
+  - slug
+  - type_page
+  - dans_menu
+  - publiee
+  - statut
+
+index:
+  - slug
+  - type_page
+  - statut
+
+recherche:
+  - titre
+  - slug
+  - meta_titre
+
+filtre:
+  - type_page
+  - publiee
+  - statut
+
+workflow:
+  BROUILLON -> PUBLIEE: "Publier"
+  PUBLIEE -> BROUILLON: "Dépublier"
+  PUBLIEE -> ARCHIVEE: "Archiver"
+  ARCHIVEE -> BROUILLON: "Restaurer"
+
+actions:
+  - publier
+  - depublier
+  - dupliquer
+  - previsualiser

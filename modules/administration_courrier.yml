@@ -1,0 +1,155 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Administration Courrier
+icone: mail
+menu: Paramètres
+groupe_principal: systeme
+ordre_menu: 95
+description: "Configuration de l'envoi de courriers postaux automatiques via MySendingBox (La Poste)"
+
+champs:
+  - nom: actif
+    type: boolean
+    defaut: false
+    label: "Activer l'envoi de courriers postaux"
+    description: "Active l'intégration MySendingBox pour relances, mises en demeure et envoi de factures par courrier"
+
+  - nom: api_key
+    type: text
+    label: "Clé API MySendingBox"
+    description: "Clé API MySendingBox (commence par 'live_' ou 'test_'). Obtenez-la sur https://www.mysendingbox.fr/"
+
+  - nom: mode_test
+    type: boolean
+    defaut: true
+    label: "Mode test"
+    description: "Si activé, utilise la clé test (pas d'envoi réel). À désactiver en production."
+
+  # Coordonnées expéditeur (override optionnel)
+  # Par défaut, les coordonnées de votre entreprise (table tenants) sont utilisées,
+  # c'est-à-dire les mêmes qui apparaissent sur vos factures et devis.
+  # Ne renseignez ces champs que si vous voulez surcharger l'expéditeur pour les courriers.
+  - nom: expediteur_nom
+    type: text
+    label: "Nom expéditeur (override)"
+    description: "Laisser vide pour utiliser le nom de votre entreprise (cohérent avec vos factures)"
+
+  - nom: expediteur_adresse
+    type: text
+    label: "Adresse expéditeur (override)"
+    description: "Laisser vide pour utiliser l'adresse de votre entreprise"
+
+  - nom: expediteur_cp
+    type: text
+    label: "Code postal (override)"
+
+  - nom: expediteur_ville
+    type: text
+    label: "Ville (override)"
+
+  - nom: expediteur_pays
+    type: text
+    defaut: "France"
+    label: "Pays"
+
+  # Relances automatiques (DÉSACTIVÉES par défaut — à activer par l'admin tenant)
+  - nom: relances_auto_actives
+    type: boolean
+    defaut: false
+    label: "🔁 Activer les relances automatiques"
+    description: "⚠️ DÉSACTIVÉ par défaut. Active l'envoi automatique de relances papier aux clients en retard. À configurer uniquement après vérification de votre budget MySendingBox et de votre processus de recouvrement."
+    groupe: "Relances automatiques (admin uniquement)"
+
+  - nom: relance_j30_active
+    type: boolean
+    defaut: false
+    label: "Relance J+30 (courrier simple ~1€)"
+    description: "Envoyer une relance simple 30 jours après échéance (uniquement si relances auto activées)"
+    groupe: "Relances automatiques (admin uniquement)"
+
+  - nom: relance_j45_active
+    type: boolean
+    defaut: false
+    label: "Relance J+45 (courrier simple ~1€)"
+    description: "Envoyer une 2e relance 45 jours après échéance"
+    groupe: "Relances automatiques (admin uniquement)"
+
+  - nom: mise_en_demeure_j60_active
+    type: boolean
+    defaut: false
+    label: "Mise en demeure J+60 (LRAR ~5,50€)"
+    description: "Envoyer une mise en demeure en lettre recommandée AR 60 jours après échéance"
+    groupe: "Relances automatiques (admin uniquement)"
+
+  - nom: exclure_donneurs_ordre
+    type: boolean
+    defaut: true
+    label: "✋ Exclure les donneurs d'ordre"
+    description: "⚠️ ACTIVÉ par défaut. Les factures avec un donneur d'ordre (AXA, LBA, assurances...) ne sont JAMAIS relancées automatiquement par courrier. Les relances passent par le canal du donneur d'ordre."
+    groupe: "Relances automatiques (admin uniquement)"
+
+  # Refacturation des frais de courrier au client
+  - nom: facturer_frais_courrier
+    type: boolean
+    defaut: true
+    label: "💰 Facturer les frais de courrier au client"
+    description: "Crée automatiquement une facture de frais pour chaque relance/MED envoyée par courrier. Les frais doivent être mentionnés dans vos CGV (config/penalites_recouvrement.yml). Légal en B2B et B2C si CGV claires."
+    groupe: "Refacturation des frais"
+
+  - nom: frais_courrier_simple
+    type: number
+    defaut: 10
+    label: "Frais courrier simple (€ TTC)"
+    description: "Montant facturé au client pour chaque relance amiable envoyée par courrier prioritaire"
+    groupe: "Refacturation des frais"
+
+  - nom: frais_courrier_lrar
+    type: number
+    defaut: 15
+    label: "Frais LRAR (€ TTC, en sus indemnité L441-10)"
+    description: "Montant facturé pour chaque LRAR envoyée. S'ajoute à l'indemnité forfaitaire L441-10 (400€) en B2B."
+    groupe: "Refacturation des frais"
+
+  - nom: facture_sans_email_auto
+    type: boolean
+    defaut: false
+    label: "Envoi auto facture par courrier (clients sans email)"
+    description: "Quand une facture est validée et que le client n'a pas d'email, l'envoyer par courrier"
+    groupe: "Envoi factures"
+
+  - nom: montant_minimum
+    type: number
+    defaut: 10
+    label: "Montant minimum (€)"
+    description: "Ne pas envoyer de courrier pour des montants inférieurs (économie)"
+    groupe: "Limites"
+
+  - nom: budget_mensuel_max
+    type: number
+    defaut: 50
+    label: "Budget mensuel maximum (€)"
+    description: "Plafond mensuel pour les envois automatiques (0 = illimité)"
+    groupe: "Limites"
+
+  - nom: archivage_legal_azalcoffre
+    type: boolean
+    defaut: false
+    label: "📦 Archivage légal AZALCOFFRE"
+    description: "Active l'archivage automatique des courriers dans AZALCOFFRE (NF Z42-013, conservation 10 ans, valeur probante). Nécessite un abonnement AZALCOFFRE ➜ https://azalcoffre.com"
+    groupe: "Archivage légal"
+
+actions:
+  - tester_connexion
+  - voir_solde
+
+acces: admin_only
+
+liste_colonnes:
+  - actif
+  - mode_test
+  - expediteur_nom
+  - relances_auto_actives

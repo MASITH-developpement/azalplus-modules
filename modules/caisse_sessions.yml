@@ -1,0 +1,444 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Sessions de Caisse
+# =============================================================================
+# Gestion multi-sessions : plusieurs caissiers, plusieurs caisses simultanées.
+# Chaque session est indépendante avec son propre fond de caisse et totaux.
+#
+# ARCHITECTURE :
+# - Une Caisse peut avoir plusieurs Sessions (historique)
+# - Un Caissier ne peut avoir qu'une seule Session active à la fois
+# - Les Tickets sont rattachés à une Session (pas directement à la Caisse)
+# - Les Mouvements sont rattachés à une Session
+# =============================================================================
+
+nom: Sessions de Caisse
+nom_pluriel: Sessions Caisse
+icone: clock
+menu: Point de Vente
+description: Sessions de caisse avec gestion multi-caissiers
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 2
+
+champs:
+  # ===========================================================================
+  # IDENTIFICATION
+  # ===========================================================================
+  - nom: numero
+    type: text
+    groupe: Identification
+    obligatoire: false
+    unique: true
+    readonly: true
+    description: "Numero session (auto: SESS-YYYYMMDD-XXXX)"
+    auto_genere: true
+
+  - nom: caisse_id
+    type: relation
+    groupe: Relations
+    obligatoire: false
+    relation: Caisse
+    description: Caisse utilisee
+
+  - nom: caissier_id
+    type: relation
+    groupe: Relations
+    obligatoire: false
+    relation: Utilisateurs
+    description: Caissier responsable
+
+  - nom: etablissement_id
+    type: relation
+    groupe: Relations
+    obligatoire: false
+    relation: Etablissements
+    description: Etablissement (herite de la caisse si vide)
+
+  # ===========================================================================
+  # STATUT ET DATES
+  # ===========================================================================
+  - nom: statut
+    type: select
+    groupe: Statut
+    obligatoire: true
+    defaut: OUVERTE
+    options:
+      - OUVERTE
+      - EN_PAUSE
+      - EN_CLOTURE
+      - CLOTUREE
+      - ANNULEE
+    description: Statut de la session
+
+  - nom: ouverture_at
+    type: datetime
+    groupe: Dates
+    obligatoire: true
+    auto: now
+    description: Date/heure ouverture
+
+  - nom: pause_at
+    type: datetime
+    groupe: Dates
+    obligatoire: false
+    description: Derniere mise en pause
+
+  - nom: reprise_at
+    type: datetime
+    groupe: Dates
+    obligatoire: false
+    description: Derniere reprise
+
+  - nom: cloture_at
+    type: datetime
+    groupe: Dates
+    obligatoire: false
+    description: Date/heure cloture
+
+  - nom: duree_totale_minutes
+    type: number
+    groupe: Informations
+    obligatoire: false
+    readonly: true
+    description: Duree totale de la session (minutes)
+
+  # ===========================================================================
+  # FOND DE CAISSE
+  # ===========================================================================
+  - nom: fond_caisse_ouverture
+    type: number
+    groupe: Montants
+    obligatoire: true
+    defaut: 100
+    description: Fond de caisse a l'ouverture (especes)
+
+  - nom: fond_caisse_theorique
+    type: number
+    groupe: Montants
+    obligatoire: false
+    readonly: true
+    description: "Fond theorique (ouverture + entrees - sorties)"
+
+  - nom: fond_caisse_reel
+    type: number
+    groupe: Montants
+    obligatoire: false
+    description: Fond compte a la cloture
+
+  - nom: ecart_caisse
+    type: number
+    groupe: Montants
+    obligatoire: false
+    readonly: true
+    description: "Ecart (reel - theorique)"
+
+  # ===========================================================================
+  # TOTAUX PAR MODE DE PAIEMENT
+  # ===========================================================================
+  - nom: total_especes
+    type: number
+    groupe: Montants
+    obligatoire: false
+    defaut: 0
+    readonly: true
+    description: Total encaisse en especes
+
+  - nom: total_cb
+    type: number
+    groupe: Montants
+    obligatoire: false
+    defaut: 0
+    readonly: true
+    description: Total encaisse par CB
+
+  - nom: total_cheques
+    type: number
+    groupe: Montants
+    obligatoire: false
+    defaut: 0
+    readonly: true
+    description: Total encaisse par cheques
+
+  - nom: total_tickets_restaurant
+    type: number
+    groupe: Montants
+    obligatoire: false
+    defaut: 0
+    readonly: true
+    description: Total tickets restaurant
+
+  - nom: total_virements
+    type: number
+    groupe: Montants
+    obligatoire: false
+    defaut: 0
+    readonly: true
+    description: Total virements
+
+  - nom: total_autres
+    type: number
+    groupe: Montants
+    obligatoire: false
+    defaut: 0
+    readonly: true
+    description: Total autres moyens
+
+  - nom: total_remises
+    type: number
+    groupe: Montants
+    obligatoire: false
+    defaut: 0
+    readonly: true
+    description: Total remises accordees
+
+  # ===========================================================================
+  # TOTAUX GLOBAUX
+  # ===========================================================================
+  - nom: total_ventes_ht
+    type: number
+    groupe: Montants
+    obligatoire: false
+    defaut: 0
+    readonly: true
+    description: Total ventes HT
+
+  - nom: total_tva
+    type: number
+    groupe: Montants
+    obligatoire: false
+    defaut: 0
+    readonly: true
+    description: Total TVA collectee
+
+  - nom: total_ventes_ttc
+    type: number
+    groupe: Montants
+    obligatoire: false
+    defaut: 0
+    readonly: true
+    description: Total ventes TTC
+
+  - nom: total_avoirs
+    type: number
+    groupe: Montants
+    obligatoire: false
+    defaut: 0
+    readonly: true
+    description: Total avoirs emis
+
+  - nom: total_annulations
+    type: number
+    groupe: Montants
+    obligatoire: false
+    defaut: 0
+    readonly: true
+    description: Total annulations
+
+  # ===========================================================================
+  # COMPTEURS
+  # ===========================================================================
+  - nom: nb_tickets
+    type: number
+    groupe: Quantites
+    obligatoire: false
+    defaut: 0
+    readonly: true
+    description: Nombre de tickets emis
+
+  - nom: nb_avoirs
+    type: number
+    groupe: Quantites
+    obligatoire: false
+    defaut: 0
+    readonly: true
+    description: Nombre d'avoirs
+
+  - nom: nb_annulations
+    type: number
+    groupe: Quantites
+    obligatoire: false
+    defaut: 0
+    readonly: true
+    description: Nombre d'annulations
+
+  - nom: nb_mouvements
+    type: number
+    groupe: Quantites
+    obligatoire: false
+    defaut: 0
+    readonly: true
+    description: Nombre de mouvements caisse
+
+  - nom: panier_moyen
+    type: number
+    groupe: Informations
+    obligatoire: false
+    readonly: true
+    description: Panier moyen TTC
+
+  # ===========================================================================
+  # NUMEROTATION (pour NF525)
+  # ===========================================================================
+  - nom: premier_ticket
+    type: text
+    groupe: Informations
+    obligatoire: false
+    readonly: true
+    description: Numero du premier ticket
+
+  - nom: dernier_ticket
+    type: text
+    groupe: Informations
+    obligatoire: false
+    readonly: true
+    description: Numero du dernier ticket
+
+  - nom: numero_z
+    type: number
+    groupe: Informations
+    obligatoire: false
+    readonly: true
+    description: Numero du rapport Z
+
+  # ===========================================================================
+  # NF525 CONFORMITE
+  # ===========================================================================
+  - nom: signature_ouverture
+    type: text
+    groupe: Securite
+    obligatoire: false
+    readonly: true
+    description: Signature SHA-256 ouverture
+
+  - nom: signature_cloture
+    type: text
+    groupe: Securite
+    obligatoire: false
+    readonly: true
+    description: Signature SHA-256 cloture
+
+  - nom: hash_precedent
+    type: text
+    groupe: Securite
+    obligatoire: false
+    readonly: true
+    description: Hash de la session precedente (chaine)
+
+  - nom: jet_archive
+    type: boolean
+    groupe: Securite
+    obligatoire: false
+    defaut: false
+    readonly: true
+    description: Archive JET generee
+
+  # ===========================================================================
+  # RAPPORTS
+  # ===========================================================================
+  - nom: rapport_x_count
+    type: number
+    groupe: Informations
+    obligatoire: false
+    defaut: 0
+    readonly: true
+    description: Nombre de rapports X generes
+
+  - nom: dernier_rapport_x_at
+    type: datetime
+    groupe: Dates
+    obligatoire: false
+    readonly: true
+    description: Dernier rapport X
+
+  - nom: rapport_z_genere
+    type: boolean
+    groupe: Informations
+    obligatoire: false
+    defaut: false
+    readonly: true
+    description: Rapport Z genere
+
+  - nom: rapport_z_pdf
+    type: text
+    groupe: Documents
+    obligatoire: false
+    readonly: true
+    description: URL du rapport Z PDF
+
+  # ===========================================================================
+  # NOTES
+  # ===========================================================================
+  - nom: commentaire_ouverture
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Commentaire a l'ouverture
+
+  - nom: commentaire_cloture
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Commentaire a la cloture
+
+  - nom: anomalies
+    type: json
+    groupe: Metadata
+    obligatoire: false
+    description: Liste des anomalies detectees
+
+# Workflow
+workflow:
+  OUVERTE -> EN_PAUSE: pause
+  EN_PAUSE -> OUVERTE: reprendre
+  OUVERTE -> EN_CLOTURE: demarrer_cloture
+  EN_CLOTURE -> CLOTUREE: valider_cloture
+  OUVERTE -> ANNULEE: annuler
+  EN_PAUSE -> ANNULEE: annuler
+
+# Actions
+actions:
+  - ouvrir
+  - pause
+  - reprendre
+  - rapport_x
+  - demarrer_cloture
+  - valider_cloture
+  - rapport_z
+  - exporter_jet
+  - annuler
+
+# Recherche
+recherche:
+  - numero
+  - caissier_id
+  - caisse_id
+  - statut
+
+# Affichage liste
+affichage_liste:
+  - numero
+  - caisse_id
+  - caissier_id
+  - statut
+  - ouverture_at
+  - total_ventes_ttc
+  - nb_tickets
+
+# Champ affichage
+champ_affichage: numero
+
+# Tri par defaut
+tri_defaut: ouverture_at
+tri_ordre: desc
+
+# Alertes Marceau
+marceau:
+  alertes:
+    - si statut = OUVERTE et ouverture_at < maintenant - 12 heures: "Session ouverte depuis plus de 12h"
+    - si ecart_caisse > 10 ou ecart_caisse < -10: "Ecart de caisse significatif detecte"
+    - si statut = EN_PAUSE et pause_at < maintenant - 2 heures: "Session en pause depuis plus de 2h"

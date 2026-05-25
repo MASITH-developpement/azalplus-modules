@@ -1,0 +1,160 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Suggestions de mots-clés SEO/GEO
+# =============================================================================
+# Banque de mots-clés découverts via Google Autocomplete, PAA (People Also Ask),
+# LLM, ou saisie manuelle. Pilier de la stratégie de contenu.
+# =============================================================================
+
+nom: Mots-clés SEO
+nom_pluriel: Mots-clés SEO
+icone: key
+menu: SEO
+description: "Suggestions et tracking de mots-clés SEO / GEO"
+suites: [AZALSITEWEB]
+ordre_menu: 3
+
+champs:
+  - nom: mot_cle
+    type: text
+    groupe: Identification
+    libelle: "Mot-clé"
+    obligatoire: true
+    unique: true
+
+  - nom: mot_cle_racine
+    type: text
+    groupe: Identification
+    libelle: "Mot-clé racine (parent)"
+    aide: "Mot-clé principal duquel celui-ci dérive"
+
+  - nom: langue
+    type: select
+    groupe: Identification
+    libelle: "Langue"
+    options:
+      - FR
+      - EN
+      - ES
+      - DE
+      - IT
+    defaut: FR
+
+  - nom: pays
+    type: text
+    groupe: Identification
+    libelle: "Pays cible"
+    aide: "Code ISO (FR, US, GB...)"
+
+  - nom: intention
+    type: select
+    groupe: Stratégie
+    libelle: "Intention de recherche"
+    options:
+      - INFORMATIONNELLE
+      - COMMERCIALE
+      - NAVIGATIONNELLE
+      - TRANSACTIONNELLE
+    defaut: INFORMATIONNELLE
+
+  - nom: source
+    type: select
+    groupe: Découverte
+    libelle: "Source"
+    options:
+      - GOOGLE_AUTOCOMPLETE
+      - PEOPLE_ALSO_ASK
+      - IA_LLM
+      - CONCURRENT
+      - MANUAL
+      - SEARCH_CONSOLE
+    defaut: MANUAL
+
+  - nom: date_decouverte
+    type: date
+    groupe: Découverte
+    libelle: "Date découverte"
+
+  - nom: volume_relatif
+    type: number
+    groupe: Métriques
+    libelle: "Volume relatif"
+    aide: "Indicateur 0-100 du volume de recherches mensuelles (relatif au panier tenant)"
+
+  - nom: difficulte_estimee
+    type: number
+    groupe: Métriques
+    libelle: "Difficulté estimée"
+    aide: "0 = facile à classer, 100 = très concurrentiel"
+
+  - nom: score_pertinence
+    type: number
+    groupe: Métriques
+    libelle: "Score pertinence LLM"
+    aide: "Pertinence pour citation par ChatGPT/Perplexity (0-100)"
+
+  - nom: score_opportunite
+    type: number
+    groupe: Métriques
+    libelle: "Score opportunité"
+    aide: "Calculé = volume * pertinence / difficulte"
+
+  - nom: cpc_estime
+    type: number
+    groupe: Métriques
+    libelle: "CPC estimé (€)"
+
+  - nom: position_actuelle
+    type: number
+    groupe: Tracking
+    libelle: "Position actuelle"
+    aide: "Position du tenant dans les SERP sur ce mot-clé"
+
+  - nom: position_meilleure
+    type: number
+    groupe: Tracking
+    libelle: "Meilleure position atteinte"
+
+  - nom: article_id
+    type: relation
+    groupe: Tracking
+    libelle: "Article SEO créé"
+    relation: seo_articles
+    aide: "Article ciblant ce mot-clé (si déjà rédigé)"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - NOUVEAU
+      - A_CIBLER
+      - ARTICLE_CREE
+      - PUBLIE
+      - IGNORE
+    defaut: NOUVEAU
+
+  - nom: notes
+    type: textarea
+    groupe: Statut
+    libelle: "Notes"
+
+workflow:
+  NOUVEAU -> A_CIBLER: "Marquer à cibler"
+  NOUVEAU -> IGNORE: "Ignorer"
+  A_CIBLER -> ARTICLE_CREE: "Article créé"
+  ARTICLE_CREE -> PUBLIE: "Article publié"
+  IGNORE -> NOUVEAU: "Réactiver"
+
+affichage_liste:
+  - mot_cle
+  - intention
+  - volume_relatif
+  - difficulte_estimee
+  - score_opportunite
+  - statut

@@ -1,0 +1,170 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Equipes
+# =============================================================================
+# Gestion des equipes de travail
+
+nom: Équipes
+nom_pluriel: Equipes
+icone: users
+menu: Projets
+description: "Equipes de travail"
+ordre_menu: 5
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: type_equipe
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - Commerciale
+      - Technique
+      - Support
+      - Production
+      - Administrative
+      - Projet
+    defaut: Commerciale
+
+  - nom: description
+    type: textarea
+    groupe: Identification
+    libelle: "Description"
+
+  - nom: actif
+    type: boolean
+    groupe: Identification
+    libelle: "Actif"
+    defaut: true
+
+  - nom: responsable_id
+    type: relation
+    groupe: Organisation
+    libelle: "Responsable"
+    relation: employes
+
+  - nom: responsable_adjoint_id
+    type: relation
+    groupe: Organisation
+    libelle: "Responsable adjoint"
+    relation: employes
+
+  - nom: membres
+    type: json
+    groupe: Organisation
+    libelle: "Membres"
+    description: "[{employe_id, role, date_integration}]"
+
+  - nom: nb_membres
+    type: number
+    groupe: Organisation
+    libelle: "Nb membres"
+
+  - nom: etablissement_id
+    type: relation
+    groupe: Localisation
+    libelle: "Etablissement"
+    relation: etablissements
+
+  - nom: zone_geographique
+    type: text
+    groupe: Localisation
+    libelle: "Zone geographique"
+
+  - nom: objectif_ca
+    type: money
+    groupe: Objectifs
+    libelle: "Objectif CA"
+
+  - nom: objectif_marge
+    type: money
+    groupe: Objectifs
+    libelle: "Objectif marge"
+
+  - nom: objectif_nb_ventes
+    type: number
+    groupe: Objectifs
+    libelle: "Objectif ventes"
+
+  - nom: ca_realise
+    type: money
+    groupe: Performance
+    libelle: "CA realise"
+
+  - nom: marge_realisee
+    type: money
+    groupe: Performance
+    libelle: "Marge realisee"
+
+  - nom: nb_ventes_realisees
+    type: number
+    groupe: Performance
+    libelle: "Ventes realisees"
+
+  - nom: taux_atteinte
+    type: number
+    groupe: Performance
+    libelle: "Taux atteinte (%)"
+
+  - nom: email_groupe
+    type: email
+    groupe: Communication
+    libelle: "Email groupe"
+
+  - nom: canal_communication
+    type: text
+    groupe: Communication
+    libelle: "Canal Slack/Teams"
+
+  - nom: couleur
+    type: text
+    groupe: Affichage
+    libelle: "Couleur"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Active
+      - En formation
+      - Inactive
+      - Dissoute
+    defaut: Active
+
+affichage_liste:
+  - code
+  - nom
+  - type_equipe
+  - responsable_id
+  - nb_membres
+  - statut
+
+actions:
+  - ajouter_membre
+  - retirer_membre
+  - calculer_performance
+  - generer_rapport
+  - envoyer_notification

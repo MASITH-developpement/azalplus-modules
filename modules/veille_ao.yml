@@ -1,0 +1,227 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Veille Appels d'Offres (Dashboard)
+# =============================================================================
+# Vue tableau de bord dédiée à la veille des appels d'offres.
+# Centralise toutes les opportunités détectées depuis les plateformes
+# avec les colonnes demandées pour un suivi rapide.
+#
+# Ce module sert de "pipeline commercial AO" avec vue Kanban et tableau.
+# Les données viennent de l'import automatique (BOAMP, TED, RSS, profils)
+# ou de la saisie manuelle.
+# =============================================================================
+nom: "Veille AO"
+icone: radar
+menu: "Appels d'Offres"
+ordre_menu: 2
+description: "Tableau de bord de veille appels d'offres — pipeline et suivi"
+suites: [AZALBTP, AZALIMMO]
+
+champs:
+  # =========================================================================
+  # COLONNES PRINCIPALES DU TABLEAU DE BORD
+  # (dans l'ordre demandé pour la vue liste)
+  # =========================================================================
+  - nom: date_publication
+    type: date
+    groupe: Pipeline
+    obligatoire: false
+    description: "Date de publication de l'AO"
+
+  - nom: donneur_ordre
+    type: text
+    groupe: Pipeline
+    obligatoire: true
+    description: "Donneur d'ordre (nom organisme)"
+
+  - nom: intitule
+    type: text
+    groupe: Pipeline
+    obligatoire: true
+    description: "Intitulé du marché"
+
+  - nom: type_prestation
+    type: select
+    groupe: Pipeline
+    obligatoire: false
+    options: [ENTRETIEN, TRAVAUX, DEPANNAGE, MAINTENANCE, RENOVATION, CONSTRUCTION, FOURNITURES, SERVICES, AUTRE]
+    description: "Type (entretien / travaux / dépannage...)"
+
+  - nom: montant_estime
+    type: number
+    groupe: Pipeline
+    obligatoire: false
+    description: "Montant estimé HT (€)"
+
+  - nom: date_limite_remise
+    type: datetime
+    groupe: Pipeline
+    obligatoire: true
+    description: "Date limite de remise des offres"
+
+  - nom: decision
+    type: select
+    groupe: Pipeline
+    obligatoire: false
+    defaut: A_EVALUER
+    options: [A_EVALUER, GO, NO_GO]
+    description: "Décision GO / NO GO"
+
+  - nom: motif_nogo
+    type: textarea
+    groupe: Pipeline
+    obligatoire: false
+    description: "Motif si NO GO"
+
+  - nom: etat
+    type: select
+    groupe: Pipeline
+    obligatoire: true
+    defaut: DETECTE
+    options: [DETECTE, EN_ETUDE, EN_COURS, DEPOSE, GAGNE, PERDU, ANNULE, SANS_SUITE]
+    description: "État du dossier"
+
+  - nom: commentaires
+    type: textarea
+    groupe: Pipeline
+    obligatoire: false
+    description: "Commentaires"
+
+  # =========================================================================
+  # INFORMATIONS COMPLÉMENTAIRES
+  # =========================================================================
+  - nom: reference
+    type: text
+    groupe: Détails
+    obligatoire: false
+    unique: true
+    description: "Référence source (BOAMP-xxx, TED-xxx...)"
+
+  - nom: source_plateforme
+    type: select
+    groupe: Détails
+    obligatoire: false
+    options: [BOAMP, TED, FRANCE_MARCHES, H2P, AWS_ACHAT, ACHATPUBLIC, MARCHES_ONLINE, VECTEUR_PLUS, PROFIL_ACHETEUR, DIRECT]
+    description: "Plateforme source"
+
+  - nom: url_source
+    type: text
+    groupe: Détails
+    obligatoire: false
+    description: "Lien direct vers l'annonce"
+
+  - nom: departement
+    type: text
+    groupe: Détails
+    obligatoire: false
+    description: "Département"
+
+  - nom: codes_cpv
+    type: json
+    groupe: Détails
+    obligatoire: false
+    description: "Codes CPV"
+
+  - nom: procedure
+    type: select
+    groupe: Détails
+    obligatoire: false
+    options: [OUVERT, RESTREINT, NEGOCIE, MAPA, ADAPTE, DIALOGUE_COMPETITIF]
+    description: "Type de procédure"
+
+  - nom: allotissement
+    type: boolean
+    groupe: Détails
+    obligatoire: false
+    defaut: false
+    description: "Marché alloti"
+
+  - nom: lots_details
+    type: json
+    groupe: Détails
+    obligatoire: false
+    description: "Détail des lots"
+
+  - nom: delai_restant_jours
+    type: number
+    groupe: Détails
+    obligatoire: false
+    description: "Jours restants avant date limite (calculé)"
+
+  # =========================================================================
+  # CRITÈRES RAPIDES GO/NO GO
+  # =========================================================================
+  - nom: score_go
+    type: number
+    groupe: Évaluation
+    obligatoire: false
+    description: "Score GO (sur 5)"
+
+  - nom: alerte_nogo
+    type: boolean
+    groupe: Évaluation
+    obligatoire: false
+    defaut: false
+    description: "Critère NO GO détecté"
+
+  # =========================================================================
+  # LIEN VERS AO COMPLET
+  # =========================================================================
+  - nom: appel_offre_id
+    type: relation
+    groupe: Liens
+    obligatoire: false
+    relation: "Appels d'Offres"
+    description: "Lien vers le dossier AO complet (si GO)"
+
+# =============================================================================
+# COLONNES VUE TABLEAU DE BORD
+# (exactement les 10 colonnes demandées, dans l'ordre)
+# =============================================================================
+liste_colonnes:
+  - date_publication
+  - donneur_ordre
+  - intitule
+  - type_prestation
+  - montant_estime
+  - date_limite_remise
+  - decision
+  - motif_nogo
+  - etat
+  - commentaires
+
+# =============================================================================
+# WORKFLOW
+# =============================================================================
+workflow:
+  DETECTE -> EN_ETUDE: etudier
+  EN_ETUDE -> EN_COURS: lancer_reponse
+  EN_ETUDE -> SANS_SUITE: classer_sans_suite
+  EN_COURS -> DEPOSE: deposer
+  DEPOSE -> GAGNE: gagner
+  DEPOSE -> PERDU: perdre
+  TOUS -> ANNULE: annuler
+
+# =============================================================================
+# ACTIONS
+# =============================================================================
+actions:
+  - importer_depuis_plateforme
+  - evaluer_go_nogo
+  - creer_dossier_ao
+  - exporter_tableau
+
+# =============================================================================
+# ALERTES MARCEAU
+# =============================================================================
+marceau:
+  alertes:
+    - si date_limite_remise < aujourd'hui + 7 jours et etat = EN_COURS: "AO à déposer sous 7 jours"
+    - si date_limite_remise < aujourd'hui + 3 jours et etat in [EN_ETUDE, EN_COURS]: "CRITIQUE - AO dans 3 jours"
+    - si decision = A_EVALUER et date_limite_remise < aujourd'hui + 15 jours: "AO à évaluer rapidement"
+    - si etat = DETECTE et date_limite_remise < aujourd'hui + 10 jours: "Nouvelle opportunité détectée - délai court"

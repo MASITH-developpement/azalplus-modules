@@ -1,0 +1,37 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Portfolios de Projets
+nom_pluriel: Portfolios Projets
+icone: briefcase
+menu: Projets
+description: "Portfolios de projets"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+  - nom: responsable_id
+    type: relation
+    groupe: Responsable
+    libelle: "Responsable"
+    relation: employes
+  - nom: actif
+    type: boolean
+    groupe: Statut
+    libelle: "Actif"
+    defaut: true
+
+affichage_liste: [code, nom, responsable_id, actif]

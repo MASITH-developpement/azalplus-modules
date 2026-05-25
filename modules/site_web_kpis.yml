@@ -1,0 +1,38 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Site Web KPIs
+icone: trending-up
+menu: Analytics
+description: "Configuration des KPIs par site web"
+suites: [AZALSITEWEB]
+ordre_menu: 2
+dashboard_url: "/ui/sites-web/dashboard"
+
+champs:
+  - nom: site_domaine
+    type: text
+    obligatoire: true
+    description: "Domaine du site"
+
+  - nom: kpi_type
+    type: select
+    options: [visites, visiteurs_uniques, appels, whatsapp, formulaires, taux_conversion, top_pages, diagnostic, sources, temps_moyen]
+    obligatoire: true
+    description: "Type de KPI"
+
+  - nom: objectif_mensuel
+    type: entier
+    description: "Objectif mensuel pour ce KPI"
+
+  - nom: actif
+    type: boolean
+    defaut: true
+    description: "KPI actif ou non"
+
+  - nom: ordre
+    type: entier
+    description: "Ordre d'affichage"

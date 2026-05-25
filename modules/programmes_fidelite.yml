@@ -1,0 +1,160 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Programmes Fidelite
+# =============================================================================
+# Gestion des programmes de fidelite et points
+
+nom: Programmes de Fidélité
+nom_pluriel: Programmes Fidelite
+icone: award
+menu: Ventes
+description: "Programmes de fidelite clients"
+ordre_menu: 16
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: description
+    type: textarea
+    groupe: Identification
+    libelle: "Description"
+
+  - nom: actif
+    type: boolean
+    groupe: Identification
+    libelle: "Actif"
+    defaut: true
+
+  # ==========================================================================
+  # REGLES DE GAIN
+  # ==========================================================================
+  - nom: points_par_euro
+    type: number
+    groupe: Gain
+    libelle: "Points par euro"
+    defaut: 1
+
+  - nom: bonus_inscription
+    type: number
+    groupe: Gain
+    libelle: "Bonus inscription"
+    defaut: 0
+
+  - nom: bonus_anniversaire
+    type: number
+    groupe: Gain
+    libelle: "Bonus anniversaire"
+
+  - nom: multiplicateur_vip
+    type: number
+    groupe: Gain
+    libelle: "Multiplicateur VIP"
+    defaut: 2
+
+  # ==========================================================================
+  # UTILISATION
+  # ==========================================================================
+  - nom: valeur_point_euro
+    type: number
+    groupe: Utilisation
+    libelle: "Valeur point (EUR)"
+    defaut: 0.01
+
+  - nom: points_min_utilisation
+    type: number
+    groupe: Utilisation
+    libelle: "Points min"
+    defaut: 100
+
+  - nom: reduction_max_pourcent
+    type: number
+    groupe: Utilisation
+    libelle: "Reduction max (%)"
+    defaut: 20
+
+  # ==========================================================================
+  # NIVEAUX
+  # ==========================================================================
+  - nom: niveaux
+    type: json
+    groupe: Niveaux
+    libelle: "Niveaux"
+    description: "[{nom, points_requis, avantages}]"
+
+  - nom: duree_validite_points
+    type: number
+    groupe: Niveaux
+    libelle: "Validite (mois)"
+    defaut: 24
+
+  # ==========================================================================
+  # STATISTIQUES
+  # ==========================================================================
+  - nom: nb_membres
+    type: number
+    groupe: Statistiques
+    libelle: "Nb membres"
+
+  - nom: points_distribues
+    type: number
+    groupe: Statistiques
+    libelle: "Points distribues"
+
+  - nom: points_utilises
+    type: number
+    groupe: Statistiques
+    libelle: "Points utilises"
+
+  # ==========================================================================
+  # NOTES
+  # ==========================================================================
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Actif
+      - Suspendu
+      - Archive
+    defaut: Actif
+
+affichage_liste:
+  - code
+  - nom
+  - points_par_euro
+  - nb_membres
+  - statut
+
+workflow:
+  Actif -> Suspendu: "Suspendre"
+  Suspendu -> Actif: "Reactiver"
+  Actif -> Archive: "Archiver"
+
+actions:
+  - voir_membres
+  - calculer_statistiques
+  - exporter_membres

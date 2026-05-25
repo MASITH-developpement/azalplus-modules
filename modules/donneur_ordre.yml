@@ -1,0 +1,779 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# AZALPLUS - Module Donneur d'Ordre
+nom: "Donneurs d'Ordre"
+icone: building-2
+menu: Ventes
+description: Gestion des donneurs d'ordre pour interventions et facturation
+suites: [AZALBTP, AZALIMMO]
+
+champs:
+  # Multi-société
+  - nom: societe_id
+    type: relation
+    groupe: Identification
+    libelle: "Société"
+    libelle_en: "Company"
+    libelle_es: "Empresa"
+    libelle_de: "Unternehmen"
+    libelle_it: "Società"
+    libelle_ar: "الشركة"
+    libelle_zh: "公司"
+    relation: societes
+    description: "Société à laquelle ce donneur d'ordre est rattaché (vide = toutes)"
+
+  # Identification
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    libelle_en: "Code"
+    libelle_es: "Código"
+    libelle_de: "Code"
+    libelle_it: "Codice"
+    libelle_ar: "الرمز"
+    libelle_zh: "代码"
+    obligatoire: true
+    description: Code/Numero donneur d'ordre
+    autocompletion: true
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    libelle_en: "Name"
+    libelle_es: "Nombre"
+    libelle_de: "Name"
+    libelle_it: "Nome"
+    libelle_ar: "الاسم"
+    libelle_zh: "名称"
+    obligatoire: true
+    description: Nom / Raison sociale
+    autocompletion: true
+
+  - nom: type
+    type: select
+    groupe: Informations
+    libelle: "Type"
+    libelle_en: "Type"
+    libelle_es: "Tipo"
+    libelle_de: "Typ"
+    libelle_it: "Tipo"
+    libelle_ar: "النوع"
+    libelle_zh: "类型"
+    obligatoire: false
+    defaut: CLIENT
+    options: [CLIENT, FOURNISSEUR, ASSURANCE, BAILLEUR, SYNDIC, REGIE, AUTRE]
+    description: Type de donneur d'ordre
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    libelle_en: "Status"
+    libelle_es: "Estado"
+    libelle_de: "Status"
+    libelle_it: "Stato"
+    libelle_ar: "الحالة"
+    libelle_zh: "状态"
+    obligatoire: false
+    defaut: ACTIF
+    options: [ACTIF, INACTIF, SUSPENDU]
+
+  # Liens optionnels
+  - nom: client_id
+    type: relation
+    groupe: Relations
+    obligatoire: false
+    relation: Clients
+    description: Client associe (si existant)
+    autocompletion: true
+
+  - nom: fournisseur_id
+    type: relation
+    groupe: Relations
+    obligatoire: false
+    relation: Fournisseurs
+    description: Fournisseur associe (si existant)
+    autocompletion: true
+
+  # Informations legales
+  - nom: siret
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: Numero SIRET
+    autocompletion: true
+
+  - nom: tva_intracommunautaire
+    type: text
+    groupe: Montants
+    obligatoire: false
+    description: Numero TVA intracommunautaire
+
+  - nom: forme_juridique
+    type: select
+    groupe: Informations
+    obligatoire: false
+    options: [SARL, SAS, SA, EURL, EI, SCI, ASSOCIATION, AUTRE]
+
+  # Contact principal
+  - nom: contact_nom
+    type: text
+    groupe: Identification
+    obligatoire: false
+    description: Nom du contact principal
+    autocompletion: true
+
+  - nom: contact_civilite
+    type: select
+    groupe: Relations
+    obligatoire: false
+    options: [Mr, Mme, Melle]
+
+  - nom: contact_fonction
+    type: text
+    groupe: Relations
+    obligatoire: false
+    description: Fonction du contact
+
+  - nom: email
+    type: email
+    groupe: Contact
+    obligatoire: false
+    description: Email principal
+    autocompletion: true
+
+  - nom: telephone
+    type: tel
+    groupe: Contact
+    obligatoire: false
+    description: Telephone principal
+
+  - nom: portable
+    type: tel
+    groupe: Contact
+    obligatoire: false
+
+  # Adresse principale
+  - nom: adresse_ligne1
+    type: text
+    groupe: Contact
+    obligatoire: false
+    description: Adresse ligne 1
+    autocompletion: true
+
+  - nom: adresse_ligne2
+    type: text
+    groupe: Contact
+    obligatoire: false
+    description: Adresse ligne 2
+
+  - nom: code_postal
+    type: text
+    groupe: Identification
+    obligatoire: false
+
+  - nom: ville
+    type: text
+    groupe: Contact
+    obligatoire: false
+    autocompletion: true
+
+  - nom: pays
+    type: text
+    groupe: Contact
+    obligatoire: false
+    defaut: France
+
+  # Adresse de facturation (si differente)
+  - nom: facturation_adresse_ligne1
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: Adresse facturation ligne 1
+
+  - nom: facturation_adresse_ligne2
+    type: text
+    groupe: Informations
+    obligatoire: false
+
+  - nom: facturation_code_postal
+    type: text
+    groupe: Informations
+    obligatoire: false
+
+  - nom: facturation_ville
+    type: text
+    groupe: Informations
+    obligatoire: false
+
+  - nom: facturation_pays
+    type: text
+    groupe: Informations
+    obligatoire: false
+    defaut: France
+
+  # Contact facturation
+  - nom: facturation_email
+    type: email
+    groupe: Contact
+    obligatoire: false
+    description: Email pour factures
+    autocompletion: true
+
+  - nom: facturation_contact_nom
+    type: text
+    groupe: Identification
+    obligatoire: false
+    description: Nom contact facturation
+
+  - nom: facturation_telephone
+    type: tel
+    groupe: Contact
+    obligatoire: false
+
+  # Contact commercial
+  - nom: commercial_nom
+    type: text
+    groupe: Identification
+    obligatoire: false
+    description: Nom contact commercial
+    autocompletion: true
+
+  - nom: commercial_civilite
+    type: select
+    groupe: Informations
+    obligatoire: false
+    options: [Mr, Mme, Melle]
+
+  - nom: commercial_email
+    type: email
+    groupe: Contact
+    obligatoire: false
+    autocompletion: true
+
+  - nom: commercial_telephone
+    type: tel
+    groupe: Contact
+    obligatoire: false
+
+  # Conditions commerciales
+  - nom: delai_paiement
+    type: number
+    groupe: Informations
+    obligatoire: false
+    defaut: 30
+    description: Delai de paiement (jours)
+
+  - nom: mode_paiement
+    type: select
+    groupe: Configuration
+    obligatoire: false
+    options: [VIREMENT, CHEQUE, PRELEVEMENT, CB, ESPECES]
+    defaut: VIREMENT
+
+  - nom: conditions_paiement
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Conditions particulieres
+
+  - nom: taux_remise
+    type: number
+    groupe: Montants
+    obligatoire: false
+    defaut: 0
+    description: Taux de remise par defaut (%)
+
+  - nom: encours_max
+    type: money
+    groupe: Montants
+    obligatoire: false
+    description: Encours maximum autorise
+
+  # Rapports et notifications
+  - nom: email_rapport
+    type: email
+    groupe: Contact
+    obligatoire: false
+    description: Email pour envoi des rapports
+    autocompletion: true
+
+  - nom: envoi_rapport_auto
+    type: boolean
+    groupe: Informations
+    obligatoire: false
+    defaut: false
+    description: Envoi automatique des rapports
+
+  - nom: frequence_rapport
+    type: select
+    groupe: Informations
+    obligatoire: false
+    options: [CHAQUE_INTERVENTION, HEBDOMADAIRE, MENSUEL]
+
+  # Détection automatique emails pour création interventions
+  - nom: mots_cles_email
+    type: text
+    groupe: Détection Email
+    libelle: "Mots-clés à détecter dans l'objet"
+    description: "Texte à rechercher dans l'objet des emails (ex: LES BONS ARTISANS). Plusieurs mots-clés séparés par virgule."
+
+  - nom: email_expediteur
+    type: text
+    groupe: Détection Email
+    libelle: "Email expéditeur"
+    description: "Adresse email de l'expéditeur à détecter (ex: commandes@lesbonsartisans.fr). Plusieurs emails séparés par virgule."
+
+  - nom: detection_mode
+    type: select
+    groupe: Détection Email
+    libelle: "Mode de détection"
+    options:
+      - EXPEDITEUR_SEUL
+      - MOTS_CLES_SEUL
+      - EXPEDITEUR_ET_MOTS_CLES
+      - EXPEDITEUR_OU_MOTS_CLES
+    defaut: EXPEDITEUR_OU_MOTS_CLES
+    description: "Comment détecter les emails de ce donneur d'ordre"
+
+  # ==========================================================================
+  # DATES DE CONTRAT (saisies par l'utilisateur)
+  # ==========================================================================
+  - nom: date_debut_contrat
+    type: date
+    groupe: Contrat
+    libelle: "Date début contrat"
+    obligatoire: false
+    description: "Date de début du contrat ou du marché avec ce donneur d'ordre"
+
+  - nom: date_fin_contrat
+    type: date
+    groupe: Contrat
+    libelle: "Date fin contrat"
+    obligatoire: false
+    description: "Date de fin du contrat (échéance)"
+
+  - nom: duree_contrat_mois
+    type: number
+    groupe: Contrat
+    libelle: "Durée contrat (mois)"
+    obligatoire: false
+    description: "Durée du contrat en mois"
+
+  - nom: renouvellement_auto
+    type: boolean
+    groupe: Contrat
+    libelle: "Renouvellement automatique"
+    defaut: false
+
+  - nom: preavis_jours
+    type: number
+    groupe: Contrat
+    libelle: "Préavis (jours)"
+    defaut: 30
+    description: "Délai de préavis avant fin de contrat"
+
+  - nom: date_dernier_renouvellement
+    type: date
+    groupe: Contrat
+    libelle: "Dernier renouvellement"
+    obligatoire: false
+    description: "Date du dernier renouvellement effectif"
+
+  # ==========================================================================
+  # COMMISSION ANNUELLE SUR CA (reversée au donneur d'ordre sous forme d'avoir)
+  # ==========================================================================
+  - nom: taux_commission_annuel
+    type: number
+    groupe: CommissionAnnuelle
+    libelle: "Taux commission annuel (%)"
+    obligatoire: false
+    defaut: 0
+    description: "% du CA annuel reversé au donneur d'ordre sous forme d'avoir. Année calculée à partir de la date de début du contrat (anniversaire glissant)."
+
+  - nom: commission_base_calcul
+    type: select
+    groupe: CommissionAnnuelle
+    libelle: "Base de calcul"
+    options: [CA_HT, CA_TTC, CA_PAYE_HT, CA_PAYE_TTC]
+    defaut: CA_PAYE_HT
+    description: "CA_HT/CA_TTC = toutes factures émises. CA_PAYE_* = uniquement factures effectivement payées (recommandé)."
+
+  - nom: commission_derniere_periode_calculee_fin
+    type: date
+    groupe: CommissionAnnuelle
+    libelle: "Dernière période calculée (fin)"
+    obligatoire: false
+    description: "Date de fin de la dernière période annuelle calculée. Évite de re-calculer une année déjà soldée."
+
+  - nom: commission_dernier_avoir_id
+    type: relation
+    groupe: CommissionAnnuelle
+    libelle: "Dernier avoir émis"
+    relation: factures
+    obligatoire: false
+    description: "Référence du dernier avoir de commission émis vers ce donneur d'ordre."
+
+  - nom: commission_total_verse
+    type: money
+    groupe: CommissionAnnuelle
+    libelle: "Total commission versée"
+    defaut: 0
+    description: "Cumul historique des commissions versées (somme des avoirs émis)."
+
+  - nom: date_prochain_renouvellement
+    type: date
+    groupe: Contrat
+    libelle: "Prochain renouvellement"
+    obligatoire: false
+    description: "Date de prochain renouvellement prévu"
+
+  - nom: montant_contrat_annuel
+    type: money
+    groupe: Contrat
+    libelle: "Montant annuel contrat"
+    obligatoire: false
+    description: "Montant annuel prévu du contrat/marché"
+
+  - nom: reference_contrat
+    type: text
+    groupe: Contrat
+    libelle: "Référence contrat"
+    obligatoire: false
+    description: "Numéro ou référence du contrat/marché"
+
+  - nom: contrat_statut
+    type: select
+    groupe: Contrat
+    libelle: "Statut contrat"
+    options: [EN_ATTENTE, ACTIF, SUSPENDU, EXPIRE, RESILIE]
+    defaut: ACTIF
+
+  # ==========================================================================
+  # KPIs PAR DONNEUR D'ORDRE (calculés sur période date_debut → date_fin)
+  # ==========================================================================
+
+  # --- CA période contrat ---
+  - nom: ca_periode_ht
+    type: money
+    groupe: "KPI période"
+    libelle: "CA HT période"
+    lecture_seule: true
+    calcul: "somme(Interventions.montant_ht) pour Interventions.donneur_ordre_id=id et Interventions.date_debut >= date_debut_contrat et Interventions.date_debut <= date_fin_contrat"
+    description: "Chiffre d'affaires HT entre date_debut_contrat et date_fin_contrat"
+
+  - nom: ca_periode_ttc
+    type: money
+    groupe: "KPI période"
+    libelle: "CA TTC période"
+    lecture_seule: true
+    calcul: "somme(Interventions.montant_ttc) pour Interventions.donneur_ordre_id=id et Interventions.date_debut >= date_debut_contrat et Interventions.date_debut <= date_fin_contrat"
+
+  # --- Compteurs interventions période contrat ---
+  - nom: nb_inter_total
+    type: number
+    groupe: "KPI période"
+    libelle: "Total interventions"
+    lecture_seule: true
+    calcul: "compte(Interventions.donneur_ordre_id=id et Interventions.date_debut >= date_debut_contrat et Interventions.date_debut <= date_fin_contrat)"
+
+  - nom: nb_inter_realisees
+    type: number
+    groupe: "KPI période"
+    libelle: "Réalisées"
+    lecture_seule: true
+    calcul: "compte(Interventions.donneur_ordre_id=id et Interventions.statut IN (TERMINEE, A_FACTURER, FACTUREE) et Interventions.date_debut >= date_debut_contrat et Interventions.date_debut <= date_fin_contrat)"
+
+  - nom: nb_inter_annulees
+    type: number
+    groupe: "KPI période"
+    libelle: "Annulées"
+    lecture_seule: true
+    calcul: "compte(Interventions.donneur_ordre_id=id et Interventions.statut=ANNULEE et Interventions.date_debut >= date_debut_contrat et Interventions.date_debut <= date_fin_contrat)"
+
+  - nom: nb_inter_en_cours
+    type: number
+    groupe: "KPI période"
+    libelle: "En cours"
+    lecture_seule: true
+    calcul: "compte(Interventions.donneur_ordre_id=id et Interventions.statut IN (DEMANDE, PLANIFIEE, EN_ROUTE, EN_COURS, EN_PAUSE, REPLANIFIEE) et Interventions.date_debut >= date_debut_contrat et Interventions.date_debut <= date_fin_contrat)"
+
+  # --- Facturation période contrat ---
+  - nom: montant_facture_ht
+    type: money
+    groupe: "KPI période"
+    libelle: "Facturé HT"
+    lecture_seule: true
+    calcul: "somme(Interventions.montant_ht) pour Interventions.donneur_ordre_id=id et Interventions.statut=FACTUREE et Interventions.date_debut >= date_debut_contrat et Interventions.date_debut <= date_fin_contrat"
+
+  - nom: montant_paye
+    type: money
+    groupe: "KPI période"
+    libelle: "Payé"
+    lecture_seule: true
+    calcul: "somme(Factures.montant_ttc) pour Factures.intervention_id IN interventions_du_do et Factures.statut=PAYEE et Factures.date_facture >= date_debut_contrat et Factures.date_facture <= date_fin_contrat"
+
+  - nom: montant_impaye
+    type: money
+    groupe: "KPI période"
+    libelle: "Impayé"
+    lecture_seule: true
+    calcul: "montant_facture_ht - montant_paye"
+    alerte_si: "> 0"
+    description: "Factures échues non réglées"
+
+  - nom: taux_recouvrement
+    type: number
+    groupe: "KPI période"
+    libelle: "Taux recouvrement (%)"
+    lecture_seule: true
+    calcul: "(montant_paye / montant_facture_ht) * 100"
+    format: pourcentage
+
+  # Notes
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Notes internes
+
+  - nom: notes_facturation
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Notes pour la facturation
+
+# Workflow
+workflow:
+  ACTIF -> INACTIF: null
+  ACTIF -> SUSPENDU: null
+  INACTIF -> ACTIF: null
+  SUSPENDU -> ACTIF: null
+
+# Organisation des champs dans le formulaire
+sections:
+  - titre: Identification
+    champs: [code, nom, type, statut, siret, tva_intracommunautaire, forme_juridique]
+
+  - titre: Contact principal
+    champs: [contact_civilite, contact_nom, contact_fonction, email, telephone, portable]
+
+  - titre: Adresse principale
+    champs: [adresse_ligne1, adresse_ligne2, code_postal, ville, pays]
+
+  - titre: Facturation
+    champs: [facturation_adresse_ligne1, facturation_adresse_ligne2, facturation_code_postal, facturation_ville, facturation_pays, facturation_email, facturation_contact_nom, facturation_telephone]
+
+  - titre: Contact commercial
+    champs: [commercial_civilite, commercial_nom, commercial_email, commercial_telephone]
+
+  - titre: Conditions commerciales
+    champs: [delai_paiement, mode_paiement, conditions_paiement, taux_remise, encours_max]
+
+  - titre: Rapports
+    champs: [email_rapport, envoi_rapport_auto, frequence_rapport]
+
+  - titre: Détection Email
+    champs: [mots_cles_email, email_expediteur, detection_mode]
+
+  - titre: Liens
+    champs: [client_id, fournisseur_id]
+
+  - titre: "Contrat / Marché"
+    champs: [reference_contrat, contrat_statut, date_debut_contrat, date_fin_contrat, duree_contrat_mois, renouvellement_auto, preavis_jours, date_dernier_renouvellement, date_prochain_renouvellement, montant_contrat_annuel]
+
+  - titre: "KPIs période contrat"
+    description: "Indicateurs calculés automatiquement entre date_debut_contrat et date_fin_contrat"
+    champs: [ca_periode_ht, ca_periode_ttc, nb_inter_total, nb_inter_realisees, nb_inter_annulees, nb_inter_en_cours, montant_facture_ht, montant_paye, montant_impaye, taux_recouvrement]
+
+  - titre: Notes
+    champs: [notes, notes_facturation]
+
+# Sous-tables liées
+sous_tables:
+  - nom: contrats
+    relation: Contrats
+    cle: client_id
+    via: client_id
+    colonnes: [numero, nom, date_debut, date_fin, montant_annuel, statut, renouvellement_auto]
+    tri: date_debut DESC
+    titre: "Contrats associés"
+
+  - nom: interventions
+    relation: Interventions
+    cle: donneur_ordre_id
+    colonnes: [numero, objet, date_prevue, statut, montant_ht, technicien_id]
+    tri: date_prevue DESC
+    titre: "Interventions"
+    limite: 50
+
+  - nom: factures
+    relation: Factures
+    cle: intervention_id
+    via: interventions_du_do
+    colonnes: [numero, date_facture, montant_ttc, statut, date_echeance]
+    tri: date_facture DESC
+    titre: "Factures"
+
+# Affichage liste
+liste:
+  colonnes: [code, nom, type, date_debut_contrat, date_fin_contrat, ca_periode_ht, nb_inter_realisees, nb_inter_annulees, montant_paye, montant_impaye, contrat_statut]
+  tri_defaut: nom
+  recherche: [code, nom, email, telephone, siret]
+
+  # Filtre période basé sur les contrats
+  filtres:
+    - nom: periode
+      type: periode_contrat
+      libelle: "Période contrat"
+      options:
+        - CONTRAT_EN_COURS
+        - ANNEE_CIVILE
+        - EXERCICE_PRECEDENT
+        - PERSONNALISE
+      defaut: CONTRAT_EN_COURS
+      description: "Filtrer les stats par période de contrat (date_debut → date_fin) ou année civile"
+
+# KPIs en en-tête de liste (bandeau haut)
+kpis:
+  - nom: "CA total période"
+    calcul: "somme(ca_periode_ht) pour contrat_statut=ACTIF"
+    format: monnaie
+    icone: euro
+    description: "CA HT total tous DO actifs sur leurs périodes contrat"
+    tendance: "vs période précédente"
+
+  - nom: "Interventions réalisées"
+    calcul: "somme(nb_inter_realisees) pour contrat_statut=ACTIF"
+    format: nombre
+    icone: check-circle
+
+  - nom: "Interventions annulées"
+    calcul: "somme(nb_inter_annulees) pour contrat_statut=ACTIF"
+    format: nombre
+    icone: x-circle
+    alerte_si: "> 0"
+    couleur: orange
+
+  - nom: "Montant payé"
+    calcul: "somme(montant_paye) pour contrat_statut=ACTIF"
+    format: monnaie
+    icone: credit-card
+    couleur: vert
+
+  - nom: "Montant impayé"
+    calcul: "somme(montant_impaye) pour contrat_statut=ACTIF"
+    format: monnaie
+    icone: alert-triangle
+    alerte_si: "> 0"
+    couleur: rouge
+
+  - nom: "Taux recouvrement global"
+    calcul: "(somme(montant_paye) / somme(montant_facture_ht)) * 100"
+    format: pourcentage
+    icone: percent
+    alerte_si: "< 90%"
+
+# Dashboard widgets
+dashboard:
+  widgets:
+    # KPI Cards en haut
+    - nom: "Synthèse donneurs d'ordre"
+      type: kpi_cards
+      position: haut
+      taille: full
+      cartes:
+        - titre: "CA total HT"
+          valeur: "somme(ca_periode_ht) contrat_statut=ACTIF"
+          format: monnaie
+          tendance: "vs période précédente"
+          icone: euro
+
+        - titre: "Interventions réalisées"
+          valeur: "somme(nb_inter_realisees) contrat_statut=ACTIF"
+          format: nombre
+          icone: check-circle
+
+        - titre: "Interventions annulées"
+          valeur: "somme(nb_inter_annulees) contrat_statut=ACTIF"
+          format: nombre
+          icone: x-circle
+
+        - titre: "Payé"
+          valeur: "somme(montant_paye) contrat_statut=ACTIF"
+          format: monnaie
+          icone: credit-card
+          couleur: vert
+
+        - titre: "Impayé"
+          valeur: "somme(montant_impaye) contrat_statut=ACTIF"
+          format: monnaie
+          icone: alert-triangle
+          couleur: rouge
+
+    # Top 10 donneurs d'ordre par CA
+    - nom: "Top donneurs d'ordre par CA"
+      type: graphique_barres
+      position: gauche
+      taille: large
+      valeur: ca_periode_ht
+      grouper_par: nom
+      tri: ca_periode_ht DESC
+      limite: 10
+      format: monnaie
+
+    # Répartition payé / impayé
+    - nom: "Répartition paiements"
+      type: graphique_camembert
+      position: droite
+      taille: medium
+      segments:
+        - titre: "Payé"
+          valeur: "somme(montant_paye)"
+          couleur: vert
+        - titre: "Impayé"
+          valeur: "somme(montant_impaye)"
+          couleur: rouge
+
+    # Donneurs d'ordre avec impayés
+    - nom: "Donneurs d'ordre avec impayés"
+      type: liste
+      position: bas
+      taille: full
+      filtre: "montant_impaye > 0 et contrat_statut=ACTIF"
+      tri: "montant_impaye DESC"
+      limite: 20
+      colonnes:
+        - code
+        - nom
+        - ca_periode_ht
+        - montant_facture_ht
+        - montant_paye
+        - montant_impaye
+        - taux_recouvrement
+      couleur_ligne:
+        rouge: "taux_recouvrement < 50"
+        orange: "taux_recouvrement < 80"
+
+# Alertes automatiques
+alertes:
+  - si montant_impaye > 0 et statut=ACTIF:
+      message: "Donneur d'ordre {{nom}} a {{montant_impaye}}€ d'impayés"
+      priorite: haute
+      action: "Relancer la facturation"
+
+  - si nb_contrats_actifs == 0 et statut=ACTIF:
+      message: "Donneur d'ordre {{nom}} sans contrat actif"
+      priorite: normale
+      action: "Vérifier si un contrat doit être créé ou renouvelé"
+
+  - si date_prochain_renouvellement <= aujourd'hui + 30j et date_prochain_renouvellement != null:
+      message: "Contrat du donneur d'ordre {{nom}} à renouveler avant le {{date_prochain_renouvellement}}"
+      priorite: haute
+      action: "Préparer le renouvellement du contrat"

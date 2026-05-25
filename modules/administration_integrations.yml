@@ -1,0 +1,747 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Administration Intégrations (Clés API Services Externes)
+# =============================================================================
+# Configuration centralisée de TOUTES les intégrations tierces
+# Téléphonie, SMS, Email, Paiement, Stockage, etc.
+# =============================================================================
+
+nom: Administration Intégrations
+singleton: true
+nom_affichage: "Intégrations & API"
+icone: plug
+menu: Paramètres
+groupe_principal: systeme
+description: "Configuration des services externes (téléphonie, SMS, paiement...)"
+ordre_menu: 11
+
+# -----------------------------------------------------------------------------
+# Sections organisées par catégorie
+# -----------------------------------------------------------------------------
+sections:
+  - nom: telephonie
+    label: "Téléphonie & SMS"
+    icone: phone
+    colonnes: 2
+    description: "Services pour les appels et SMS (Secrétariat IA, notifications)"
+
+  - nom: messaging
+    label: "Messagerie"
+    icone: message-circle
+    colonnes: 2
+    description: "WhatsApp, Telegram, etc."
+
+  - nom: email
+    label: "Email Transactionnel"
+    icone: mail
+    colonnes: 2
+    description: "Envoi d'emails automatiques"
+
+  - nom: paiement
+    label: "Paiement"
+    icone: credit-card
+    colonnes: 2
+    description: "Encaissement, prélèvements"
+
+  - nom: banking
+    label: "Open Banking"
+    icone: building
+    colonnes: 2
+    description: "Connexion bancaire, virements"
+
+  - nom: signature
+    label: "Signature Électronique"
+    icone: edit-3
+    colonnes: 2
+    description: "Signature de documents"
+
+  - nom: stockage
+    label: "Stockage Cloud"
+    icone: cloud
+    colonnes: 2
+    description: "Sauvegarde, fichiers"
+
+# -----------------------------------------------------------------------------
+# TÉLÉPHONIE & SMS
+# -----------------------------------------------------------------------------
+champs:
+  # === TWILIO ===
+  - nom: twilio_account_sid
+    label: "Twilio Account SID"
+    type: text
+    section: telephonie
+    placeholder: "AC..."
+    description: "Identifiant du compte Twilio"
+    aide: "Trouvez-le sur console.twilio.com dans Account Info"
+    liens:
+      - label: "Créer compte Twilio (gratuit)"
+        url: "https://www.twilio.com/try-twilio"
+        icone: "external-link"
+        primaire: true
+        gratuit: true
+      - label: "Console Twilio"
+        url: "https://console.twilio.com"
+        icone: "settings"
+
+  - nom: twilio_auth_token
+    label: "Twilio Auth Token"
+    type: text
+    section: telephonie
+    chiffre: true
+    masque: true
+    placeholder: "••••••••••••••••"
+    description: "Token d'authentification"
+    aide: "Visible sur console.twilio.com (cliquez pour révéler)"
+
+  - nom: twilio_phone_number
+    label: "Numéro Twilio"
+    type: tel
+    section: telephonie
+    placeholder: "+33..."
+    description: "Numéro de téléphone Twilio"
+    aide: "Achetez un numéro sur console.twilio.com/phone-numbers"
+    liens:
+      - label: "Acheter un numéro"
+        url: "https://console.twilio.com/us1/develop/phone-numbers/manage/search"
+        icone: "shopping-cart"
+      - label: "Tarifs Twilio"
+        url: "https://www.twilio.com/fr/pricing"
+        icone: "credit-card"
+
+  # === VONAGE ===
+  - nom: vonage_api_key
+    label: "Vonage API Key"
+    type: text
+    section: telephonie
+    placeholder: "a1b2c3d4"
+    description: "Clé API Vonage"
+    aide: "Alternative européenne à Twilio"
+    liens:
+      - label: "Créer compte Vonage (2€ offerts)"
+        url: "https://dashboard.nexmo.com/sign-up"
+        icone: "external-link"
+        primaire: true
+        gratuit: true
+      - label: "Dashboard Vonage"
+        url: "https://dashboard.nexmo.com"
+        icone: "settings"
+
+  - nom: vonage_api_secret
+    label: "Vonage API Secret"
+    type: text
+    section: telephonie
+    chiffre: true
+    masque: true
+    placeholder: "••••••••••••••••"
+
+  - nom: vonage_phone_number
+    label: "Numéro Vonage"
+    type: tel
+    section: telephonie
+    placeholder: "+33..."
+    liens:
+      - label: "Acheter un numéro"
+        url: "https://dashboard.nexmo.com/buy-numbers"
+        icone: "shopping-cart"
+      - label: "Tarifs Vonage"
+        url: "https://www.vonage.com/communications-apis/pricing/"
+        icone: "credit-card"
+
+  # === OVH SMS (Français) ===
+  # === OVH TELECOM SIP (Secrétariat IA) ===
+  - nom: ovh_sip_enabled
+    label: "Activer téléphonie IA"
+    type: boolean
+    section: telephonie
+    defaut: false
+    description: "🇫🇷 Secrétariat IA avec OVH Telecom (~5€/mois)"
+    aide: "Marceau répond automatiquement aux appels"
+
+  - nom: ovh_sip_number
+    label: "Numéro SIP OVH"
+    type: tel
+    section: telephonie
+    placeholder: "+33972123456"
+    description: "Votre numéro de téléphone OVH"
+    liens:
+      - label: "Commander un numéro (~1€/mois)"
+        url: "https://www.ovhtelecom.fr/telephonie/voip/"
+        icone: "external-link"
+        primaire: true
+        gratuit: false
+      - label: "Manager OVH Telecom"
+        url: "https://www.ovhtelecom.fr/manager/"
+        icone: "settings"
+
+  - nom: ovh_sip_username
+    label: "SIP Username"
+    type: text
+    section: telephonie
+    placeholder: "0033972123456"
+    description: "Identifiant SIP (fourni par OVH)"
+    liens:
+      - label: "Voir identifiants SIP"
+        url: "https://www.ovhtelecom.fr/manager/#/telephony"
+        icone: "key"
+
+  - nom: ovh_sip_password
+    label: "SIP Password"
+    type: text
+    section: telephonie
+    chiffre: true
+    masque: true
+    description: "Mot de passe SIP"
+
+  - nom: ovh_sip_domain
+    label: "SIP Domain"
+    type: text
+    section: telephonie
+    placeholder: "sip.ovh.fr"
+    defaut: "sip.ovh.fr"
+    description: "Serveur SIP OVH"
+
+  - nom: ovh_sip_transfer_number
+    label: "Numéro de transfert urgent"
+    type: tel
+    section: telephonie
+    placeholder: "+33612345678"
+    description: "Votre mobile pour les urgences"
+    aide: "Marceau transfère les appels urgents vers ce numéro"
+
+  # === OVH SMS ===
+  - nom: ovh_sms_account
+    label: "OVH SMS - Compte"
+    type: text
+    section: telephonie
+    placeholder: "sms-xx12345-1"
+    description: "🇫🇷 Service SMS français OVH"
+    liens:
+      - label: "Commander SMS OVH"
+        url: "https://www.ovhcloud.com/fr/sms/"
+        icone: "external-link"
+        primaire: true
+      - label: "Manager OVH"
+        url: "https://www.ovh.com/manager/#/sms"
+        icone: "settings"
+
+  - nom: ovh_application_key
+    label: "OVH Application Key"
+    type: text
+    section: telephonie
+    liens:
+      - label: "Créer clés API OVH"
+        url: "https://api.ovh.com/createToken/"
+        icone: "key"
+
+  - nom: ovh_application_secret
+    label: "OVH Application Secret"
+    type: text
+    section: telephonie
+    chiffre: true
+    masque: true
+
+  - nom: ovh_consumer_key
+    label: "OVH Consumer Key"
+    type: text
+    section: telephonie
+    chiffre: true
+    masque: true
+
+  # === VOIX IA (TTS/STT) ===
+  - nom: voice_ai_provider
+    label: "Fournisseur voix IA"
+    type: select
+    section: telephonie
+    options:
+      - edge_tts
+      - piper
+      - elevenlabs
+      - openai_tts
+    defaut: edge_tts
+    description: "Synthèse vocale pour Marceau"
+    aide: "edge_tts = gratuit, elevenlabs = meilleure qualité (5€/mois)"
+
+  - nom: voice_ai_language
+    label: "Langue voix"
+    type: select
+    section: telephonie
+    options:
+      - fr-FR
+      - en-US
+      - es-ES
+    defaut: fr-FR
+
+  - nom: voice_ai_voice_name
+    label: "Voix"
+    type: select
+    section: telephonie
+    options:
+      - fr-FR-DeniseNeural
+      - fr-FR-HenriNeural
+      - fr-FR-EloiseNeural
+    defaut: fr-FR-DeniseNeural
+    description: "Voix Edge TTS (femme: Denise/Eloise, homme: Henri)"
+
+  - nom: elevenlabs_api_key
+    label: "ElevenLabs API Key"
+    type: text
+    section: telephonie
+    chiffre: true
+    masque: true
+    description: "Optionnel - Pour voix premium"
+    liens:
+      - label: "Créer compte (10K chars gratuits)"
+        url: "https://elevenlabs.io"
+        icone: "external-link"
+        gratuit: true
+
+  - nom: whisper_mode
+    label: "Mode transcription"
+    type: select
+    section: telephonie
+    options:
+      - local
+      - api
+    defaut: local
+    description: "local = gratuit (votre serveur), api = OpenAI (payant)"
+
+# -----------------------------------------------------------------------------
+# MESSAGERIE (WhatsApp, Telegram)
+# -----------------------------------------------------------------------------
+  - nom: whatsapp_business_id
+    label: "WhatsApp Business ID"
+    type: text
+    section: messaging
+    placeholder: "12345678901234567"
+    description: "ID du compte WhatsApp Business"
+    liens:
+      - label: "WhatsApp Business Platform"
+        url: "https://business.whatsapp.com/products/platform"
+        icone: "external-link"
+        primaire: true
+      - label: "Meta Business Suite"
+        url: "https://business.facebook.com"
+        icone: "settings"
+
+  - nom: whatsapp_access_token
+    label: "WhatsApp Access Token"
+    type: text
+    section: messaging
+    chiffre: true
+    masque: true
+    liens:
+      - label: "Obtenir token"
+        url: "https://developers.facebook.com/docs/whatsapp/business-management-api/get-started"
+        icone: "book"
+
+  - nom: whatsapp_phone_number_id
+    label: "WhatsApp Phone Number ID"
+    type: text
+    section: messaging
+    placeholder: "12345678901234567"
+
+  - nom: telegram_bot_token
+    label: "Telegram Bot Token"
+    type: text
+    section: messaging
+    chiffre: true
+    masque: true
+    placeholder: "123456:ABC-DEF..."
+    description: "Token du bot Telegram"
+    liens:
+      - label: "Créer un bot (gratuit)"
+        url: "https://t.me/BotFather"
+        icone: "external-link"
+        primaire: true
+        gratuit: true
+      - label: "Documentation Bot API"
+        url: "https://core.telegram.org/bots/api"
+        icone: "book"
+
+# -----------------------------------------------------------------------------
+# EMAIL TRANSACTIONNEL
+# -----------------------------------------------------------------------------
+  - nom: sendgrid_api_key
+    label: "SendGrid API Key"
+    type: text
+    section: email
+    chiffre: true
+    masque: true
+    placeholder: "SG...."
+    description: "Email transactionnel SendGrid"
+    liens:
+      - label: "Créer compte (100 emails/jour gratuits)"
+        url: "https://signup.sendgrid.com/"
+        icone: "external-link"
+        primaire: true
+        gratuit: true
+      - label: "Dashboard SendGrid"
+        url: "https://app.sendgrid.com"
+        icone: "settings"
+      - label: "Tarifs"
+        url: "https://sendgrid.com/pricing/"
+        icone: "credit-card"
+
+  - nom: mailjet_api_key
+    label: "Mailjet API Key"
+    type: text
+    section: email
+    placeholder: "xxxxxxxxxxxxxxxx"
+    description: "🇫🇷 Service email français"
+    liens:
+      - label: "Créer compte (6000 emails/mois gratuits)"
+        url: "https://app.mailjet.com/signup"
+        icone: "external-link"
+        primaire: true
+        gratuit: true
+      - label: "Dashboard Mailjet"
+        url: "https://app.mailjet.com"
+        icone: "settings"
+
+  - nom: mailjet_secret_key
+    label: "Mailjet Secret Key"
+    type: text
+    section: email
+    chiffre: true
+    masque: true
+
+  - nom: brevo_api_key
+    label: "Brevo (ex-Sendinblue) API Key"
+    type: text
+    section: email
+    chiffre: true
+    masque: true
+    description: "🇫🇷 Service email + SMS français (ex-Sendinblue)"
+    liens:
+      - label: "Créer compte (300 emails/jour + SMS gratuits)"
+        url: "https://onboarding.brevo.com/account/register"
+        icone: "external-link"
+        primaire: true
+        gratuit: true
+      - label: "Dashboard Brevo"
+        url: "https://app.brevo.com"
+        icone: "settings"
+      - label: "Obtenir clé API"
+        url: "https://app.brevo.com/settings/keys/api"
+        icone: "key"
+
+  - nom: brevo_sender_name
+    label: "Brevo - Nom expéditeur SMS"
+    type: text
+    section: telephonie
+    placeholder: "AZALPLUS"
+    description: "Nom affiché comme expéditeur SMS (max 11 caractères)"
+    aide: "Ex: MONENTREPRISE - Doit être validé par Brevo"
+
+  - nom: brevo_sender_email
+    label: "Brevo - Email expéditeur"
+    type: email
+    section: email
+    placeholder: "contact@monentreprise.fr"
+    description: "Email validé pour l'envoi"
+    aide: "Doit être vérifié dans Brevo"
+
+  - nom: brevo_sms_credits
+    label: "Brevo - Crédits SMS restants"
+    type: number
+    section: telephonie
+    lecture_seule: true
+    description: "Mis à jour automatiquement"
+
+# -----------------------------------------------------------------------------
+# PAIEMENT
+# -----------------------------------------------------------------------------
+  - nom: stripe_publishable_key
+    label: "Stripe Publishable Key"
+    type: text
+    section: paiement
+    placeholder: "pk_live_..."
+    description: "Clé publique Stripe"
+    liens:
+      - label: "Créer compte Stripe"
+        url: "https://dashboard.stripe.com/register"
+        icone: "external-link"
+        primaire: true
+      - label: "Dashboard Stripe"
+        url: "https://dashboard.stripe.com"
+        icone: "settings"
+      - label: "Tarifs (1.4% + 0.25€)"
+        url: "https://stripe.com/fr/pricing"
+        icone: "credit-card"
+
+  - nom: stripe_secret_key
+    label: "Stripe Secret Key"
+    type: text
+    section: paiement
+    chiffre: true
+    masque: true
+    placeholder: "sk_live_..."
+    liens:
+      - label: "Obtenir clés API"
+        url: "https://dashboard.stripe.com/apikeys"
+        icone: "key"
+
+  - nom: stripe_webhook_secret
+    label: "Stripe Webhook Secret"
+    type: text
+    section: paiement
+    chiffre: true
+    masque: true
+    placeholder: "whsec_..."
+
+  - nom: sumup_api_key
+    label: "SumUp API Key"
+    type: text
+    section: paiement
+    chiffre: true
+    masque: true
+    description: "Terminal de paiement SumUp"
+    liens:
+      - label: "SumUp Developers"
+        url: "https://developer.sumup.com"
+        icone: "external-link"
+        primaire: true
+      - label: "Dashboard SumUp"
+        url: "https://me.sumup.com"
+        icone: "settings"
+
+  - nom: gocardless_access_token
+    label: "GoCardless Access Token"
+    type: text
+    section: paiement
+    chiffre: true
+    masque: true
+    description: "Prélèvements SEPA"
+    liens:
+      - label: "Créer compte GoCardless"
+        url: "https://manage.gocardless.com/sign-up"
+        icone: "external-link"
+        primaire: true
+      - label: "Dashboard"
+        url: "https://manage.gocardless.com"
+        icone: "settings"
+      - label: "Tarifs (1% + 0.20€)"
+        url: "https://gocardless.com/fr-fr/tarifs/"
+        icone: "credit-card"
+
+# -----------------------------------------------------------------------------
+# OPEN BANKING
+# -----------------------------------------------------------------------------
+  - nom: swan_client_id
+    label: "Swan Client ID"
+    type: text
+    section: banking
+    description: "🇫🇷 Open Banking français"
+    liens:
+      - label: "Créer compte Swan"
+        url: "https://www.swan.io/contact"
+        icone: "external-link"
+        primaire: true
+      - label: "Dashboard Swan"
+        url: "https://dashboard.swan.io"
+        icone: "settings"
+      - label: "Documentation API"
+        url: "https://docs.swan.io"
+        icone: "book"
+
+  - nom: swan_client_secret
+    label: "Swan Client Secret"
+    type: text
+    section: banking
+    chiffre: true
+    masque: true
+
+  - nom: qonto_secret_key
+    label: "Qonto Secret Key"
+    type: text
+    section: banking
+    chiffre: true
+    masque: true
+    description: "🇫🇷 Banque pro Qonto"
+    liens:
+      - label: "Qonto API"
+        url: "https://api-doc.qonto.com"
+        icone: "external-link"
+        primaire: true
+      - label: "Dashboard Qonto"
+        url: "https://app.qonto.com"
+        icone: "settings"
+
+  - nom: bridge_client_id
+    label: "Bridge Client ID"
+    type: text
+    section: banking
+    description: "🇫🇷 Agrégation bancaire Bridge (Bankin)"
+    liens:
+      - label: "Bridge by Bankin"
+        url: "https://bridgeapi.io/contact/"
+        icone: "external-link"
+        primaire: true
+      - label: "Documentation"
+        url: "https://docs.bridgeapi.io"
+        icone: "book"
+
+  - nom: bridge_client_secret
+    label: "Bridge Client Secret"
+    type: text
+    section: banking
+    chiffre: true
+    masque: true
+
+# -----------------------------------------------------------------------------
+# SIGNATURE ÉLECTRONIQUE
+# -----------------------------------------------------------------------------
+  - nom: yousign_api_key
+    label: "Yousign API Key"
+    type: text
+    section: signature
+    chiffre: true
+    masque: true
+    description: "🇫🇷 Signature électronique française"
+    liens:
+      - label: "Créer compte Yousign"
+        url: "https://yousign.com/fr-fr/tarifs"
+        icone: "external-link"
+        primaire: true
+      - label: "Documentation API"
+        url: "https://developers.yousign.com"
+        icone: "book"
+      - label: "Sandbox gratuit"
+        url: "https://developers.yousign.com/docs/get-started"
+        icone: "gift"
+        gratuit: true
+
+  - nom: docusign_integration_key
+    label: "DocuSign Integration Key"
+    type: text
+    section: signature
+    description: "Signature électronique DocuSign"
+    liens:
+      - label: "DocuSign Developer"
+        url: "https://developers.docusign.com"
+        icone: "external-link"
+        primaire: true
+      - label: "Sandbox gratuit"
+        url: "https://developers.docusign.com/tools/api-sandbox/"
+        icone: "gift"
+        gratuit: true
+
+  - nom: docusign_secret_key
+    label: "DocuSign Secret Key"
+    type: text
+    section: signature
+    chiffre: true
+    masque: true
+
+# -----------------------------------------------------------------------------
+# STOCKAGE CLOUD
+# -----------------------------------------------------------------------------
+  - nom: aws_access_key_id
+    label: "AWS Access Key ID"
+    type: text
+    section: stockage
+    description: "Amazon S3 / AWS"
+    liens:
+      - label: "Console AWS"
+        url: "https://console.aws.amazon.com"
+        icone: "external-link"
+        primaire: true
+      - label: "Créer clés IAM"
+        url: "https://console.aws.amazon.com/iam/home#/security_credentials"
+        icone: "key"
+
+  - nom: aws_secret_access_key
+    label: "AWS Secret Access Key"
+    type: text
+    section: stockage
+    chiffre: true
+    masque: true
+
+  - nom: aws_s3_bucket
+    label: "AWS S3 Bucket"
+    type: text
+    section: stockage
+    placeholder: "mon-bucket-azalplus"
+
+  - nom: ovh_storage_endpoint
+    label: "OVH Object Storage Endpoint"
+    type: text
+    section: stockage
+    description: "🇫🇷 Stockage OVH (compatible S3)"
+    liens:
+      - label: "OVH Public Cloud"
+        url: "https://www.ovhcloud.com/fr/public-cloud/object-storage/"
+        icone: "external-link"
+        primaire: true
+
+  - nom: ovh_storage_access_key
+    label: "OVH Storage Access Key"
+    type: text
+    section: stockage
+
+  - nom: ovh_storage_secret_key
+    label: "OVH Storage Secret Key"
+    type: text
+    section: stockage
+    chiffre: true
+    masque: true
+
+# -----------------------------------------------------------------------------
+# Actions
+# -----------------------------------------------------------------------------
+actions:
+  - nom: tester_twilio
+    label: "Tester Twilio"
+    icone: phone
+    description: "Envoie un SMS de test"
+
+  - nom: tester_email
+    label: "Tester Email"
+    icone: mail
+    description: "Envoie un email de test"
+
+  - nom: tester_stripe
+    label: "Tester Stripe"
+    icone: credit-card
+    description: "Vérifie la connexion Stripe"
+
+  - nom: verifier_connexions
+    label: "Vérifier toutes les connexions"
+    icone: check-circle
+    couleur: primary
+    description: "Teste toutes les intégrations configurées"
+
+# -----------------------------------------------------------------------------
+# Permissions
+# -----------------------------------------------------------------------------
+permissions:
+  lecture: [ADMIN]
+  ecriture: [ADMIN]
+
+# -----------------------------------------------------------------------------
+# Notes
+# -----------------------------------------------------------------------------
+notes: |
+  ## Services recommandés (français/européens)
+
+  | Catégorie | Service recommandé | Avantage |
+  |-----------|-------------------|----------|
+  | SMS | OVH SMS | 🇫🇷 Français, pas cher |
+  | Email | Mailjet ou Brevo | 🇫🇷 Français, RGPD |
+  | Banking | Swan | 🇫🇷 Open Banking français |
+  | Signature | Yousign | 🇫🇷 eIDAS compliant |
+  | Stockage | OVH | 🇫🇷 Données en France |
+
+  ## Services gratuits pour démarrer
+
+  - **Twilio** : 15$ de crédits offerts
+  - **Vonage** : 2€ de crédits offerts
+  - **SendGrid** : 100 emails/jour gratuits
+  - **Mailjet** : 6000 emails/mois gratuits
+  - **Brevo** : 300 emails/jour gratuits
+  - **Telegram** : 100% gratuit

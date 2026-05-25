@@ -1,0 +1,191 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Trajets (AZALFLOTTE)
+# =============================================================================
+# Historique des trajets vehicules calcules depuis les positions GPS
+
+nom: Trajets
+nom_pluriel: Trajets
+icone: map
+menu: Flotte
+description: Historique des trajets vehicules
+suites: [AZALFLOTTE]
+ordre_menu: 2
+
+liste_colonnes:
+  - vehicule_id
+  - chauffeur_id
+  - depart_ville
+  - arrivee_ville
+  - distance_km
+  - duree_minutes
+  - date_depart
+
+tri_defaut: date_depart
+ordre_defaut: desc
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: vehicule_id
+    type: relation
+    groupe: Identification
+    obligatoire: true
+    relation: Vehicules
+    description: Vehicule concerne
+
+  - nom: chauffeur_id
+    type: relation
+    groupe: Identification
+    obligatoire: false
+    relation: Employes
+    description: Chauffeur
+
+  - nom: intervention_id
+    type: relation
+    groupe: Identification
+    obligatoire: false
+    relation: Interventions
+    description: Intervention associee
+
+  # ==========================================================================
+  # DEPART
+  # ==========================================================================
+  - nom: date_depart
+    type: datetime
+    groupe: Trajet
+    obligatoire: true
+    description: Date et heure de depart
+
+  - nom: depart_latitude
+    type: number
+    groupe: Trajet
+    obligatoire: false
+    description: Latitude depart
+
+  - nom: depart_longitude
+    type: number
+    groupe: Trajet
+    obligatoire: false
+    description: Longitude depart
+
+  - nom: depart_ville
+    type: text
+    groupe: Trajet
+    obligatoire: false
+    description: Ville de depart (geocodage inverse)
+
+  # ==========================================================================
+  # ARRIVEE
+  # ==========================================================================
+  - nom: date_arrivee
+    type: datetime
+    groupe: Trajet
+    obligatoire: false
+    description: Date et heure d'arrivee
+
+  - nom: arrivee_latitude
+    type: number
+    groupe: Trajet
+    obligatoire: false
+    description: Latitude arrivee
+
+  - nom: arrivee_longitude
+    type: number
+    groupe: Trajet
+    obligatoire: false
+    description: Longitude arrivee
+
+  - nom: arrivee_ville
+    type: text
+    groupe: Trajet
+    obligatoire: false
+    description: Ville d'arrivee (geocodage inverse)
+
+  # ==========================================================================
+  # MESURES
+  # ==========================================================================
+  - nom: distance_km
+    type: number
+    groupe: Mesures
+    obligatoire: false
+    description: Distance parcourue (km)
+
+  - nom: duree_minutes
+    type: number
+    groupe: Mesures
+    obligatoire: false
+    description: Duree du trajet (minutes)
+
+  - nom: vitesse_moyenne
+    type: number
+    groupe: Mesures
+    obligatoire: false
+    description: Vitesse moyenne (km/h)
+
+  - nom: vitesse_max
+    type: number
+    groupe: Mesures
+    obligatoire: false
+    description: Vitesse maximale (km/h)
+
+  - nom: nb_arrets
+    type: number
+    groupe: Mesures
+    obligatoire: false
+    description: Nombre d'arrets pendant le trajet
+
+  - nom: duree_arrets_minutes
+    type: number
+    groupe: Mesures
+    obligatoire: false
+    description: Duree totale des arrets (minutes)
+
+  # ==========================================================================
+  # COUTS
+  # ==========================================================================
+  - nom: consommation_estimee
+    type: number
+    groupe: Couts
+    obligatoire: false
+    description: Consommation estimee (litres ou kWh)
+
+  - nom: cout_carburant_estime
+    type: number
+    groupe: Couts
+    obligatoire: false
+    description: "Cout carburant estime (euros)"
+
+  # ==========================================================================
+  # DONNEES GPS
+  # ==========================================================================
+  - nom: positions_json
+    type: json
+    groupe: GPS
+    obligatoire: false
+    description: Points GPS du trajet (pour replay)
+    cache: true
+
+  - nom: type_trajet
+    type: select
+    groupe: Trajet
+    obligatoire: false
+    defaut: MISSION
+    options: [MISSION, ALLER_DEPOT, RETOUR_DEPOT, TRANSFERT, PERSONNEL]
+    description: Type de deplacement
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Notes
+
+actions:
+  - voir_trajet
+  - calculer_itineraire

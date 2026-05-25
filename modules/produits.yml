@@ -1,0 +1,369 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Produits
+# =============================================================================
+# Gestion des produits et services
+
+nom: Produits
+nom_pluriel: Produits
+icone: package
+menu: Ventes
+description: "Gestion des produits et services"
+ordre_menu: 3
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+
+  - nom: name
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: description
+    type: textarea
+    groupe: Informations
+    libelle: "Description"
+
+  - nom: type
+    type: select
+    groupe: Informations
+    libelle: "Type"
+    options:
+      - PRODUIT
+      - SERVICE
+      - CONSOMMABLE
+      - DEPLACEMENT
+      - MAIN_OEUVRE
+    defaut: PRODUIT
+    description: "DEPLACEMENT et MAIN_OEUVRE sont exclus des remises clients"
+
+  - nom: status
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - ACTIVE
+      - INACTIVE
+      - DISCONTINUED
+    defaut: ACTIVE
+
+  - nom: marque
+    type: text
+    groupe: Identification
+    libelle: "Marque"
+    autocompletion: true
+    description: "Marque ou fabricant du produit (ex: Bosch, Legrand, Grohe)"
+
+  - nom: category_id
+    type: select
+    groupe: Identification
+    libelle: "Catégorie"
+    options:
+      - PLOMBERIE
+      - ELECTRICITE
+      - CHAUFFAGE
+      - CLIMATISATION
+      - OUTILLAGE
+      - QUINCAILLERIE
+      - SANITAIRE
+      - ECLAIRAGE
+      - SECURITE
+      - EPI
+      - CONSOMMABLE
+      - PIECE_DETACHEE
+      - AUTRE
+
+  - nom: barcode
+    type: text
+    groupe: Identification
+    libelle: "Code-barres"
+    description: "Code EAN13 du produit pour identification en caisse (POS) et gestion de stock"
+
+  - nom: sku
+    type: text
+    groupe: Identification
+    libelle: "SKU"
+    description: "Stock Keeping Unit — référence interne unique pour la gestion de stock"
+
+  - nom: reference_fabricant
+    type: text
+    groupe: Identification
+    libelle: "Réf. fabricant"
+    description: "Référence officielle du fabricant/constructeur (ex: GWS 18V-10 SC)"
+
+  - nom: unit
+    type: text
+    groupe: Quantites
+    libelle: "Unité"
+    defaut: "unité"
+
+  # ===========================================================================
+  # PRIX DE VENTE
+  # ===========================================================================
+
+  - nom: sale_price
+    type: number
+    groupe: Prix de vente
+    libelle: "Prix de vente HT"
+    obligatoire: true
+    description: "Prix de vente unitaire hors taxes"
+
+  - nom: tax_rate
+    type: number
+    groupe: Prix de vente
+    libelle: "Taux TVA vente (%)"
+    defaut: 20
+    description: "Taux de TVA appliqué à la vente (20%, 10%, 5.5%, 2.1%)"
+
+  # ===========================================================================
+  # FOURNISSEUR PRINCIPAL
+  # ===========================================================================
+
+  - nom: fournisseur_principal_id
+    type: relation
+    relation: Fournisseurs
+    groupe: Fournisseur principal
+    libelle: "Fournisseur principal"
+    description: "Fournisseur par défaut utilisé pour les commandes d'achat"
+
+  - nom: ref_fournisseur_principal
+    type: text
+    groupe: Fournisseur principal
+    libelle: "Réf. fournisseur"
+    description: "Référence de ce produit dans le catalogue du fournisseur principal"
+
+  - nom: standard_cost
+    type: number
+    groupe: Fournisseur principal
+    libelle: "Prix d'achat HT"
+    description: "Prix d'achat unitaire HT chez le fournisseur principal"
+
+  - nom: supplier_tax_rate
+    type: number
+    groupe: Fournisseur principal
+    libelle: "Taux TVA achat (%)"
+    defaut: 20
+    description: "Taux de TVA sur les achats (peut différer de la vente)"
+
+  - nom: delai_livraison_jours
+    type: entier
+    groupe: Fournisseur principal
+    libelle: "Délai livraison (jours)"
+    description: "Délai de livraison moyen en jours ouvrés chez ce fournisseur"
+
+  - nom: qte_minimum_commande
+    type: number
+    groupe: Fournisseur principal
+    libelle: "Qté minimum commande"
+    description: "Quantité minimum de commande (MOQ) chez le fournisseur principal"
+
+  - nom: marge_pct
+    type: number
+    groupe: Fournisseur principal
+    libelle: "Marge (%)"
+    description: "Marge calculée automatiquement : (prix vente - prix achat) / prix achat × 100"
+    readonly: true
+
+  # ===========================================================================
+  # FOURNISSEUR ALTERNATIF 1
+  # ===========================================================================
+
+  - nom: fournisseur_alt1_id
+    type: relation
+    relation: Fournisseurs
+    groupe: Fournisseur alternatif 1
+    libelle: "Fournisseur alternatif 1"
+    description: "Premier fournisseur alternatif pour comparer les prix"
+
+  - nom: ref_fournisseur_alt1
+    type: text
+    groupe: Fournisseur alternatif 1
+    libelle: "Réf. fournisseur"
+    description: "Référence du produit chez ce fournisseur alternatif"
+
+  - nom: prix_achat_alt1
+    type: number
+    groupe: Fournisseur alternatif 1
+    libelle: "Prix d'achat HT"
+    description: "Prix d'achat unitaire HT chez ce fournisseur"
+
+  - nom: delai_alt1_jours
+    type: entier
+    groupe: Fournisseur alternatif 1
+    libelle: "Délai livraison (jours)"
+    description: "Délai de livraison en jours ouvrés"
+
+  # ===========================================================================
+  # FOURNISSEUR ALTERNATIF 2
+  # ===========================================================================
+
+  - nom: fournisseur_alt2_id
+    type: relation
+    relation: Fournisseurs
+    groupe: Fournisseur alternatif 2
+    libelle: "Fournisseur alternatif 2"
+    description: "Second fournisseur alternatif"
+
+  - nom: ref_fournisseur_alt2
+    type: text
+    groupe: Fournisseur alternatif 2
+    libelle: "Réf. fournisseur"
+    description: "Référence du produit chez ce fournisseur"
+
+  - nom: prix_achat_alt2
+    type: number
+    groupe: Fournisseur alternatif 2
+    libelle: "Prix d'achat HT"
+    description: "Prix d'achat unitaire HT chez ce fournisseur"
+
+  - nom: delai_alt2_jours
+    type: entier
+    groupe: Fournisseur alternatif 2
+    libelle: "Délai livraison (jours)"
+    description: "Délai de livraison en jours ouvrés"
+
+  - nom: stock_actuel
+    type: number
+    groupe: Quantites
+    libelle: "Stock actuel"
+    defaut: 0
+
+  - nom: stock_minimum
+    type: number
+    groupe: Quantites
+    libelle: "Stock minimum"
+    defaut: 0
+
+  - nom: is_sellable
+    type: boolean
+    groupe: Statut
+    libelle: "Vendable"
+    defaut: true
+
+  - nom: is_purchasable
+    type: boolean
+    groupe: Statut
+    libelle: "Achetable"
+    defaut: true
+
+  - nom: is_active
+    type: boolean
+    groupe: Statut
+    libelle: "Actif"
+    defaut: true
+
+  - nom: image_url
+    type: image
+    groupe: Fichiers
+    libelle: "Photo produit"
+    description: "Photo ou image du produit"
+
+  - nom: fiche_technique
+    type: file
+    groupe: Fichiers
+    libelle: "Fiche technique"
+    description: "Documentation technique du fabricant (PDF)"
+
+  - nom: notice_utilisation
+    type: file
+    groupe: Fichiers
+    libelle: "Notice d'utilisation"
+    description: "Manuel ou notice d'utilisation"
+
+  - nom: certificat_matiere
+    type: file
+    groupe: Fichiers
+    libelle: "Certificat matière"
+    description: "Certificat de conformité matière (CSTB, NF, CE)"
+
+  - nom: fiche_securite
+    type: file
+    groupe: Fichiers
+    libelle: "Fiche de sécurité (FDS)"
+    description: "Fiche de données de sécurité (produits chimiques)"
+
+  - nom: documents_complementaires
+    type: json
+    groupe: Fichiers
+    libelle: "Autres documents"
+    description: "Documents complémentaires (attestations, certifications, garanties)"
+    defaut: []
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  # ===========================================================================
+  # CHAMPS POS (Point de Vente)
+  # ===========================================================================
+
+  - nom: visible_pos
+    type: boolean
+    groupe: POS
+    libelle: "Visible en caisse"
+    defaut: true
+    description: Afficher dans l'interface POS
+
+  - nom: ordre_affichage
+    type: number
+    groupe: POS
+    libelle: "Ordre d'affichage"
+    defaut: 100
+    description: "Ordre dans les listes (plus petit = premier)"
+
+  - nom: couleur_pos
+    type: text
+    groupe: POS
+    libelle: "Couleur POS"
+    defaut: "#3454D1"
+    description: Couleur d'affichage dans le POS
+
+  # ===========================================================================
+  # CHAMPS SERVICE (génériques)
+  # ===========================================================================
+  # Pour type = SERVICE uniquement. Champs métier spécifiques (coiffure, etc.)
+  # seront dans les modules métier (AZALCOIFF, AZALSPA, etc.)
+  # ===========================================================================
+
+  - nom: duree_minutes
+    type: number
+    groupe: Service
+    libelle: "Durée (minutes)"
+    defaut: 30
+    description: "Durée estimée (type SERVICE uniquement)"
+
+# Champs recherche
+recherche:
+  - code
+  - name
+  - marque
+  - description
+  - barcode
+  - sku
+  - reference_fabricant
+  - ref_fournisseur_principal
+
+# Colonnes affichées dans la liste
+affichage_liste:
+  - code
+  - name
+  - marque
+  - category_id
+  - type
+  - sale_price
+  - standard_cost
+  - fournisseur_principal_id
+  - status
+
+# Champ affiché dans les selects de relation
+champ_affichage: name

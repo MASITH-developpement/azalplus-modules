@@ -1,0 +1,574 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Vehicules
+# =============================================================================
+# Gestion de la flotte de vehicules, suivi GPS, maintenance
+
+nom: Véhicules
+nom_pluriel: Véhicules
+icone: car
+menu: Flotte
+description: "Gestion de la flotte de vehicules, suivi GPS, maintenance"
+suites: [AZALBTP, AZALFLOTTE]
+ordre_menu: 1
+
+liste_colonnes:
+  - code
+  - registration_number
+  - make
+  - model
+  - assigned_driver_id
+  - status
+
+tri_defaut: code
+ordre_defaut: asc
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code interne"
+    obligatoire: true
+    autocompletion: true
+
+  - nom: registration_number
+    type: text
+    groupe: Identification
+    libelle: "Immatriculation"
+    obligatoire: true
+    autocompletion: true
+
+  - nom: vin
+    type: text
+    groupe: Identification
+    libelle: "N° de chassis (VIN)"
+
+  - nom: internal_number
+    type: text
+    groupe: Identification
+    libelle: "Numero interne"
+
+  # ==========================================================================
+  # INFORMATIONS
+  # ==========================================================================
+  - nom: make
+    type: text
+    groupe: Informations
+    libelle: "Marque"
+    obligatoire: true
+    autocompletion: true
+
+  - nom: model
+    type: text
+    groupe: Informations
+    libelle: "Modele"
+    obligatoire: true
+    autocompletion: true
+
+  - nom: version
+    type: text
+    groupe: Informations
+    libelle: "Version / Finition"
+    autocompletion: true
+
+  - nom: year
+    type: number
+    groupe: Informations
+    libelle: "Annee de mise en circulation"
+    obligatoire: true
+
+  - nom: vehicle_type
+    type: select
+    groupe: Informations
+    libelle: "Type de vehicule"
+    obligatoire: true
+    defaut: VOITURE
+    options:
+      - VOITURE
+      - UTILITAIRE
+      - CAMION
+      - CAMIONNETTE
+      - MOTO
+      - BUS
+      - ELECTRIQUE
+      - HYBRIDE
+      - SCOOTER
+      - ENGIN_CHANTIER
+
+  - nom: fuel_type
+    type: select
+    groupe: Informations
+    libelle: "Carburant"
+    obligatoire: true
+    defaut: DIESEL
+    options:
+      - ESSENCE
+      - DIESEL
+      - ELECTRIQUE
+      - HYBRIDE
+      - HYBRIDE_RECHARGEABLE
+      - GPL
+      - GNV
+      - HYDROGENE
+      - E85
+
+  - nom: color
+    type: text
+    groupe: Informations
+    libelle: "Couleur"
+    autocompletion: true
+
+  - nom: seats
+    type: number
+    groupe: Informations
+    libelle: "Nombre de places"
+    defaut: 5
+
+  - nom: doors
+    type: number
+    groupe: Informations
+    libelle: "Nombre de portes"
+    defaut: 4
+
+  - nom: transmission
+    type: select
+    groupe: Informations
+    libelle: "Transmission"
+    defaut: MANUELLE
+    options:
+      - MANUELLE
+      - AUTOMATIQUE
+      - SEMI_AUTOMATIQUE
+
+  # ==========================================================================
+  # MOTORISATION
+  # ==========================================================================
+  - nom: engine_capacity_cc
+    type: number
+    groupe: Motorisation
+    libelle: "Cylindree (cm3)"
+
+  - nom: power_hp
+    type: number
+    groupe: Motorisation
+    libelle: "Puissance (ch)"
+
+  - nom: fiscal_power
+    type: number
+    groupe: Motorisation
+    libelle: "Puissance fiscale (CV)"
+
+  - nom: co2_emissions
+    type: number
+    groupe: Motorisation
+    libelle: "Emissions CO2 (g/km)"
+
+  - nom: fuel_capacity_liters
+    type: number
+    groupe: Motorisation
+    libelle: "Capacite reservoir (L)"
+
+  - nom: average_consumption
+    type: number
+    groupe: Motorisation
+    libelle: "Consommation moyenne (L/100km)"
+
+  - nom: battery_capacity_kwh
+    type: number
+    groupe: Motorisation
+    libelle: "Capacite batterie (kWh)"
+    description: "Pour vehicules electriques/hybrides"
+
+  # ==========================================================================
+  # KILOMETRAGE
+  # ==========================================================================
+  - nom: initial_mileage
+    type: number
+    groupe: Kilometrage
+    libelle: "Kilometrage initial"
+    defaut: 0
+
+  - nom: current_mileage
+    type: number
+    groupe: Kilometrage
+    libelle: "Kilometrage actuel"
+    defaut: 0
+
+  - nom: annual_mileage_limit
+    type: number
+    groupe: Kilometrage
+    libelle: "Limite km annuelle"
+
+  - nom: next_service_mileage
+    type: number
+    groupe: Kilometrage
+    libelle: "Km prochaine revision"
+
+  # ==========================================================================
+  # AFFECTATION
+  # ==========================================================================
+  - nom: assigned_driver_id
+    type: relation
+    groupe: Affectation
+    libelle: "Conducteur affecte"
+    relation: employes
+    autocompletion: true
+
+  - nom: department
+    type: text
+    groupe: Affectation
+    libelle: "Service / Departement"
+    autocompletion: true
+
+  - nom: cost_center
+    type: text
+    groupe: Affectation
+    libelle: "Centre de cout"
+    autocompletion: true
+
+  # ==========================================================================
+  # DATES
+  # ==========================================================================
+  - nom: purchase_date
+    type: date
+    groupe: Dates
+    libelle: "Date d'achat"
+
+  - nom: first_registration_date
+    type: date
+    groupe: Dates
+    libelle: "Date 1ere immatriculation"
+
+  - nom: last_technical_inspection
+    type: date
+    groupe: Dates
+    libelle: "Dernier controle technique"
+
+  - nom: next_technical_inspection
+    type: date
+    groupe: Dates
+    libelle: "Prochain controle technique"
+
+  - nom: last_service_date
+    type: date
+    groupe: Dates
+    libelle: "Derniere revision"
+
+  - nom: next_service_date
+    type: date
+    groupe: Dates
+    libelle: "Prochaine revision"
+
+  # ==========================================================================
+  # COUTS
+  # ==========================================================================
+  - nom: purchase_price
+    type: money
+    groupe: Couts
+    libelle: "Prix d'achat"
+
+  - nom: current_value
+    type: money
+    groupe: Couts
+    libelle: "Valeur actuelle"
+
+  - nom: monthly_cost
+    type: money
+    groupe: Couts
+    libelle: "Cout mensuel (TCO)"
+
+  - nom: assurance_annuelle
+    type: money
+    groupe: Couts
+    libelle: "Assurance annuelle"
+    suites: [AZALFLOTTE]
+
+  - nom: duree_amortissement_mois
+    type: number
+    groupe: Couts
+    libelle: "Amortissement (mois)"
+    suites: [AZALFLOTTE]
+
+  # ==========================================================================
+  # GPS / GEOLOCALISATION
+  # ==========================================================================
+  - nom: gps_device_id
+    type: text
+    groupe: GPS
+    libelle: "ID boitier GPS"
+    suites: [AZALFLOTTE]
+
+  - nom: location_lat
+    type: number
+    groupe: GPS
+    libelle: "Latitude"
+    suites: [AZALFLOTTE]
+    cache: true
+
+  - nom: location_lng
+    type: number
+    groupe: GPS
+    libelle: "Longitude"
+    suites: [AZALFLOTTE]
+    cache: true
+
+  - nom: vitesse_kmh
+    type: number
+    groupe: GPS
+    libelle: "Vitesse actuelle (km/h)"
+    suites: [AZALFLOTTE]
+    cache: true
+
+  - nom: cap_degres
+    type: number
+    groupe: GPS
+    libelle: "Direction (degres)"
+    suites: [AZALFLOTTE]
+    cache: true
+
+  - nom: precision_gps
+    type: number
+    groupe: GPS
+    libelle: "Precision GPS (m)"
+    suites: [AZALFLOTTE]
+    cache: true
+
+  - nom: derniere_position_at
+    type: datetime
+    groupe: GPS
+    libelle: "Derniere position"
+    suites: [AZALFLOTTE]
+    cache: true
+
+  - nom: batterie_smartphone
+    type: number
+    groupe: GPS
+    libelle: "Batterie smartphone (%)"
+    suites: [AZALFLOTTE]
+    cache: true
+
+  - nom: ville_actuelle
+    type: text
+    groupe: GPS
+    libelle: "Ville actuelle"
+    suites: [AZALFLOTTE]
+    cache: true
+
+  # ==========================================================================
+  # FLOTTE
+  # ==========================================================================
+  - nom: statut_disponibilite
+    type: select
+    groupe: Flotte
+    libelle: "Disponibilite"
+    defaut: DISPONIBLE
+    options:
+      - DISPONIBLE
+      - EN_MISSION
+      - PAUSE
+      - HORS_SERVICE
+      - MAINTENANCE
+    suites: [AZALFLOTTE]
+
+  - nom: km_compteur_gps
+    type: number
+    groupe: Flotte
+    libelle: "Km cumules GPS"
+    suites: [AZALFLOTTE]
+    cache: true
+
+  - nom: km_journalier
+    type: number
+    groupe: Flotte
+    libelle: "Km aujourd'hui"
+    suites: [AZALFLOTTE]
+    cache: true
+
+  - nom: consommation_reelle
+    type: number
+    groupe: Flotte
+    libelle: "Consommation reelle (L/100km)"
+    suites: [AZALFLOTTE]
+    cache: true
+
+  - nom: cout_km
+    type: number
+    groupe: Flotte
+    libelle: "Cout au km"
+    suites: [AZALFLOTTE]
+    cache: true
+
+  - nom: zone_geofencing_id
+    type: relation
+    groupe: Flotte
+    libelle: "Zone geofencing"
+    relation: zones_geofencing
+    suites: [AZALFLOTTE]
+
+  - nom: maintenance_template
+    type: select
+    groupe: Flotte
+    libelle: "Plan de maintenance"
+    options:
+      - DIESEL
+      - ESSENCE
+      - ELECTRIQUE
+      - HYBRIDE
+      - UTILITAIRE_DIESEL
+      - CAMION
+      - CAMION_GRUE
+      - ENGIN_CHANTIER
+    suites: [AZALFLOTTE]
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: status
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    obligatoire: true
+    defaut: DISPONIBLE
+    options:
+      - DISPONIBLE
+      - AFFECTE
+      - EN_SERVICE
+      - MAINTENANCE
+      - REPARATION
+      - HORS_SERVICE
+      - RESERVE
+      - VENDU
+      - REFORME
+
+  - nom: is_active
+    type: boolean
+    groupe: Statut
+    libelle: "Actif"
+    obligatoire: true
+    defaut: true
+
+  # ==========================================================================
+  # FICHIERS / NOTES
+  # ==========================================================================
+  - nom: photo_url
+    type: text
+    groupe: Fichiers
+    libelle: "Photo"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: tags
+    type: json
+    groupe: Metadata
+    libelle: "Tags"
+
+# =============================================================================
+# INDEX
+# =============================================================================
+index:
+  - code
+  - registration_number
+  - make
+  - assigned_driver_id
+  - status
+  - vehicle_type
+
+# =============================================================================
+# RECHERCHE
+# =============================================================================
+recherche:
+  - code
+  - registration_number
+  - make
+  - model
+  - vin
+  - assigned_driver_id
+
+# =============================================================================
+# AFFICHAGE LISTE
+# =============================================================================
+affichage_liste:
+  - code
+  - registration_number
+  - make
+  - model
+  - year
+  - vehicle_type
+  - assigned_driver_id
+  - current_mileage
+  - status
+
+# =============================================================================
+# WORKFLOW
+# =============================================================================
+workflow:
+  DISPONIBLE -> AFFECTE: "Affecter"
+  AFFECTE -> EN_SERVICE: "Mettre en service"
+  EN_SERVICE -> AFFECTE: "Retour"
+  AFFECTE -> DISPONIBLE: "Liberer"
+  DISPONIBLE -> MAINTENANCE: "Envoyer en maintenance"
+  MAINTENANCE -> DISPONIBLE: "Fin maintenance"
+  DISPONIBLE -> HORS_SERVICE: "Mettre hors service"
+  HORS_SERVICE -> DISPONIBLE: "Remettre en service"
+  DISPONIBLE -> VENDU: "Vendre"
+  DISPONIBLE -> REFORME: "Reformer"
+
+# =============================================================================
+# ACTIONS
+# =============================================================================
+actions:
+  - affecter
+  - liberer
+  - mettre_en_maintenance
+  - mettre_hors_service
+  - relever_kilometrage
+  - planifier_controle_technique
+  - planifier_revision
+  - localiser_vehicule
+  - calculer_itineraire
+  - voir_trajet
+  - planifier_maintenance
+  - voir_dashboard_flotte
+
+# =============================================================================
+# NOTIFICATIONS
+# =============================================================================
+notifications:
+  controle_technique_proche:
+    evenement: date_approche
+    condition: next_technical_inspection < now + 30j
+    destinataires: [responsable_flotte]
+    message: "Controle technique a planifier pour {{registration_number}} ({{make}} {{model}})"
+
+  revision_proche:
+    evenement: date_approche
+    condition: next_service_date < now + 30j
+    destinataires: [responsable_flotte]
+    message: "Revision a planifier pour {{registration_number}}"
+
+  kilometrage_revision_depasse:
+    evenement: modification
+    condition: current_mileage > next_service_mileage
+    destinataires: [responsable_flotte, assigned_driver_id]
+    message: "Kilometrage revision depasse pour {{registration_number}} ({{current_mileage}} km)"
+
+marceau:
+  alertes:
+    - si next_technical_inspection < aujourd'hui + 30 jours: "Controle technique a planifier"
+    - si next_service_date < aujourd'hui + 30 jours: "Revision a planifier"
+    - si current_mileage > next_service_mileage: "Kilometrage revision depasse"
+    - si status = MAINTENANCE et updated_at > 7 jours: "Vehicule en maintenance depuis plus de 7 jours"
+    - si vitesse_kmh > 130: "Alerte vitesse excessive"
+    - si batterie_smartphone < 15: "Batterie smartphone faible - risque perte suivi GPS"
+    - si consommation_reelle > average_consumption * 1.3: "Consommation anormalement elevee (+30%)"

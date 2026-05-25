@@ -1,0 +1,158 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Alertes Flotte (AZALFLOTTE)
+# =============================================================================
+# Alertes automatiques generees par le systeme de suivi
+
+nom: Alertes flotte
+nom_pluriel: Alertes flotte
+icone: bell
+menu: Flotte
+description: Alertes de la flotte vehicules
+suites: [AZALFLOTTE]
+ordre_menu: 4
+
+liste_colonnes:
+  - vehicule_id
+  - chauffeur_id
+  - type_alerte
+  - severite
+  - message
+  - created_at
+  - acquittee
+
+tri_defaut: created_at
+ordre_defaut: desc
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: vehicule_id
+    type: relation
+    groupe: Identification
+    obligatoire: true
+    relation: Vehicules
+    description: Vehicule concerne
+
+  - nom: chauffeur_id
+    type: relation
+    groupe: Identification
+    obligatoire: false
+    relation: Employes
+    description: Chauffeur au moment de l'alerte
+
+  # ==========================================================================
+  # ALERTE
+  # ==========================================================================
+  - nom: type_alerte
+    type: select
+    groupe: Alerte
+    obligatoire: true
+    options:
+      - VITESSE_EXCESSIVE
+      - HORS_PERIMETRE
+      - ARRET_PROLONGE
+      - HORS_HORAIRES
+      - DETOUR_ANORMAL
+      - BATTERIE_FAIBLE
+      - MAINTENANCE_URGENTE
+      - CT_EXPIRE
+      - VGP_EXPIRE
+      - CONSOMMATION_ANORMALE
+    description: Type d'alerte
+
+  - nom: severite
+    type: select
+    groupe: Alerte
+    obligatoire: true
+    defaut: ORANGE
+    options: [INFO, ORANGE, ROUGE, CRITIQUE]
+    description: Severite
+
+  - nom: message
+    type: text
+    groupe: Alerte
+    obligatoire: true
+    description: Message descriptif de l'alerte
+
+  - nom: details_json
+    type: json
+    groupe: Alerte
+    obligatoire: false
+    description: Details techniques (vitesse, position, seuil, etc.)
+
+  # ==========================================================================
+  # POSITION
+  # ==========================================================================
+  - nom: latitude
+    type: number
+    groupe: Position
+    obligatoire: false
+    description: Latitude au moment de l'alerte
+
+  - nom: longitude
+    type: number
+    groupe: Position
+    obligatoire: false
+    description: Longitude au moment de l'alerte
+
+  - nom: ville
+    type: text
+    groupe: Position
+    obligatoire: false
+    description: Ville au moment de l'alerte
+
+  # ==========================================================================
+  # RESOLUTION
+  # ==========================================================================
+  - nom: acquittee
+    type: boolean
+    groupe: Resolution
+    obligatoire: false
+    defaut: false
+    description: Alerte acquittee
+
+  - nom: acquittee_par
+    type: relation
+    groupe: Resolution
+    obligatoire: false
+    relation: Utilisateurs
+    description: Acquittee par
+
+  - nom: acquittee_at
+    type: datetime
+    groupe: Resolution
+    obligatoire: false
+    description: Date acquittement
+
+  - nom: resolved_at
+    type: datetime
+    groupe: Resolution
+    obligatoire: false
+    description: Date resolution
+
+  - nom: commentaire_resolution
+    type: textarea
+    groupe: Resolution
+    obligatoire: false
+    description: Commentaire de resolution
+
+workflow:
+  ACTIVE -> ACQUITTEE: acquitter
+  ACQUITTEE -> RESOLUE: resoudre
+
+actions:
+  - acquitter
+  - resoudre
+
+marceau:
+  alertes:
+    - si acquittee = false et created_at > 1 heure: "Alerte non acquittee depuis plus d'une heure"
+    - si type_alerte = CT_EXPIRE: "URGENT - Controle technique expire, vehicule interdit de circulation"
+    - si type_alerte = VGP_EXPIRE: "URGENT - VGP expiree, engin interdit d'utilisation"

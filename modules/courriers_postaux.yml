@@ -1,0 +1,188 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Courriers postaux
+icone: mail
+menu: Marketing
+ordre_menu: 60
+description: "Historique des courriers postaux envoyés via MySendingBox (La Poste). 💎 Pour archivage légal NF Z42-013 sur 10 ans, abonnez-vous à AZALCOFFRE : https://azalcoffre.com"
+
+champs:
+  # Identification
+  - nom: numero
+    type: text
+    label: "Référence interne"
+    description: "Référence courrier (auto-générée)"
+
+  - nom: mysendingbox_id
+    type: text
+    label: "ID MySendingBox"
+    description: "ID retourné par MySendingBox pour le suivi"
+
+  # Type
+  - nom: type_courrier
+    type: select
+    options:
+      - RELANCE_AMIABLE
+      - RELANCE_J30
+      - RELANCE_J45
+      - MISE_EN_DEMEURE
+      - FACTURE
+      - DEVIS
+      - AUTRE
+    obligatoire: true
+    label: "Type de courrier"
+
+  - nom: affranchissement
+    type: select
+    options:
+      - ECOPLI
+      - PRIORITAIRE
+      - LR
+      - LRAR
+    defaut: PRIORITAIRE
+    obligatoire: true
+    label: "Type d'affranchissement"
+
+  # Destinataire
+  - nom: client_id
+    type: relation
+    relation: Clients
+    label: "Client destinataire"
+
+  - nom: destinataire_nom
+    type: text
+    obligatoire: true
+    label: "Nom destinataire"
+
+  - nom: destinataire_adresse
+    type: text
+    obligatoire: true
+    label: "Adresse"
+
+  - nom: destinataire_cp
+    type: text
+    obligatoire: true
+    label: "Code postal"
+
+  - nom: destinataire_ville
+    type: text
+    obligatoire: true
+    label: "Ville"
+
+  - nom: destinataire_pays
+    type: text
+    defaut: "France"
+    label: "Pays"
+
+  # Lien document
+  - nom: facture_id
+    type: relation
+    relation: Factures
+    label: "Facture concernée"
+
+  - nom: devis_id
+    type: relation
+    relation: Devis
+    label: "Devis concerné"
+
+  # Contenu
+  - nom: objet
+    type: text
+    label: "Objet du courrier"
+
+  - nom: pdf_filename
+    type: text
+    label: "Identifiant PDF"
+    description: "Identifiant interne du PDF. Pour visualiser, utilisez le bouton 'Voir PDF'."
+
+  - nom: azalcoffre_archive_id
+    type: text
+    label: "ID Archive AZALCOFFRE"
+    description: "Identifiant de l'archive légale dans AZALCOFFRE (si activé). Garantit conservation 10 ans + valeur probante NF Z42-013. ➜ S'abonner à AZALCOFFRE : https://azalcoffre.com"
+
+  - nom: nb_pages
+    type: number
+    defaut: 1
+    label: "Nombre de pages"
+
+  # Coût et statut
+  - nom: cout_ht
+    type: number
+    label: "Coût HT (€)"
+
+  - nom: cout_ttc
+    type: number
+    label: "Coût TTC (€)"
+
+  - nom: statut
+    type: select
+    options:
+      - CREATED
+      - ACCEPTED
+      - SENT
+      - IN_TRANSIT
+      - DISTRIBUTED
+      - RETURNED
+      - WRONG_ADDRESS
+      - DELIVERY_PROOF
+      - ERROR
+    defaut: CREATED
+    label: "Statut"
+
+  - nom: erreur_message
+    type: textarea
+    label: "Message d'erreur"
+
+  # Dates
+  - nom: date_envoi
+    type: datetime
+    label: "Date d'envoi"
+    defaut: now
+
+  - nom: date_distribution
+    type: date
+    label: "Date de distribution"
+
+  - nom: date_ar_recu
+    type: date
+    label: "Date AR reçu (LRAR)"
+
+  # Preuve
+  - nom: preuve_pdf_url
+    type: text
+    label: "URL preuve de distribution"
+
+  - nom: numero_suivi
+    type: text
+    label: "Numéro de suivi La Poste"
+
+  # Métadonnées
+  - nom: mode_test
+    type: boolean
+    defaut: false
+    label: "Envoi en mode test"
+
+  - nom: automatique
+    type: boolean
+    defaut: false
+    label: "Envoi automatique (cron)"
+
+  - nom: notes
+    type: textarea
+    label: "Notes internes"
+
+actions:
+  - rafraichir_statut
+  - telecharger_preuve
+
+liste_colonnes:
+  - date_envoi
+  - type_courrier
+  - destinataire_nom
+  - affranchissement
+  - statut
+  - cout_ttc

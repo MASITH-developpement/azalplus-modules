@@ -1,0 +1,123 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Notes de frais
+icone: receipt
+menu: RH
+description: "Gestion des notes de frais des employés"
+
+champs:
+  - nom: numero
+    type: text
+    obligatoire: true
+    auto_genere: true
+    label: "Numéro"
+
+  - nom: employe_id
+    type: relation
+    relation: Employes
+    label: "Employé"
+    obligatoire: true
+
+  - nom: date_note
+    type: date
+    obligatoire: true
+    defaut: today
+    label: "Date"
+
+  - nom: periode
+    type: text
+    label: "Période"
+
+  - nom: categorie
+    type: select
+    options:
+      - DEPLACEMENT
+      - HEBERGEMENT
+      - RESTAURATION
+      - FOURNITURES
+      - TELEPHONE
+      - FORMATION
+      - AUTRE
+    defaut: DEPLACEMENT
+    label: "Catégorie"
+
+  - nom: description
+    type: textarea
+    obligatoire: true
+    label: "Description"
+
+  - nom: montant_ht
+    type: money
+    obligatoire: true
+    label: "Montant HT"
+
+  - nom: taux_tva
+    type: number
+    defaut: 20
+    label: "Taux TVA (%)"
+
+  - nom: montant_ttc
+    type: money
+    label: "Montant TTC"
+    calcule: "montant_ht * (1 + taux_tva / 100)"
+
+  - nom: justificatif
+    type: file
+    label: "Justificatif"
+
+  - nom: statut
+    type: select
+    options:
+      - BROUILLON
+      - SOUMISE
+      - APPROUVEE
+      - REFUSEE
+      - REMBOURSEE
+    defaut: BROUILLON
+    label: "Statut"
+
+  - nom: date_approbation
+    type: date
+    label: "Date d'approbation"
+
+  - nom: approuve_par
+    type: text
+    label: "Approuvé par"
+
+  - nom: motif_refus
+    type: textarea
+    label: "Motif de refus"
+
+  - nom: mode_remboursement
+    type: select
+    options:
+      - VIREMENT
+      - CHEQUE
+      - SALAIRE
+    label: "Mode de remboursement"
+
+  - nom: notes
+    type: textarea
+    label: "Notes"
+
+workflow:
+  BROUILLON -> SOUMISE: action soumettre
+  SOUMISE -> APPROUVEE: action approuver
+  SOUMISE -> REFUSEE: action refuser
+  APPROUVEE -> REMBOURSEE: action rembourser
+  REFUSEE -> BROUILLON: action modifier
+
+actions:
+  - exporter_pdf
+
+liste_colonnes:
+  - numero
+  - employe_id
+  - date_note
+  - categorie
+  - montant_ttc
+  - statut

@@ -1,0 +1,44 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Demandes de Changement
+nom_pluriel: Demandes Changement
+icone: edit
+menu: Support
+description: "Gestion des changements"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+
+champs:
+  - nom: reference
+    type: text
+    groupe: Identification
+    libelle: "Reference"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+  - nom: titre
+    type: text
+    groupe: Identification
+    libelle: "Titre"
+    obligatoire: true
+  - nom: description
+    type: textarea
+    groupe: Description
+    libelle: "Description"
+  - nom: impact
+    type: select
+    groupe: Impact
+    libelle: "Impact"
+    options: [Majeur, Mineur, Insignifiant]
+    defaut: Mineur
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [Soumis, Approuve, Rejete, Implemente]
+    defaut: Soumis
+
+affichage_liste: [reference, titre, impact, statut]

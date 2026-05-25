@@ -1,0 +1,962 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# MODULE ACCIDENTS DU TRAVAIL - AZALPLUS
+# =============================================================================
+# Gestion complète des AT/MP
+# - Déclaration accidents du travail
+# - Déclaration maladies professionnelles
+# - Enquêtes et analyses
+# - Suivi des arrêts et reprises
+# - Statistiques et indicateurs
+# =============================================================================
+
+nom: Accidents du Travail
+nom_pluriel: Accidents du Travail
+icone: exclamation-triangle
+menu: RH
+description: "Gestion des accidents du travail et maladies professionnelles"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: reference
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+
+  - nom: type_evenement
+    type: select
+    groupe: Identification
+    libelle: "Type d'événement"
+    options:
+      - Accident du travail
+      - Accident de trajet
+      - Maladie professionnelle
+      - Rechute AT
+      - Rechute MP
+    obligatoire: true
+
+  - nom: date_evenement
+    type: datetime
+    groupe: Identification
+    libelle: "Date et heure"
+    obligatoire: true
+
+  - nom: heure_accident
+    type: text
+    groupe: Identification
+    libelle: "Heure précise"
+
+  - nom: jour_semaine
+    type: select
+    groupe: Identification
+    libelle: "Jour de la semaine"
+    options:
+      - Lundi
+      - Mardi
+      - Mercredi
+      - Jeudi
+      - Vendredi
+      - Samedi
+      - Dimanche
+
+  - nom: etablissement
+    type: text
+    groupe: Identification
+    libelle: "Établissement"
+    autocompletion: true
+
+  # ==========================================================================
+  # VICTIME
+  # ==========================================================================
+  - nom: victime_id
+    type: relation
+    groupe: Victime
+    libelle: "Victime"
+    relation: rh
+    obligatoire: true
+
+  - nom: nom_victime
+    type: text
+    groupe: Victime
+    libelle: "Nom"
+    autocompletion: true
+
+  - nom: prenom_victime
+    type: text
+    groupe: Victime
+    libelle: "Prénom"
+    autocompletion: true
+
+  - nom: numero_ss
+    type: text
+    groupe: Victime
+    libelle: "N° Sécurité sociale"
+
+  - nom: date_naissance_victime
+    type: date
+    groupe: Victime
+    libelle: "Date de naissance"
+
+  - nom: emploi_victime
+    type: text
+    groupe: Victime
+    libelle: "Emploi"
+    autocompletion: true
+
+  - nom: qualification_victime
+    type: text
+    groupe: Victime
+    libelle: "Qualification"
+    autocompletion: true
+
+  - nom: anciennete_poste
+    type: number
+    groupe: Victime
+    libelle: "Ancienneté au poste (mois)"
+
+  - nom: anciennete_entreprise
+    type: number
+    groupe: Victime
+    libelle: "Ancienneté entreprise (mois)"
+
+  - nom: type_contrat_victime
+    type: select
+    groupe: Victime
+    libelle: "Type de contrat"
+    options:
+      - CDI
+      - CDD
+      - Intérim
+      - Apprentissage
+      - Stage
+
+  - nom: horaire_habituel
+    type: text
+    groupe: Victime
+    libelle: "Horaire habituel"
+    autocompletion: true
+
+  # ==========================================================================
+  # CIRCONSTANCES
+  # ==========================================================================
+  - nom: lieu_accident
+    type: select
+    groupe: Circonstances
+    libelle: "Lieu de l'accident"
+    options:
+      - Lieu de travail habituel
+      - Lieu de travail occasionnel
+      - Déplacement professionnel
+      - Trajet domicile-travail
+      - Trajet travail-domicile
+      - Restaurant/cantine
+      - Autre
+
+  - nom: adresse_accident
+    type: text
+    groupe: Circonstances
+    libelle: "Adresse précise"
+    autocompletion: true
+
+  - nom: activite_au_moment
+    type: text
+    groupe: Circonstances
+    libelle: "Activité au moment de l'accident"
+    autocompletion: true
+
+  - nom: description_circonstances
+    type: textarea
+    groupe: Circonstances
+    libelle: "Description des circonstances"
+    obligatoire: true
+    autocompletion: true
+
+  - nom: element_materiel_cause
+    type: select
+    groupe: Circonstances
+    libelle: "Élément matériel en cause"
+    options:
+      - Machine/équipement
+      - Outil manuel
+      - Véhicule
+      - Substance dangereuse
+      - Chute de plain-pied
+      - Chute de hauteur
+      - Manutention manuelle
+      - Agression
+      - Autre
+
+  - nom: detail_element_materiel
+    type: text
+    groupe: Circonstances
+    libelle: "Détail élément matériel"
+    autocompletion: true
+
+  - nom: conditions_atmospheriques
+    type: text
+    groupe: Circonstances
+    libelle: "Conditions atmosphériques"
+    autocompletion: true
+
+  - nom: temoins
+    type: json
+    groupe: Circonstances
+    libelle: "Témoins"
+
+  - nom: declarations_temoins
+    type: textarea
+    groupe: Circonstances
+    libelle: "Déclarations des témoins"
+    autocompletion: true
+
+  # ==========================================================================
+  # LÉSIONS
+  # ==========================================================================
+  - nom: nature_lesions
+    type: tags
+    groupe: Lesions
+    libelle: "Nature des lésions"
+    options:
+      - Plaie
+      - Contusion
+      - Fracture
+      - Entorse
+      - Luxation
+      - Brûlure
+      - Gelure
+      - Intoxication
+      - Asphyxie
+      - Choc électrique
+      - Lésions multiples
+      - Décès
+      - Autre
+
+  - nom: siege_lesions
+    type: tags
+    groupe: Lesions
+    libelle: "Siège des lésions"
+    options:
+      - Tête (hors yeux)
+      - Yeux
+      - Cou
+      - Dos
+      - Thorax
+      - Abdomen
+      - Membre supérieur droit
+      - Membre supérieur gauche
+      - Main droite
+      - Main gauche
+      - Membre inférieur droit
+      - Membre inférieur gauche
+      - Pied droit
+      - Pied gauche
+      - Localisations multiples
+      - Autre
+
+  - nom: description_lesions
+    type: textarea
+    groupe: Lesions
+    libelle: "Description des lésions"
+    autocompletion: true
+
+  - nom: gravite_initiale
+    type: select
+    groupe: Lesions
+    libelle: "Gravité initiale"
+    options:
+      - Bénin (sans arrêt)
+      - Léger (arrêt < 3 jours)
+      - Moyen (arrêt 3-30 jours)
+      - Grave (arrêt > 30 jours)
+      - Très grave (séquelles)
+      - Mortel
+
+  # ==========================================================================
+  # SOINS ET SECOURS
+  # ==========================================================================
+  - nom: premiers_secours
+    type: boolean
+    groupe: Soins
+    libelle: "Premiers secours sur place"
+    defaut: false
+
+  - nom: sst_intervenu
+    type: relation
+    groupe: Soins
+    libelle: "SST intervenu"
+    relation: rh
+
+  - nom: soins_prodigues
+    type: textarea
+    groupe: Soins
+    libelle: "Soins prodigués"
+    autocompletion: true
+
+  - nom: evacuation
+    type: boolean
+    groupe: Soins
+    libelle: "Évacuation"
+    defaut: false
+
+  - nom: moyen_evacuation
+    type: select
+    groupe: Soins
+    libelle: "Moyen d'évacuation"
+    options:
+      - Par ses propres moyens
+      - Véhicule entreprise
+      - Ambulance
+      - SAMU
+      - Pompiers
+      - Hélicoptère
+
+  - nom: destination_evacuation
+    type: text
+    groupe: Soins
+    libelle: "Destination"
+    autocompletion: true
+
+  - nom: hospitalisation
+    type: boolean
+    groupe: Soins
+    libelle: "Hospitalisation"
+    defaut: false
+
+  - nom: duree_hospitalisation
+    type: number
+    groupe: Soins
+    libelle: "Durée hospitalisation (jours)"
+
+  - nom: medecin_constatant
+    type: text
+    groupe: Soins
+    libelle: "Médecin constatant"
+    autocompletion: true
+
+  - nom: certificat_medical_initial
+    type: file
+    groupe: Soins
+    libelle: "Certificat médical initial"
+
+  # ==========================================================================
+  # DÉCLARATION
+  # ==========================================================================
+  - nom: date_connaissance_employeur
+    type: datetime
+    groupe: Declaration
+    libelle: "Date connaissance employeur"
+
+  - nom: delai_declaration
+    type: number
+    groupe: Declaration
+    libelle: "Délai déclaration (h)"
+    description: "48h maximum"
+
+  - nom: date_declaration_cpam
+    type: date
+    groupe: Declaration
+    libelle: "Date déclaration CPAM"
+
+  - nom: numero_declaration
+    type: text
+    groupe: Declaration
+    libelle: "N° déclaration"
+
+  - nom: mode_declaration
+    type: select
+    groupe: Declaration
+    libelle: "Mode de déclaration"
+    options:
+      - Net-entreprises
+      - Cerfa papier
+      - DSN événementielle
+
+  - nom: cerfa
+    type: file
+    groupe: Declaration
+    libelle: "Cerfa"
+
+  - nom: reserves_employeur
+    type: boolean
+    groupe: Declaration
+    libelle: "Réserves émises"
+    defaut: false
+
+  - nom: motif_reserves
+    type: textarea
+    groupe: Declaration
+    libelle: "Motif des réserves"
+    autocompletion: true
+
+  - nom: feuille_at
+    type: file
+    groupe: Declaration
+    libelle: "Feuille d'accident"
+
+  - nom: attestation_salaire
+    type: file
+    groupe: Declaration
+    libelle: "Attestation de salaire"
+
+  # ==========================================================================
+  # ARRÊT DE TRAVAIL
+  # ==========================================================================
+  - nom: arret_travail
+    type: boolean
+    groupe: Arret
+    libelle: "Arrêt de travail"
+    defaut: false
+
+  - nom: date_debut_arret
+    type: date
+    groupe: Arret
+    libelle: "Date début arrêt"
+
+  - nom: date_fin_arret_initiale
+    type: date
+    groupe: Arret
+    libelle: "Date fin initiale"
+
+  - nom: date_fin_arret_reelle
+    type: date
+    groupe: Arret
+    libelle: "Date fin réelle"
+
+  - nom: prolongations
+    type: json
+    groupe: Arret
+    libelle: "Prolongations"
+
+  - nom: nombre_jours_arret
+    type: number
+    groupe: Arret
+    libelle: "Nombre jours arrêt"
+
+  - nom: ij_versees
+    type: money
+    groupe: Arret
+    libelle: "IJ versées"
+
+  - nom: complement_employeur
+    type: money
+    groupe: Arret
+    libelle: "Complément employeur"
+
+  # ==========================================================================
+  # REPRISE
+  # ==========================================================================
+  - nom: date_reprise
+    type: date
+    groupe: Reprise
+    libelle: "Date de reprise"
+
+  - nom: type_reprise
+    type: select
+    groupe: Reprise
+    libelle: "Type de reprise"
+    options:
+      - Reprise normale
+      - Reprise avec aménagement
+      - Temps partiel thérapeutique
+      - Inaptitude temporaire
+      - Inaptitude définitive
+
+  - nom: visite_reprise
+    type: boolean
+    groupe: Reprise
+    libelle: "Visite de reprise"
+    defaut: false
+
+  - nom: date_visite_reprise
+    type: date
+    groupe: Reprise
+    libelle: "Date visite reprise"
+
+  - nom: avis_aptitude_reprise
+    type: select
+    groupe: Reprise
+    libelle: "Avis aptitude"
+    options:
+      - Apte
+      - Apte avec restrictions
+      - Inapte temporaire
+      - Inapte définitif
+
+  - nom: restrictions_medicales
+    type: textarea
+    groupe: Reprise
+    libelle: "Restrictions médicales"
+    autocompletion: true
+
+  - nom: amenagements_poste
+    type: textarea
+    groupe: Reprise
+    libelle: "Aménagements de poste"
+    autocompletion: true
+
+  - nom: reclassement_necessaire
+    type: boolean
+    groupe: Reprise
+    libelle: "Reclassement nécessaire"
+    defaut: false
+
+  # ==========================================================================
+  # SÉQUELLES ET IPP
+  # ==========================================================================
+  - nom: sequelles
+    type: boolean
+    groupe: Sequelles
+    libelle: "Séquelles"
+    defaut: false
+
+  - nom: description_sequelles
+    type: textarea
+    groupe: Sequelles
+    libelle: "Description séquelles"
+    autocompletion: true
+
+  - nom: date_consolidation
+    type: date
+    groupe: Sequelles
+    libelle: "Date de consolidation"
+
+  - nom: taux_ipp
+    type: number
+    groupe: Sequelles
+    libelle: "Taux IPP (%)"
+
+  - nom: rente_at
+    type: boolean
+    groupe: Sequelles
+    libelle: "Rente AT"
+    defaut: false
+
+  - nom: montant_rente
+    type: money
+    groupe: Sequelles
+    libelle: "Montant rente"
+
+  - nom: capital_ipp
+    type: money
+    groupe: Sequelles
+    libelle: "Capital IPP"
+
+  # ==========================================================================
+  # ENQUÊTE ET ANALYSE
+  # ==========================================================================
+  - nom: enquete_realisee
+    type: boolean
+    groupe: Enquete
+    libelle: "Enquête réalisée"
+    defaut: false
+
+  - nom: date_enquete
+    type: date
+    groupe: Enquete
+    libelle: "Date enquête"
+
+  - nom: enqueteurs
+    type: json
+    groupe: Enquete
+    libelle: "Enquêteurs"
+
+  - nom: methode_analyse
+    type: select
+    groupe: Enquete
+    libelle: "Méthode d'analyse"
+    options:
+      - Arbre des causes
+      - 5 Pourquoi
+      - ITAMAMI
+      - Autre
+
+  - nom: arbre_causes
+    type: file
+    groupe: Enquete
+    libelle: "Arbre des causes"
+
+  - nom: causes_identifiees
+    type: tags
+    groupe: Enquete
+    libelle: "Causes identifiées"
+    options:
+      - Facteur humain
+      - Facteur organisationnel
+      - Facteur technique
+      - Facteur environnemental
+      - Défaut formation
+      - Défaut équipement
+      - Non-respect consignes
+      - Absence EPI
+
+  - nom: analyse_detaillee
+    type: textarea
+    groupe: Enquete
+    libelle: "Analyse détaillée"
+    autocompletion: true
+
+  - nom: rapport_enquete
+    type: file
+    groupe: Enquete
+    libelle: "Rapport d'enquête"
+
+  # ==========================================================================
+  # ACTIONS CORRECTIVES
+  # ==========================================================================
+  - nom: actions_immediates
+    type: textarea
+    groupe: Actions
+    libelle: "Actions immédiates prises"
+    autocompletion: true
+
+  - nom: actions_correctives
+    type: json
+    groupe: Actions
+    libelle: "Actions correctives"
+
+  - nom: actions_preventives
+    type: json
+    groupe: Actions
+    libelle: "Actions préventives"
+
+  - nom: mise_a_jour_duerp
+    type: boolean
+    groupe: Actions
+    libelle: "Mise à jour DUERP"
+    defaut: false
+
+  - nom: date_maj_duerp
+    type: date
+    groupe: Actions
+    libelle: "Date MAJ DUERP"
+
+  - nom: suivi_actions
+    type: json
+    groupe: Actions
+    libelle: "Suivi des actions"
+
+  # ==========================================================================
+  # CPAM ET CONTENTIEUX
+  # ==========================================================================
+  - nom: reconnaissance_cpam
+    type: select
+    groupe: CPAM
+    libelle: "Reconnaissance CPAM"
+    options:
+      - En cours
+      - Reconnue
+      - Refusée
+      - Contestée
+
+  - nom: date_decision_cpam
+    type: date
+    groupe: CPAM
+    libelle: "Date décision CPAM"
+
+  - nom: notification_cpam
+    type: file
+    groupe: CPAM
+    libelle: "Notification CPAM"
+
+  - nom: contestation_employeur
+    type: boolean
+    groupe: CPAM
+    libelle: "Contestation employeur"
+    defaut: false
+
+  - nom: motif_contestation
+    type: textarea
+    groupe: CPAM
+    libelle: "Motif contestation"
+    autocompletion: true
+
+  - nom: recours_cra
+    type: boolean
+    groupe: CPAM
+    libelle: "Recours CRA"
+    defaut: false
+
+  - nom: date_recours_cra
+    type: date
+    groupe: CPAM
+    libelle: "Date recours CRA"
+
+  - nom: decision_cra
+    type: select
+    groupe: CPAM
+    libelle: "Décision CRA"
+    options:
+      - En attente
+      - Favorable
+      - Défavorable
+
+  - nom: recours_tass
+    type: boolean
+    groupe: CPAM
+    libelle: "Recours TASS/TJ"
+    defaut: false
+
+  # ==========================================================================
+  # COÛTS
+  # ==========================================================================
+  - nom: cout_direct
+    type: money
+    groupe: Couts
+    libelle: "Coût direct"
+
+  - nom: detail_cout_direct
+    type: json
+    groupe: Couts
+    libelle: "Détail coût direct"
+
+  - nom: cout_indirect
+    type: money
+    groupe: Couts
+    libelle: "Coût indirect estimé"
+
+  - nom: impact_taux_at
+    type: boolean
+    groupe: Couts
+    libelle: "Impact taux AT"
+    defaut: false
+
+  - nom: majoration_taux
+    type: number
+    groupe: Couts
+    libelle: "Majoration taux (%)"
+
+  # ==========================================================================
+  # MALADIE PROFESSIONNELLE
+  # ==========================================================================
+  - nom: tableau_mp
+    type: text
+    groupe: MaladiePro
+    libelle: "N° tableau MP"
+
+  - nom: intitule_tableau
+    type: text
+    groupe: MaladiePro
+    libelle: "Intitulé tableau"
+    autocompletion: true
+
+  - nom: agent_causal
+    type: text
+    groupe: MaladiePro
+    libelle: "Agent causal"
+    autocompletion: true
+
+  - nom: duree_exposition
+    type: number
+    groupe: MaladiePro
+    libelle: "Durée d'exposition (années)"
+
+  - nom: delai_prise_charge
+    type: text
+    groupe: MaladiePro
+    libelle: "Délai de prise en charge"
+
+  - nom: date_premiere_constatation
+    type: date
+    groupe: MaladiePro
+    libelle: "Date 1ère constatation médicale"
+
+  - nom: hors_tableau
+    type: boolean
+    groupe: MaladiePro
+    libelle: "Hors tableau (CRRMP)"
+    defaut: false
+
+  - nom: avis_crrmp
+    type: select
+    groupe: MaladiePro
+    libelle: "Avis CRRMP"
+    options:
+      - En attente
+      - Favorable
+      - Défavorable
+
+  # ==========================================================================
+  # DOCUMENTS
+  # ==========================================================================
+  - nom: documents_at
+    type: file
+    groupe: Documents
+    libelle: "Documents AT"
+
+  - nom: photos
+    type: file
+    groupe: Documents
+    libelle: "Photos"
+
+  - nom: rapport_police
+    type: file
+    groupe: Documents
+    libelle: "Rapport police/gendarmerie"
+
+  - nom: pv_inspection
+    type: file
+    groupe: Documents
+    libelle: "PV inspection travail"
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Déclaré
+      - En cours instruction
+      - Reconnu
+      - Refusé
+      - Contesté
+      - Consolidé
+      - Clôturé
+    defaut: Déclaré
+
+  - nom: notes
+    type: textarea
+    groupe: Statut
+    libelle: "Notes"
+    autocompletion: true
+
+  - nom: date_creation
+    type: datetime
+    groupe: Statut
+    libelle: "Date création"
+
+  - nom: cree_par
+    type: relation
+    groupe: Statut
+    libelle: "Créé par"
+    relation: utilisateurs
+
+# =============================================================================
+# INDEX
+# =============================================================================
+index:
+  - reference
+  - type_evenement
+  - victime_id
+  - date_evenement
+  - gravite_initiale
+  - reconnaissance_cpam
+  - statut
+
+# =============================================================================
+# RECHERCHE
+# =============================================================================
+recherche:
+  - nom_victime
+  - prenom_victime
+  - description_circonstances
+  - causes_identifiees
+
+# =============================================================================
+# AFFICHAGE LISTE
+# =============================================================================
+affichage_liste:
+  - reference
+  - type_evenement
+  - victime_id
+  - date_evenement
+  - gravite_initiale
+  - nombre_jours_arret
+  - statut
+
+# =============================================================================
+# GROUPES
+# =============================================================================
+groupes:
+  - Identification
+  - Victime
+  - Circonstances
+  - Lesions
+  - Soins
+  - Declaration
+  - Arret
+  - Reprise
+  - Sequelles
+  - Enquete
+  - Actions
+  - CPAM
+  - Couts
+  - MaladiePro
+  - Documents
+  - Statut
+
+# =============================================================================
+# WORKFLOW
+# =============================================================================
+workflow:
+  Déclaré -> En cours instruction: "Instruction CPAM"
+  En cours instruction -> Reconnu: "Reconnaissance"
+  En cours instruction -> Refusé: "Refus"
+  Refusé -> Contesté: "Contester"
+  Contesté -> Reconnu: "Reconnaissance après recours"
+  Contesté -> Refusé: "Refus confirmé"
+  Reconnu -> Consolidé: "Consolider"
+  Consolidé -> Clôturé: "Clôturer"
+
+# =============================================================================
+# ACTIONS
+# =============================================================================
+actions:
+  # --- Déclaration ---
+  - declarer_at
+  - declarer_mp
+  - declarer_trajet
+  - generer_cerfa
+  - envoyer_declaration
+  - emettre_reserves
+  - transmettre_feuille_at
+
+  # --- Suivi médical ---
+  - enregistrer_cmi
+  - enregistrer_prolongation
+  - enregistrer_reprise
+  - planifier_visite_reprise
+  - enregistrer_avis_aptitude
+
+  # --- Enquête ---
+  - lancer_enquete
+  - realiser_arbre_causes
+  - identifier_causes
+  - rediger_rapport_enquete
+  - presenter_cse
+
+  # --- Actions ---
+  - definir_actions_correctives
+  - suivre_actions
+  - verifier_efficacite
+  - mettre_a_jour_duerp
+
+  # --- Contentieux ---
+  - contester_decision
+  - saisir_cra
+  - saisir_tribunal
+  - suivre_contentieux
+
+  # --- Consolidation ---
+  - enregistrer_consolidation
+  - enregistrer_ipp
+  - calculer_rente
+
+  # --- Reporting ---
+  - rapport_at_annuel
+  - statistiques_at
+  - taux_frequence
+  - taux_gravite
+  - tableau_bord_at
+  - bilan_cssct
+  - export_indicateurs

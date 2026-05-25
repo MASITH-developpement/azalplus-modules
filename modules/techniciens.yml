@@ -1,0 +1,236 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Techniciens
+# =============================================================================
+# Gestion des techniciens terrain et intervenants
+
+nom: Techniciens
+nom_pluriel: Techniciens
+icone: wrench
+menu: Projets
+description: "Gestion des techniciens"
+suites: [AZALBTP, AZALIMMO]
+ordre_menu: 5
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    unique: true
+    auto_genere: true
+    format: "TECH-{####}"
+
+  - nom: employe_id
+    type: relation
+    groupe: Identification
+    libelle: "Employe"
+    relation: employes
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom complet"
+    obligatoire: true
+
+  - nom: specialite
+    type: select
+    groupe: Identification
+    libelle: "Specialite"
+    options:
+      - Generaliste
+      - Electricite
+      - Plomberie
+      - Chauffage
+      - Climatisation
+      - Informatique
+      - Telecom
+      - Securite
+      - Maintenance
+    defaut: Generaliste
+
+  - nom: niveau
+    type: select
+    groupe: Identification
+    libelle: "Niveau"
+    options:
+      - Junior
+      - Confirme
+      - Senior
+      - Expert
+    defaut: Confirme
+
+  - nom: actif
+    type: boolean
+    groupe: Identification
+    libelle: "Actif"
+    defaut: true
+
+  # ==========================================================================
+  # CONTACT
+  # ==========================================================================
+  - nom: telephone
+    type: tel
+    groupe: Contact
+    libelle: "Telephone"
+
+  - nom: email
+    type: email
+    groupe: Contact
+    libelle: "Email"
+
+  - nom: adresse
+    type: textarea
+    groupe: Contact
+    libelle: "Adresse"
+
+  - nom: code_postal
+    type: text
+    groupe: Contact
+    libelle: "Code postal"
+
+  - nom: ville
+    type: text
+    groupe: Contact
+    libelle: "Ville"
+
+  # ==========================================================================
+  # COMPETENCES
+  # ==========================================================================
+  - nom: competences
+    type: tags
+    groupe: Competences
+    libelle: "Competences"
+
+  - nom: certifications
+    type: tags
+    groupe: Competences
+    libelle: "Certifications"
+
+  - nom: habilitations
+    type: tags
+    groupe: Competences
+    libelle: "Habilitations"
+
+  - nom: date_derniere_formation
+    type: date
+    groupe: Competences
+    libelle: "Derniere formation"
+
+  # ==========================================================================
+  # PLANNING
+  # ==========================================================================
+  - nom: zone_intervention
+    type: text
+    groupe: Planning
+    libelle: "Zone intervention"
+
+  - nom: rayon_km
+    type: number
+    groupe: Planning
+    libelle: "Rayon (km)"
+    defaut: 50
+
+  - nom: disponible
+    type: boolean
+    groupe: Planning
+    libelle: "Disponible"
+    defaut: true
+
+  - nom: horaires_travail
+    type: textarea
+    groupe: Planning
+    libelle: "Horaires"
+
+  # ==========================================================================
+  # VEHICULE
+  # ==========================================================================
+  - nom: vehicule
+    type: text
+    groupe: Vehicule
+    libelle: "Vehicule"
+
+  - nom: immatriculation
+    type: text
+    groupe: Vehicule
+    libelle: "Immatriculation"
+
+  # ==========================================================================
+  # TARIFICATION
+  # ==========================================================================
+  - nom: taux_horaire
+    type: money
+    groupe: Tarification
+    libelle: "Taux horaire"
+
+  - nom: cout_deplacement
+    type: money
+    groupe: Tarification
+    libelle: "Cout deplacement"
+
+  # ==========================================================================
+  # STATISTIQUES
+  # ==========================================================================
+  - nom: nb_interventions
+    type: number
+    groupe: Statistiques
+    libelle: "Nb interventions"
+
+  - nom: note_moyenne
+    type: number
+    groupe: Statistiques
+    libelle: "Note moyenne"
+
+  - nom: taux_resolution
+    type: number
+    groupe: Statistiques
+    libelle: "Taux resolution (%)"
+
+  # ==========================================================================
+  # NOTES
+  # ==========================================================================
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Disponible
+      - En intervention
+      - En conge
+      - Indisponible
+    defaut: Disponible
+
+affichage_liste:
+  - code
+  - nom
+  - specialite
+  - niveau
+  - telephone
+  - statut
+
+workflow:
+  Disponible -> En intervention: null
+  Disponible -> En conge: null
+  Disponible -> Indisponible: null
+  En intervention -> Disponible: null
+  En conge -> Disponible: null
+  Indisponible -> Disponible: null
+
+actions:
+  - voir_planning
+  - affecter_intervention
+  - voir_historique
+  - evaluer

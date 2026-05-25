@@ -1,0 +1,3825 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Inventaire Complet
+# =============================================================================
+# Gestion stock: produits, catégories, mouvements, entrepôts, inventaires
+
+nom: Inventaire
+nom_pluriel: Inventaires
+icone: clipboard-check
+menu: Stock
+description: "Sessions de comptage d'inventaire (mensuel/semestriel/annuel) — pour le stock courant des produits voir /ui/stock"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 1
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION PRODUIT
+  # ==========================================================================
+  - nom: reference
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+
+  - nom: code_barre
+    type: text
+    groupe: Identification
+    libelle: "Code-barres"
+    unique: true
+
+  - nom: designation
+    type: text
+    groupe: Informations
+    libelle: "Désignation"
+    obligatoire: true
+
+  - nom: description
+    type: textarea
+    groupe: Informations
+    libelle: "Description"
+
+  - nom: type_article
+    type: select
+    groupe: Informations
+    libelle: "Type"
+    options:
+      - PRODUIT
+      - SERVICE
+      - CONSOMMABLE
+      - IMMOBILISATION
+      - KIT
+    defaut: PRODUIT
+
+  # ==========================================================================
+  # CLASSIFICATION
+  # ==========================================================================
+  - nom: categorie
+    type: text
+    groupe: Informations
+    libelle: "Catégorie"
+
+  - nom: sous_categorie
+    type: text
+    groupe: Informations
+    libelle: "Sous-catégorie"
+
+  - nom: famille
+    type: text
+    groupe: Informations
+    libelle: "Famille"
+
+  - nom: marque
+    type: text
+    groupe: Informations
+    libelle: "Marque"
+
+  - nom: fournisseur_principal
+    type: text
+    groupe: Relations
+    libelle: "Fournisseur principal"
+
+  - nom: tags
+    type: tags
+    groupe: Metadata
+    libelle: "Tags"
+
+  # ==========================================================================
+  # PRIX
+  # ==========================================================================
+  - nom: prix_achat_ht
+    type: money
+    groupe: Montants
+    libelle: "Prix achat HT"
+
+  - nom: prix_achat_moyen
+    type: money
+    groupe: Montants
+    libelle: "PMP"
+
+  - nom: prix_vente_ht
+    type: money
+    groupe: Montants
+    libelle: "Prix vente HT"
+
+  - nom: prix_vente_ttc
+    type: money
+    groupe: Montants
+    libelle: "Prix vente TTC"
+
+  - nom: taux_tva
+    type: number
+    groupe: Montants
+    libelle: "Taux TVA (%)"
+    defaut: 20
+
+  - nom: marge_pourcent
+    type: number
+    groupe: Informations
+    libelle: "Marge (%)"
+
+  - nom: marge_montant
+    type: money
+    groupe: Montants
+    libelle: "Marge (€)"
+
+  - nom: coefficient
+    type: number
+    groupe: Informations
+    libelle: "Coefficient"
+
+  # ==========================================================================
+  # TARIFICATION
+  # ==========================================================================
+  - nom: tarifs
+    type: json
+    groupe: Metadata
+    libelle: "Tarifs"
+    description: "Grille tarifaire par quantité/client"
+
+  - nom: remise_max
+    type: number
+    groupe: Informations
+    libelle: "Remise max (%)"
+
+  - nom: prix_promo
+    type: money
+    groupe: Montants
+    libelle: "Prix promo"
+
+  - nom: promo_debut
+    type: date
+    groupe: Dates
+    libelle: "Début promo"
+
+  - nom: promo_fin
+    type: date
+    groupe: Dates
+    libelle: "Fin promo"
+
+  # ==========================================================================
+  # STOCK
+  # ==========================================================================
+  - nom: gestion_stock
+    type: boolean
+    groupe: Quantites
+    libelle: "Gérer stock"
+    defaut: true
+
+  - nom: stock_actuel
+    type: number
+    groupe: Quantites
+    libelle: "Stock actuel"
+    defaut: 0
+
+  - nom: stock_reserve
+    type: number
+    groupe: Quantites
+    libelle: "Stock réservé"
+    defaut: 0
+
+  - nom: stock_disponible
+    type: number
+    groupe: Quantites
+    libelle: "Stock disponible"
+
+  - nom: stock_minimum
+    type: number
+    groupe: Quantites
+    libelle: "Stock minimum"
+    defaut: 0
+
+  - nom: stock_maximum
+    type: number
+    groupe: Quantites
+    libelle: "Stock maximum"
+
+  - nom: stock_securite
+    type: number
+    groupe: Quantites
+    libelle: "Stock sécurité"
+
+  - nom: point_commande
+    type: number
+    groupe: Informations
+    libelle: "Point de commande"
+
+  - nom: quantite_commande
+    type: number
+    groupe: Quantites
+    libelle: "Qté à commander"
+
+  - nom: alerte_stock
+    type: boolean
+    groupe: Quantites
+    libelle: "Alerte stock"
+    defaut: false
+
+  # ==========================================================================
+  # MULTI-ENTREPÔTS
+  # ==========================================================================
+  - nom: stocks_entrepots
+    type: json
+    groupe: Metadata
+    libelle: "Stocks par entrepôt"
+
+  - nom: entrepot_principal
+    type: text
+    groupe: Informations
+    libelle: "Entrepôt principal"
+
+  - nom: emplacement
+    type: text
+    groupe: Informations
+    libelle: "Emplacement"
+
+  # ==========================================================================
+  # MOUVEMENTS
+  # ==========================================================================
+  - nom: dernier_mouvement
+    type: datetime
+    groupe: Dates
+    libelle: "Dernier mouvement"
+
+  - nom: derniere_entree
+    type: date
+    groupe: Dates
+    libelle: "Dernière entrée"
+
+  - nom: derniere_sortie
+    type: date
+    groupe: Dates
+    libelle: "Dernière sortie"
+
+  - nom: rotation_stock
+    type: number
+    groupe: Quantites
+    libelle: "Rotation"
+
+  - nom: cmup
+    type: money
+    groupe: Montants
+    libelle: "CMUP"
+
+  - nom: valeur_stock
+    type: money
+    groupe: Quantites
+    libelle: "Valeur stock"
+
+  # ==========================================================================
+  # INVENTAIRE
+  # ==========================================================================
+  - nom: derniere_inventaire
+    type: date
+    groupe: Dates
+    libelle: "Dernier inventaire"
+
+  - nom: ecart_inventaire
+    type: number
+    groupe: Informations
+    libelle: "Écart inventaire"
+
+  - nom: inventaire_regulier
+    type: boolean
+    groupe: Informations
+    libelle: "Inventaire régulier"
+    defaut: false
+
+  - nom: frequence_inventaire
+    type: select
+    groupe: Informations
+    libelle: "Fréquence"
+    options: $frequences.valeurs
+
+  # ==========================================================================
+  # UNITÉS
+  # ==========================================================================
+  - nom: unite_stock
+    type: text
+    groupe: Quantites
+    libelle: "Unité stock"
+    defaut: "Unité"
+
+  - nom: unite_achat
+    type: text
+    groupe: Informations
+    libelle: "Unité achat"
+
+  - nom: unite_vente
+    type: text
+    groupe: Informations
+    libelle: "Unité vente"
+
+  - nom: coefficient_achat
+    type: number
+    groupe: Informations
+    libelle: "Coef. achat"
+    defaut: 1
+
+  - nom: coefficient_vente
+    type: number
+    groupe: Informations
+    libelle: "Coef. vente"
+    defaut: 1
+
+  - nom: poids
+    type: number
+    groupe: Informations
+    libelle: "Poids (kg)"
+
+  - nom: volume
+    type: number
+    groupe: Informations
+    libelle: "Volume (m³)"
+
+  - nom: dimensions
+    type: text
+    groupe: Informations
+    libelle: "Dimensions"
+
+  # ==========================================================================
+  # APPROVISIONNEMENT
+  # ==========================================================================
+  - nom: delai_approvisionnement
+    type: number
+    groupe: Informations
+    libelle: "Délai appro. (j)"
+
+  - nom: reference_fournisseur
+    type: text
+    groupe: Informations
+    libelle: "Réf. fournisseur"
+
+  - nom: min_commande
+    type: number
+    groupe: Informations
+    libelle: "Qté min commande"
+
+  - nom: conditionnement
+    type: number
+    groupe: Informations
+    libelle: "Conditionnement"
+
+  # ==========================================================================
+  # TRAÇABILITÉ
+  # ==========================================================================
+  - nom: suivi_lot
+    type: boolean
+    groupe: Informations
+    libelle: "Suivi par lot"
+    defaut: false
+
+  - nom: suivi_serie
+    type: boolean
+    groupe: Informations
+    libelle: "Suivi N° série"
+    defaut: false
+
+  - nom: dlc
+    type: boolean
+    groupe: Informations
+    libelle: "Gestion DLC"
+    defaut: false
+
+  - nom: dluo
+    type: boolean
+    groupe: Informations
+    libelle: "Gestion DLUO"
+    defaut: false
+
+  # ==========================================================================
+  # VARIANTES
+  # ==========================================================================
+  - nom: produit_parent
+    type: boolean
+    groupe: Informations
+    libelle: "Produit parent"
+    defaut: false
+
+  - nom: variantes
+    type: json
+    groupe: Metadata
+    libelle: "Variantes"
+
+  - nom: attributs
+    type: json
+    groupe: Metadata
+    libelle: "Attributs"
+    description: "Couleur, taille, etc."
+
+  # ==========================================================================
+  # KIT / NOMENCLATURE
+  # ==========================================================================
+  - nom: est_kit
+    type: boolean
+    groupe: Statut
+    libelle: "Est un kit"
+    defaut: false
+
+  - nom: composants
+    type: json
+    groupe: Metadata
+    libelle: "Composants"
+
+  - nom: cout_kit
+    type: money
+    groupe: Montants
+    libelle: "Coût kit"
+
+  # ==========================================================================
+  # COMPTABILITÉ
+  # ==========================================================================
+  - nom: compte_achat
+    type: text
+    groupe: Informations
+    libelle: "Compte achat"
+    defaut: "607000"
+
+  - nom: compte_vente
+    type: text
+    groupe: Informations
+    libelle: "Compte vente"
+    defaut: "707000"
+
+  - nom: compte_stock
+    type: text
+    groupe: Quantites
+    libelle: "Compte stock"
+    defaut: "371000"
+
+  # ==========================================================================
+  # E-COMMERCE
+  # ==========================================================================
+  - nom: vente_en_ligne
+    type: boolean
+    groupe: Informations
+    libelle: "Vente en ligne"
+    defaut: false
+
+  - nom: visible_catalogue
+    type: boolean
+    groupe: Informations
+    libelle: "Visible catalogue"
+    defaut: true
+
+  - nom: url_image
+    type: text
+    groupe: Informations
+    libelle: "Image"
+
+  - nom: images
+    type: json
+    groupe: Metadata
+    libelle: "Images"
+
+  - nom: description_web
+    type: textarea
+    groupe: Notes
+    libelle: "Description web"
+
+  - nom: mots_cles
+    type: tags
+    groupe: Metadata
+    libelle: "Mots-clés SEO"
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: actif
+    type: boolean
+    groupe: Statut
+    libelle: "Actif"
+    defaut: true
+
+  - nom: en_sommeil
+    type: boolean
+    groupe: Informations
+    libelle: "En sommeil"
+    defaut: false
+
+  - nom: date_creation
+    type: datetime
+    groupe: Dates
+    libelle: "Date création"
+
+  - nom: date_modification
+    type: datetime
+    groupe: Dates
+    libelle: "Dernière modif."
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+# Index
+index:
+  - reference
+  - code_barre
+  - designation
+  - categorie
+  - fournisseur_principal
+
+recherche:
+  - reference
+  - code_barre
+  - designation
+  - marque
+
+affichage_liste:
+  - reference
+  - designation
+  - categorie
+  - stock_actuel
+  - stock_minimum
+  - prix_vente_ht
+  - actif
+
+actions:
+  - entree_stock
+  - sortie_stock
+  - transfert
+  - inventaire
+  - reapprovisionner
+  - ajuster_prix
+  - dupliquer
+  - exporter_catalogue
+
+# =============================================================================
+# ENTITÉS LIÉES - WMS COMPLET (BENCHMARK SAP EWM / ORACLE WMS / MANHATTAN)
+# =============================================================================
+entites_liees:
+
+  # ===========================================================================
+  # ENTREPÔTS (WAREHOUSES)
+  # ===========================================================================
+  entrepots:
+    nom: Entrepôt
+    nom_pluriel: Entrepôts
+    icone: warehouse
+    description: "Configuration des sites de stockage"
+
+    champs:
+      # --- Identification ---
+      - nom: code
+        type: text
+        groupe: Identification
+        libelle: "Code"
+        obligatoire: true
+        unique: true
+        autocompletion: true
+
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+        obligatoire: true
+        autocompletion: true
+
+      - nom: type_entrepot
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options:
+          - PRINCIPAL
+          - SECONDAIRE
+          - TRANSIT
+          - QUARANTAINE
+          - RETOURS
+          - CROSS_DOCK
+          - EXTERNE
+
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+
+      # --- Localisation ---
+      - nom: adresse_rue
+        type: text
+        groupe: Localisation
+        libelle: "Adresse"
+        autocompletion: true
+
+      - nom: code_postal
+        type: text
+        groupe: Localisation
+        libelle: "Code postal"
+
+      - nom: ville
+        type: text
+        groupe: Localisation
+        libelle: "Ville"
+        autocompletion: true
+
+      - nom: pays
+        type: text
+        groupe: Localisation
+        libelle: "Pays"
+        defaut: "France"
+
+      - nom: latitude
+        type: number
+        groupe: Localisation
+        libelle: "Latitude"
+
+      - nom: longitude
+        type: number
+        groupe: Localisation
+        libelle: "Longitude"
+
+      # --- Capacité ---
+      - nom: surface_totale_m2
+        type: number
+        groupe: Capacite
+        libelle: "Surface totale (m²)"
+
+      - nom: surface_stockage_m2
+        type: number
+        groupe: Capacite
+        libelle: "Surface stockage (m²)"
+
+      - nom: hauteur_max_m
+        type: number
+        groupe: Capacite
+        libelle: "Hauteur max (m)"
+
+      - nom: capacite_palettes
+        type: number
+        groupe: Capacite
+        libelle: "Capacité palettes"
+
+      - nom: palettes_utilisees
+        type: number
+        groupe: Capacite
+        libelle: "Palettes utilisées"
+
+      - nom: taux_occupation
+        type: number
+        groupe: Capacite
+        libelle: "Taux occupation (%)"
+
+      - nom: capacite_picking
+        type: number
+        groupe: Capacite
+        libelle: "Emplacements picking"
+
+      # --- Zones ---
+      - nom: zones
+        type: json
+        groupe: Zones
+        libelle: "Zones"
+        description: "Configuration des zones"
+
+      - nom: nombre_zones
+        type: number
+        groupe: Zones
+        libelle: "Nb zones"
+
+      - nom: nombre_allees
+        type: number
+        groupe: Zones
+        libelle: "Nb allées"
+
+      - nom: nombre_emplacements
+        type: number
+        groupe: Zones
+        libelle: "Nb emplacements"
+
+      # --- Quais ---
+      - nom: quais_reception
+        type: number
+        groupe: Quais
+        libelle: "Quais réception"
+
+      - nom: quais_expedition
+        type: number
+        groupe: Quais
+        libelle: "Quais expédition"
+
+      - nom: quais_polyvalents
+        type: number
+        groupe: Quais
+        libelle: "Quais polyvalents"
+
+      # --- Équipements ---
+      - nom: equipements
+        type: json
+        groupe: Equipements
+        libelle: "Équipements"
+
+      - nom: chariots_elevateurs
+        type: number
+        groupe: Equipements
+        libelle: "Chariots élévateurs"
+
+      - nom: transpalettes
+        type: number
+        groupe: Equipements
+        libelle: "Transpalettes"
+
+      - nom: convoyeurs
+        type: boolean
+        groupe: Equipements
+        libelle: "Convoyeurs"
+        defaut: false
+
+      - nom: systeme_automatise
+        type: boolean
+        groupe: Equipements
+        libelle: "Automatisé"
+        defaut: false
+
+      - nom: rfid_actif
+        type: boolean
+        groupe: Equipements
+        libelle: "RFID actif"
+        defaut: false
+
+      # --- Horaires ---
+      - nom: horaires_ouverture
+        type: json
+        groupe: Horaires
+        libelle: "Horaires"
+
+      - nom: ouvert_24h
+        type: boolean
+        groupe: Horaires
+        libelle: "24h/24"
+        defaut: false
+
+      # --- Responsable ---
+      - nom: responsable_id
+        type: relation
+        groupe: Responsable
+        libelle: "Responsable"
+        relation: employes
+
+      - nom: email_contact
+        type: email
+        groupe: Responsable
+        libelle: "Email"
+
+      - nom: telephone
+        type: tel
+        groupe: Responsable
+        libelle: "Téléphone"
+
+      # --- Comptabilité ---
+      - nom: compte_stock
+        type: text
+        groupe: Comptabilite
+        libelle: "Compte stock"
+        defaut: "371000"
+
+      - nom: centre_cout
+        type: text
+        groupe: Comptabilite
+        libelle: "Centre de coût"
+        autocompletion: true
+
+      # --- Statut ---
+      - nom: actif
+        type: boolean
+        groupe: Statut
+        libelle: "Actif"
+        defaut: true
+
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - ACTIF
+          - MAINTENANCE
+          - INVENTAIRE
+          - FERME
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - code
+      - nom
+      - type_entrepot
+      - ville
+      - taux_occupation
+      - actif
+
+    actions:
+      - configurer_zones
+      - lancer_inventaire
+      - generer_plan
+      - exporter_configuration
+
+  # ===========================================================================
+  # ZONES DE STOCKAGE
+  # ===========================================================================
+  zones:
+    nom: Zone
+    nom_pluriel: Zones
+    icone: layout-grid
+    description: "Zones de stockage dans l'entrepôt"
+
+    champs:
+      - nom: code
+        type: text
+        groupe: Identification
+        libelle: "Code"
+        obligatoire: true
+        autocompletion: true
+
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+        obligatoire: true
+        autocompletion: true
+
+      - nom: entrepot_id
+        type: relation
+        groupe: Identification
+        libelle: "Entrepôt"
+        relation: inventaire.entrepots
+        obligatoire: true
+
+      - nom: type_zone
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        obligatoire: true
+        options:
+          - RESERVE
+          - PICKING
+          - RECEPTION
+          - EXPEDITION
+          - QUARANTAINE
+          - RETOURS
+          - CROSS_DOCK
+          - PREPARATION
+          - CONDITIONNEMENT
+          - CONTROLE
+
+      - nom: sous_type
+        type: select
+        groupe: Identification
+        libelle: "Sous-type"
+        options:
+          - PALETTES
+          - CARTONS
+          - DETAIL
+          - VRAC
+          - FROID_POSITIF
+          - FROID_NEGATIF
+          - DANGEREUX
+          - HAUTE_VALEUR
+
+      # --- Dimensions ---
+      - nom: surface_m2
+        type: number
+        groupe: Dimensions
+        libelle: "Surface (m²)"
+
+      - nom: hauteur_m
+        type: number
+        groupe: Dimensions
+        libelle: "Hauteur (m)"
+
+      - nom: nombre_allees
+        type: number
+        groupe: Dimensions
+        libelle: "Nb allées"
+
+      - nom: nombre_niveaux
+        type: number
+        groupe: Dimensions
+        libelle: "Nb niveaux"
+
+      # --- Capacité ---
+      - nom: capacite_emplacements
+        type: number
+        groupe: Capacite
+        libelle: "Nb emplacements"
+
+      - nom: emplacements_utilises
+        type: number
+        groupe: Capacite
+        libelle: "Emplacements utilisés"
+
+      - nom: taux_remplissage
+        type: number
+        groupe: Capacite
+        libelle: "Taux remplissage (%)"
+
+      # --- Contraintes ---
+      - nom: temperature_min
+        type: number
+        groupe: Contraintes
+        libelle: "Temp. min (°C)"
+
+      - nom: temperature_max
+        type: number
+        groupe: Contraintes
+        libelle: "Temp. max (°C)"
+
+      - nom: humidite_max
+        type: number
+        groupe: Contraintes
+        libelle: "Humidité max (%)"
+
+      - nom: produits_autorises
+        type: tags
+        groupe: Contraintes
+        libelle: "Produits autorisés"
+
+      - nom: produits_interdits
+        type: tags
+        groupe: Contraintes
+        libelle: "Produits interdits"
+
+      # --- Priorité ---
+      - nom: priorite_picking
+        type: number
+        groupe: Priorite
+        libelle: "Priorité picking"
+        min: 1
+        max: 100
+
+      - nom: priorite_putaway
+        type: number
+        groupe: Priorite
+        libelle: "Priorité rangement"
+        min: 1
+        max: 100
+
+      # --- Statut ---
+      - nom: actif
+        type: boolean
+        groupe: Statut
+        libelle: "Actif"
+        defaut: true
+
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - ACTIF
+          - BLOQUE
+          - INVENTAIRE
+          - MAINTENANCE
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - code
+      - nom
+      - entrepot_id
+      - type_zone
+      - capacite_emplacements
+      - taux_remplissage
+      - actif
+
+    actions:
+      - bloquer
+      - debloquer
+      - lancer_inventaire_zone
+      - optimiser_slotting
+
+  # ===========================================================================
+  # EMPLACEMENTS (BINS/LOCATIONS)
+  # ===========================================================================
+  emplacements:
+    nom: Emplacement
+    nom_pluriel: Emplacements
+    icone: map-pin
+    description: "Emplacements de stockage unitaires"
+
+    champs:
+      - nom: code
+        type: text
+        groupe: Identification
+        libelle: "Code"
+        obligatoire: true
+        unique: true
+        autocompletion: true
+
+      - nom: code_barre
+        type: text
+        groupe: Identification
+        libelle: "Code-barres"
+        unique: true
+
+      - nom: entrepot_id
+        type: relation
+        groupe: Identification
+        libelle: "Entrepôt"
+        relation: inventaire.entrepots
+        obligatoire: true
+
+      - nom: zone_id
+        type: relation
+        groupe: Identification
+        libelle: "Zone"
+        relation: inventaire.zones
+        obligatoire: true
+
+      # --- Position ---
+      - nom: allee
+        type: text
+        groupe: Position
+        libelle: "Allée"
+
+      - nom: travee
+        type: text
+        groupe: Position
+        libelle: "Travée"
+
+      - nom: niveau
+        type: number
+        groupe: Position
+        libelle: "Niveau"
+
+      - nom: position
+        type: text
+        groupe: Position
+        libelle: "Position"
+
+      - nom: coordonnees_x
+        type: number
+        groupe: Position
+        libelle: "Coord. X"
+
+      - nom: coordonnees_y
+        type: number
+        groupe: Position
+        libelle: "Coord. Y"
+
+      - nom: coordonnees_z
+        type: number
+        groupe: Position
+        libelle: "Coord. Z"
+
+      # --- Dimensions ---
+      - nom: largeur_cm
+        type: number
+        groupe: Dimensions
+        libelle: "Largeur (cm)"
+
+      - nom: profondeur_cm
+        type: number
+        groupe: Dimensions
+        libelle: "Profondeur (cm)"
+
+      - nom: hauteur_cm
+        type: number
+        groupe: Dimensions
+        libelle: "Hauteur (cm)"
+
+      - nom: poids_max_kg
+        type: number
+        groupe: Dimensions
+        libelle: "Poids max (kg)"
+
+      - nom: volume_m3
+        type: number
+        groupe: Dimensions
+        libelle: "Volume (m³)"
+
+      # --- Type ---
+      - nom: type_emplacement
+        type: select
+        groupe: Type
+        libelle: "Type"
+        options:
+          - PALETTE
+          - DEMI_PALETTE
+          - CARTON
+          - BAC
+          - TIROIR
+          - SOL
+          - RACK
+          - MOBILE
+
+      - nom: type_stockage
+        type: select
+        groupe: Type
+        libelle: "Stockage"
+        options:
+          - RESERVE
+          - PICKING
+          - MIXTE
+
+      - nom: accessibilite
+        type: select
+        groupe: Type
+        libelle: "Accessibilité"
+        options:
+          - SOL
+          - CHARIOT
+          - NACELLE
+          - AUTOMATIQUE
+
+      # --- Affectation ---
+      - nom: produit_dedie_id
+        type: relation
+        groupe: Affectation
+        libelle: "Produit dédié"
+        relation: produits
+
+      - nom: categorie_dediee
+        type: text
+        groupe: Affectation
+        libelle: "Catégorie dédiée"
+
+      - nom: multi_produits
+        type: boolean
+        groupe: Affectation
+        libelle: "Multi-produits"
+        defaut: false
+
+      - nom: pickable
+        type: boolean
+        groupe: Affectation
+        libelle: "Pickable"
+        defaut: true
+
+      # --- Contenu actuel ---
+      - nom: produit_actuel_id
+        type: relation
+        groupe: Contenu
+        libelle: "Produit actuel"
+        relation: produits
+
+      - nom: quantite
+        type: number
+        groupe: Contenu
+        libelle: "Quantité"
+        defaut: 0
+
+      - nom: lot
+        type: text
+        groupe: Contenu
+        libelle: "Lot"
+
+      - nom: numero_serie
+        type: text
+        groupe: Contenu
+        libelle: "N° série"
+
+      - nom: dlc
+        type: date
+        groupe: Contenu
+        libelle: "DLC"
+
+      - nom: dluo
+        type: date
+        groupe: Contenu
+        libelle: "DLUO"
+
+      - nom: date_entree
+        type: datetime
+        groupe: Contenu
+        libelle: "Date entrée"
+
+      - nom: vide
+        type: boolean
+        groupe: Contenu
+        libelle: "Vide"
+        defaut: true
+
+      # --- Contrôle ---
+      - nom: dernier_inventaire
+        type: date
+        groupe: Controle
+        libelle: "Dernier inventaire"
+
+      - nom: ecart_inventaire
+        type: number
+        groupe: Controle
+        libelle: "Écart"
+
+      - nom: nb_mouvements_jour
+        type: number
+        groupe: Controle
+        libelle: "Mvts/jour"
+
+      - nom: frequence_rotation
+        type: select
+        groupe: Controle
+        libelle: "Rotation"
+        options:
+          - A: "Forte"
+          - B: "Moyenne"
+          - C: "Faible"
+
+      # --- Statut ---
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - DISPONIBLE
+          - OCCUPE
+          - RESERVE
+          - BLOQUE
+          - INVENTAIRE
+          - MAINTENANCE
+
+      - nom: actif
+        type: boolean
+        groupe: Statut
+        libelle: "Actif"
+        defaut: true
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - code
+      - zone_id
+      - type_emplacement
+      - produit_actuel_id
+      - quantite
+      - vide
+      - statut
+
+    actions:
+      - bloquer
+      - debloquer
+      - vider
+      - compter
+      - transferer_contenu
+
+  # ===========================================================================
+  # MOUVEMENTS DE STOCK
+  # ===========================================================================
+  mouvements:
+    nom: Mouvement Stock
+    nom_pluriel: Mouvements Stock
+    icone: arrow-left-right
+    description: "Historique des mouvements de stock"
+
+    champs:
+      - nom: numero
+        type: text
+        groupe: Identification
+        libelle: "Numéro"
+        obligatoire: true
+        unique: true
+        auto_genere: true
+        format: "MVT-{AAAA}{MM}{JJ}-{#####}"
+
+      - nom: type_mouvement
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        obligatoire: true
+        options:
+          - ENTREE
+          - SORTIE
+          - TRANSFERT
+          - AJUSTEMENT
+          - INVENTAIRE
+          - RETOUR
+          - CASSE
+          - PERIME
+          - CONSOMMATION
+          - PRODUCTION
+
+      - nom: sous_type
+        type: select
+        groupe: Identification
+        libelle: "Sous-type"
+        options:
+          - RECEPTION
+          - RETOUR_CLIENT
+          - RETOUR_FOURNISSEUR
+          - VENTE
+          - PREPARATION
+          - EXPEDITION
+          - INTER_ENTREPOT
+          - INTER_ZONE
+          - REGULARISATION_PLUS
+          - REGULARISATION_MOINS
+
+      # --- Dates ---
+      - nom: date_mouvement
+        type: datetime
+        groupe: Dates
+        libelle: "Date mouvement"
+        obligatoire: true
+
+      - nom: date_validation
+        type: datetime
+        groupe: Dates
+        libelle: "Date validation"
+
+      # --- Produit ---
+      - nom: produit_id
+        type: relation
+        groupe: Produit
+        libelle: "Produit"
+        relation: produits
+        obligatoire: true
+
+      - nom: produit_reference
+        type: text
+        groupe: Produit
+        libelle: "Référence"
+
+      - nom: produit_designation
+        type: text
+        groupe: Produit
+        libelle: "Désignation"
+
+      - nom: unite
+        type: text
+        groupe: Produit
+        libelle: "Unité"
+
+      # --- Quantités ---
+      - nom: quantite
+        type: number
+        groupe: Quantites
+        libelle: "Quantité"
+        obligatoire: true
+
+      - nom: quantite_uc
+        type: number
+        groupe: Quantites
+        libelle: "Quantité UC"
+
+      - nom: stock_avant
+        type: number
+        groupe: Quantites
+        libelle: "Stock avant"
+
+      - nom: stock_apres
+        type: number
+        groupe: Quantites
+        libelle: "Stock après"
+
+      # --- Traçabilité ---
+      - nom: lot
+        type: text
+        groupe: Tracabilite
+        libelle: "Lot"
+        autocompletion: true
+
+      - nom: numero_serie
+        type: text
+        groupe: Tracabilite
+        libelle: "N° série"
+
+      - nom: dlc
+        type: date
+        groupe: Tracabilite
+        libelle: "DLC"
+
+      - nom: dluo
+        type: date
+        groupe: Tracabilite
+        libelle: "DLUO"
+
+      - nom: date_fabrication
+        type: date
+        groupe: Tracabilite
+        libelle: "Date fabrication"
+
+      # --- Origine ---
+      - nom: entrepot_origine_id
+        type: relation
+        groupe: Origine
+        libelle: "Entrepôt origine"
+        relation: inventaire.entrepots
+
+      - nom: zone_origine_id
+        type: relation
+        groupe: Origine
+        libelle: "Zone origine"
+        relation: inventaire.zones
+
+      - nom: emplacement_origine_id
+        type: relation
+        groupe: Origine
+        libelle: "Emplacement origine"
+        relation: inventaire.emplacements
+
+      # --- Destination ---
+      - nom: entrepot_destination_id
+        type: relation
+        groupe: Destination
+        libelle: "Entrepôt destination"
+        relation: inventaire.entrepots
+
+      - nom: zone_destination_id
+        type: relation
+        groupe: Destination
+        libelle: "Zone destination"
+        relation: inventaire.zones
+
+      - nom: emplacement_destination_id
+        type: relation
+        groupe: Destination
+        libelle: "Emplacement destination"
+        relation: inventaire.emplacements
+
+      # --- Document source ---
+      - nom: document_type
+        type: select
+        groupe: Document
+        libelle: "Type document"
+        options:
+          - COMMANDE_CLIENT
+          - COMMANDE_FOURNISSEUR
+          - RECEPTION
+          - EXPEDITION
+          - INVENTAIRE
+          - ORDRE_FABRICATION
+          - ORDRE_TRANSFERT
+          - MANUEL
+
+      - nom: document_numero
+        type: text
+        groupe: Document
+        libelle: "N° document"
+
+      - nom: document_ligne
+        type: number
+        groupe: Document
+        libelle: "Ligne document"
+
+      # --- Valorisation ---
+      - nom: prix_unitaire
+        type: money
+        groupe: Valorisation
+        libelle: "Prix unitaire"
+
+      - nom: valeur_mouvement
+        type: money
+        groupe: Valorisation
+        libelle: "Valeur mouvement"
+
+      - nom: methode_valorisation
+        type: select
+        groupe: Valorisation
+        libelle: "Méthode"
+        options:
+          - CMUP
+          - FIFO
+          - LIFO
+          - STANDARD
+
+      # --- Opérateur ---
+      - nom: operateur_id
+        type: relation
+        groupe: Operateur
+        libelle: "Opérateur"
+        relation: employes
+
+      - nom: validateur_id
+        type: relation
+        groupe: Operateur
+        libelle: "Validateur"
+        relation: employes
+
+      # --- Motif ---
+      - nom: motif
+        type: text
+        groupe: Motif
+        libelle: "Motif"
+        autocompletion: true
+
+      - nom: commentaire
+        type: textarea
+        groupe: Motif
+        libelle: "Commentaire"
+
+      # --- Statut ---
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - BROUILLON
+          - EN_COURS
+          - VALIDE
+          - ANNULE
+        defaut: EN_COURS
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - numero
+      - date_mouvement
+      - type_mouvement
+      - produit_reference
+      - quantite
+      - emplacement_origine_id
+      - emplacement_destination_id
+      - statut
+
+    index:
+      - numero
+      - produit_id
+      - date_mouvement
+      - type_mouvement
+      - lot
+      - numero_serie
+
+    actions:
+      - valider
+      - annuler
+      - dupliquer
+
+  # ===========================================================================
+  # LOTS (LOT TRACKING)
+  # ===========================================================================
+  lots:
+    nom: Lot
+    nom_pluriel: Lots
+    icone: layers
+    description: "Gestion des lots de fabrication"
+
+    champs:
+      - nom: numero
+        type: text
+        groupe: Identification
+        libelle: "N° lot"
+        obligatoire: true
+        unique: true
+        autocompletion: true
+
+      - nom: produit_id
+        type: relation
+        groupe: Identification
+        libelle: "Produit"
+        relation: produits
+        obligatoire: true
+
+      - nom: fournisseur_lot
+        type: text
+        groupe: Identification
+        libelle: "Lot fournisseur"
+        autocompletion: true
+
+      # --- Dates ---
+      - nom: date_fabrication
+        type: date
+        groupe: Dates
+        libelle: "Date fabrication"
+
+      - nom: dlc
+        type: date
+        groupe: Dates
+        libelle: "DLC"
+
+      - nom: dluo
+        type: date
+        groupe: Dates
+        libelle: "DLUO"
+
+      - nom: date_reception
+        type: date
+        groupe: Dates
+        libelle: "Date réception"
+
+      # --- Quantités ---
+      - nom: quantite_initiale
+        type: number
+        groupe: Quantites
+        libelle: "Quantité initiale"
+
+      - nom: quantite_actuelle
+        type: number
+        groupe: Quantites
+        libelle: "Quantité actuelle"
+
+      - nom: quantite_reservee
+        type: number
+        groupe: Quantites
+        libelle: "Quantité réservée"
+
+      - nom: quantite_disponible
+        type: number
+        groupe: Quantites
+        libelle: "Quantité disponible"
+
+      # --- Origine ---
+      - nom: fournisseur_id
+        type: relation
+        groupe: Origine
+        libelle: "Fournisseur"
+        relation: achats.fournisseurs
+
+      - nom: reception_id
+        type: text
+        groupe: Origine
+        libelle: "Réception"
+
+      - nom: ordre_fabrication_id
+        type: text
+        groupe: Origine
+        libelle: "OF"
+
+      - nom: pays_origine
+        type: text
+        groupe: Origine
+        libelle: "Pays origine"
+        autocompletion: true
+
+      # --- Qualité ---
+      - nom: controle_qualite
+        type: select
+        groupe: Qualite
+        libelle: "Contrôle qualité"
+        options:
+          - EN_ATTENTE
+          - EN_COURS
+          - CONFORME
+          - NON_CONFORME
+          - PARTIEL
+
+      - nom: date_controle
+        type: date
+        groupe: Qualite
+        libelle: "Date contrôle"
+
+      - nom: certificat_analyse
+        type: text
+        groupe: Qualite
+        libelle: "Certificat analyse"
+
+      - nom: caracteristiques
+        type: json
+        groupe: Qualite
+        libelle: "Caractéristiques"
+
+      # --- Traçabilité ---
+      - nom: lots_parents
+        type: json
+        groupe: Tracabilite
+        libelle: "Lots parents"
+
+      - nom: lots_enfants
+        type: json
+        groupe: Tracabilite
+        libelle: "Lots enfants"
+
+      - nom: mouvements
+        type: json
+        groupe: Tracabilite
+        libelle: "Mouvements"
+
+      - nom: clients_livres
+        type: json
+        groupe: Tracabilite
+        libelle: "Clients livrés"
+
+      # --- Statut ---
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - DISPONIBLE
+          - BLOQUE
+          - QUARANTAINE
+          - RAPPEL
+          - EPUISE
+          - PERIME
+        defaut: DISPONIBLE
+
+      - nom: motif_blocage
+        type: text
+        groupe: Statut
+        libelle: "Motif blocage"
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - numero
+      - produit_id
+      - dlc
+      - quantite_actuelle
+      - quantite_disponible
+      - controle_qualite
+      - statut
+
+    actions:
+      - bloquer
+      - debloquer
+      - lancer_rappel
+      - generer_certificat
+      - tracer_amont_aval
+
+  # ===========================================================================
+  # NUMÉROS DE SÉRIE
+  # ===========================================================================
+  numeros_serie:
+    nom: N° Série
+    nom_pluriel: N° Séries
+    icone: hash
+    description: "Suivi par numéro de série"
+
+    champs:
+      - nom: numero
+        type: text
+        groupe: Identification
+        libelle: "N° série"
+        obligatoire: true
+        unique: true
+
+      - nom: produit_id
+        type: relation
+        groupe: Identification
+        libelle: "Produit"
+        relation: produits
+        obligatoire: true
+
+      - nom: lot_id
+        type: relation
+        groupe: Identification
+        libelle: "Lot"
+        relation: inventaire.lots
+
+      - nom: code_barre
+        type: text
+        groupe: Identification
+        libelle: "Code-barres"
+        unique: true
+
+      # --- Dates ---
+      - nom: date_fabrication
+        type: date
+        groupe: Dates
+        libelle: "Date fabrication"
+
+      - nom: date_reception
+        type: date
+        groupe: Dates
+        libelle: "Date réception"
+
+      - nom: date_expedition
+        type: date
+        groupe: Dates
+        libelle: "Date expédition"
+
+      - nom: date_garantie_fin
+        type: date
+        groupe: Dates
+        libelle: "Fin garantie"
+
+      # --- Localisation ---
+      - nom: entrepot_id
+        type: relation
+        groupe: Localisation
+        libelle: "Entrepôt"
+        relation: inventaire.entrepots
+
+      - nom: emplacement_id
+        type: relation
+        groupe: Localisation
+        libelle: "Emplacement"
+        relation: inventaire.emplacements
+
+      - nom: localisation_externe
+        type: text
+        groupe: Localisation
+        libelle: "Localisation externe"
+
+      # --- Origine ---
+      - nom: fournisseur_id
+        type: relation
+        groupe: Origine
+        libelle: "Fournisseur"
+        relation: achats.fournisseurs
+
+      - nom: reception_id
+        type: text
+        groupe: Origine
+        libelle: "Réception"
+
+      - nom: commande_achat_id
+        type: text
+        groupe: Origine
+        libelle: "Commande achat"
+
+      # --- Affectation ---
+      - nom: client_id
+        type: relation
+        groupe: Affectation
+        libelle: "Client"
+        relation: clients
+
+      - nom: commande_vente_id
+        type: text
+        groupe: Affectation
+        libelle: "Commande vente"
+
+      - nom: facture_id
+        type: text
+        groupe: Affectation
+        libelle: "Facture"
+
+      # --- Historique ---
+      - nom: historique_mouvements
+        type: json
+        groupe: Historique
+        libelle: "Historique"
+
+      - nom: interventions
+        type: json
+        groupe: Historique
+        libelle: "Interventions"
+
+      - nom: retours
+        type: json
+        groupe: Historique
+        libelle: "Retours"
+
+      # --- Statut ---
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - DISPONIBLE
+          - RESERVE
+          - VENDU
+          - EN_SERVICE
+          - EN_REPARATION
+          - RETOURNE
+          - REBUTE
+          - PERDU
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - numero
+      - produit_id
+      - lot_id
+      - client_id
+      - date_garantie_fin
+      - statut
+
+    actions:
+      - tracer_historique
+      - generer_etiquette
+      - enregistrer_retour
+
+  # ===========================================================================
+  # ORDRES DE PRÉPARATION (PICKING ORDERS)
+  # ===========================================================================
+  ordres_preparation:
+    nom: Ordre Préparation
+    nom_pluriel: Ordres Préparation
+    icone: clipboard-list
+    description: "Ordres de picking et préparation"
+
+    champs:
+      - nom: numero
+        type: text
+        groupe: Identification
+        libelle: "Numéro"
+        obligatoire: true
+        unique: true
+        auto_genere: true
+        format: "PICK-{AAAA}{MM}{JJ}-{#####}"
+
+      - nom: type_preparation
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options:
+          - PICKING_SIMPLE
+          - PICKING_MULTI
+          - WAVE
+          - BATCH
+          - ZONE
+          - CLUSTER
+
+      - nom: priorite
+        type: select
+        groupe: Identification
+        libelle: "Priorité"
+        options:
+          - BASSE
+          - NORMALE
+          - HAUTE
+          - URGENTE
+        defaut: NORMALE
+
+      # --- Wave ---
+      - nom: wave_id
+        type: text
+        groupe: Wave
+        libelle: "Wave"
+
+      - nom: sequence_wave
+        type: number
+        groupe: Wave
+        libelle: "Séquence wave"
+
+      # --- Documents source ---
+      - nom: commandes_clients
+        type: json
+        groupe: Source
+        libelle: "Commandes clients"
+
+      - nom: nombre_commandes
+        type: number
+        groupe: Source
+        libelle: "Nb commandes"
+
+      # --- Entrepôt ---
+      - nom: entrepot_id
+        type: relation
+        groupe: Entrepot
+        libelle: "Entrepôt"
+        relation: inventaire.entrepots
+        obligatoire: true
+
+      - nom: zone_depart_id
+        type: relation
+        groupe: Entrepot
+        libelle: "Zone départ"
+        relation: inventaire.zones
+
+      - nom: quai_expedition
+        type: text
+        groupe: Entrepot
+        libelle: "Quai"
+        autocompletion: true
+
+      # --- Lignes ---
+      - nom: lignes
+        type: json
+        groupe: Lignes
+        libelle: "Lignes à préparer"
+
+      - nom: nombre_lignes
+        type: number
+        groupe: Lignes
+        libelle: "Nb lignes"
+
+      - nom: nombre_unites
+        type: number
+        groupe: Lignes
+        libelle: "Nb unités"
+
+      - nom: nombre_emplacements
+        type: number
+        groupe: Lignes
+        libelle: "Nb emplacements"
+
+      # --- Affectation ---
+      - nom: preparateur_id
+        type: relation
+        groupe: Affectation
+        libelle: "Préparateur"
+        relation: employes
+
+      - nom: chariot
+        type: text
+        groupe: Affectation
+        libelle: "Chariot"
+        autocompletion: true
+
+      - nom: equipement
+        type: text
+        groupe: Affectation
+        libelle: "Équipement"
+        autocompletion: true
+
+      # --- Dates ---
+      - nom: date_creation
+        type: datetime
+        groupe: Dates
+        libelle: "Date création"
+
+      - nom: date_debut
+        type: datetime
+        groupe: Dates
+        libelle: "Début préparation"
+
+      - nom: date_fin
+        type: datetime
+        groupe: Dates
+        libelle: "Fin préparation"
+
+      - nom: date_expedition_prevue
+        type: datetime
+        groupe: Dates
+        libelle: "Expédition prévue"
+
+      - nom: duree_estimee_minutes
+        type: number
+        groupe: Dates
+        libelle: "Durée estimée (min)"
+
+      - nom: duree_reelle_minutes
+        type: number
+        groupe: Dates
+        libelle: "Durée réelle (min)"
+
+      # --- Parcours ---
+      - nom: parcours_optimise
+        type: json
+        groupe: Parcours
+        libelle: "Parcours optimisé"
+
+      - nom: distance_metres
+        type: number
+        groupe: Parcours
+        libelle: "Distance (m)"
+
+      # --- Avancement ---
+      - nom: lignes_preparees
+        type: number
+        groupe: Avancement
+        libelle: "Lignes préparées"
+
+      - nom: unites_preparees
+        type: number
+        groupe: Avancement
+        libelle: "Unités préparées"
+
+      - nom: taux_avancement
+        type: number
+        groupe: Avancement
+        libelle: "Avancement (%)"
+
+      # --- Anomalies ---
+      - nom: anomalies
+        type: json
+        groupe: Anomalies
+        libelle: "Anomalies"
+
+      - nom: ruptures
+        type: json
+        groupe: Anomalies
+        libelle: "Ruptures"
+
+      - nom: substitutions
+        type: json
+        groupe: Anomalies
+        libelle: "Substitutions"
+
+      # --- Contrôle ---
+      - nom: controle_requis
+        type: boolean
+        groupe: Controle
+        libelle: "Contrôle requis"
+        defaut: false
+
+      - nom: controle_effectue
+        type: boolean
+        groupe: Controle
+        libelle: "Contrôle effectué"
+        defaut: false
+
+      - nom: controleur_id
+        type: relation
+        groupe: Controle
+        libelle: "Contrôleur"
+        relation: employes
+
+      # --- Statut ---
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - A_AFFECTER
+          - AFFECTE
+          - EN_COURS
+          - EN_PAUSE
+          - A_CONTROLER
+          - CONTROLE
+          - TERMINE
+          - EXPEDIE
+          - ANNULE
+        defaut: A_AFFECTER
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - numero
+      - type_preparation
+      - priorite
+      - preparateur_id
+      - nombre_lignes
+      - taux_avancement
+      - statut
+
+    workflow:
+      A_AFFECTER -> AFFECTE: "Affecter"
+      AFFECTE -> EN_COURS: "Démarrer"
+      EN_COURS -> EN_PAUSE: "Pause"
+      EN_PAUSE -> EN_COURS: "Reprendre"
+      EN_COURS -> A_CONTROLER: null
+      A_CONTROLER -> CONTROLE: "Contrôler"
+      CONTROLE -> TERMINE: null
+      TERMINE -> EXPEDIE: null
+      A_AFFECTER -> ANNULE: "Annuler"
+
+    actions:
+      - affecter
+      - optimiser_parcours
+      - demarrer
+      - terminer
+      - signaler_rupture
+      - proposer_substitution
+      - controler
+      - imprimer
+
+  # ===========================================================================
+  # WAVES (REGROUPEMENT PICKING)
+  # ===========================================================================
+  waves:
+    nom: Wave
+    nom_pluriel: Waves
+    icone: waves
+    description: "Vagues de préparation groupée"
+
+    champs:
+      - nom: numero
+        type: text
+        groupe: Identification
+        libelle: "Numéro"
+        obligatoire: true
+        unique: true
+        auto_genere: true
+        format: "WAVE-{AAAA}{MM}{JJ}-{###}"
+
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+        autocompletion: true
+
+      - nom: type_wave
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options:
+          - MANUELLE
+          - AUTOMATIQUE
+          - PERIODIQUE
+          - TRANSPORTEUR
+
+      - nom: priorite
+        type: select
+        groupe: Identification
+        libelle: "Priorité"
+        options:
+          - BASSE
+          - NORMALE
+          - HAUTE
+        defaut: NORMALE
+
+      # --- Critères ---
+      - nom: criteres_regroupement
+        type: json
+        groupe: Criteres
+        libelle: "Critères"
+        description: "Règles de regroupement"
+
+      - nom: transporteur
+        type: text
+        groupe: Criteres
+        libelle: "Transporteur"
+        autocompletion: true
+
+      - nom: zone_livraison
+        type: text
+        groupe: Criteres
+        libelle: "Zone livraison"
+        autocompletion: true
+
+      - nom: heure_limite_expedition
+        type: text
+        groupe: Criteres
+        libelle: "Heure limite"
+
+      # --- Entrepôt ---
+      - nom: entrepot_id
+        type: relation
+        groupe: Entrepot
+        libelle: "Entrepôt"
+        relation: inventaire.entrepots
+        obligatoire: true
+
+      # --- Contenu ---
+      - nom: commandes
+        type: json
+        groupe: Contenu
+        libelle: "Commandes"
+
+      - nom: nombre_commandes
+        type: number
+        groupe: Contenu
+        libelle: "Nb commandes"
+
+      - nom: ordres_preparation
+        type: json
+        groupe: Contenu
+        libelle: "Ordres préparation"
+
+      - nom: nombre_ordres
+        type: number
+        groupe: Contenu
+        libelle: "Nb ordres"
+
+      - nom: nombre_lignes
+        type: number
+        groupe: Contenu
+        libelle: "Nb lignes"
+
+      - nom: nombre_unites
+        type: number
+        groupe: Contenu
+        libelle: "Nb unités"
+
+      # --- Dates ---
+      - nom: date_creation
+        type: datetime
+        groupe: Dates
+        libelle: "Date création"
+
+      - nom: date_lancement
+        type: datetime
+        groupe: Dates
+        libelle: "Date lancement"
+
+      - nom: date_fin
+        type: datetime
+        groupe: Dates
+        libelle: "Date fin"
+
+      - nom: duree_estimee_minutes
+        type: number
+        groupe: Dates
+        libelle: "Durée estimée (min)"
+
+      # --- Ressources ---
+      - nom: preparateurs_affectes
+        type: json
+        groupe: Ressources
+        libelle: "Préparateurs"
+
+      - nom: nombre_preparateurs
+        type: number
+        groupe: Ressources
+        libelle: "Nb préparateurs"
+
+      # --- Avancement ---
+      - nom: ordres_termines
+        type: number
+        groupe: Avancement
+        libelle: "Ordres terminés"
+
+      - nom: taux_avancement
+        type: number
+        groupe: Avancement
+        libelle: "Avancement (%)"
+
+      # --- Statut ---
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - BROUILLON
+          - PLANIFIEE
+          - LANCEE
+          - EN_COURS
+          - TERMINEE
+          - ANNULEE
+        defaut: BROUILLON
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - numero
+      - nom
+      - type_wave
+      - nombre_commandes
+      - nombre_ordres
+      - taux_avancement
+      - statut
+
+    actions:
+      - ajouter_commandes
+      - generer_ordres
+      - lancer
+      - terminer
+      - annuler
+
+  # ===========================================================================
+  # ORDRES DE RANGEMENT (PUT-AWAY)
+  # ===========================================================================
+  ordres_rangement:
+    nom: Ordre Rangement
+    nom_pluriel: Ordres Rangement
+    icone: archive
+    description: "Ordres de rangement/put-away"
+
+    champs:
+      - nom: numero
+        type: text
+        groupe: Identification
+        libelle: "Numéro"
+        obligatoire: true
+        unique: true
+        auto_genere: true
+        format: "PUT-{AAAA}{MM}{JJ}-{#####}"
+
+      - nom: type_rangement
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options:
+          - RECEPTION
+          - RETOUR
+          - TRANSFERT
+          - REAPPROVISIONNEMENT
+
+      - nom: priorite
+        type: select
+        groupe: Identification
+        libelle: "Priorité"
+        options:
+          - BASSE
+          - NORMALE
+          - HAUTE
+          - URGENTE
+        defaut: NORMALE
+
+      # --- Source ---
+      - nom: reception_id
+        type: text
+        groupe: Source
+        libelle: "Réception"
+
+      - nom: retour_id
+        type: text
+        groupe: Source
+        libelle: "Retour"
+
+      - nom: zone_origine_id
+        type: relation
+        groupe: Source
+        libelle: "Zone origine"
+        relation: inventaire.zones
+
+      - nom: emplacement_origine_id
+        type: relation
+        groupe: Source
+        libelle: "Emplacement origine"
+        relation: inventaire.emplacements
+
+      # --- Lignes ---
+      - nom: lignes
+        type: json
+        groupe: Lignes
+        libelle: "Lignes à ranger"
+
+      - nom: nombre_lignes
+        type: number
+        groupe: Lignes
+        libelle: "Nb lignes"
+
+      - nom: nombre_unites
+        type: number
+        groupe: Lignes
+        libelle: "Nb unités"
+
+      # --- Affectation ---
+      - nom: magasinier_id
+        type: relation
+        groupe: Affectation
+        libelle: "Magasinier"
+        relation: employes
+
+      - nom: equipement
+        type: text
+        groupe: Affectation
+        libelle: "Équipement"
+        autocompletion: true
+
+      # --- Emplacements suggérés ---
+      - nom: emplacements_suggeres
+        type: json
+        groupe: Suggestion
+        libelle: "Emplacements suggérés"
+
+      - nom: strategie_rangement
+        type: select
+        groupe: Suggestion
+        libelle: "Stratégie"
+        options:
+          - FIFO
+          - LIFO
+          - FEFO
+          - PROXIMITE
+          - ABC
+          - ALEATOIRE
+
+      # --- Avancement ---
+      - nom: lignes_rangees
+        type: number
+        groupe: Avancement
+        libelle: "Lignes rangées"
+
+      - nom: unites_rangees
+        type: number
+        groupe: Avancement
+        libelle: "Unités rangées"
+
+      - nom: taux_avancement
+        type: number
+        groupe: Avancement
+        libelle: "Avancement (%)"
+
+      # --- Dates ---
+      - nom: date_creation
+        type: datetime
+        groupe: Dates
+        libelle: "Date création"
+
+      - nom: date_debut
+        type: datetime
+        groupe: Dates
+        libelle: "Début"
+
+      - nom: date_fin
+        type: datetime
+        groupe: Dates
+        libelle: "Fin"
+
+      # --- Statut ---
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - A_AFFECTER
+          - AFFECTE
+          - EN_COURS
+          - TERMINE
+          - ANNULE
+        defaut: A_AFFECTER
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - numero
+      - type_rangement
+      - priorite
+      - magasinier_id
+      - nombre_lignes
+      - taux_avancement
+      - statut
+
+    actions:
+      - affecter
+      - suggerer_emplacements
+      - demarrer
+      - terminer
+      - imprimer
+
+  # ===========================================================================
+  # TRANSFERTS INTER-ENTREPÔTS
+  # ===========================================================================
+  transferts:
+    nom: Transfert
+    nom_pluriel: Transferts
+    icone: truck
+    description: "Transferts entre sites de stockage"
+
+    champs:
+      - nom: numero
+        type: text
+        groupe: Identification
+        libelle: "Numéro"
+        obligatoire: true
+        unique: true
+        auto_genere: true
+        format: "TRF-{AAAA}{MM}-{#####}"
+
+      - nom: type_transfert
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options:
+          - INTER_ENTREPOT
+          - INTER_ZONE
+          - REAPPROVISIONNEMENT
+          - EQUILIBRAGE
+
+      - nom: priorite
+        type: select
+        groupe: Identification
+        libelle: "Priorité"
+        options:
+          - BASSE
+          - NORMALE
+          - HAUTE
+          - URGENTE
+        defaut: NORMALE
+
+      # --- Origine ---
+      - nom: entrepot_origine_id
+        type: relation
+        groupe: Origine
+        libelle: "Entrepôt origine"
+        relation: inventaire.entrepots
+        obligatoire: true
+
+      - nom: zone_origine_id
+        type: relation
+        groupe: Origine
+        libelle: "Zone origine"
+        relation: inventaire.zones
+
+      # --- Destination ---
+      - nom: entrepot_destination_id
+        type: relation
+        groupe: Destination
+        libelle: "Entrepôt destination"
+        relation: inventaire.entrepots
+        obligatoire: true
+
+      - nom: zone_destination_id
+        type: relation
+        groupe: Destination
+        libelle: "Zone destination"
+        relation: inventaire.zones
+
+      # --- Lignes ---
+      - nom: lignes
+        type: json
+        groupe: Lignes
+        libelle: "Lignes"
+
+      - nom: nombre_lignes
+        type: number
+        groupe: Lignes
+        libelle: "Nb lignes"
+
+      - nom: nombre_unites
+        type: number
+        groupe: Lignes
+        libelle: "Nb unités"
+
+      # --- Dates ---
+      - nom: date_demande
+        type: date
+        groupe: Dates
+        libelle: "Date demande"
+        obligatoire: true
+
+      - nom: date_expedition
+        type: date
+        groupe: Dates
+        libelle: "Date expédition"
+
+      - nom: date_reception_prevue
+        type: date
+        groupe: Dates
+        libelle: "Réception prévue"
+
+      - nom: date_reception_effective
+        type: date
+        groupe: Dates
+        libelle: "Réception effective"
+
+      # --- Transport ---
+      - nom: transporteur
+        type: text
+        groupe: Transport
+        libelle: "Transporteur"
+        autocompletion: true
+
+      - nom: numero_tracking
+        type: text
+        groupe: Transport
+        libelle: "N° tracking"
+
+      - nom: cout_transport
+        type: money
+        groupe: Transport
+        libelle: "Coût transport"
+
+      # --- Demandeur ---
+      - nom: demandeur_id
+        type: relation
+        groupe: Demandeur
+        libelle: "Demandeur"
+        relation: employes
+
+      - nom: motif
+        type: text
+        groupe: Demandeur
+        libelle: "Motif"
+        autocompletion: true
+
+      # --- Validation ---
+      - nom: validateur_id
+        type: relation
+        groupe: Validation
+        libelle: "Validateur"
+        relation: employes
+
+      - nom: date_validation
+        type: datetime
+        groupe: Validation
+        libelle: "Date validation"
+
+      # --- Statut ---
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - BROUILLON
+          - A_VALIDER
+          - VALIDE
+          - EN_PREPARATION
+          - EXPEDIE
+          - EN_TRANSIT
+          - RECU
+          - CLOTURE
+          - ANNULE
+        defaut: BROUILLON
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - numero
+      - entrepot_origine_id
+      - entrepot_destination_id
+      - date_demande
+      - nombre_lignes
+      - statut
+
+    workflow:
+      BROUILLON -> A_VALIDER: "Soumettre"
+      A_VALIDER -> VALIDE: "Valider"
+      A_VALIDER -> BROUILLON: "Rejeter"
+      VALIDE -> EN_PREPARATION: null
+      EN_PREPARATION -> EXPEDIE: "Expédier"
+      EXPEDIE -> EN_TRANSIT: null
+      EN_TRANSIT -> RECU: "Réceptionner"
+      RECU -> CLOTURE: null
+      BROUILLON -> ANNULE: "Annuler"
+
+    actions:
+      - valider
+      - preparer
+      - expedier
+      - suivre
+      - receptionner
+      - cloturer
+
+  # ===========================================================================
+  # INVENTAIRES PHYSIQUES
+  # ===========================================================================
+  inventaires:
+    nom: Inventaire
+    nom_pluriel: Inventaires
+    icone: clipboard-check
+    description: "Sessions d'inventaire physique"
+
+    champs:
+      - nom: numero
+        type: text
+        groupe: Identification
+        libelle: "Numéro"
+        obligatoire: true
+        unique: true
+        auto_genere: true
+        format: "INV-{AAAA}{MM}-{###}"
+
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+        obligatoire: true
+        autocompletion: true
+
+      - nom: type_inventaire
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        obligatoire: true
+        options:
+          - COMPLET
+          - PARTIEL
+          - TOURNANT
+          - CYCLE_COUNT
+          - ABC
+
+      - nom: methode
+        type: select
+        groupe: Identification
+        libelle: "Méthode"
+        options:
+          - SIMPLE_COMPTAGE
+          - DOUBLE_COMPTAGE
+          - TRIPLE_COMPTAGE
+
+      # --- Périmètre ---
+      - nom: entrepot_id
+        type: relation
+        groupe: Perimetre
+        libelle: "Entrepôt"
+        relation: inventaire.entrepots
+        obligatoire: true
+
+      - nom: zones
+        type: json
+        groupe: Perimetre
+        libelle: "Zones"
+
+      - nom: categories
+        type: json
+        groupe: Perimetre
+        libelle: "Catégories"
+
+      - nom: produits_specifiques
+        type: json
+        groupe: Perimetre
+        libelle: "Produits spécifiques"
+
+      - nom: classe_abc
+        type: select
+        groupe: Perimetre
+        libelle: "Classe ABC"
+        options:
+          - A
+          - B
+          - C
+          - TOUTES
+
+      # --- Dates ---
+      - nom: date_planifiee
+        type: date
+        groupe: Dates
+        libelle: "Date planifiée"
+        obligatoire: true
+
+      - nom: date_debut
+        type: datetime
+        groupe: Dates
+        libelle: "Date début"
+
+      - nom: date_fin
+        type: datetime
+        groupe: Dates
+        libelle: "Date fin"
+
+      - nom: date_validation
+        type: datetime
+        groupe: Dates
+        libelle: "Date validation"
+
+      # --- Équipe ---
+      - nom: responsable_id
+        type: relation
+        groupe: Equipe
+        libelle: "Responsable"
+        relation: employes
+
+      - nom: equipe
+        type: json
+        groupe: Equipe
+        libelle: "Équipe"
+
+      - nom: nombre_compteurs
+        type: number
+        groupe: Equipe
+        libelle: "Nb compteurs"
+
+      # --- Statistiques ---
+      - nom: nombre_emplacements
+        type: number
+        groupe: Statistiques
+        libelle: "Nb emplacements"
+
+      - nom: emplacements_comptes
+        type: number
+        groupe: Statistiques
+        libelle: "Emplacements comptés"
+
+      - nom: taux_avancement
+        type: number
+        groupe: Statistiques
+        libelle: "Avancement (%)"
+
+      - nom: nombre_lignes
+        type: number
+        groupe: Statistiques
+        libelle: "Nb lignes"
+
+      - nom: lignes_ecart
+        type: number
+        groupe: Statistiques
+        libelle: "Lignes avec écart"
+
+      - nom: taux_ecart
+        type: number
+        groupe: Statistiques
+        libelle: "Taux écart (%)"
+
+      # --- Valorisation ---
+      - nom: valeur_theorique
+        type: money
+        groupe: Valorisation
+        libelle: "Valeur théorique"
+
+      - nom: valeur_comptee
+        type: money
+        groupe: Valorisation
+        libelle: "Valeur comptée"
+
+      - nom: ecart_valeur
+        type: money
+        groupe: Valorisation
+        libelle: "Écart valeur"
+
+      - nom: ecart_pourcent
+        type: number
+        groupe: Valorisation
+        libelle: "Écart (%)"
+
+      # --- Lignes ---
+      - nom: lignes
+        type: json
+        groupe: Lignes
+        libelle: "Lignes de comptage"
+
+      # --- Régularisations ---
+      - nom: regularisations_generees
+        type: boolean
+        groupe: Regularisation
+        libelle: "Régularisations générées"
+        defaut: false
+
+      - nom: mouvements_generes
+        type: json
+        groupe: Regularisation
+        libelle: "Mouvements générés"
+
+      # --- Options ---
+      - nom: bloquer_stock_pendant
+        type: boolean
+        groupe: Options
+        libelle: "Bloquer stock"
+        defaut: true
+
+      - nom: seuil_ecart_validation
+        type: number
+        groupe: Options
+        libelle: "Seuil validation (%)"
+        defaut: 5
+
+      - nom: validation_ecarts_requise
+        type: boolean
+        groupe: Options
+        libelle: "Validation écarts"
+        defaut: true
+
+      # --- Statut ---
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - PLANIFIE
+          - EN_PREPARATION
+          - EN_COURS
+          - A_VALIDER
+          - VALIDE
+          - REGULARISE
+          - CLOTURE
+          - ANNULE
+        defaut: PLANIFIE
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - numero
+      - nom
+      - type_inventaire
+      - entrepot_id
+      - date_planifiee
+      - taux_avancement
+      - statut
+
+    workflow:
+      PLANIFIE -> EN_PREPARATION: null
+      EN_PREPARATION -> EN_COURS: "Démarrer"
+      EN_COURS -> A_VALIDER: null
+      A_VALIDER -> VALIDE: "Valider"
+      VALIDE -> REGULARISE: "Régulariser"
+      REGULARISE -> CLOTURE: "Clôturer"
+      PLANIFIE -> ANNULE: "Annuler"
+
+    actions:
+      - preparer
+      - demarrer
+      - imprimer_feuilles
+      - saisir_comptage
+      - valider_ecarts
+      - generer_regularisations
+      - cloturer
+      - generer_rapport
+
+  # ===========================================================================
+  # RETOURS (RMA - RETURN MERCHANDISE AUTHORIZATION)
+  # ===========================================================================
+  retours:
+    nom: Retour
+    nom_pluriel: Retours
+    icone: package-x
+    description: "Gestion des retours clients"
+
+    champs:
+      - nom: numero
+        type: text
+        groupe: Identification
+        libelle: "N° RMA"
+        obligatoire: true
+        unique: true
+        auto_genere: true
+        format: "RMA-{AAAA}{MM}-{#####}"
+
+      - nom: type_retour
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        obligatoire: true
+        options:
+          - DEFAUT
+          - ERREUR_COMMANDE
+          - RETRACTATION
+          - GARANTIE
+          - COMMERCIAL
+          - AUTRE
+
+      # --- Client ---
+      - nom: client_id
+        type: relation
+        groupe: Client
+        libelle: "Client"
+        relation: clients
+        obligatoire: true
+
+      - nom: commande_origine_id
+        type: text
+        groupe: Client
+        libelle: "Commande origine"
+
+      - nom: facture_origine_id
+        type: text
+        groupe: Client
+        libelle: "Facture origine"
+
+      # --- Dates ---
+      - nom: date_demande
+        type: date
+        groupe: Dates
+        libelle: "Date demande"
+        obligatoire: true
+
+      - nom: date_autorisation
+        type: date
+        groupe: Dates
+        libelle: "Date autorisation"
+
+      - nom: date_reception
+        type: date
+        groupe: Dates
+        libelle: "Date réception"
+
+      - nom: delai_retour_jours
+        type: number
+        groupe: Dates
+        libelle: "Délai autorisé (j)"
+        defaut: 14
+
+      # --- Lignes ---
+      - nom: lignes
+        type: json
+        groupe: Lignes
+        libelle: "Produits retournés"
+
+      - nom: nombre_lignes
+        type: number
+        groupe: Lignes
+        libelle: "Nb lignes"
+
+      - nom: quantite_totale
+        type: number
+        groupe: Lignes
+        libelle: "Quantité totale"
+
+      # --- Motif ---
+      - nom: motif_principal
+        type: select
+        groupe: Motif
+        libelle: "Motif principal"
+        options:
+          - DEFECTUEUX
+          - NE_CORRESPOND_PAS
+          - ENDOMMAGE_TRANSPORT
+          - MAUVAISE_QUALITE
+          - DELAI_NON_RESPECTE
+          - CHANGEMENT_AVIS
+          - ERREUR_LIVRAISON
+          - AUTRE
+
+      - nom: description_motif
+        type: textarea
+        groupe: Motif
+        libelle: "Description"
+
+      - nom: photos_retour
+        type: json
+        groupe: Motif
+        libelle: "Photos"
+
+      # --- Contrôle ---
+      - nom: controle_effectue
+        type: boolean
+        groupe: Controle
+        libelle: "Contrôle effectué"
+        defaut: false
+
+      - nom: controleur_id
+        type: relation
+        groupe: Controle
+        libelle: "Contrôleur"
+        relation: employes
+
+      - nom: date_controle
+        type: date
+        groupe: Controle
+        libelle: "Date contrôle"
+
+      - nom: resultat_controle
+        type: select
+        groupe: Controle
+        libelle: "Résultat"
+        options:
+          - CONFORME
+          - NON_CONFORME
+          - PARTIEL
+
+      - nom: rapport_controle
+        type: textarea
+        groupe: Controle
+        libelle: "Rapport"
+
+      # --- Décision ---
+      - nom: decision
+        type: select
+        groupe: Decision
+        libelle: "Décision"
+        options:
+          - REMBOURSEMENT
+          - AVOIR
+          - ECHANGE
+          - REPARATION
+          - REFUS
+          - EN_ATTENTE
+
+      - nom: justification_decision
+        type: textarea
+        groupe: Decision
+        libelle: "Justification"
+
+      # --- Actions ---
+      - nom: remise_en_stock
+        type: boolean
+        groupe: Actions
+        libelle: "Remise en stock"
+        defaut: false
+
+      - nom: emplacement_retour_id
+        type: relation
+        groupe: Actions
+        libelle: "Emplacement"
+        relation: inventaire.emplacements
+
+      - nom: avoir_genere_id
+        type: text
+        groupe: Actions
+        libelle: "Avoir généré"
+
+      - nom: remboursement_effectue
+        type: boolean
+        groupe: Actions
+        libelle: "Remboursement effectué"
+        defaut: false
+
+      - nom: montant_rembourse
+        type: money
+        groupe: Actions
+        libelle: "Montant remboursé"
+
+      # --- Transport ---
+      - nom: transporteur_retour
+        type: text
+        groupe: Transport
+        libelle: "Transporteur"
+        autocompletion: true
+
+      - nom: numero_tracking
+        type: text
+        groupe: Transport
+        libelle: "N° tracking"
+
+      - nom: frais_retour
+        type: money
+        groupe: Transport
+        libelle: "Frais retour"
+
+      - nom: frais_a_charge
+        type: select
+        groupe: Transport
+        libelle: "Frais à charge"
+        options:
+          - CLIENT
+          - ENTREPRISE
+
+      # --- Statut ---
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - DEMANDE
+          - AUTORISE
+          - EN_TRANSIT
+          - RECU
+          - EN_CONTROLE
+          - CONTROLE
+          - TRAITE
+          - REFUSE
+          - CLOTURE
+        defaut: DEMANDE
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - numero
+      - client_id
+      - type_retour
+      - date_demande
+      - decision
+      - statut
+
+    workflow:
+      DEMANDE -> AUTORISE: "Autoriser"
+      DEMANDE -> REFUSE: "Refuser"
+      AUTORISE -> EN_TRANSIT: null
+      EN_TRANSIT -> RECU: "Réceptionner"
+      RECU -> EN_CONTROLE: null
+      EN_CONTROLE -> CONTROLE: "Contrôler"
+      CONTROLE -> TRAITE: "Traiter"
+      TRAITE -> CLOTURE: null
+
+    actions:
+      - autoriser
+      - refuser
+      - receptionner
+      - controler
+      - remettre_en_stock
+      - generer_avoir
+      - rembourser
+      - cloturer
+
+  # ===========================================================================
+  # RÉAPPROVISIONNEMENT PICKING
+  # ===========================================================================
+  reapprovisionnements:
+    nom: Réappro Picking
+    nom_pluriel: Réappros Picking
+    icone: refresh-cw
+    description: "Réapprovisionnement des zones de picking"
+
+    champs:
+      - nom: numero
+        type: text
+        groupe: Identification
+        libelle: "Numéro"
+        obligatoire: true
+        unique: true
+        auto_genere: true
+        format: "REA-{AAAA}{MM}{JJ}-{#####}"
+
+      - nom: type_reappro
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options:
+          - AUTOMATIQUE
+          - MANUEL
+          - URGENCE
+
+      - nom: priorite
+        type: select
+        groupe: Identification
+        libelle: "Priorité"
+        options:
+          - BASSE
+          - NORMALE
+          - HAUTE
+          - URGENTE
+        defaut: NORMALE
+
+      # --- Produit ---
+      - nom: produit_id
+        type: relation
+        groupe: Produit
+        libelle: "Produit"
+        relation: produits
+        obligatoire: true
+
+      - nom: quantite_a_reapprovisionner
+        type: number
+        groupe: Produit
+        libelle: "Quantité"
+        obligatoire: true
+
+      # --- Origine ---
+      - nom: emplacement_reserve_id
+        type: relation
+        groupe: Origine
+        libelle: "Emplacement réserve"
+        relation: inventaire.emplacements
+
+      - nom: lot_origine
+        type: text
+        groupe: Origine
+        libelle: "Lot"
+
+      # --- Destination ---
+      - nom: emplacement_picking_id
+        type: relation
+        groupe: Destination
+        libelle: "Emplacement picking"
+        relation: inventaire.emplacements
+        obligatoire: true
+
+      # --- Affectation ---
+      - nom: magasinier_id
+        type: relation
+        groupe: Affectation
+        libelle: "Magasinier"
+        relation: employes
+
+      # --- Dates ---
+      - nom: date_creation
+        type: datetime
+        groupe: Dates
+        libelle: "Date création"
+
+      - nom: date_execution
+        type: datetime
+        groupe: Dates
+        libelle: "Date exécution"
+
+      # --- Statut ---
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - A_FAIRE
+          - EN_COURS
+          - TERMINE
+          - ANNULE
+        defaut: A_FAIRE
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - numero
+      - produit_id
+      - quantite_a_reapprovisionner
+      - priorite
+      - magasinier_id
+      - statut
+
+    actions:
+      - affecter
+      - executer
+      - terminer
+      - annuler
+
+  # ===========================================================================
+  # VALORISATION DU STOCK
+  # ===========================================================================
+  valorisations:
+    nom: Valorisation
+    nom_pluriel: Valorisations
+    icone: coins
+    description: "Valorisation périodique du stock"
+
+    champs:
+      - nom: reference
+        type: text
+        groupe: Identification
+        libelle: "Référence"
+        obligatoire: true
+        unique: true
+        auto_genere: true
+        format: "VAL-{AAAA}{MM}-{##}"
+
+      - nom: libelle
+        type: text
+        groupe: Identification
+        libelle: "Libellé"
+        obligatoire: true
+        autocompletion: true
+
+      - nom: type_valorisation
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options:
+          - MENSUELLE
+          - TRIMESTRIELLE
+          - ANNUELLE
+          - CLOTURE
+
+      - nom: methode
+        type: select
+        groupe: Identification
+        libelle: "Méthode"
+        options:
+          - CMUP
+          - FIFO
+          - LIFO
+          - STANDARD
+          - DERNIER_PRIX
+
+      # --- Période ---
+      - nom: date_valorisation
+        type: date
+        groupe: Periode
+        libelle: "Date valorisation"
+        obligatoire: true
+
+      - nom: exercice
+        type: text
+        groupe: Periode
+        libelle: "Exercice"
+
+      # --- Périmètre ---
+      - nom: entrepot_id
+        type: relation
+        groupe: Perimetre
+        libelle: "Entrepôt"
+        relation: inventaire.entrepots
+
+      - nom: tous_entrepots
+        type: boolean
+        groupe: Perimetre
+        libelle: "Tous entrepôts"
+        defaut: true
+
+      # --- Résultats ---
+      - nom: nombre_articles
+        type: number
+        groupe: Resultats
+        libelle: "Nb articles"
+
+      - nom: quantite_totale
+        type: number
+        groupe: Resultats
+        libelle: "Quantité totale"
+
+      - nom: valeur_totale
+        type: money
+        groupe: Resultats
+        libelle: "Valeur totale"
+
+      - nom: valeur_mois_precedent
+        type: money
+        groupe: Resultats
+        libelle: "Valeur M-1"
+
+      - nom: variation
+        type: money
+        groupe: Resultats
+        libelle: "Variation"
+
+      - nom: variation_pourcent
+        type: number
+        groupe: Resultats
+        libelle: "Variation (%)"
+
+      - nom: detail_par_categorie
+        type: json
+        groupe: Resultats
+        libelle: "Par catégorie"
+
+      - nom: detail_par_entrepot
+        type: json
+        groupe: Resultats
+        libelle: "Par entrepôt"
+
+      # --- Provisions ---
+      - nom: provision_depreciation
+        type: money
+        groupe: Provisions
+        libelle: "Provision dépréciation"
+
+      - nom: articles_obsoletes
+        type: json
+        groupe: Provisions
+        libelle: "Articles obsolètes"
+
+      - nom: valeur_obsoletes
+        type: money
+        groupe: Provisions
+        libelle: "Valeur obsolètes"
+
+      # --- Export ---
+      - nom: genere_par
+        type: text
+        groupe: Export
+        libelle: "Généré par"
+
+      - nom: date_generation
+        type: datetime
+        groupe: Export
+        libelle: "Date génération"
+
+      - nom: fichier_export
+        type: text
+        groupe: Export
+        libelle: "Fichier export"
+
+      # --- Statut ---
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - BROUILLON
+          - GENERE
+          - VALIDE
+          - EXPORTE
+        defaut: BROUILLON
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - reference
+      - libelle
+      - date_valorisation
+      - methode
+      - valeur_totale
+      - statut
+
+    actions:
+      - calculer
+      - valider
+      - exporter_excel
+      - exporter_compta
+
+  # ===========================================================================
+  # PLANIFICATION DES QUAIS (YARD MANAGEMENT)
+  # ===========================================================================
+  planification_quais:
+    nom: Planif. Quai
+    nom_pluriel: Planif. Quais
+    icone: calendar-clock
+    description: "Planification des réceptions/expéditions"
+
+    champs:
+      - nom: reference
+        type: text
+        groupe: Identification
+        libelle: "Référence"
+        obligatoire: true
+        unique: true
+        auto_genere: true
+
+      - nom: type_operation
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        obligatoire: true
+        options:
+          - RECEPTION
+          - EXPEDITION
+          - CROSS_DOCK
+
+      # --- Entrepôt ---
+      - nom: entrepot_id
+        type: relation
+        groupe: Entrepot
+        libelle: "Entrepôt"
+        relation: inventaire.entrepots
+        obligatoire: true
+
+      - nom: quai
+        type: text
+        groupe: Entrepot
+        libelle: "Quai"
+        obligatoire: true
+        autocompletion: true
+
+      # --- Créneau ---
+      - nom: date
+        type: date
+        groupe: Creneau
+        libelle: "Date"
+        obligatoire: true
+
+      - nom: heure_debut
+        type: text
+        groupe: Creneau
+        libelle: "Heure début"
+        obligatoire: true
+
+      - nom: heure_fin
+        type: text
+        groupe: Creneau
+        libelle: "Heure fin"
+        obligatoire: true
+
+      - nom: duree_minutes
+        type: number
+        groupe: Creneau
+        libelle: "Durée (min)"
+
+      # --- Transporteur ---
+      - nom: transporteur
+        type: text
+        groupe: Transporteur
+        libelle: "Transporteur"
+        autocompletion: true
+
+      - nom: chauffeur
+        type: text
+        groupe: Transporteur
+        libelle: "Chauffeur"
+        autocompletion: true
+
+      - nom: immatriculation
+        type: text
+        groupe: Transporteur
+        libelle: "Immatriculation"
+
+      - nom: telephone_chauffeur
+        type: tel
+        groupe: Transporteur
+        libelle: "Téléphone"
+
+      # --- Documents liés ---
+      - nom: commandes_liees
+        type: json
+        groupe: Documents
+        libelle: "Commandes liées"
+
+      - nom: nombre_palettes
+        type: number
+        groupe: Documents
+        libelle: "Nb palettes"
+
+      - nom: poids_kg
+        type: number
+        groupe: Documents
+        libelle: "Poids (kg)"
+
+      # --- Exécution ---
+      - nom: heure_arrivee_reelle
+        type: text
+        groupe: Execution
+        libelle: "Arrivée réelle"
+
+      - nom: heure_depart_reel
+        type: text
+        groupe: Execution
+        libelle: "Départ réel"
+
+      - nom: retard_minutes
+        type: number
+        groupe: Execution
+        libelle: "Retard (min)"
+
+      # --- Statut ---
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - PLANIFIE
+          - CONFIRME
+          - EN_ATTENTE
+          - EN_COURS
+          - TERMINE
+          - ANNULE
+          - NO_SHOW
+        defaut: PLANIFIE
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - reference
+      - type_operation
+      - date
+      - heure_debut
+      - quai
+      - transporteur
+      - statut
+
+    actions:
+      - confirmer
+      - enregistrer_arrivee
+      - enregistrer_depart
+      - reporter
+      - annuler
+
+# =============================================================================
+# NOTIFICATIONS
+# =============================================================================
+notifications:
+  stock_minimum_atteint:
+    declencheur: "stock_actuel <= stock_minimum"
+    destinataires: ["stock.responsable"]
+    template: "Stock minimum atteint pour {designation} ({reference})"
+
+  lot_proche_peremption:
+    declencheur: "dlc - today() <= 30"
+    destinataires: ["stock.responsable"]
+    template: "Lot {numero} proche péremption - DLC: {dlc}"
+
+  inventaire_planifie:
+    declencheur: "date_planifiee - today() = 7"
+    destinataires: ["responsable_id"]
+    template: "Inventaire {numero} planifié dans 7 jours"
+
+  ordre_preparation_urgent:
+    declencheur: "priorite = URGENTE AND statut = A_AFFECTER"
+    destinataires: ["stock.preparateurs"]
+    template: "Ordre de préparation urgent {numero} à affecter"
+
+  ecart_inventaire_important:
+    declencheur: "ecart_pourcent > seuil_ecart_validation"
+    destinataires: ["stock.responsable", "stock.controleur"]
+    template: "Écart inventaire important sur {nom} - {ecart_pourcent}%"
+
+  retour_recu:
+    declencheur: "statut = RECU"
+    destinataires: ["stock.controleur"]
+    template: "Retour RMA {numero} reçu - à contrôler"
+
+  reappro_picking_requis:
+    declencheur: "quantite_picking <= seuil_reappro"
+    destinataires: ["stock.magasiniers"]
+    template: "Réappro picking requis pour {produit_designation}"
+
+# =============================================================================
+# RAPPORTS
+# =============================================================================
+rapports:
+  - nom: "État des stocks"
+    description: "Stock par produit, entrepôt, catégorie"
+    filtres: ["entrepot_id", "categorie", "fournisseur"]
+
+  - nom: "Valorisation du stock"
+    description: "Valeur du stock par méthode de valorisation"
+    filtres: ["date", "entrepot_id", "methode"]
+
+  - nom: "Mouvements de stock"
+    description: "Historique des mouvements par période"
+    filtres: ["date_debut", "date_fin", "type_mouvement", "produit_id"]
+
+  - nom: "Analyse de rotation"
+    description: "Taux de rotation et couverture de stock"
+    filtres: ["periode", "entrepot_id", "classe_abc"]
+
+  - nom: "Écarts d'inventaire"
+    description: "Analyse des écarts par inventaire"
+    filtres: ["inventaire_id", "seuil_ecart"]
+
+  - nom: "Performance picking"
+    description: "Productivité des préparateurs"
+    filtres: ["date_debut", "date_fin", "preparateur_id"]
+
+  - nom: "Traçabilité lots"
+    description: "Traçabilité amont/aval des lots"
+    filtres: ["lot_id", "produit_id"]
+
+  - nom: "Analyse des retours"
+    description: "Statistiques des retours par motif"
+    filtres: ["date_debut", "date_fin", "motif"]
+
+# =============================================================================
+# STATISTIQUES
+# =============================================================================
+statistiques:
+  - nom: "Valeur stock"
+    champ: "valeur_stock"
+    agregation: "somme"
+    periode: "jour"
+
+  - nom: "Taux rotation"
+    champ: "rotation_stock"
+    agregation: "moyenne"
+    periode: "mois"
+
+  - nom: "Ruptures de stock"
+    champ: "alerte_stock"
+    agregation: "compte"
+    condition: "alerte_stock = true"
+    periode: "semaine"
+
+  - nom: "Productivité picking"
+    champ: "lignes_preparees"
+    agregation: "somme"
+    entite: "ordres_preparation"
+    periode: "jour"
+
+  - nom: "Taux service"
+    champ: "reception_complete"
+    agregation: "pourcentage"
+    condition: "reception_complete = true"
+    entite: "receptions"
+
+# =============================================================================
+# PERMISSIONS
+# =============================================================================
+permissions:
+  lire: [magasinier, preparateur, controleur, responsable_stock, admin]
+  creer: [magasinier, responsable_stock, admin]
+  modifier: [magasinier, responsable_stock, admin]
+  supprimer: [admin]
+  gerer_entrepots: [responsable_stock, admin]
+  gerer_zones: [responsable_stock, admin]
+  valider_mouvement: [responsable_stock, admin]
+  lancer_inventaire: [responsable_stock, admin]
+  valider_inventaire: [responsable_stock, admin]
+  gerer_lots: [controleur, responsable_stock, admin]
+  traiter_retours: [controleur, responsable_stock, admin]
+  voir_valorisation: [responsable_stock, comptable, admin]

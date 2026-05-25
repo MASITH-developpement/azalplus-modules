@@ -1,0 +1,423 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Tickets de Caisse
+# =============================================================================
+# Tickets/reçus de caisse avec conformité NF525.
+# Chaînage cryptographique des signatures pour inaltérabilité.
+#
+# CONFORMITE NF525 :
+# - Numérotation séquentielle sans rupture
+# - Signature SHA-256 chaînée (ticket N inclut hash de N-1)
+# - Horodatage précis
+# - Impossibilité de modification après validation
+# =============================================================================
+
+nom: Tickets de Caisse
+nom_pluriel: Tickets Caisse
+icone: receipt
+menu: Point de Vente
+description: Tickets de caisse conformes NF525
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 3
+
+champs:
+  # ===========================================================================
+  # IDENTIFICATION
+  # ===========================================================================
+  - nom: numero
+    type: text
+    groupe: Identification
+    obligatoire: true
+    unique: true
+    readonly: true
+    description: "Numero sequentiel (TK-YYYYMMDD-XXXXXX)"
+
+  - nom: numero_court
+    type: number
+    groupe: Identification
+    obligatoire: true
+    readonly: true
+    description: Numero court pour affichage (1, 2, 3...)
+
+  - nom: type
+    type: select
+    groupe: Identification
+    obligatoire: true
+    defaut: VENTE
+    options:
+      - VENTE
+      - AVOIR
+      - ANNULATION
+    description: Type de ticket
+
+  # ===========================================================================
+  # RELATIONS
+  # ===========================================================================
+  - nom: session_id
+    type: relation
+    groupe: Relations
+    obligatoire: true
+    relation: Session Caisse
+    description: Session de caisse
+
+  - nom: caisse_id
+    type: relation
+    groupe: Relations
+    obligatoire: true
+    relation: Caisse
+    description: Caisse utilisee
+
+  - nom: caissier_id
+    type: relation
+    groupe: Relations
+    obligatoire: true
+    relation: Utilisateurs
+    description: Caissier
+
+  - nom: client_id
+    type: relation
+    groupe: Relations
+    obligatoire: false
+    relation: Clients
+    description: Client (optionnel)
+
+  - nom: ticket_origine_id
+    type: relation
+    groupe: Relations
+    obligatoire: false
+    relation: Ticket Caisse
+    description: "Ticket origine (pour avoir/annulation)"
+
+  # ===========================================================================
+  # DATE/HEURE
+  # ===========================================================================
+  - nom: date
+    type: datetime
+    groupe: Dates
+    obligatoire: true
+    auto: now
+    readonly: true
+    description: Date/heure emission
+
+  # ===========================================================================
+  # LIGNES (JSON array)
+  # ===========================================================================
+  - nom: lignes
+    type: json
+    groupe: Metadata
+    obligatoire: true
+    description: "Lignes du ticket [{produit_id, code, designation, quantite, prix_unitaire_ht, taux_tva, montant_ht, montant_tva, montant_ttc, remise_pct, remise_montant}]"
+
+  - nom: nb_lignes
+    type: number
+    groupe: Quantites
+    obligatoire: false
+    readonly: true
+    description: Nombre de lignes
+
+  - nom: nb_articles
+    type: number
+    groupe: Quantites
+    obligatoire: false
+    readonly: true
+    description: Nombre total d'articles
+
+  # ===========================================================================
+  # MONTANTS
+  # ===========================================================================
+  - nom: total_ht
+    type: number
+    groupe: Montants
+    obligatoire: true
+    readonly: true
+    description: Total HT
+
+  - nom: total_tva
+    type: number
+    groupe: Montants
+    obligatoire: true
+    readonly: true
+    description: Total TVA
+
+  - nom: total_ttc
+    type: number
+    groupe: Montants
+    obligatoire: true
+    readonly: true
+    description: Total TTC
+
+  - nom: total_remises
+    type: number
+    groupe: Montants
+    obligatoire: false
+    defaut: 0
+    readonly: true
+    description: Total remises accordees
+
+  # ===========================================================================
+  # DETAIL TVA (JSON)
+  # ===========================================================================
+  - nom: detail_tva
+    type: json
+    groupe: Metadata
+    obligatoire: false
+    description: "Ventilation TVA [{taux, base_ht, montant_tva}]"
+
+  # ===========================================================================
+  # PAIEMENTS (JSON array)
+  # ===========================================================================
+  - nom: paiements
+    type: json
+    groupe: Metadata
+    obligatoire: true
+    description: "Paiements [{mode, montant, reference}]"
+
+  - nom: montant_recu
+    type: number
+    groupe: Montants
+    obligatoire: false
+    description: Montant total recu
+
+  - nom: rendu_monnaie
+    type: number
+    groupe: Montants
+    obligatoire: false
+    defaut: 0
+    description: Rendu monnaie (especes)
+
+  # ===========================================================================
+  # MODES DE PAIEMENT (pour totaux rapides)
+  # ===========================================================================
+  - nom: paiement_especes
+    type: number
+    groupe: Montants
+    obligatoire: false
+    defaut: 0
+    description: Montant paye en especes
+
+  - nom: paiement_cb
+    type: number
+    groupe: Montants
+    obligatoire: false
+    defaut: 0
+    description: Montant paye par CB
+
+  - nom: paiement_cheque
+    type: number
+    groupe: Montants
+    obligatoire: false
+    defaut: 0
+    description: Montant paye par cheque
+
+  - nom: paiement_ticket_resto
+    type: number
+    groupe: Montants
+    obligatoire: false
+    defaut: 0
+    description: Montant paye en tickets restaurant
+
+  - nom: paiement_virement
+    type: number
+    groupe: Montants
+    obligatoire: false
+    defaut: 0
+    description: Montant paye par virement
+
+  - nom: paiement_avoir
+    type: number
+    groupe: Montants
+    obligatoire: false
+    defaut: 0
+    description: Montant paye avec avoir
+
+  # ===========================================================================
+  # NF525 CONFORMITE
+  # ===========================================================================
+  - nom: signature_nf525
+    type: text
+    groupe: Securite
+    obligatoire: true
+    readonly: true
+    description: Signature SHA-256 du ticket
+
+  - nom: signature_precedente
+    type: text
+    groupe: Securite
+    obligatoire: false
+    readonly: true
+    description: Signature du ticket precedent (chaine)
+
+  - nom: donnees_signees
+    type: text
+    groupe: Securite
+    obligatoire: false
+    readonly: true
+    description: Donnees utilisees pour la signature (audit)
+
+  - nom: version_signature
+    type: number
+    groupe: Securite
+    obligatoire: false
+    defaut: 1
+    readonly: true
+    description: Version algorithme signature
+
+  # ===========================================================================
+  # STATUT
+  # ===========================================================================
+  - nom: statut
+    type: select
+    groupe: Statut
+    obligatoire: true
+    defaut: VALIDE
+    options:
+      - VALIDE
+      - ANNULE
+    description: Statut du ticket
+
+  - nom: annule_at
+    type: datetime
+    groupe: Dates
+    obligatoire: false
+    readonly: true
+    description: Date/heure annulation
+
+  - nom: annule_par
+    type: relation
+    groupe: Relations
+    obligatoire: false
+    relation: Utilisateurs
+    description: Annule par
+
+  - nom: motif_annulation
+    type: text
+    groupe: Notes
+    obligatoire: false
+    description: Motif annulation
+
+  - nom: avoir_id
+    type: relation
+    groupe: Relations
+    obligatoire: false
+    relation: Ticket Caisse
+    description: "Avoir genere (si annulation)"
+
+  # ===========================================================================
+  # IMPRESSION / ENVOI
+  # ===========================================================================
+  - nom: imprime
+    type: boolean
+    groupe: Informations
+    obligatoire: false
+    defaut: false
+    description: Ticket imprime
+
+  - nom: imprime_at
+    type: datetime
+    groupe: Dates
+    obligatoire: false
+    description: Date/heure impression
+
+  - nom: nb_impressions
+    type: number
+    groupe: Quantites
+    obligatoire: false
+    defaut: 0
+    description: Nombre d'impressions
+
+  - nom: email_envoye
+    type: boolean
+    groupe: Contact
+    obligatoire: false
+    defaut: false
+    description: Envoye par email
+
+  - nom: email_envoye_at
+    type: datetime
+    groupe: Dates
+    obligatoire: false
+    description: Date/heure envoi email
+
+  - nom: email_destinataire
+    type: email
+    groupe: Contact
+    obligatoire: false
+    description: Email destinataire
+
+  # ===========================================================================
+  # FACTURATION
+  # ===========================================================================
+  - nom: facture_generee
+    type: boolean
+    groupe: Informations
+    obligatoire: false
+    defaut: false
+    description: Facture generee
+
+  - nom: facture_id
+    type: relation
+    groupe: Relations
+    obligatoire: false
+    relation: Factures
+    description: Facture liee
+
+  # ===========================================================================
+  # NOTES
+  # ===========================================================================
+  - nom: commentaire
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Commentaire interne
+
+# Pas de workflow - un ticket valide ne peut pas changer d'etat
+# L'annulation cree un nouveau ticket de type ANNULATION
+
+# Actions
+actions:
+  - imprimer
+  - reimprimer
+  - envoyer_email
+  - annuler
+  - generer_facture
+  - dupliquer
+
+# Recherche
+recherche:
+  - numero
+  - client_id
+  - caissier_id
+  - date
+
+# Affichage liste
+affichage_liste:
+  - numero
+  - date
+  - type
+  - client_id
+  - total_ttc
+  - statut
+  - imprime
+
+# Champ affichage
+champ_affichage: numero
+
+# Tri par defaut
+tri_defaut: date
+tri_ordre: desc
+
+# Permissions speciales
+permissions:
+  annuler: [admin, manager]
+  supprimer: []  # Jamais supprimable (NF525)
+
+# Alertes Marceau
+marceau:
+  alertes:
+    - si type = ANNULATION et not ticket_origine_id: "Annulation sans ticket origine"
+    - si total_ttc < 0 et type = VENTE: "Ticket de vente avec montant negatif"

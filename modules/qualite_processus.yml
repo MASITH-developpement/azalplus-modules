@@ -1,0 +1,38 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Processus Qualité
+nom_pluriel: Processus Qualite
+icone: check-circle
+menu: Qualité
+description: "Processus qualite"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+  - nom: type_processus
+    type: select
+    groupe: Type
+    libelle: "Type"
+    options: [Management, Operationnel, Support]
+    defaut: Operationnel
+  - nom: actif
+    type: boolean
+    groupe: Statut
+    libelle: "Actif"
+    defaut: true
+
+affichage_liste: [code, nom, type_processus, actif]

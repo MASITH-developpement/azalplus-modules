@@ -1,0 +1,912 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# MODULE DUERP - AZALPLUS
+# =============================================================================
+# Document Unique d'Évaluation des Risques Professionnels
+# Obligatoire pour toute entreprise dès le 1er salarié
+# - Identification des risques par unité de travail
+# - Évaluation et cotation des risques
+# - Plan d'actions préventives
+# - Mise à jour annuelle obligatoire
+# =============================================================================
+
+nom: DUERP
+nom_pluriel: DUERP
+icone: shield-alt
+menu: RH
+description: "Document Unique d'Évaluation des Risques Professionnels"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION DOCUMENT
+  # ==========================================================================
+  - nom: reference
+    type: text
+    groupe: Identification
+    libelle: "Référence DUERP"
+    obligatoire: true
+
+  - nom: version
+    type: text
+    groupe: Identification
+    libelle: "Version"
+    obligatoire: true
+
+  - nom: date_creation
+    type: date
+    groupe: Identification
+    libelle: "Date de création"
+    obligatoire: true
+
+  - nom: date_derniere_maj
+    type: date
+    groupe: Identification
+    libelle: "Date dernière MAJ"
+
+  - nom: date_prochaine_maj
+    type: date
+    groupe: Identification
+    libelle: "Date prochaine MAJ"
+    description: "Mise à jour annuelle obligatoire"
+
+  - nom: annee
+    type: number
+    groupe: Identification
+    libelle: "Année"
+
+  - nom: etablissement
+    type: text
+    groupe: Identification
+    libelle: "Établissement"
+    autocompletion: true
+
+  - nom: adresse_etablissement
+    type: text
+    groupe: Identification
+    libelle: "Adresse établissement"
+    autocompletion: true
+
+  - nom: effectif
+    type: number
+    groupe: Identification
+    libelle: "Effectif"
+
+  - nom: activite_principale
+    type: text
+    groupe: Identification
+    libelle: "Activité principale"
+    autocompletion: true
+
+  - nom: code_naf
+    type: text
+    groupe: Identification
+    libelle: "Code NAF"
+
+  # ==========================================================================
+  # RESPONSABLES
+  # ==========================================================================
+  - nom: employeur
+    type: text
+    groupe: Responsables
+    libelle: "Employeur"
+    autocompletion: true
+
+  - nom: redacteur
+    type: relation
+    groupe: Responsables
+    libelle: "Rédacteur"
+    relation: rh
+
+  - nom: referent_securite
+    type: relation
+    groupe: Responsables
+    libelle: "Référent santé-sécurité"
+    relation: rh
+
+  - nom: medecin_travail
+    type: text
+    groupe: Responsables
+    libelle: "Médecin du travail"
+    autocompletion: true
+
+  - nom: service_sante_travail
+    type: text
+    groupe: Responsables
+    libelle: "Service de santé au travail"
+    autocompletion: true
+
+  - nom: representants_personnel
+    type: json
+    groupe: Responsables
+    libelle: "Représentants du personnel consultés"
+
+  - nom: intervenants_exterieurs
+    type: json
+    groupe: Responsables
+    libelle: "Intervenants extérieurs"
+    description: "CARSAT, OPPBTP, ergonome..."
+
+  # ==========================================================================
+  # UNITÉ DE TRAVAIL
+  # ==========================================================================
+  - nom: unite_travail
+    type: text
+    groupe: UniteTravail
+    libelle: "Unité de travail"
+    obligatoire: true
+    autocompletion: true
+
+  - nom: description_unite
+    type: textarea
+    groupe: UniteTravail
+    libelle: "Description unité"
+    autocompletion: true
+
+  - nom: effectif_unite
+    type: number
+    groupe: UniteTravail
+    libelle: "Effectif unité"
+
+  - nom: postes_concernes
+    type: tags
+    groupe: UniteTravail
+    libelle: "Postes concernés"
+
+  - nom: activites_unite
+    type: textarea
+    groupe: UniteTravail
+    libelle: "Activités de l'unité"
+    autocompletion: true
+
+  - nom: equipements_utilises
+    type: tags
+    groupe: UniteTravail
+    libelle: "Équipements utilisés"
+
+  - nom: produits_utilises
+    type: tags
+    groupe: UniteTravail
+    libelle: "Produits utilisés"
+
+  - nom: environnement_travail
+    type: textarea
+    groupe: UniteTravail
+    libelle: "Environnement de travail"
+    autocompletion: true
+
+  # ==========================================================================
+  # IDENTIFICATION DU RISQUE
+  # ==========================================================================
+  - nom: categorie_risque
+    type: select
+    groupe: Risque
+    libelle: "Catégorie de risque"
+    options:
+      - Risques physiques
+      - Risques chimiques
+      - Risques biologiques
+      - Risques mécaniques
+      - Risques électriques
+      - Risques incendie/explosion
+      - Risques liés aux ambiances
+      - Risques liés aux circulations
+      - Risques liés aux manutentions
+      - Risques liés aux postures
+      - Risques psychosociaux
+      - Risques liés au travail sur écran
+      - Risques liés au travail isolé
+      - Risques liés aux déplacements
+      - Risques liés aux interventions extérieures
+      - Autres risques
+    obligatoire: true
+
+  - nom: sous_categorie_risque
+    type: text
+    groupe: Risque
+    libelle: "Sous-catégorie"
+    autocompletion: true
+
+  - nom: description_risque
+    type: textarea
+    groupe: Risque
+    libelle: "Description du risque"
+    obligatoire: true
+    autocompletion: true
+
+  - nom: situation_dangereuse
+    type: textarea
+    groupe: Risque
+    libelle: "Situation dangereuse"
+    autocompletion: true
+
+  - nom: evenement_declencheur
+    type: text
+    groupe: Risque
+    libelle: "Événement déclencheur"
+    autocompletion: true
+
+  - nom: dommages_potentiels
+    type: tags
+    groupe: Risque
+    libelle: "Dommages potentiels"
+    options:
+      - Décès
+      - Incapacité permanente
+      - Incapacité temporaire
+      - Lésions avec arrêt
+      - Lésions sans arrêt
+      - Inconfort/fatigue
+
+  - nom: personnes_exposees
+    type: tags
+    groupe: Risque
+    libelle: "Personnes exposées"
+    options:
+      - Salariés permanents
+      - Intérimaires
+      - Stagiaires
+      - Alternants
+      - Sous-traitants
+      - Visiteurs
+      - Public
+
+  - nom: frequence_exposition
+    type: select
+    groupe: Risque
+    libelle: "Fréquence d'exposition"
+    options:
+      - Permanente (quotidienne)
+      - Fréquente (hebdomadaire)
+      - Occasionnelle (mensuelle)
+      - Rare (annuelle)
+      - Très rare (exceptionnelle)
+
+  - nom: duree_exposition
+    type: select
+    groupe: Risque
+    libelle: "Durée d'exposition"
+    options:
+      - Continue (>6h/jour)
+      - Prolongée (2-6h/jour)
+      - Courte (<2h/jour)
+      - Brève (<30min/jour)
+
+  # ==========================================================================
+  # ÉVALUATION DU RISQUE (COTATION)
+  # ==========================================================================
+  - nom: gravite
+    type: select
+    groupe: Evaluation
+    libelle: "Gravité"
+    options:
+      - 1 - Faible (inconfort)
+      - 2 - Moyenne (accident sans arrêt)
+      - 3 - Grave (accident avec arrêt)
+      - 4 - Très grave (incapacité permanente)
+      - 5 - Mortelle ou irréversible
+    obligatoire: true
+
+  - nom: probabilite
+    type: select
+    groupe: Evaluation
+    libelle: "Probabilité d'occurrence"
+    options:
+      - 1 - Très improbable
+      - 2 - Improbable
+      - 3 - Probable
+      - 4 - Très probable
+      - 5 - Quasi-certaine
+    obligatoire: true
+
+  - nom: frequence_cotation
+    type: select
+    groupe: Evaluation
+    libelle: "Fréquence"
+    options:
+      - 1 - Rare
+      - 2 - Occasionnelle
+      - 3 - Fréquente
+      - 4 - Très fréquente
+      - 5 - Permanente
+
+  - nom: maitrise_actuelle
+    type: select
+    groupe: Evaluation
+    libelle: "Maîtrise actuelle"
+    options:
+      - 1 - Totale (mesures efficaces)
+      - 2 - Bonne (mesures partielles)
+      - 3 - Moyenne (mesures insuffisantes)
+      - 4 - Faible (peu de mesures)
+      - 5 - Nulle (aucune mesure)
+
+  - nom: risque_brut
+    type: number
+    groupe: Evaluation
+    libelle: "Risque brut"
+    description: "Gravité x Probabilité"
+
+  - nom: risque_residuel
+    type: number
+    groupe: Evaluation
+    libelle: "Risque résiduel"
+    description: "Après mesures existantes"
+
+  - nom: niveau_risque
+    type: select
+    groupe: Evaluation
+    libelle: "Niveau de risque"
+    options:
+      - Acceptable (1-4)
+      - À surveiller (5-9)
+      - Important (10-14)
+      - Critique (15-19)
+      - Inacceptable (20-25)
+
+  - nom: priorite_traitement
+    type: select
+    groupe: Evaluation
+    libelle: "Priorité"
+    options:
+      - P1 - Immédiate
+      - P2 - Court terme (< 3 mois)
+      - P3 - Moyen terme (3-6 mois)
+      - P4 - Long terme (> 6 mois)
+      - P5 - À surveiller
+
+  # ==========================================================================
+  # MESURES EXISTANTES
+  # ==========================================================================
+  - nom: mesures_prevention_existantes
+    type: textarea
+    groupe: MesuresExistantes
+    libelle: "Mesures de prévention existantes"
+    autocompletion: true
+
+  - nom: mesures_techniques
+    type: tags
+    groupe: MesuresExistantes
+    libelle: "Mesures techniques"
+    options:
+      - Protection collective
+      - Ventilation/aspiration
+      - Isolation/confinement
+      - Signalisation
+      - Éclairage adapté
+      - Ergonomie poste
+      - Aide à la manutention
+      - Automatisation
+
+  - nom: mesures_organisationnelles
+    type: tags
+    groupe: MesuresExistantes
+    libelle: "Mesures organisationnelles"
+    options:
+      - Procédures de travail
+      - Consignes de sécurité
+      - Limitation temps exposition
+      - Rotation des postes
+      - Habilitations
+      - Permis de travail
+      - Plans de prévention
+      - Protocoles sécurité
+
+  - nom: mesures_humaines
+    type: tags
+    groupe: MesuresExistantes
+    libelle: "Mesures humaines"
+    options:
+      - Formation sécurité
+      - Information risques
+      - Accueil nouveaux
+      - Recyclages
+      - SST formés
+      - Exercices évacuation
+
+  - nom: epi_fournis
+    type: tags
+    groupe: MesuresExistantes
+    libelle: "EPI fournis"
+    options:
+      - Casque
+      - Lunettes
+      - Gants
+      - Chaussures sécurité
+      - Vêtements de travail
+      - Protection auditive
+      - Masque respiratoire
+      - Harnais antichute
+      - Gilet haute visibilité
+
+  - nom: efficacite_mesures
+    type: select
+    groupe: MesuresExistantes
+    libelle: "Efficacité mesures"
+    options:
+      - Très efficaces
+      - Efficaces
+      - Partiellement efficaces
+      - Peu efficaces
+      - Inefficaces
+
+  # ==========================================================================
+  # PLAN D'ACTIONS
+  # ==========================================================================
+  - nom: action_prevue
+    type: textarea
+    groupe: PlanActions
+    libelle: "Action préventive prévue"
+    autocompletion: true
+
+  - nom: type_action
+    type: select
+    groupe: PlanActions
+    libelle: "Type d'action"
+    options:
+      - Suppression du risque
+      - Substitution
+      - Protection collective
+      - Protection individuelle
+      - Organisation du travail
+      - Formation/information
+      - Signalisation
+      - Surveillance médicale
+      - Autre
+
+  - nom: responsable_action
+    type: relation
+    groupe: PlanActions
+    libelle: "Responsable action"
+    relation: rh
+
+  - nom: date_prevue
+    type: date
+    groupe: PlanActions
+    libelle: "Date prévue"
+
+  - nom: date_realisation
+    type: date
+    groupe: PlanActions
+    libelle: "Date réalisation"
+
+  - nom: cout_estime
+    type: money
+    groupe: PlanActions
+    libelle: "Coût estimé"
+
+  - nom: cout_reel
+    type: money
+    groupe: PlanActions
+    libelle: "Coût réel"
+
+  - nom: statut_action
+    type: select
+    groupe: PlanActions
+    libelle: "Statut action"
+    options:
+      - À planifier
+      - Planifiée
+      - En cours
+      - Réalisée
+      - Vérifiée efficace
+      - Reportée
+      - Annulée
+
+  - nom: commentaire_action
+    type: textarea
+    groupe: PlanActions
+    libelle: "Commentaire"
+    autocompletion: true
+
+  - nom: preuve_realisation
+    type: file
+    groupe: PlanActions
+    libelle: "Preuve de réalisation"
+
+  - nom: verification_efficacite
+    type: boolean
+    groupe: PlanActions
+    libelle: "Efficacité vérifiée"
+    defaut: false
+
+  - nom: date_verification
+    type: date
+    groupe: PlanActions
+    libelle: "Date vérification"
+
+  - nom: risque_residuel_apres
+    type: number
+    groupe: PlanActions
+    libelle: "Risque résiduel après action"
+
+  # ==========================================================================
+  # PÉNIBILITÉ (C2P)
+  # ==========================================================================
+  - nom: facteur_penibilite
+    type: boolean
+    groupe: Penibilite
+    libelle: "Facteur de pénibilité C2P"
+    defaut: false
+
+  - nom: type_penibilite
+    type: tags
+    groupe: Penibilite
+    libelle: "Type de pénibilité"
+    options:
+      - Travail de nuit
+      - Travail en équipes successives alternantes
+      - Travail répétitif
+      - Activités en milieu hyperbare
+      - Températures extrêmes
+      - Bruit
+
+  - nom: seuil_depasse
+    type: boolean
+    groupe: Penibilite
+    libelle: "Seuil réglementaire dépassé"
+    defaut: false
+
+  - nom: declaration_penibilite
+    type: boolean
+    groupe: Penibilite
+    libelle: "Déclaration pénibilité"
+    defaut: false
+
+  # ==========================================================================
+  # RISQUES PARTICULIERS
+  # ==========================================================================
+  - nom: cmr
+    type: boolean
+    groupe: RisquesParticuliers
+    libelle: "Agents CMR"
+    description: "Cancérogènes, Mutagènes, Reprotoxiques"
+    defaut: false
+
+  - nom: agents_cmr
+    type: tags
+    groupe: RisquesParticuliers
+    libelle: "Agents CMR identifiés"
+
+  - nom: amiante
+    type: boolean
+    groupe: RisquesParticuliers
+    libelle: "Risque amiante"
+    defaut: false
+
+  - nom: risque_biologique
+    type: boolean
+    groupe: RisquesParticuliers
+    libelle: "Risque biologique"
+    defaut: false
+
+  - nom: classe_agent_biologique
+    type: select
+    groupe: RisquesParticuliers
+    libelle: "Classe agent biologique"
+    options:
+      - Groupe 1
+      - Groupe 2
+      - Groupe 3
+      - Groupe 4
+
+  - nom: rayonnements_ionisants
+    type: boolean
+    groupe: RisquesParticuliers
+    libelle: "Rayonnements ionisants"
+    defaut: false
+
+  - nom: champs_electromagnetiques
+    type: boolean
+    groupe: RisquesParticuliers
+    libelle: "Champs électromagnétiques"
+    defaut: false
+
+  - nom: travail_isole
+    type: boolean
+    groupe: RisquesParticuliers
+    libelle: "Travail isolé"
+    defaut: false
+
+  - nom: travail_hauteur
+    type: boolean
+    groupe: RisquesParticuliers
+    libelle: "Travail en hauteur"
+    defaut: false
+
+  - nom: espace_confine
+    type: boolean
+    groupe: RisquesParticuliers
+    libelle: "Espace confiné"
+    defaut: false
+
+  # ==========================================================================
+  # CONSULTATION
+  # ==========================================================================
+  - nom: cse_consulte
+    type: boolean
+    groupe: Consultation
+    libelle: "CSE consulté"
+    defaut: false
+
+  - nom: date_consultation_cse
+    type: date
+    groupe: Consultation
+    libelle: "Date consultation CSE"
+
+  - nom: avis_cse
+    type: textarea
+    groupe: Consultation
+    libelle: "Avis CSE"
+    autocompletion: true
+
+  - nom: pv_cse
+    type: file
+    groupe: Consultation
+    libelle: "PV CSE"
+
+  - nom: medecin_travail_consulte
+    type: boolean
+    groupe: Consultation
+    libelle: "Médecin du travail consulté"
+    defaut: false
+
+  - nom: avis_medecin_travail
+    type: textarea
+    groupe: Consultation
+    libelle: "Avis médecin du travail"
+    autocompletion: true
+
+  - nom: salaries_associes
+    type: boolean
+    groupe: Consultation
+    libelle: "Salariés associés"
+    defaut: false
+
+  - nom: methode_association
+    type: text
+    groupe: Consultation
+    libelle: "Méthode d'association"
+    autocompletion: true
+
+  # ==========================================================================
+  # DOCUMENTS
+  # ==========================================================================
+  - nom: document_duerp
+    type: file
+    groupe: Documents
+    libelle: "Document DUERP"
+
+  - nom: annexes
+    type: file
+    groupe: Documents
+    libelle: "Annexes"
+
+  - nom: plan_prevention
+    type: file
+    groupe: Documents
+    libelle: "Plan de prévention"
+
+  - nom: protocole_securite
+    type: file
+    groupe: Documents
+    libelle: "Protocole sécurité"
+
+  - nom: fds
+    type: file
+    groupe: Documents
+    libelle: "Fiches de Données Sécurité"
+
+  - nom: rapports_verification
+    type: file
+    groupe: Documents
+    libelle: "Rapports de vérification"
+
+  - nom: attestations_formation
+    type: file
+    groupe: Documents
+    libelle: "Attestations formation"
+
+  # ==========================================================================
+  # ARCHIVAGE
+  # ==========================================================================
+  - nom: duree_conservation
+    type: number
+    groupe: Archivage
+    libelle: "Durée conservation (ans)"
+    defaut: 40
+    description: "40 ans minimum obligatoire"
+
+  - nom: date_archivage
+    type: date
+    groupe: Archivage
+    libelle: "Date archivage"
+
+  - nom: lieu_archivage
+    type: text
+    groupe: Archivage
+    libelle: "Lieu archivage"
+    autocompletion: true
+
+  - nom: versions_anterieures
+    type: json
+    groupe: Archivage
+    libelle: "Versions antérieures"
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Brouillon
+      - En cours d'évaluation
+      - En consultation CSE
+      - Validé
+      - Diffusé
+      - À mettre à jour
+      - Archivé
+    defaut: Brouillon
+
+  - nom: date_validation
+    type: date
+    groupe: Statut
+    libelle: "Date validation"
+
+  - nom: signature_employeur
+    type: boolean
+    groupe: Statut
+    libelle: "Signé employeur"
+    defaut: false
+
+  - nom: date_diffusion
+    type: date
+    groupe: Statut
+    libelle: "Date diffusion"
+
+  - nom: accessible_salaries
+    type: boolean
+    groupe: Statut
+    libelle: "Accessible aux salariés"
+    defaut: false
+
+  - nom: notes
+    type: textarea
+    groupe: Statut
+    libelle: "Notes"
+    autocompletion: true
+
+# =============================================================================
+# INDEX
+# =============================================================================
+index:
+  - reference
+  - version
+  - etablissement
+  - unite_travail
+  - categorie_risque
+  - niveau_risque
+  - priorite_traitement
+  - statut
+
+# =============================================================================
+# RECHERCHE
+# =============================================================================
+recherche:
+  - unite_travail
+  - description_risque
+  - action_prevue
+
+# =============================================================================
+# AFFICHAGE LISTE
+# =============================================================================
+affichage_liste:
+  - reference
+  - unite_travail
+  - categorie_risque
+  - niveau_risque
+  - priorite_traitement
+  - statut_action
+  - statut
+
+# =============================================================================
+# GROUPES
+# =============================================================================
+groupes:
+  - Identification
+  - Responsables
+  - UniteTravail
+  - Risque
+  - Evaluation
+  - MesuresExistantes
+  - PlanActions
+  - Penibilite
+  - RisquesParticuliers
+  - Consultation
+  - Documents
+  - Archivage
+  - Statut
+
+# =============================================================================
+# WORKFLOW
+# =============================================================================
+workflow:
+  Brouillon -> En cours d'évaluation: "Démarrer évaluation"
+  En cours d'évaluation -> En consultation CSE: "Soumettre au CSE"
+  En consultation CSE -> Validé: "Valider"
+  En consultation CSE -> En cours d'évaluation: "Retourner pour modification"
+  Validé -> Diffusé: "Diffuser"
+  Diffusé -> À mettre à jour: "Déclencher MAJ"
+  À mettre à jour -> En cours d'évaluation: "Reprendre évaluation"
+  Diffusé -> Archivé: "Archiver"
+
+# =============================================================================
+# ACTIONS
+# =============================================================================
+actions:
+  # --- Gestion DUERP ---
+  - creer_duerp
+  - modifier_duerp
+  - dupliquer_duerp
+  - nouvelle_version
+  - archiver_duerp
+
+  # --- Évaluation ---
+  - ajouter_unite_travail
+  - identifier_risque
+  - coter_risque
+  - evaluer_mesures_existantes
+  - calculer_risque_residuel
+
+  # --- Plan d'actions ---
+  - ajouter_action
+  - planifier_action
+  - realiser_action
+  - verifier_efficacite
+  - suivre_plan_actions
+
+  # --- Consultation ---
+  - convoquer_cse
+  - enregistrer_avis_cse
+  - consulter_medecin_travail
+  - associer_salaries
+
+  # --- Validation ---
+  - soumettre_validation
+  - valider_duerp
+  - signer_duerp
+  - diffuser_duerp
+
+  # --- Mise à jour ---
+  - declencher_maj_annuelle
+  - maj_suite_accident
+  - maj_suite_modification
+  - maj_nouveau_risque
+
+  # --- Pénibilité ---
+  - evaluer_penibilite
+  - declarer_penibilite
+
+  # --- Documents ---
+  - generer_document
+  - exporter_pdf
+  - imprimer_duerp
+  - annexer_document
+
+  # --- Reporting ---
+  - tableau_bord_risques
+  - rapport_actions
+  - bilan_annuel
+  - statistiques_risques
+  - alerte_maj_requise
+
+  # --- Archivage ---
+  - archiver_version
+  - consulter_historique

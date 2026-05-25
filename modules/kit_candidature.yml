@@ -1,0 +1,307 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Kit de Candidature
+# =============================================================================
+# Dossier permanent de candidature aux marchés publics.
+# Permet de maintenir à jour tous les documents nécessaires
+# pour ne pas refaire le travail à chaque appel d'offres.
+#
+# Chaque document a une date d'expiration et génère des alertes
+# de renouvellement via Marceau.
+# =============================================================================
+nom: "Kit de Candidature"
+icone: folder-check
+menu: "Appels d'Offres"
+ordre_menu: 3
+description: "Dossier permanent de candidature aux marchés publics (documents à jour)"
+suites: [AZALBTP, AZALIMMO]
+
+champs:
+  # =========================================================================
+  # IDENTIFICATION DU DOCUMENT
+  # =========================================================================
+  - nom: reference
+    type: text
+    groupe: Identification
+    obligatoire: true
+    unique: true
+    description: "Référence interne du document"
+
+  - nom: nom_document
+    type: text
+    groupe: Identification
+    obligatoire: true
+    description: "Nom du document"
+
+  - nom: categorie
+    type: select
+    groupe: Identification
+    obligatoire: true
+    options: [ADMINISTRATIF, FINANCIER, TECHNIQUE, REFERENCES, MEDIA, FORMULAIRE]
+    description: "Catégorie du document"
+
+  - nom: type_document
+    type: select
+    groupe: Identification
+    obligatoire: true
+    options:
+      - KBIS
+      - ATTESTATION_URSSAF
+      - RC_PRO
+      - DECENNALE
+      - DC1
+      - DC2
+      - DUME
+      - ATTESTATION_SOCIALE
+      - ATTESTATION_FISCALE
+      - REFERENCE_CHANTIER
+      - PHOTO_DEPOT
+      - PHOTO_VEHICULE
+      - PHOTO_EQUIPE
+      - MEMOIRE_TECHNIQUE
+      - CV_INTERVENANT
+      - RIB
+      - ATTESTATION_ASSURANCE
+      - CERTIFICATION
+      - HABILITATION
+      - ORGANIGRAMME
+      - BILAN_COMPTABLE
+      - LIASSE_FISCALE
+      - AUTRE
+    description: "Type de document"
+
+  - nom: status
+    type: select
+    groupe: Identification
+    obligatoire: true
+    defaut: A_FOURNIR
+    options: [A_FOURNIR, VALIDE, EXPIRE, BIENTOT_EXPIRE, A_RENOUVELER]
+    description: "Statut du document"
+
+  # =========================================================================
+  # VALIDITÉ & RENOUVELLEMENT
+  # =========================================================================
+  - nom: date_obtention
+    type: date
+    groupe: Validité
+    obligatoire: false
+    description: "Date d'obtention / émission"
+
+  - nom: date_expiration
+    type: date
+    groupe: Validité
+    obligatoire: false
+    description: "Date d'expiration"
+
+  - nom: frequence_renouvellement
+    type: select
+    groupe: Validité
+    obligatoire: false
+    options: [TRIMESTRIEL, SEMESTRIEL, ANNUEL, BIENNAL, PONCTUEL, PERMANENT]
+    description: "Fréquence de renouvellement"
+
+  - nom: delai_alerte_jours
+    type: number
+    groupe: Validité
+    obligatoire: false
+    defaut: 30
+    description: "Jours avant expiration pour alerte"
+
+  - nom: organisme_emetteur
+    type: text
+    groupe: Validité
+    obligatoire: false
+    description: "Organisme émetteur (ex: Greffe du tribunal, URSSAF...)"
+
+  - nom: procedure_renouvellement
+    type: textarea
+    groupe: Validité
+    obligatoire: false
+    description: "Procédure de renouvellement (étapes, URL, contact)"
+
+  # =========================================================================
+  # FICHIER
+  # =========================================================================
+  - nom: fichier
+    type: file
+    groupe: Fichier
+    obligatoire: false
+    description: "Document scanné (PDF, image)"
+
+  - nom: fichier_vierge
+    type: file
+    groupe: Fichier
+    obligatoire: false
+    description: "Formulaire vierge (DC1, DC2, DUME...)"
+
+  - nom: fichier_pre_rempli
+    type: file
+    groupe: Fichier
+    obligatoire: false
+    description: "Formulaire pré-rempli"
+
+  - nom: version
+    type: number
+    groupe: Fichier
+    obligatoire: false
+    defaut: 1
+    description: "Numéro de version"
+
+  # =========================================================================
+  # RÉFÉRENCES CHANTIER (si type = REFERENCE_CHANTIER)
+  # =========================================================================
+  - nom: ref_client
+    type: text
+    groupe: Références
+    obligatoire: false
+    description: "Nom du client / donneur d'ordre"
+
+  - nom: ref_contact_nom
+    type: text
+    groupe: Références
+    obligatoire: false
+    description: "Contact validé (nom)"
+
+  - nom: ref_contact_tel
+    type: tel
+    groupe: Références
+    obligatoire: false
+    description: "Téléphone du contact"
+
+  - nom: ref_contact_email
+    type: email
+    groupe: Références
+    obligatoire: false
+    description: "Email du contact"
+
+  - nom: ref_montant
+    type: number
+    groupe: Références
+    obligatoire: false
+    description: "Montant du marché (€ HT)"
+
+  - nom: ref_description
+    type: textarea
+    groupe: Références
+    obligatoire: false
+    description: "Description des travaux réalisés"
+
+  - nom: ref_annee
+    type: number
+    groupe: Références
+    obligatoire: false
+    description: "Année de réalisation"
+
+  # =========================================================================
+  # CV INTERVENANT (si type = CV_INTERVENANT)
+  # =========================================================================
+  - nom: cv_poste
+    type: text
+    groupe: CV
+    obligatoire: false
+    description: "Poste / fonction"
+
+  - nom: cv_qualifications
+    type: json
+    groupe: CV
+    obligatoire: false
+    description: "Qualifications et habilitations"
+
+  - nom: cv_experience_annees
+    type: number
+    groupe: CV
+    obligatoire: false
+    description: "Années d'expérience"
+
+  # =========================================================================
+  # MÉMOIRE TECHNIQUE (si type = MEMOIRE_TECHNIQUE)
+  # =========================================================================
+  - nom: mt_taux_completion
+    type: number
+    groupe: "Mémoire Technique"
+    obligatoire: false
+    defaut: 80
+    description: "Taux de complétion du mémoire technique (%)"
+
+  - nom: mt_chapitres
+    type: json
+    groupe: "Mémoire Technique"
+    obligatoire: false
+    description: "Chapitres du mémoire technique (statut par chapitre)"
+
+  # =========================================================================
+  # NOTES
+  # =========================================================================
+  # =========================================================================
+  # LIENS MODULES ASSOCIÉS
+  # =========================================================================
+  - nom: appel_offre_id
+    type: relation
+    groupe: Liens
+    obligatoire: false
+    relation: "Appels d'Offres"
+    description: "AO associé (si document spécifique à un AO)"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: "Notes et remarques"
+
+  - nom: responsable_id
+    type: relation
+    groupe: Notes
+    obligatoire: false
+    relation: Utilisateurs
+    description: "Responsable du document"
+
+# =============================================================================
+# COLONNES VUE LISTE
+# =============================================================================
+liste_colonnes:
+  - nom_document
+  - type_document
+  - categorie
+  - status
+  - date_expiration
+  - frequence_renouvellement
+  - version
+
+# =============================================================================
+# WORKFLOW
+# =============================================================================
+workflow:
+  A_FOURNIR -> VALIDE: valider
+  VALIDE -> BIENTOT_EXPIRE: alerter_expiration
+  VALIDE -> EXPIRE: expirer
+  BIENTOT_EXPIRE -> EXPIRE: expirer
+  EXPIRE -> A_RENOUVELER: demander_renouvellement
+  A_RENOUVELER -> VALIDE: renouveler
+  BIENTOT_EXPIRE -> VALIDE: renouveler
+
+# =============================================================================
+# ACTIONS
+# =============================================================================
+actions:
+  - renouveler
+  - telecharger_vierge
+  - verifier_validite
+  - exporter_dossier_complet
+  - generer_synthese_kit
+
+# =============================================================================
+# ALERTES MARCEAU
+# =============================================================================
+marceau:
+  alertes:
+    - si date_expiration < aujourd'hui + 30 jours et status = VALIDE: "Document bientôt expiré - renouvellement à prévoir"
+    - si date_expiration < aujourd'hui + 7 jours et status in [VALIDE, BIENTOT_EXPIRE]: "URGENT - Document expire dans moins de 7 jours"
+    - si date_expiration < aujourd'hui et status != EXPIRE: "Document EXPIRÉ - renouvellement immédiat requis"
+    - si type_document = KBIS et date_expiration < aujourd'hui + 15 jours: "Kbis à renouveler (validité 3 mois)"
+    - si type_document = ATTESTATION_URSSAF et date_expiration < aujourd'hui + 30 jours: "Attestation URSSAF à renouveler (validité 6 mois)"
+    - si type_document = MEMOIRE_TECHNIQUE et mt_taux_completion < 80: "Mémoire technique incomplet (< 80%)"

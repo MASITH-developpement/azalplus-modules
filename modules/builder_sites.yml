@@ -1,0 +1,124 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Builder Sites
+nom_pluriel: Sites Web
+icone: globe
+menu: Site Web
+description: "Créez et gérez vos sites web professionnels"
+suites: [AZALSITEWEB]
+ordre_menu: 1
+
+champs:
+  - nom: nom
+    type: text
+    obligatoire: true
+    description: "Nom du site"
+
+  - nom: domaine
+    type: text
+    obligatoire: true
+    unique: true
+    description: "Domaine (ex: mon-site.fr)"
+
+  - nom: statut
+    type: select
+    options: [BROUILLON, PUBLIE, MAINTENANCE]
+    defaut: BROUILLON
+    obligatoire: true
+
+  - nom: template
+    type: select
+    options: [artisan, restaurant, medical, immobilier, commerce, portfolio, minimal]
+    defaut: artisan
+    description: "Template de base"
+
+  - nom: entreprise
+    type: text
+    obligatoire: true
+    description: "Nom entreprise affiché"
+
+  - nom: metier
+    type: text
+    description: "Métier/activité (ex: Électricien & Plombier)"
+
+  - nom: slogan
+    type: text
+    description: "Phrase d'accroche"
+
+  - nom: telephone
+    type: tel
+    description: "Téléphone principal"
+
+  - nom: email
+    type: email
+    description: "Email de contact"
+
+  - nom: adresse
+    type: text
+    description: "Adresse complète"
+
+  - nom: ville
+    type: text
+
+  - nom: code_postal
+    type: text
+
+  - nom: departement
+    type: text
+    description: "Département (ex: Alpes de Haute Provence)"
+
+  - nom: siret
+    type: text
+
+  - nom: forme_juridique
+    type: text
+    description: "Ex: Auto-entrepreneur, SARL..."
+
+  - nom: horaires
+    type: text
+    description: "Ex: Lun-Ven 8h-19h"
+
+  - nom: couleur_primaire
+    type: text
+    defaut: "#1e40af"
+
+  - nom: couleur_secondaire
+    type: text
+    defaut: "#dc2626"
+
+  - nom: couleur_accent
+    type: text
+    defaut: "#059669"
+
+  - nom: police
+    type: select
+    options: [Inter, Poppins, Montserrat, Roboto, Open Sans]
+    defaut: Inter
+
+  - nom: logo_url
+    type: text
+    description: "URL du logo"
+
+  - nom: og_image_url
+    type: text
+    description: "Image Open Graph (1200x630)"
+
+  - nom: google_maps_cid
+    type: text
+    description: "CID Google Business (pour avis)"
+
+  - nom: pages_config
+    type: json
+    description: "Configuration des pages et blocs (JSON)"
+
+  - nom: seo_config
+    type: json
+    description: "Config SEO (sameAs, geo coords, etc.)"
+
+  - nom: blocs_actifs
+    type: tags
+    description: "Blocs activés: hero,trust,services,tarifs,avis,faq,contact,zone,galerie,blog,diagnostic,flux,compteur,about"

@@ -1,0 +1,231 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Organismes de Financement
+# =============================================================================
+# Gestion des organismes de financement et credit
+
+nom: Organismes de Financement
+nom_pluriel: Organismes Financement
+icone: bank
+menu: Finance
+description: "Organismes de financement"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 10
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: type_organisme
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - Banque
+      - Organisme credit
+      - Leasing
+      - LOA
+      - Factoring
+      - Crowdfunding
+    defaut: Banque
+
+  - nom: description
+    type: textarea
+    groupe: Identification
+    libelle: "Description"
+
+  - nom: actif
+    type: boolean
+    groupe: Identification
+    libelle: "Actif"
+    defaut: true
+
+  - nom: raison_sociale
+    type: text
+    groupe: Legal
+    libelle: "Raison sociale"
+
+  - nom: siret
+    type: text
+    groupe: Legal
+    libelle: "SIRET"
+
+  - nom: numero_orias
+    type: text
+    groupe: Legal
+    libelle: "Numero ORIAS"
+
+  - nom: adresse
+    type: textarea
+    groupe: Contact
+    libelle: "Adresse"
+
+  - nom: code_postal
+    type: text
+    groupe: Contact
+    libelle: "Code postal"
+
+  - nom: ville
+    type: text
+    groupe: Contact
+    libelle: "Ville"
+
+  - nom: telephone
+    type: tel
+    groupe: Contact
+    libelle: "Telephone"
+
+  - nom: email
+    type: email
+    groupe: Contact
+    libelle: "Email"
+
+  - nom: site_web
+    type: url
+    groupe: Contact
+    libelle: "Site web"
+
+  - nom: contact_commercial
+    type: text
+    groupe: Contact
+    libelle: "Contact commercial"
+
+  - nom: email_commercial
+    type: email
+    groupe: Contact
+    libelle: "Email commercial"
+
+  - nom: tel_commercial
+    type: tel
+    groupe: Contact
+    libelle: "Tel commercial"
+
+  - nom: types_financement
+    type: tags
+    groupe: Offres
+    libelle: "Types financement"
+
+  - nom: montant_min
+    type: money
+    groupe: Offres
+    libelle: "Montant min"
+
+  - nom: montant_max
+    type: money
+    groupe: Offres
+    libelle: "Montant max"
+
+  - nom: duree_min_mois
+    type: number
+    groupe: Offres
+    libelle: "Duree min (mois)"
+
+  - nom: duree_max_mois
+    type: number
+    groupe: Offres
+    libelle: "Duree max (mois)"
+
+  - nom: taux_moyen
+    type: number
+    groupe: Offres
+    libelle: "Taux moyen (%)"
+
+  - nom: frais_dossier
+    type: money
+    groupe: Offres
+    libelle: "Frais dossier"
+
+  - nom: commission_apporteur
+    type: number
+    groupe: Commission
+    libelle: "Commission (%)"
+
+  - nom: delai_reponse_jours
+    type: number
+    groupe: Conditions
+    libelle: "Delai reponse (j)"
+
+  - nom: documents_requis
+    type: tags
+    groupe: Conditions
+    libelle: "Documents requis"
+
+  - nom: criteres_eligibilite
+    type: textarea
+    groupe: Conditions
+    libelle: "Criteres eligibilite"
+
+  - nom: nb_dossiers_soumis
+    type: number
+    groupe: Statistiques
+    libelle: "Dossiers soumis"
+
+  - nom: nb_dossiers_acceptes
+    type: number
+    groupe: Statistiques
+    libelle: "Dossiers acceptes"
+
+  - nom: taux_acceptation
+    type: number
+    groupe: Statistiques
+    libelle: "Taux acceptation (%)"
+
+  - nom: montant_finance_total
+    type: money
+    groupe: Statistiques
+    libelle: "Montant finance total"
+
+  - nom: api_integration
+    type: boolean
+    groupe: Technique
+    libelle: "API disponible"
+
+  - nom: url_api
+    type: url
+    groupe: Technique
+    libelle: "URL API"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Actif
+      - En test
+      - Suspendu
+      - Arrete
+    defaut: Actif
+
+affichage_liste:
+  - code
+  - nom
+  - type_organisme
+  - taux_moyen
+  - taux_acceptation
+  - statut
+
+actions:
+  - soumettre_dossier
+  - voir_dossiers
+  - calculer_simulation
+  - generer_rapport

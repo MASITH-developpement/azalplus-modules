@@ -1,0 +1,2467 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Support 5 ETOILES++
+# =============================================================================
+# Benchmark: Zendesk, Freshdesk, ServiceNow, Intercom, Salesforce Service Cloud
+# Fonctionnalites: Omnichannel, SLA avance, Knowledge Base, Self-Service,
+#                  ITIL, Asset Management, Chatbot, Analytics
+# =============================================================================
+
+nom: Support
+nom_pluriel: Support
+icone: headphones
+menu: Support
+description: "Support client omnichannel: tickets, SLA, KB, chatbot, analytics"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 1
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION TICKET
+  # ==========================================================================
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Numero"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    format: "TKT-{AAAA}{MM}-{#####}"
+
+  - nom: type_ticket
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    obligatoire: true
+    options:
+      - INCIDENT
+      - DEMANDE_SERVICE
+      - QUESTION
+      - RECLAMATION
+      - SUGGESTION
+      - BUG
+      - FEEDBACK
+      - PROBLEME
+      - CHANGEMENT
+    defaut: DEMANDE_SERVICE
+
+  - nom: sujet
+    type: text
+    groupe: Identification
+    libelle: "Sujet"
+    obligatoire: true
+    autocompletion: true
+
+  - nom: description
+    type: textarea
+    groupe: Identification
+    libelle: "Description"
+    obligatoire: true
+    autocompletion: true
+
+  - nom: resume
+    type: text
+    groupe: Identification
+    libelle: "Resume"
+    description: "Resume court pour affichage liste"
+
+  # ==========================================================================
+  # DEMANDEUR
+  # ==========================================================================
+  - nom: client_id
+    type: relation
+    groupe: Demandeur
+    libelle: "Client"
+    relation: clients
+
+  - nom: compte_id
+    type: relation
+    groupe: Demandeur
+    libelle: "Compte"
+    relation: crm
+
+  - nom: contact_id
+    type: relation
+    groupe: Demandeur
+    libelle: "Contact"
+    relation: crm_contacts
+
+  - nom: contact_nom
+    type: text
+    groupe: Demandeur
+    libelle: "Nom"
+
+  - nom: contact_prenom
+    type: text
+    groupe: Demandeur
+    libelle: "Prenom"
+
+  - nom: contact_email
+    type: email
+    groupe: Demandeur
+    libelle: "Email"
+    obligatoire: true
+
+  - nom: contact_telephone
+    type: tel
+    groupe: Demandeur
+    libelle: "Telephone"
+
+  - nom: contact_mobile
+    type: tel
+    groupe: Demandeur
+    libelle: "Mobile"
+
+  - nom: langue_contact
+    type: select
+    groupe: Demandeur
+    libelle: "Langue"
+    options:
+      - FR
+      - EN
+      - ES
+      - DE
+      - IT
+      - PT
+    defaut: FR
+
+  - nom: timezone_contact
+    type: text
+    groupe: Demandeur
+    libelle: "Timezone"
+    defaut: "Europe/Paris"
+
+  - nom: vip
+    type: boolean
+    groupe: Demandeur
+    libelle: "Client VIP"
+    defaut: false
+
+  - nom: segment_client
+    type: text
+    groupe: Demandeur
+    libelle: "Segment client"
+
+  - nom: historique_tickets
+    type: number
+    groupe: Demandeur
+    libelle: "Nb tickets precedents"
+
+  # ==========================================================================
+  # CANAL OMNICHANNEL
+  # ==========================================================================
+  - nom: canal_origine
+    type: select
+    groupe: Canal
+    libelle: "Canal origine"
+    options:
+      - EMAIL
+      - TELEPHONE
+      - CHAT_WEB
+      - PORTAIL
+      - FORMULAIRE_WEB
+      - API
+      - WHATSAPP
+      - FACEBOOK_MESSENGER
+      - TWITTER
+      - INSTAGRAM
+      - LINKEDIN
+      - SMS
+      - CHATBOT
+      - VOICEBOT
+      - VISIOCONFERENCE
+      - COURRIER
+      - INTERNE
+    defaut: EMAIL
+
+  - nom: canal_reponse_prefere
+    type: select
+    groupe: Canal
+    libelle: "Canal reponse prefere"
+    options:
+      - MEME_CANAL
+      - EMAIL
+      - TELEPHONE
+      - CHAT
+      - PORTAIL
+
+  - nom: conversation_id
+    type: text
+    groupe: Canal
+    libelle: "ID Conversation"
+    description: "Reference conversation omnichannel"
+
+  - nom: session_chat_id
+    type: text
+    groupe: Canal
+    libelle: "Session chat"
+
+  - nom: appel_id
+    type: text
+    groupe: Canal
+    libelle: "ID Appel"
+
+  - nom: social_post_id
+    type: text
+    groupe: Canal
+    libelle: "ID Post social"
+
+  - nom: source_url
+    type: text
+    groupe: Canal
+    libelle: "URL source"
+
+  # ==========================================================================
+  # CLASSIFICATION ITIL
+  # ==========================================================================
+  - nom: categorie
+    type: select
+    groupe: Classification
+    libelle: "Categorie"
+    options:
+      - ACCES_COMPTE
+      - FACTURATION
+      - COMMANDE
+      - LIVRAISON
+      - PRODUIT
+      - SERVICE
+      - TECHNIQUE
+      - PANNE
+      - PERFORMANCE
+      - SECURITE
+      - FORMATION
+      - DOCUMENTATION
+      - AUTRE
+    autocompletion: true
+
+  - nom: sous_categorie
+    type: text
+    groupe: Classification
+    libelle: "Sous-categorie"
+    autocompletion: true
+
+  - nom: categorie_niveau3
+    type: text
+    groupe: Classification
+    libelle: "Niveau 3"
+    autocompletion: true
+
+  - nom: produit_concerne
+    type: text
+    groupe: Classification
+    libelle: "Produit"
+    autocompletion: true
+
+  - nom: version_produit
+    type: text
+    groupe: Classification
+    libelle: "Version"
+
+  - nom: module_concerne
+    type: text
+    groupe: Classification
+    libelle: "Module"
+    autocompletion: true
+
+  - nom: fonctionnalite
+    type: text
+    groupe: Classification
+    libelle: "Fonctionnalite"
+    autocompletion: true
+
+  - nom: environnement
+    type: select
+    groupe: Classification
+    libelle: "Environnement"
+    options:
+      - PRODUCTION
+      - PREPROD
+      - TEST
+      - DEVELOPPEMENT
+      - NON_APPLICABLE
+
+  - nom: plateforme
+    type: select
+    groupe: Classification
+    libelle: "Plateforme"
+    options:
+      - WEB
+      - MOBILE_IOS
+      - MOBILE_ANDROID
+      - DESKTOP_WINDOWS
+      - DESKTOP_MAC
+      - API
+      - AUTRE
+
+  - nom: navigateur
+    type: text
+    groupe: Classification
+    libelle: "Navigateur"
+
+  - nom: os
+    type: text
+    groupe: Classification
+    libelle: "OS"
+
+  - nom: tags
+    type: tags
+    groupe: Classification
+    libelle: "Tags"
+
+  - nom: mots_cles
+    type: json
+    groupe: Classification
+    libelle: "Mots-cles detectes"
+    description: "Extraction automatique"
+
+  # ==========================================================================
+  # PRIORITE ET IMPACT
+  # ==========================================================================
+  - nom: priorite
+    type: select
+    groupe: Priorite
+    libelle: "Priorite"
+    options:
+      - P1_CRITIQUE
+      - P2_HAUTE
+      - P3_MOYENNE
+      - P4_BASSE
+    defaut: P3_MOYENNE
+
+  - nom: impact
+    type: select
+    groupe: Priorite
+    libelle: "Impact"
+    options:
+      - BLOQUANT
+      - MAJEUR
+      - MODERE
+      - MINEUR
+      - COSMETIC
+
+  - nom: urgence
+    type: select
+    groupe: Priorite
+    libelle: "Urgence"
+    options:
+      - IMMEDIATE
+      - HAUTE
+      - NORMALE
+      - BASSE
+      - PLANIFIEE
+
+  - nom: nombre_utilisateurs_impactes
+    type: number
+    groupe: Priorite
+    libelle: "Utilisateurs impactes"
+
+  - nom: impact_business
+    type: textarea
+    groupe: Priorite
+    libelle: "Impact business"
+    autocompletion: true
+
+  - nom: perte_estimee
+    type: money
+    groupe: Priorite
+    libelle: "Perte estimee"
+
+  - nom: score_priorite
+    type: number
+    groupe: Priorite
+    libelle: "Score priorite"
+    description: "Calcul automatique"
+
+  - nom: matrice_priorite
+    type: text
+    groupe: Priorite
+    libelle: "Matrice I/U"
+    description: "Impact x Urgence"
+
+  # ==========================================================================
+  # SLA
+  # ==========================================================================
+  - nom: contrat_sla_id
+    type: relation
+    groupe: SLA
+    libelle: "Contrat SLA"
+    relation: support_slas
+
+  - nom: politique_sla
+    type: text
+    groupe: SLA
+    libelle: "Politique SLA"
+
+  - nom: sla_premiere_reponse_minutes
+    type: number
+    groupe: SLA
+    libelle: "SLA 1ere reponse (min)"
+
+  - nom: sla_resolution_minutes
+    type: number
+    groupe: SLA
+    libelle: "SLA resolution (min)"
+
+  - nom: sla_mise_a_jour_minutes
+    type: number
+    groupe: SLA
+    libelle: "SLA MAJ (min)"
+
+  - nom: sla_premiere_reponse_echeance
+    type: datetime
+    groupe: SLA
+    libelle: "Echeance 1ere reponse"
+
+  - nom: sla_resolution_echeance
+    type: datetime
+    groupe: SLA
+    libelle: "Echeance resolution"
+
+  - nom: sla_premiere_reponse_respecte
+    type: boolean
+    groupe: SLA
+    libelle: "SLA reponse OK"
+
+  - nom: sla_resolution_respecte
+    type: boolean
+    groupe: SLA
+    libelle: "SLA resolution OK"
+
+  - nom: sla_breach
+    type: boolean
+    groupe: SLA
+    libelle: "SLA breach"
+    defaut: false
+
+  - nom: sla_breach_date
+    type: datetime
+    groupe: SLA
+    libelle: "Date breach"
+
+  - nom: sla_pause_active
+    type: boolean
+    groupe: SLA
+    libelle: "SLA en pause"
+    defaut: false
+
+  - nom: sla_temps_pause_total
+    type: number
+    groupe: SLA
+    libelle: "Temps pause (min)"
+
+  - nom: calendrier_sla
+    type: text
+    groupe: SLA
+    libelle: "Calendrier SLA"
+    description: "Heures ouvrees"
+
+  # ==========================================================================
+  # DATES ET DELAIS
+  # ==========================================================================
+  - nom: date_creation
+    type: datetime
+    groupe: Dates
+    libelle: "Date creation"
+    readonly: true
+
+  - nom: date_premiere_reponse
+    type: datetime
+    groupe: Dates
+    libelle: "1ere reponse"
+
+  - nom: date_derniere_reponse
+    type: datetime
+    groupe: Dates
+    libelle: "Derniere reponse"
+
+  - nom: date_derniere_activite
+    type: datetime
+    groupe: Dates
+    libelle: "Derniere activite"
+
+  - nom: date_resolution
+    type: datetime
+    groupe: Dates
+    libelle: "Resolution"
+
+  - nom: date_cloture
+    type: datetime
+    groupe: Dates
+    libelle: "Cloture"
+
+  - nom: date_reouverture
+    type: datetime
+    groupe: Dates
+    libelle: "Reouverture"
+
+  - nom: temps_premiere_reponse_minutes
+    type: number
+    groupe: Dates
+    libelle: "Temps 1ere reponse (min)"
+
+  - nom: temps_resolution_minutes
+    type: number
+    groupe: Dates
+    libelle: "Temps resolution (min)"
+
+  - nom: temps_attente_client_minutes
+    type: number
+    groupe: Dates
+    libelle: "Temps attente client (min)"
+
+  - nom: temps_travail_agent_minutes
+    type: number
+    groupe: Dates
+    libelle: "Temps travail agent (min)"
+
+  - nom: temps_total_minutes
+    type: number
+    groupe: Dates
+    libelle: "Temps total (min)"
+
+  - nom: nombre_reouvertures
+    type: number
+    groupe: Dates
+    libelle: "Nb reouvertures"
+    defaut: 0
+
+  # ==========================================================================
+  # ASSIGNATION ET EQUIPE
+  # ==========================================================================
+  - nom: assigne_a_id
+    type: relation
+    groupe: Assignation
+    libelle: "Assigne a"
+    relation: employes
+
+  - nom: groupe_support
+    type: select
+    groupe: Assignation
+    libelle: "Groupe support"
+    options:
+      - NIVEAU_1
+      - NIVEAU_2
+      - NIVEAU_3
+      - SPECIALISTE
+      - DEVELOPPEUR
+      - MANAGER
+    defaut: NIVEAU_1
+
+  - nom: equipe
+    type: text
+    groupe: Assignation
+    libelle: "Equipe"
+
+  - nom: file_attente
+    type: text
+    groupe: Assignation
+    libelle: "File d'attente"
+
+  - nom: competences_requises
+    type: json
+    groupe: Assignation
+    libelle: "Competences requises"
+
+  - nom: assignation_auto
+    type: boolean
+    groupe: Assignation
+    libelle: "Assignation auto"
+    defaut: false
+
+  - nom: methode_assignation
+    type: select
+    groupe: Assignation
+    libelle: "Methode assignation"
+    options:
+      - ROUND_ROBIN
+      - CHARGE_TRAVAIL
+      - COMPETENCES
+      - DISPONIBILITE
+      - MANUELLE
+
+  - nom: historique_assignations
+    type: json
+    groupe: Assignation
+    libelle: "Historique assignations"
+
+  # ==========================================================================
+  # ESCALADE
+  # ==========================================================================
+  - nom: escalade
+    type: boolean
+    groupe: Escalade
+    libelle: "Escalade"
+    defaut: false
+
+  - nom: niveau_escalade
+    type: number
+    groupe: Escalade
+    libelle: "Niveau escalade"
+    defaut: 0
+
+  - nom: type_escalade
+    type: select
+    groupe: Escalade
+    libelle: "Type escalade"
+    options:
+      - FONCTIONNELLE
+      - HIERARCHIQUE
+      - TECHNIQUE
+
+  - nom: escalade_a_id
+    type: relation
+    groupe: Escalade
+    libelle: "Escalade a"
+    relation: employes
+
+  - nom: escalade_groupe
+    type: text
+    groupe: Escalade
+    libelle: "Escalade groupe"
+
+  - nom: date_escalade
+    type: datetime
+    groupe: Escalade
+    libelle: "Date escalade"
+
+  - nom: raison_escalade
+    type: textarea
+    groupe: Escalade
+    libelle: "Raison escalade"
+    autocompletion: true
+
+  - nom: escalade_auto
+    type: boolean
+    groupe: Escalade
+    libelle: "Escalade auto"
+    defaut: false
+
+  - nom: regle_escalade
+    type: text
+    groupe: Escalade
+    libelle: "Regle escalade"
+
+  - nom: historique_escalades
+    type: json
+    groupe: Escalade
+    libelle: "Historique escalades"
+
+  # ==========================================================================
+  # ECHANGES ET COMMUNICATIONS
+  # ==========================================================================
+  - nom: messages
+    type: json
+    groupe: Echanges
+    libelle: "Messages"
+
+  - nom: nombre_messages
+    type: number
+    groupe: Echanges
+    libelle: "Nb messages"
+    defaut: 0
+
+  - nom: nombre_messages_client
+    type: number
+    groupe: Echanges
+    libelle: "Nb msg client"
+    defaut: 0
+
+  - nom: nombre_messages_agent
+    type: number
+    groupe: Echanges
+    libelle: "Nb msg agent"
+    defaut: 0
+
+  - nom: dernier_message_client
+    type: datetime
+    groupe: Echanges
+    libelle: "Dernier msg client"
+
+  - nom: dernier_message_agent
+    type: datetime
+    groupe: Echanges
+    libelle: "Dernier msg agent"
+
+  - nom: en_attente_client
+    type: boolean
+    groupe: Echanges
+    libelle: "Attente client"
+    defaut: false
+
+  - nom: en_attente_tiers
+    type: boolean
+    groupe: Echanges
+    libelle: "Attente tiers"
+    defaut: false
+
+  - nom: tiers_contact
+    type: text
+    groupe: Echanges
+    libelle: "Tiers contacte"
+
+  - nom: notes_internes
+    type: json
+    groupe: Echanges
+    libelle: "Notes internes"
+
+  - nom: nombre_notes_internes
+    type: number
+    groupe: Echanges
+    libelle: "Nb notes"
+    defaut: 0
+
+  # ==========================================================================
+  # PIECES JOINTES
+  # ==========================================================================
+  - nom: pieces_jointes
+    type: json
+    groupe: PJ
+    libelle: "Pieces jointes"
+
+  - nom: nombre_pj
+    type: number
+    groupe: PJ
+    libelle: "Nb PJ"
+    defaut: 0
+
+  - nom: captures_ecran
+    type: json
+    groupe: PJ
+    libelle: "Captures ecran"
+
+  - nom: enregistrements_appel
+    type: json
+    groupe: PJ
+    libelle: "Enregistrements"
+
+  - nom: logs_techniques
+    type: json
+    groupe: PJ
+    libelle: "Logs techniques"
+
+  # ==========================================================================
+  # DIAGNOSTIC ET RESOLUTION
+  # ==========================================================================
+  - nom: symptomes
+    type: textarea
+    groupe: Diagnostic
+    libelle: "Symptomes"
+    autocompletion: true
+
+  - nom: etapes_reproduction
+    type: textarea
+    groupe: Diagnostic
+    libelle: "Etapes reproduction"
+
+  - nom: cause_racine
+    type: textarea
+    groupe: Diagnostic
+    libelle: "Cause racine"
+    autocompletion: true
+
+  - nom: categorie_cause
+    type: select
+    groupe: Diagnostic
+    libelle: "Categorie cause"
+    options:
+      - ERREUR_UTILISATEUR
+      - BUG_LOGICIEL
+      - CONFIGURATION
+      - INFRASTRUCTURE
+      - TIERS
+      - DOCUMENTATION
+      - FORMATION
+      - PROCESSUS
+      - INCONNUE
+
+  - nom: workaround
+    type: textarea
+    groupe: Diagnostic
+    libelle: "Workaround"
+    autocompletion: true
+
+  - nom: solution
+    type: textarea
+    groupe: Diagnostic
+    libelle: "Solution"
+    autocompletion: true
+
+  - nom: actions_correctives
+    type: json
+    groupe: Diagnostic
+    libelle: "Actions correctives"
+
+  - nom: actions_preventives
+    type: json
+    groupe: Diagnostic
+    libelle: "Actions preventives"
+
+  - nom: resolution_code
+    type: select
+    groupe: Diagnostic
+    libelle: "Code resolution"
+    options:
+      - RESOLU
+      - CONTOURNE
+      - NON_REPRODUCTIBLE
+      - DOUBLON
+      - CONNU
+      - WON_T_FIX
+      - PAR_CONCEPTION
+      - FERME_SANS_RESOLUTION
+      - TRANSFERE
+
+  # ==========================================================================
+  # BASE DE CONNAISSANCES
+  # ==========================================================================
+  - nom: article_kb_id
+    type: relation
+    groupe: KB
+    libelle: "Article KB utilise"
+    relation: support_articles
+
+  - nom: articles_suggeres
+    type: json
+    groupe: KB
+    libelle: "Articles suggeres"
+
+  - nom: creer_article_kb
+    type: boolean
+    groupe: KB
+    libelle: "Creer article KB"
+    defaut: false
+
+  - nom: article_kb_cree_id
+    type: text
+    groupe: KB
+    libelle: "Article KB cree"
+
+  # ==========================================================================
+  # SATISFACTION CLIENT
+  # ==========================================================================
+  - nom: enquete_envoyee
+    type: boolean
+    groupe: Satisfaction
+    libelle: "Enquete envoyee"
+    defaut: false
+
+  - nom: date_enquete_envoyee
+    type: datetime
+    groupe: Satisfaction
+    libelle: "Date envoi enquete"
+
+  - nom: csat_score
+    type: number
+    groupe: Satisfaction
+    libelle: "Score CSAT"
+    description: "1-5"
+
+  - nom: nps_score
+    type: number
+    groupe: Satisfaction
+    libelle: "Score NPS"
+    description: "-100 a +100"
+
+  - nom: ces_score
+    type: number
+    groupe: Satisfaction
+    libelle: "Score CES"
+    description: "Customer Effort Score 1-7"
+
+  - nom: satisfaction_commentaire
+    type: textarea
+    groupe: Satisfaction
+    libelle: "Commentaire satisfaction"
+
+  - nom: satisfaction_date
+    type: datetime
+    groupe: Satisfaction
+    libelle: "Date reponse enquete"
+
+  - nom: feedback_agent
+    type: text
+    groupe: Satisfaction
+    libelle: "Feedback sur agent"
+
+  - nom: sentiment_analyse
+    type: select
+    groupe: Satisfaction
+    libelle: "Sentiment"
+    options:
+      - TRES_POSITIF
+      - POSITIF
+      - NEUTRE
+      - NEGATIF
+      - TRES_NEGATIF
+
+  # ==========================================================================
+  # RECLAMATION
+  # ==========================================================================
+  - nom: est_reclamation
+    type: boolean
+    groupe: Reclamation
+    libelle: "Reclamation"
+    defaut: false
+
+  - nom: type_reclamation
+    type: select
+    groupe: Reclamation
+    libelle: "Type reclamation"
+    options:
+      - QUALITE_PRODUIT
+      - QUALITE_SERVICE
+      - DELAI
+      - FACTURATION
+      - COMMUNICATION
+      - COMPORTEMENT
+      - AUTRE
+
+  - nom: gravite_reclamation
+    type: select
+    groupe: Reclamation
+    libelle: "Gravite"
+    options:
+      - MINEURE
+      - MOYENNE
+      - MAJEURE
+      - CRITIQUE
+
+  - nom: justifiee
+    type: boolean
+    groupe: Reclamation
+    libelle: "Justifiee"
+
+  - nom: responsabilite_interne
+    type: boolean
+    groupe: Reclamation
+    libelle: "Responsabilite interne"
+    defaut: false
+
+  - nom: service_responsable
+    type: text
+    groupe: Reclamation
+    libelle: "Service responsable"
+
+  - nom: compensation_type
+    type: select
+    groupe: Reclamation
+    libelle: "Compensation"
+    options:
+      - AUCUNE
+      - AVOIR
+      - REMBOURSEMENT
+      - GESTE_COMMERCIAL
+      - ECHANGE
+      - REPARATION
+      - PROLONGATION
+
+  - nom: compensation_montant
+    type: money
+    groupe: Reclamation
+    libelle: "Montant compensation"
+
+  - nom: compensation_description
+    type: textarea
+    groupe: Reclamation
+    libelle: "Detail compensation"
+
+  - nom: excuses_envoyees
+    type: boolean
+    groupe: Reclamation
+    libelle: "Excuses envoyees"
+    defaut: false
+
+  # ==========================================================================
+  # LIENS ET RELATIONS
+  # ==========================================================================
+  - nom: ticket_parent_id
+    type: relation
+    groupe: Liens
+    libelle: "Ticket parent"
+    relation: support
+
+  - nom: tickets_enfants
+    type: json
+    groupe: Liens
+    libelle: "Tickets enfants"
+
+  - nom: tickets_lies
+    type: json
+    groupe: Liens
+    libelle: "Tickets lies"
+
+  - nom: ticket_doublon_de
+    type: relation
+    groupe: Liens
+    libelle: "Doublon de"
+    relation: support
+
+  - nom: probleme_id
+    type: relation
+    groupe: Liens
+    libelle: "Probleme ITIL"
+    relation: support_problemes
+
+  - nom: changement_id
+    type: relation
+    groupe: Liens
+    libelle: "Changement ITIL"
+    relation: support_changements
+
+  - nom: incident_majeur_id
+    type: text
+    groupe: Liens
+    libelle: "Incident majeur"
+
+  - nom: asset_id
+    type: relation
+    groupe: Liens
+    libelle: "Asset"
+    relation: support_assets
+
+  - nom: facture_id
+    type: relation
+    groupe: Liens
+    libelle: "Facture liee"
+    relation: factures
+
+  - nom: commande_id
+    type: relation
+    groupe: Liens
+    libelle: "Commande liee"
+    relation: commandes
+
+  - nom: contrat_id
+    type: relation
+    groupe: Liens
+    libelle: "Contrat"
+    relation: contrats
+
+  - nom: projet_id
+    type: relation
+    groupe: Liens
+    libelle: "Projet"
+    relation: projets
+
+  # ==========================================================================
+  # AUTOMATISATION
+  # ==========================================================================
+  - nom: reponse_auto_envoyee
+    type: boolean
+    groupe: Auto
+    libelle: "Reponse auto"
+    defaut: false
+
+  - nom: template_reponse_auto
+    type: text
+    groupe: Auto
+    libelle: "Template utilise"
+
+  - nom: macro_appliquee
+    type: text
+    groupe: Auto
+    libelle: "Macro appliquee"
+
+  - nom: regles_declenchees
+    type: json
+    groupe: Auto
+    libelle: "Regles declenchees"
+
+  - nom: chatbot_conversation
+    type: boolean
+    groupe: Auto
+    libelle: "Conversation chatbot"
+    defaut: false
+
+  - nom: chatbot_transfert_humain
+    type: datetime
+    groupe: Auto
+    libelle: "Transfert humain"
+
+  - nom: ia_suggestion_reponse
+    type: textarea
+    groupe: Auto
+    libelle: "Suggestion IA"
+
+  - nom: ia_classification
+    type: json
+    groupe: Auto
+    libelle: "Classification IA"
+
+  # ==========================================================================
+  # COUT ET FACTURATION
+  # ==========================================================================
+  - nom: temps_facturable
+    type: number
+    groupe: Cout
+    libelle: "Temps facturable (min)"
+
+  - nom: temps_non_facturable
+    type: number
+    groupe: Cout
+    libelle: "Temps non facturable (min)"
+
+  - nom: taux_horaire
+    type: money
+    groupe: Cout
+    libelle: "Taux horaire"
+
+  - nom: cout_interne
+    type: money
+    groupe: Cout
+    libelle: "Cout interne"
+
+  - nom: montant_facture
+    type: money
+    groupe: Cout
+    libelle: "Montant facture"
+
+  - nom: facture_support_id
+    type: text
+    groupe: Cout
+    libelle: "Facture support"
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - NOUVEAU
+      - OUVERT
+      - EN_COURS
+      - EN_ATTENTE_CLIENT
+      - EN_ATTENTE_TIERS
+      - EN_ATTENTE_INTERNE
+      - ESCALADE
+      - RESOLU
+      - CLOTURE
+      - REOUVERT
+      - FUSIONNE
+    defaut: NOUVEAU
+
+  - nom: sous_statut
+    type: text
+    groupe: Statut
+    libelle: "Sous-statut"
+
+  - nom: raison_mise_attente
+    type: text
+    groupe: Statut
+    libelle: "Raison attente"
+
+  - nom: cloture_par_id
+    type: relation
+    groupe: Statut
+    libelle: "Cloture par"
+    relation: employes
+
+  - nom: cloture_automatique
+    type: boolean
+    groupe: Statut
+    libelle: "Cloture auto"
+    defaut: false
+
+  - nom: actif
+    type: boolean
+    groupe: Statut
+    libelle: "Actif"
+    defaut: true
+
+  - nom: archive
+    type: boolean
+    groupe: Statut
+    libelle: "Archive"
+    defaut: false
+
+  - nom: confidentiel
+    type: boolean
+    groupe: Statut
+    libelle: "Confidentiel"
+    defaut: false
+
+  - nom: notes_resolution
+    type: textarea
+    groupe: Notes
+    libelle: "Notes resolution"
+    autocompletion: true
+
+# =============================================================================
+# INDEX
+# =============================================================================
+index:
+  - numero
+  - client_id
+  - contact_email
+  - assigne_a_id
+  - statut
+  - priorite
+  - type_ticket
+  - canal_origine
+  - groupe_support
+  - date_creation
+  - sla_breach
+
+recherche:
+  - numero
+  - sujet
+  - description
+  - client_id
+  - contact_email
+  - contact_nom
+
+affichage_liste:
+  - numero
+  - sujet
+  - client_id
+  - priorite
+  - canal_origine
+  - assigne_a_id
+  - statut
+  - sla_breach
+  - date_creation
+
+# =============================================================================
+# WORKFLOW
+# =============================================================================
+workflow:
+  NOUVEAU -> OUVERT: "Prendre en charge"
+  OUVERT -> EN_COURS: "Traiter"
+  EN_COURS -> EN_ATTENTE_CLIENT: "Attendre client"
+  EN_COURS -> EN_ATTENTE_TIERS: "Attendre tiers"
+  EN_COURS -> EN_ATTENTE_INTERNE: "Attendre interne"
+  EN_ATTENTE_CLIENT -> EN_COURS: "Relancer"
+  EN_ATTENTE_TIERS -> EN_COURS: "Reprendre"
+  EN_ATTENTE_INTERNE -> EN_COURS: "Reprendre"
+  EN_COURS -> ESCALADE: "Escalader"
+  ESCALADE -> EN_COURS: "Reprendre"
+  EN_COURS -> RESOLU: "Resoudre"
+  RESOLU -> CLOTURE: "Cloturer"
+  RESOLU -> REOUVERT: "Rouvrir"
+  CLOTURE -> REOUVERT: "Rouvrir"
+  REOUVERT -> EN_COURS: "Traiter"
+
+# =============================================================================
+# ACTIONS
+# =============================================================================
+actions:
+  - repondre
+  - repondre_template
+  - ajouter_note_interne
+  - assigner
+  - reassigner
+  - escalader
+  - desescalader
+  - mettre_en_attente
+  - reprendre
+  - resoudre
+  - cloturer
+  - rouvrir
+  - fusionner
+  - diviser
+  - lier_ticket
+  - envoyer_enquete
+  - appliquer_macro
+  - creer_article_kb
+  - creer_probleme
+  - creer_changement
+  - enregistrer_temps
+  - planifier_rappel
+  - transferer_groupe
+  - marquer_spam
+
+# =============================================================================
+# ENTITES LIEES
+# =============================================================================
+entites_liees:
+  # ---------------------------------------------------------------------------
+  # CONTRATS SLA
+  # ---------------------------------------------------------------------------
+  slas:
+    nom: Contrat SLA
+    nom_pluriel: Contrats SLA
+    icone: clock
+    description: "Service Level Agreements"
+    champs:
+      - nom: code
+        type: text
+        groupe: Identification
+        libelle: "Code"
+        obligatoire: true
+        unique: true
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+        obligatoire: true
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+      - nom: type_sla
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options: [STANDARD, PREMIUM, ENTERPRISE, CUSTOM]
+
+      # Temps de reponse par priorite
+      - nom: p1_premiere_reponse_min
+        type: number
+        groupe: Temps_Reponse
+        libelle: "P1 1ere reponse (min)"
+        defaut: 15
+      - nom: p2_premiere_reponse_min
+        type: number
+        groupe: Temps_Reponse
+        libelle: "P2 1ere reponse (min)"
+        defaut: 60
+      - nom: p3_premiere_reponse_min
+        type: number
+        groupe: Temps_Reponse
+        libelle: "P3 1ere reponse (min)"
+        defaut: 240
+      - nom: p4_premiere_reponse_min
+        type: number
+        groupe: Temps_Reponse
+        libelle: "P4 1ere reponse (min)"
+        defaut: 480
+
+      # Temps de resolution par priorite
+      - nom: p1_resolution_min
+        type: number
+        groupe: Resolution
+        libelle: "P1 resolution (min)"
+        defaut: 60
+      - nom: p2_resolution_min
+        type: number
+        groupe: Resolution
+        libelle: "P2 resolution (min)"
+        defaut: 240
+      - nom: p3_resolution_min
+        type: number
+        groupe: Resolution
+        libelle: "P3 resolution (min)"
+        defaut: 1440
+      - nom: p4_resolution_min
+        type: number
+        groupe: Resolution
+        libelle: "P4 resolution (min)"
+        defaut: 2880
+
+      # Calendrier
+      - nom: calendrier
+        type: select
+        groupe: Calendrier
+        libelle: "Calendrier"
+        options:
+          - H24_7J
+          - HEURES_OUVREES
+          - JOURS_OUVRES
+      - nom: heures_debut
+        type: text
+        groupe: Calendrier
+        libelle: "Heure debut"
+        defaut: "09:00"
+      - nom: heures_fin
+        type: text
+        groupe: Calendrier
+        libelle: "Heure fin"
+        defaut: "18:00"
+      - nom: jours_ouvres
+        type: json
+        groupe: Calendrier
+        libelle: "Jours ouvres"
+      - nom: jours_feries
+        type: json
+        groupe: Calendrier
+        libelle: "Jours feries"
+      - nom: timezone
+        type: text
+        groupe: Calendrier
+        libelle: "Timezone"
+        defaut: "Europe/Paris"
+
+      # Escalade
+      - nom: escalade_niveau1_min
+        type: number
+        groupe: Escalade
+        libelle: "Escalade N1 (min)"
+      - nom: escalade_niveau2_min
+        type: number
+        groupe: Escalade
+        libelle: "Escalade N2 (min)"
+      - nom: escalade_niveau3_min
+        type: number
+        groupe: Escalade
+        libelle: "Escalade N3 (min)"
+
+      # Objectifs
+      - nom: objectif_respect_sla
+        type: number
+        groupe: Objectifs
+        libelle: "Objectif respect SLA (%)"
+        defaut: 95
+      - nom: objectif_csat
+        type: number
+        groupe: Objectifs
+        libelle: "Objectif CSAT"
+        defaut: 4
+
+      # Penalites
+      - nom: penalite_active
+        type: boolean
+        groupe: Penalites
+        libelle: "Penalites actives"
+        defaut: false
+      - nom: penalite_pourcentage
+        type: number
+        groupe: Penalites
+        libelle: "Penalite (%)"
+      - nom: plafond_penalites
+        type: money
+        groupe: Penalites
+        libelle: "Plafond penalites"
+
+      # Statut
+      - nom: actif
+        type: boolean
+        groupe: Statut
+        libelle: "Actif"
+        defaut: true
+      - nom: date_debut
+        type: date
+        groupe: Statut
+        libelle: "Date debut"
+      - nom: date_fin
+        type: date
+        groupe: Statut
+        libelle: "Date fin"
+
+  # ---------------------------------------------------------------------------
+  # ARTICLES KNOWLEDGE BASE
+  # ---------------------------------------------------------------------------
+  articles:
+    nom: Article KB
+    nom_pluriel: Articles KB
+    icone: book-open
+    description: "Base de connaissances"
+    champs:
+      - nom: numero
+        type: text
+        groupe: Identification
+        libelle: "Numero"
+        auto_genere: true
+        format: "KB-{####}"
+      - nom: titre
+        type: text
+        groupe: Identification
+        libelle: "Titre"
+        obligatoire: true
+        autocompletion: true
+      - nom: slug
+        type: text
+        groupe: Identification
+        libelle: "Slug URL"
+      - nom: resume
+        type: textarea
+        groupe: Identification
+        libelle: "Resume"
+        autocompletion: true
+
+      # Contenu
+      - nom: contenu
+        type: textarea
+        groupe: Contenu
+        libelle: "Contenu"
+        obligatoire: true
+        autocompletion: true
+      - nom: contenu_html
+        type: textarea
+        groupe: Contenu
+        libelle: "Contenu HTML"
+      - nom: pieces_jointes
+        type: json
+        groupe: Contenu
+        libelle: "Pieces jointes"
+      - nom: videos
+        type: json
+        groupe: Contenu
+        libelle: "Videos"
+
+      # Classification
+      - nom: categorie
+        type: text
+        groupe: Classification
+        libelle: "Categorie"
+        autocompletion: true
+      - nom: sous_categorie
+        type: text
+        groupe: Classification
+        libelle: "Sous-categorie"
+      - nom: produit
+        type: text
+        groupe: Classification
+        libelle: "Produit"
+      - nom: tags
+        type: tags
+        groupe: Classification
+        libelle: "Tags"
+      - nom: mots_cles
+        type: json
+        groupe: Classification
+        libelle: "Mots-cles SEO"
+
+      # Visibilite
+      - nom: visibilite
+        type: select
+        groupe: Visibilite
+        libelle: "Visibilite"
+        options:
+          - PUBLIC
+          - CLIENTS
+          - INTERNE
+        defaut: INTERNE
+      - nom: segments_autorises
+        type: json
+        groupe: Visibilite
+        libelle: "Segments autorises"
+
+      # Metriques
+      - nom: vues
+        type: number
+        groupe: Metriques
+        libelle: "Vues"
+        defaut: 0
+      - nom: vues_uniques
+        type: number
+        groupe: Metriques
+        libelle: "Vues uniques"
+        defaut: 0
+      - nom: votes_utile
+        type: number
+        groupe: Metriques
+        libelle: "Votes utile"
+        defaut: 0
+      - nom: votes_inutile
+        type: number
+        groupe: Metriques
+        libelle: "Votes inutile"
+        defaut: 0
+      - nom: score_utilite
+        type: number
+        groupe: Metriques
+        libelle: "Score utilite (%)"
+      - nom: tickets_resolus
+        type: number
+        groupe: Metriques
+        libelle: "Tickets resolus"
+        defaut: 0
+      - nom: temps_lecture_moyen
+        type: number
+        groupe: Metriques
+        libelle: "Temps lecture moyen (s)"
+
+      # Versioning
+      - nom: version
+        type: number
+        groupe: Version
+        libelle: "Version"
+        defaut: 1
+      - nom: historique_versions
+        type: json
+        groupe: Version
+        libelle: "Historique"
+
+      # Auteur
+      - nom: auteur_id
+        type: relation
+        groupe: Auteur
+        libelle: "Auteur"
+        relation: employes
+      - nom: relecteur_id
+        type: relation
+        groupe: Auteur
+        libelle: "Relecteur"
+        relation: employes
+      - nom: date_creation
+        type: datetime
+        groupe: Auteur
+        libelle: "Date creation"
+      - nom: date_modification
+        type: datetime
+        groupe: Auteur
+        libelle: "Derniere modification"
+      - nom: date_revision
+        type: date
+        groupe: Auteur
+        libelle: "Prochaine revision"
+
+      # Statut
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - BROUILLON
+          - EN_REVUE
+          - PUBLIE
+          - ARCHIVE
+          - OBSOLETE
+        defaut: BROUILLON
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    workflow:
+      BROUILLON -> EN_REVUE: "Soumettre"
+      EN_REVUE -> PUBLIE: "Publier"
+      EN_REVUE -> BROUILLON: "Rejeter"
+      PUBLIE -> ARCHIVE: "Archiver"
+      PUBLIE -> OBSOLETE: "Marquer obsolete"
+      ARCHIVE -> PUBLIE: "Republier"
+
+  # ---------------------------------------------------------------------------
+  # PROBLEMES ITIL
+  # ---------------------------------------------------------------------------
+  problemes:
+    nom: Probleme
+    nom_pluriel: Problemes
+    icone: alert-octagon
+    description: "Gestion des problemes (ITIL)"
+    champs:
+      - nom: numero
+        type: text
+        groupe: Identification
+        libelle: "Numero"
+        auto_genere: true
+        format: "PRB-{####}"
+      - nom: titre
+        type: text
+        groupe: Identification
+        libelle: "Titre"
+        obligatoire: true
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+      - nom: symptomes
+        type: textarea
+        groupe: Identification
+        libelle: "Symptomes"
+
+      # Classification
+      - nom: categorie
+        type: text
+        groupe: Classification
+        libelle: "Categorie"
+      - nom: priorite
+        type: select
+        groupe: Classification
+        libelle: "Priorite"
+        options: [P1_CRITIQUE, P2_HAUTE, P3_MOYENNE, P4_BASSE]
+      - nom: impact
+        type: select
+        groupe: Classification
+        libelle: "Impact"
+        options: [CRITIQUE, MAJEUR, MODERE, MINEUR]
+
+      # Analyse
+      - nom: cause_racine
+        type: textarea
+        groupe: Analyse
+        libelle: "Cause racine"
+      - nom: methode_analyse
+        type: select
+        groupe: Analyse
+        libelle: "Methode analyse"
+        options: [5_POURQUOI, ISHIKAWA, PARETO, AMDEC]
+      - nom: analyse_detail
+        type: json
+        groupe: Analyse
+        libelle: "Detail analyse"
+
+      # Solution
+      - nom: workaround
+        type: textarea
+        groupe: Solution
+        libelle: "Workaround"
+      - nom: solution_definitive
+        type: textarea
+        groupe: Solution
+        libelle: "Solution definitive"
+      - nom: erreur_connue
+        type: boolean
+        groupe: Solution
+        libelle: "Erreur connue"
+        defaut: false
+
+      # Incidents lies
+      - nom: incidents_lies
+        type: json
+        groupe: Incidents
+        libelle: "Incidents lies"
+      - nom: nombre_incidents
+        type: number
+        groupe: Incidents
+        libelle: "Nb incidents"
+
+      # Responsable
+      - nom: responsable_id
+        type: relation
+        groupe: Responsable
+        libelle: "Responsable"
+        relation: employes
+      - nom: equipe
+        type: text
+        groupe: Responsable
+        libelle: "Equipe"
+
+      # Dates
+      - nom: date_detection
+        type: datetime
+        groupe: Dates
+        libelle: "Date detection"
+      - nom: date_analyse
+        type: datetime
+        groupe: Dates
+        libelle: "Date analyse"
+      - nom: date_resolution
+        type: datetime
+        groupe: Dates
+        libelle: "Date resolution"
+
+      # Statut
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - OUVERT
+          - EN_ANALYSE
+          - ERREUR_CONNUE
+          - EN_RESOLUTION
+          - RESOLU
+          - CLOTURE
+        defaut: OUVERT
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    workflow:
+      OUVERT -> EN_ANALYSE: "Analyser"
+      EN_ANALYSE -> ERREUR_CONNUE: "Documenter erreur"
+      EN_ANALYSE -> EN_RESOLUTION: "Resoudre"
+      ERREUR_CONNUE -> EN_RESOLUTION: "Resoudre"
+      EN_RESOLUTION -> RESOLU: "Terminer"
+      RESOLU -> CLOTURE: "Cloturer"
+
+  # ---------------------------------------------------------------------------
+  # CHANGEMENTS ITIL
+  # ---------------------------------------------------------------------------
+  changements:
+    nom: Changement
+    nom_pluriel: Changements
+    icone: git-merge
+    description: "Gestion des changements (ITIL)"
+    champs:
+      - nom: numero
+        type: text
+        groupe: Identification
+        libelle: "Numero"
+        auto_genere: true
+        format: "CHG-{####}"
+      - nom: titre
+        type: text
+        groupe: Identification
+        libelle: "Titre"
+        obligatoire: true
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+      - nom: justification
+        type: textarea
+        groupe: Identification
+        libelle: "Justification"
+
+      # Type
+      - nom: type_changement
+        type: select
+        groupe: Type
+        libelle: "Type"
+        options:
+          - STANDARD
+          - NORMAL
+          - URGENCE
+        defaut: NORMAL
+      - nom: categorie
+        type: text
+        groupe: Type
+        libelle: "Categorie"
+      - nom: priorite
+        type: select
+        groupe: Type
+        libelle: "Priorite"
+        options: [CRITIQUE, HAUTE, MOYENNE, BASSE]
+
+      # Impact et risque
+      - nom: impact
+        type: textarea
+        groupe: Impact
+        libelle: "Impact"
+      - nom: risque
+        type: select
+        groupe: Impact
+        libelle: "Risque"
+        options: [FAIBLE, MODERE, ELEVE, CRITIQUE]
+      - nom: plan_retour_arriere
+        type: textarea
+        groupe: Impact
+        libelle: "Plan rollback"
+
+      # Planning
+      - nom: date_demande
+        type: datetime
+        groupe: Planning
+        libelle: "Date demande"
+      - nom: date_prevue
+        type: datetime
+        groupe: Planning
+        libelle: "Date prevue"
+      - nom: date_implementation
+        type: datetime
+        groupe: Planning
+        libelle: "Date implementation"
+      - nom: duree_estimee_min
+        type: number
+        groupe: Planning
+        libelle: "Duree estimee (min)"
+      - nom: fenetre_maintenance
+        type: text
+        groupe: Planning
+        libelle: "Fenetre maintenance"
+
+      # Approbation
+      - nom: demandeur_id
+        type: relation
+        groupe: Approbation
+        libelle: "Demandeur"
+        relation: employes
+      - nom: approbateur_id
+        type: relation
+        groupe: Approbation
+        libelle: "Approbateur"
+        relation: employes
+      - nom: date_approbation
+        type: datetime
+        groupe: Approbation
+        libelle: "Date approbation"
+      - nom: commentaire_approbation
+        type: textarea
+        groupe: Approbation
+        libelle: "Commentaire"
+
+      # Implementation
+      - nom: responsable_id
+        type: relation
+        groupe: Implementation
+        libelle: "Responsable"
+        relation: employes
+      - nom: equipe_implementation
+        type: json
+        groupe: Implementation
+        libelle: "Equipe"
+      - nom: taches
+        type: json
+        groupe: Implementation
+        libelle: "Taches"
+      - nom: tests_validation
+        type: json
+        groupe: Implementation
+        libelle: "Tests validation"
+
+      # Post-implementation
+      - nom: resultat
+        type: select
+        groupe: PIR
+        libelle: "Resultat"
+        options: [SUCCES, PARTIEL, ECHEC, ROLLBACK]
+      - nom: incidents_generes
+        type: json
+        groupe: PIR
+        libelle: "Incidents generes"
+      - nom: pir_commentaires
+        type: textarea
+        groupe: PIR
+        libelle: "PIR commentaires"
+
+      # Statut
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - BROUILLON
+          - SOUMIS
+          - EN_EVALUATION
+          - APPROUVE
+          - PLANIFIE
+          - EN_IMPLEMENTATION
+          - EN_VALIDATION
+          - CLOTURE
+          - REJETE
+          - ANNULE
+        defaut: BROUILLON
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    workflow:
+      BROUILLON -> SOUMIS: "Soumettre"
+      SOUMIS -> EN_EVALUATION: "Evaluer"
+      EN_EVALUATION -> APPROUVE: "Approuver"
+      EN_EVALUATION -> REJETE: "Rejeter"
+      APPROUVE -> PLANIFIE: "Planifier"
+      PLANIFIE -> EN_IMPLEMENTATION: "Implementer"
+      EN_IMPLEMENTATION -> EN_VALIDATION: "Valider"
+      EN_VALIDATION -> CLOTURE: "Cloturer"
+      PLANIFIE -> ANNULE: "Annuler"
+
+  # ---------------------------------------------------------------------------
+  # ASSETS / ACTIFS
+  # ---------------------------------------------------------------------------
+  assets:
+    nom: Asset
+    nom_pluriel: Assets
+    icone: hard-drive
+    description: "Gestion des actifs IT/materiels"
+    champs:
+      - nom: numero
+        type: text
+        groupe: Identification
+        libelle: "Numero"
+        auto_genere: true
+        format: "AST-{####}"
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+        obligatoire: true
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+      - nom: numero_serie
+        type: text
+        groupe: Identification
+        libelle: "Numero serie"
+      - nom: code_barre
+        type: text
+        groupe: Identification
+        libelle: "Code barre"
+
+      # Type
+      - nom: type_asset
+        type: select
+        groupe: Type
+        libelle: "Type"
+        options:
+          - MATERIEL
+          - LOGICIEL
+          - LICENCE
+          - SERVICE
+          - CONTRAT
+          - INFRASTRUCTURE
+      - nom: categorie
+        type: text
+        groupe: Type
+        libelle: "Categorie"
+      - nom: sous_categorie
+        type: text
+        groupe: Type
+        libelle: "Sous-categorie"
+      - nom: fabricant
+        type: text
+        groupe: Type
+        libelle: "Fabricant"
+      - nom: modele
+        type: text
+        groupe: Type
+        libelle: "Modele"
+      - nom: version
+        type: text
+        groupe: Type
+        libelle: "Version"
+
+      # Affectation
+      - nom: client_id
+        type: relation
+        groupe: Affectation
+        libelle: "Client"
+        relation: clients
+      - nom: utilisateur_id
+        type: relation
+        groupe: Affectation
+        libelle: "Utilisateur"
+        relation: employes
+      - nom: departement
+        type: text
+        groupe: Affectation
+        libelle: "Departement"
+      - nom: localisation
+        type: text
+        groupe: Affectation
+        libelle: "Localisation"
+
+      # Dates
+      - nom: date_achat
+        type: date
+        groupe: Dates
+        libelle: "Date achat"
+      - nom: date_installation
+        type: date
+        groupe: Dates
+        libelle: "Date installation"
+      - nom: date_garantie_fin
+        type: date
+        groupe: Dates
+        libelle: "Fin garantie"
+      - nom: date_contrat_fin
+        type: date
+        groupe: Dates
+        libelle: "Fin contrat"
+      - nom: date_fin_vie
+        type: date
+        groupe: Dates
+        libelle: "Fin de vie"
+
+      # Financier
+      - nom: valeur_achat
+        type: money
+        groupe: Financier
+        libelle: "Valeur achat"
+      - nom: valeur_actuelle
+        type: money
+        groupe: Financier
+        libelle: "Valeur actuelle"
+      - nom: cout_maintenance_annuel
+        type: money
+        groupe: Financier
+        libelle: "Cout maintenance/an"
+
+      # Support
+      - nom: contrat_support
+        type: text
+        groupe: Support
+        libelle: "Contrat support"
+      - nom: niveau_support
+        type: select
+        groupe: Support
+        libelle: "Niveau support"
+        options: [BASIC, STANDARD, PREMIUM]
+      - nom: fournisseur_support
+        type: text
+        groupe: Support
+        libelle: "Fournisseur support"
+
+      # Relations
+      - nom: asset_parent_id
+        type: relation
+        groupe: Relations
+        libelle: "Asset parent"
+        relation: support_assets
+      - nom: composants
+        type: json
+        groupe: Relations
+        libelle: "Composants"
+      - nom: dependances
+        type: json
+        groupe: Relations
+        libelle: "Dependances"
+
+      # Statut
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - EN_STOCK
+          - DEPLOYE
+          - EN_MAINTENANCE
+          - RESERVE
+          - RETIRE
+          - PERDU
+        defaut: EN_STOCK
+      - nom: criticite
+        type: select
+        groupe: Statut
+        libelle: "Criticite"
+        options: [CRITIQUE, HAUTE, MOYENNE, BASSE]
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+  # ---------------------------------------------------------------------------
+  # MACROS ET TEMPLATES
+  # ---------------------------------------------------------------------------
+  macros:
+    nom: Macro
+    nom_pluriel: Macros
+    icone: zap
+    description: "Macros et reponses predefinies"
+    champs:
+      - nom: code
+        type: text
+        groupe: Identification
+        libelle: "Code"
+        obligatoire: true
+        unique: true
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+        obligatoire: true
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+      - nom: categorie
+        type: text
+        groupe: Identification
+        libelle: "Categorie"
+
+      # Actions
+      - nom: actions
+        type: json
+        groupe: Actions
+        libelle: "Actions"
+        description: "Liste des actions a executer"
+      - nom: reponse_template
+        type: textarea
+        groupe: Actions
+        libelle: "Template reponse"
+      - nom: note_interne_template
+        type: textarea
+        groupe: Actions
+        libelle: "Template note"
+      - nom: changer_statut
+        type: text
+        groupe: Actions
+        libelle: "Changer statut"
+      - nom: changer_priorite
+        type: text
+        groupe: Actions
+        libelle: "Changer priorite"
+      - nom: assigner_a
+        type: text
+        groupe: Actions
+        libelle: "Assigner a"
+      - nom: ajouter_tags
+        type: json
+        groupe: Actions
+        libelle: "Ajouter tags"
+
+      # Conditions
+      - nom: conditions
+        type: json
+        groupe: Conditions
+        libelle: "Conditions application"
+
+      # Permissions
+      - nom: groupes_autorises
+        type: json
+        groupe: Permissions
+        libelle: "Groupes autorises"
+      - nom: actif
+        type: boolean
+        groupe: Statut
+        libelle: "Actif"
+        defaut: true
+      - nom: ordre
+        type: number
+        groupe: Statut
+        libelle: "Ordre"
+
+  # ---------------------------------------------------------------------------
+  # REGLES AUTOMATISATION
+  # ---------------------------------------------------------------------------
+  regles:
+    nom: Regle
+    nom_pluriel: Regles
+    icone: settings
+    description: "Regles d'automatisation"
+    champs:
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+        obligatoire: true
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+      - nom: type_regle
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options:
+          - CREATION
+          - MISE_A_JOUR
+          - TEMPS
+          - SLA
+          - ESCALADE
+        obligatoire: true
+
+      # Conditions
+      - nom: conditions
+        type: json
+        groupe: Conditions
+        libelle: "Conditions"
+      - nom: operateur_conditions
+        type: select
+        groupe: Conditions
+        libelle: "Operateur"
+        options: [ET, OU]
+        defaut: ET
+
+      # Actions
+      - nom: actions
+        type: json
+        groupe: Actions
+        libelle: "Actions"
+
+      # Planning
+      - nom: actif
+        type: boolean
+        groupe: Planning
+        libelle: "Actif"
+        defaut: true
+      - nom: ordre_execution
+        type: number
+        groupe: Planning
+        libelle: "Ordre"
+      - nom: executions_max
+        type: number
+        groupe: Planning
+        libelle: "Executions max"
+      - nom: delai_entre_executions_min
+        type: number
+        groupe: Planning
+        libelle: "Delai entre exec (min)"
+
+      # Stats
+      - nom: nb_executions
+        type: number
+        groupe: Stats
+        libelle: "Nb executions"
+        defaut: 0
+      - nom: derniere_execution
+        type: datetime
+        groupe: Stats
+        libelle: "Derniere execution"
+
+# =============================================================================
+# NOTIFICATIONS
+# =============================================================================
+notifications:
+  - evenement: ticket_cree
+    destinataires: [demandeur]
+    template: "Ticket {numero} cree: {sujet}"
+  - evenement: ticket_assigne
+    destinataires: [agent]
+    template: "Ticket {numero} vous est assigne"
+  - evenement: ticket_reponse
+    destinataires: [demandeur]
+    template: "Reponse sur ticket {numero}"
+  - evenement: ticket_resolu
+    destinataires: [demandeur]
+    template: "Ticket {numero} resolu"
+  - evenement: ticket_cloture
+    destinataires: [demandeur]
+    template: "Ticket {numero} cloture"
+  - evenement: sla_warning
+    destinataires: [agent, manager]
+    template: "SLA warning: Ticket {numero} - {minutes_restantes}min"
+    condition: "minutes_avant_breach <= 30"
+  - evenement: sla_breach
+    destinataires: [agent, manager]
+    template: "SLA BREACH: Ticket {numero}"
+  - evenement: escalade
+    destinataires: [escalade_a, manager]
+    template: "Escalade ticket {numero}: {raison}"
+  - evenement: enquete_satisfaction
+    destinataires: [demandeur]
+    template: "Votre avis sur ticket {numero}?"
+  - evenement: reouverture
+    destinataires: [agent]
+    template: "Ticket {numero} reouvert"
+  - evenement: attente_client
+    destinataires: [demandeur]
+    template: "En attente de votre reponse: {numero}"
+    condition: "jours_attente >= 3"
+  - evenement: reclamation
+    destinataires: [manager, qualite]
+    template: "Nouvelle reclamation: {numero}"
+
+# =============================================================================
+# RAPPORTS
+# =============================================================================
+rapports:
+  - nom: tableau_bord_support
+    libelle: "Tableau de bord Support"
+    description: "Vue globale activite support"
+    parametres: [date_debut, date_fin, groupe]
+  - nom: tickets_ouverts
+    libelle: "Tickets ouverts"
+    description: "Liste tickets non clotures"
+    parametres: [groupe, agent, priorite]
+  - nom: performance_sla
+    libelle: "Performance SLA"
+    description: "Taux respect SLA par periode"
+    parametres: [date_debut, date_fin, sla_id]
+  - nom: temps_resolution
+    libelle: "Temps de resolution"
+    description: "Analyse temps resolution"
+    parametres: [date_debut, date_fin, categorie]
+  - nom: satisfaction_client
+    libelle: "Satisfaction client"
+    description: "Scores CSAT/NPS/CES"
+    parametres: [date_debut, date_fin]
+  - nom: performance_agents
+    libelle: "Performance agents"
+    description: "KPIs par agent"
+    parametres: [date_debut, date_fin, agent_id]
+  - nom: analyse_volume
+    libelle: "Analyse volume"
+    description: "Evolution volume tickets"
+    parametres: [date_debut, date_fin, granularite]
+  - nom: canaux_support
+    libelle: "Analyse canaux"
+    description: "Volume par canal"
+    parametres: [date_debut, date_fin]
+  - nom: categories_tickets
+    libelle: "Categories tickets"
+    description: "Distribution par categorie"
+    parametres: [date_debut, date_fin]
+  - nom: reclamations
+    libelle: "Rapport reclamations"
+    description: "Analyse reclamations"
+    parametres: [date_debut, date_fin]
+  - nom: efficacite_kb
+    libelle: "Efficacite KB"
+    description: "Impact base de connaissances"
+    parametres: [date_debut, date_fin]
+  - nom: backlog_aging
+    libelle: "Aging du backlog"
+    description: "Anciennete tickets ouverts"
+    parametres: [groupe]
+  - nom: first_contact_resolution
+    libelle: "FCR - First Contact Resolution"
+    description: "Taux resolution premier contact"
+    parametres: [date_debut, date_fin]
+
+# =============================================================================
+# STATISTIQUES
+# =============================================================================
+statistiques:
+  - nom: tickets_ouverts
+    libelle: "Tickets ouverts"
+    formule: "COUNT(*) WHERE statut NOT IN ('CLOTURE', 'FUSIONNE')"
+  - nom: tickets_jour
+    libelle: "Tickets/jour"
+    formule: "COUNT(*) WHERE date_creation = aujourd_hui"
+  - nom: tickets_semaine
+    libelle: "Tickets/semaine"
+    formule: "COUNT(*) WHERE date_creation >= debut_semaine"
+  - nom: temps_moyen_reponse
+    libelle: "Temps moyen 1ere reponse (min)"
+    formule: "AVG(temps_premiere_reponse_minutes)"
+  - nom: temps_moyen_resolution
+    libelle: "Temps moyen resolution (min)"
+    formule: "AVG(temps_resolution_minutes)"
+  - nom: taux_sla_reponse
+    libelle: "Taux SLA reponse (%)"
+    formule: "(COUNT WHERE sla_premiere_reponse_respecte) / COUNT(*) * 100"
+  - nom: taux_sla_resolution
+    libelle: "Taux SLA resolution (%)"
+    formule: "(COUNT WHERE sla_resolution_respecte) / COUNT(*) * 100"
+  - nom: csat_moyen
+    libelle: "CSAT moyen"
+    formule: "AVG(csat_score)"
+  - nom: nps_score
+    libelle: "Score NPS"
+    formule: "(Promoteurs - Detracteurs) / Total * 100"
+  - nom: taux_fcr
+    libelle: "Taux FCR (%)"
+    formule: "(COUNT WHERE resolu_premier_contact) / COUNT(*) * 100"
+  - nom: taux_reouverture
+    libelle: "Taux reouverture (%)"
+    formule: "(COUNT WHERE nombre_reouvertures > 0) / COUNT(*) * 100"
+  - nom: tickets_par_agent
+    libelle: "Tickets/agent"
+    formule: "COUNT(*) / nb_agents"
+  - nom: backlog
+    libelle: "Backlog"
+    formule: "COUNT(*) WHERE statut IN ('NOUVEAU', 'OUVERT', 'EN_COURS')"
+
+# =============================================================================
+# PERMISSIONS
+# =============================================================================
+permissions:
+  creer:
+    - agent_support
+    - manager_support
+    - admin
+  lire:
+    - agent_support
+    - manager_support
+    - admin
+    - client
+  modifier:
+    - agent_support
+    - manager_support
+    - admin
+  supprimer:
+    - manager_support
+    - admin
+  assigner:
+    - agent_support
+    - manager_support
+    - admin
+  escalader:
+    - agent_support
+    - manager_support
+    - admin
+  cloturer:
+    - agent_support
+    - manager_support
+    - admin
+  gerer_sla:
+    - manager_support
+    - admin
+  gerer_kb:
+    - agent_support
+    - manager_support
+    - admin
+  voir_metriques:
+    - manager_support
+    - admin
+  gerer_macros:
+    - manager_support
+    - admin
+  gerer_regles:
+    - admin
+  export:
+    - manager_support
+    - admin

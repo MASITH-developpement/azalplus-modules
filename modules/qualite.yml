@@ -1,0 +1,2073 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Qualite 5 ETOILES++
+# =============================================================================
+# Benchmark: MasterControl, SAP QM, ETQ Reliance, Trackwise
+# Standards: ISO 9001, ISO 14001, IATF 16949, ISO 13485, AS9100
+# Methodes: APQP, PPAP, FMEA, 8D, A3, DMAIC, SPC, MSA
+# =============================================================================
+
+nom: Qualité
+nom_pluriel: Qualite
+icone: award
+menu: Qualité
+description: "SMQ complet: ISO 9001, audits, NC, CAPA, SPC, FMEA, 8D"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 1
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Numero"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    format: "QUA-{AAAA}-{####}"
+
+  - nom: type_enregistrement
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    obligatoire: true
+    options:
+      - CONTROLE_RECEPTION
+      - CONTROLE_EN_COURS
+      - CONTROLE_FINAL
+      - AUDIT_INTERNE
+      - AUDIT_EXTERNE
+      - AUDIT_FOURNISSEUR
+      - NON_CONFORMITE
+      - RECLAMATION_CLIENT
+      - ACTION_CORRECTIVE
+      - ACTION_PREVENTIVE
+      - AMELIORATION
+      - REVUE_DIRECTION
+      - REVUE_PROCESSUS
+      - CALIBRATION
+      - ANALYSE_RISQUE
+      - FMEA
+      - PPAP
+      - INCIDENT
+    defaut: CONTROLE_EN_COURS
+
+  - nom: titre
+    type: text
+    groupe: Identification
+    libelle: "Titre"
+    obligatoire: true
+    autocompletion: true
+
+  - nom: description
+    type: textarea
+    groupe: Identification
+    libelle: "Description"
+    autocompletion: true
+
+  - nom: reference_externe
+    type: text
+    groupe: Identification
+    libelle: "Reference externe"
+
+  # ==========================================================================
+  # CONTEXTE ET PERIMETRE
+  # ==========================================================================
+  - nom: site_id
+    type: relation
+    groupe: Contexte
+    libelle: "Site"
+    relation: sites
+
+  - nom: processus_id
+    type: relation
+    groupe: Contexte
+    libelle: "Processus"
+    relation: qualite_processus
+
+  - nom: service
+    type: text
+    groupe: Contexte
+    libelle: "Service"
+    autocompletion: true
+
+  - nom: ligne_production
+    type: text
+    groupe: Contexte
+    libelle: "Ligne production"
+
+  - nom: poste_travail
+    type: text
+    groupe: Contexte
+    libelle: "Poste de travail"
+
+  - nom: equipe
+    type: text
+    groupe: Contexte
+    libelle: "Equipe"
+
+  # ==========================================================================
+  # PRODUIT / LOT
+  # ==========================================================================
+  - nom: produit_id
+    type: relation
+    groupe: Produit
+    libelle: "Produit"
+    relation: produits
+
+  - nom: reference_produit
+    type: text
+    groupe: Produit
+    libelle: "Reference produit"
+
+  - nom: designation_produit
+    type: text
+    groupe: Produit
+    libelle: "Designation"
+
+  - nom: lot_numero
+    type: text
+    groupe: Produit
+    libelle: "Numero lot"
+
+  - nom: lot_date_fabrication
+    type: date
+    groupe: Produit
+    libelle: "Date fabrication"
+
+  - nom: lot_taille
+    type: number
+    groupe: Produit
+    libelle: "Taille lot"
+
+  - nom: ordre_fabrication
+    type: text
+    groupe: Produit
+    libelle: "OF"
+
+  - nom: commande_client_id
+    type: relation
+    groupe: Produit
+    libelle: "Commande client"
+    relation: commandes
+
+  # ==========================================================================
+  # FOURNISSEUR (si controle reception)
+  # ==========================================================================
+  - nom: fournisseur_id
+    type: relation
+    groupe: Fournisseur
+    libelle: "Fournisseur"
+    relation: fournisseurs
+
+  - nom: bon_livraison
+    type: text
+    groupe: Fournisseur
+    libelle: "Bon livraison"
+
+  - nom: certificat_conformite
+    type: boolean
+    groupe: Fournisseur
+    libelle: "Certificat conformite"
+    defaut: false
+
+  - nom: certificat_analyse
+    type: boolean
+    groupe: Fournisseur
+    libelle: "Certificat analyse"
+    defaut: false
+
+  # ==========================================================================
+  # CONTROLE - ECHANTILLONNAGE
+  # ==========================================================================
+  - nom: plan_echantillonnage
+    type: select
+    groupe: Echantillonnage
+    libelle: "Plan echantillonnage"
+    options:
+      - NORMAL
+      - RENFORCE
+      - REDUIT
+      - SKIP_LOT
+      - AUDIT_100PCT
+      - AQL_0_065
+      - AQL_0_10
+      - AQL_0_15
+      - AQL_0_25
+      - AQL_0_40
+      - AQL_0_65
+      - AQL_1_0
+      - AQL_1_5
+      - AQL_2_5
+      - AQL_4_0
+      - PERSONNALISE
+
+  - nom: nqa
+    type: number
+    groupe: Echantillonnage
+    libelle: "NQA/AQL"
+
+  - nom: niveau_inspection
+    type: select
+    groupe: Echantillonnage
+    libelle: "Niveau inspection"
+    options:
+      - S1
+      - S2
+      - S3
+      - S4
+      - I
+      - II
+      - III
+    defaut: II
+
+  - nom: quantite_lot
+    type: number
+    groupe: Echantillonnage
+    libelle: "Quantite lot"
+
+  - nom: taille_echantillon
+    type: number
+    groupe: Echantillonnage
+    libelle: "Taille echantillon"
+
+  - nom: critere_acceptation
+    type: number
+    groupe: Echantillonnage
+    libelle: "Critere acceptation (Ac)"
+
+  - nom: critere_rejet
+    type: number
+    groupe: Echantillonnage
+    libelle: "Critere rejet (Re)"
+
+  # ==========================================================================
+  # CONTROLE - RESULTATS
+  # ==========================================================================
+  - nom: quantite_controlee
+    type: number
+    groupe: Resultats
+    libelle: "Quantite controlee"
+
+  - nom: quantite_conforme
+    type: number
+    groupe: Resultats
+    libelle: "Quantite conforme"
+
+  - nom: quantite_non_conforme
+    type: number
+    groupe: Resultats
+    libelle: "Quantite NC"
+
+  - nom: taux_conformite
+    type: number
+    groupe: Resultats
+    libelle: "Taux conformite (%)"
+
+  - nom: ppm
+    type: number
+    groupe: Resultats
+    libelle: "PPM"
+    description: "Parts Per Million"
+
+  - nom: verdict
+    type: select
+    groupe: Resultats
+    libelle: "Verdict"
+    options:
+      - CONFORME
+      - NON_CONFORME
+      - ACCEPTE_DEROGATION
+      - EN_ATTENTE
+      - RETOUCHE_REQUISE
+      - REBUT
+
+  - nom: resultats_mesures
+    type: json
+    groupe: Resultats
+    libelle: "Resultats mesures"
+
+  - nom: criteres_controle
+    type: json
+    groupe: Resultats
+    libelle: "Criteres controle"
+
+  # ==========================================================================
+  # SPC - CONTROLE STATISTIQUE
+  # ==========================================================================
+  - nom: caracteristique_spc
+    type: text
+    groupe: SPC
+    libelle: "Caracteristique SPC"
+
+  - nom: valeur_nominale
+    type: number
+    groupe: SPC
+    libelle: "Valeur nominale"
+
+  - nom: tolerance_sup
+    type: number
+    groupe: SPC
+    libelle: "Tolerance superieure (USL)"
+
+  - nom: tolerance_inf
+    type: number
+    groupe: SPC
+    libelle: "Tolerance inferieure (LSL)"
+
+  - nom: moyenne
+    type: number
+    groupe: SPC
+    libelle: "Moyenne (X-bar)"
+
+  - nom: ecart_type
+    type: number
+    groupe: SPC
+    libelle: "Ecart-type (Sigma)"
+
+  - nom: etendue
+    type: number
+    groupe: SPC
+    libelle: "Etendue (R)"
+
+  - nom: cp
+    type: number
+    groupe: SPC
+    libelle: "Cp"
+    description: "Capabilite processus"
+
+  - nom: cpk
+    type: number
+    groupe: SPC
+    libelle: "Cpk"
+    description: "Capabilite processus centree"
+
+  - nom: pp
+    type: number
+    groupe: SPC
+    libelle: "Pp"
+    description: "Performance processus"
+
+  - nom: ppk
+    type: number
+    groupe: SPC
+    libelle: "Ppk"
+    description: "Performance processus centree"
+
+  - nom: carte_controle_type
+    type: select
+    groupe: SPC
+    libelle: "Type carte"
+    options:
+      - X_BAR_R
+      - X_BAR_S
+      - I_MR
+      - P
+      - NP
+      - C
+      - U
+      - EWMA
+      - CUSUM
+
+  - nom: lcl
+    type: number
+    groupe: SPC
+    libelle: "LCL"
+    description: "Limite controle inferieure"
+
+  - nom: ucl
+    type: number
+    groupe: SPC
+    libelle: "UCL"
+    description: "Limite controle superieure"
+
+  - nom: hors_controle
+    type: boolean
+    groupe: SPC
+    libelle: "Hors controle"
+    defaut: false
+
+  - nom: regles_western_electric
+    type: json
+    groupe: SPC
+    libelle: "Regles WE violees"
+
+  # ==========================================================================
+  # NON-CONFORMITE
+  # ==========================================================================
+  - nom: nc_type
+    type: select
+    groupe: NC
+    libelle: "Type NC"
+    options:
+      - CRITIQUE
+      - MAJEURE
+      - MINEURE
+      - OBSERVATION
+
+  - nom: nc_categorie
+    type: select
+    groupe: NC
+    libelle: "Categorie NC"
+    options:
+      - DIMENSIONNEL
+      - ASPECT_VISUEL
+      - FONCTIONNEL
+      - MATIERE
+      - IDENTIFICATION
+      - CONDITIONNEMENT
+      - DOCUMENTATION
+      - PROCESSUS
+      - SYSTEME
+
+  - nom: nc_origine
+    type: select
+    groupe: NC
+    libelle: "Origine NC"
+    options:
+      - INTERNE_PRODUCTION
+      - INTERNE_CONTROLE
+      - FOURNISSEUR
+      - CLIENT
+      - TRANSPORT
+      - STOCKAGE
+      - CONCEPTION
+
+  - nom: nc_description
+    type: textarea
+    groupe: NC
+    libelle: "Description NC"
+    autocompletion: true
+
+  - nom: defauts_constates
+    type: json
+    groupe: NC
+    libelle: "Defauts constates"
+
+  - nom: photos_nc
+    type: json
+    groupe: NC
+    libelle: "Photos NC"
+
+  - nom: cout_non_qualite
+    type: money
+    groupe: NC
+    libelle: "Cout non-qualite"
+
+  - nom: impact_client
+    type: boolean
+    groupe: NC
+    libelle: "Impact client"
+    defaut: false
+
+  - nom: retour_client
+    type: boolean
+    groupe: NC
+    libelle: "Retour client"
+    defaut: false
+
+  - nom: reclamation_client_id
+    type: text
+    groupe: NC
+    libelle: "Reclamation client"
+
+  # ==========================================================================
+  # DECISION ET TRAITEMENT
+  # ==========================================================================
+  - nom: decision
+    type: select
+    groupe: Decision
+    libelle: "Decision"
+    options:
+      - ACCEPTE
+      - ACCEPTE_DEROGATION
+      - RETOUCHE
+      - RECLASSEMENT
+      - REBUT
+      - RETOUR_FOURNISSEUR
+      - ANALYSE_COMPLEMENTAIRE
+      - EN_ATTENTE_DECISION
+
+  - nom: decision_par_id
+    type: relation
+    groupe: Decision
+    libelle: "Decision par"
+    relation: employes
+
+  - nom: date_decision
+    type: datetime
+    groupe: Decision
+    libelle: "Date decision"
+
+  - nom: justification_decision
+    type: textarea
+    groupe: Decision
+    libelle: "Justification"
+    autocompletion: true
+
+  - nom: derogation_numero
+    type: text
+    groupe: Decision
+    libelle: "N derogation"
+
+  - nom: derogation_client
+    type: boolean
+    groupe: Decision
+    libelle: "Derogation client"
+    defaut: false
+
+  - nom: quantite_acceptee
+    type: number
+    groupe: Decision
+    libelle: "Quantite acceptee"
+
+  - nom: quantite_retouchee
+    type: number
+    groupe: Decision
+    libelle: "Quantite retouchee"
+
+  - nom: quantite_rebutee
+    type: number
+    groupe: Decision
+    libelle: "Quantite rebutee"
+
+  - nom: quantite_retournee
+    type: number
+    groupe: Decision
+    libelle: "Quantite retournee"
+
+  # ==========================================================================
+  # ANALYSE CAUSE RACINE
+  # ==========================================================================
+  - nom: methode_analyse
+    type: select
+    groupe: Analyse
+    libelle: "Methode analyse"
+    options:
+      - 5_POURQUOI
+      - ISHIKAWA
+      - PARETO
+      - ARBRE_DEFAILLANCE
+      - AMDEC_FMEA
+      - 8D
+      - A3
+      - DMAIC
+      - KEPNER_TREGOE
+      - PDCA
+
+  - nom: cause_immediate
+    type: textarea
+    groupe: Analyse
+    libelle: "Cause immediate"
+    autocompletion: true
+
+  - nom: cause_racine
+    type: textarea
+    groupe: Analyse
+    libelle: "Cause racine"
+    autocompletion: true
+
+  - nom: analyse_5m
+    type: json
+    groupe: Analyse
+    libelle: "Analyse 5M (Ishikawa)"
+    description: "Matiere, Methode, Machine, Main-oeuvre, Milieu"
+
+  - nom: analyse_5_pourquoi
+    type: json
+    groupe: Analyse
+    libelle: "5 Pourquoi"
+
+  - nom: diagramme_ishikawa
+    type: file
+    groupe: Analyse
+    libelle: "Diagramme Ishikawa"
+
+  - nom: analyse_pareto
+    type: json
+    groupe: Analyse
+    libelle: "Analyse Pareto"
+
+  # ==========================================================================
+  # ACTIONS CORRECTIVES ET PREVENTIVES (CAPA)
+  # ==========================================================================
+  - nom: action_immediate
+    type: textarea
+    groupe: CAPA
+    libelle: "Action immediate"
+    autocompletion: true
+
+  - nom: actions_correctives
+    type: json
+    groupe: CAPA
+    libelle: "Actions correctives"
+
+  - nom: actions_preventives
+    type: json
+    groupe: CAPA
+    libelle: "Actions preventives"
+
+  - nom: plan_action
+    type: json
+    groupe: CAPA
+    libelle: "Plan d'action"
+
+  - nom: capa_id
+    type: relation
+    groupe: CAPA
+    libelle: "Fiche CAPA"
+    relation: qualite_capa
+
+  - nom: efficacite_verifiee
+    type: boolean
+    groupe: CAPA
+    libelle: "Efficacite verifiee"
+    defaut: false
+
+  - nom: date_verification_efficacite
+    type: date
+    groupe: CAPA
+    libelle: "Date verification"
+
+  - nom: verification_efficacite_ok
+    type: boolean
+    groupe: CAPA
+    libelle: "Verification OK"
+
+  - nom: commentaire_efficacite
+    type: textarea
+    groupe: CAPA
+    libelle: "Commentaire efficacite"
+
+  # ==========================================================================
+  # RESPONSABLES ET DATES
+  # ==========================================================================
+  - nom: controleur_id
+    type: relation
+    groupe: Responsables
+    libelle: "Controleur"
+    relation: employes
+
+  - nom: responsable_qualite_id
+    type: relation
+    groupe: Responsables
+    libelle: "Responsable qualite"
+    relation: employes
+
+  - nom: pilote_action_id
+    type: relation
+    groupe: Responsables
+    libelle: "Pilote action"
+    relation: employes
+
+  - nom: date_controle
+    type: datetime
+    groupe: Dates
+    libelle: "Date controle"
+
+  - nom: date_detection
+    type: datetime
+    groupe: Dates
+    libelle: "Date detection"
+
+  - nom: date_echeance
+    type: date
+    groupe: Dates
+    libelle: "Echeance"
+
+  - nom: date_cloture
+    type: datetime
+    groupe: Dates
+    libelle: "Date cloture"
+
+  - nom: delai_traitement_jours
+    type: number
+    groupe: Dates
+    libelle: "Delai traitement (j)"
+
+  # ==========================================================================
+  # AUDIT
+  # ==========================================================================
+  - nom: audit_type
+    type: select
+    groupe: Audit
+    libelle: "Type audit"
+    options:
+      - SYSTEME
+      - PROCESSUS
+      - PRODUIT
+      - FOURNISSEUR
+      - CERTIFICATION
+      - SURVEILLANCE
+      - RENOUVELLEMENT
+
+  - nom: audit_referentiel
+    type: select
+    groupe: Audit
+    libelle: "Referentiel"
+    options:
+      - ISO_9001
+      - ISO_14001
+      - ISO_45001
+      - IATF_16949
+      - ISO_13485
+      - AS9100
+      - ISO_22000
+      - FSSC_22000
+      - BRC
+      - IFS
+      - INTERNE
+      - CLIENT
+      - AUTRE
+
+  - nom: audit_scope
+    type: textarea
+    groupe: Audit
+    libelle: "Perimetre audit"
+
+  - nom: auditeur_principal_id
+    type: relation
+    groupe: Audit
+    libelle: "Auditeur principal"
+    relation: employes
+
+  - nom: equipe_audit
+    type: json
+    groupe: Audit
+    libelle: "Equipe audit"
+
+  - nom: organisme_certificateur
+    type: text
+    groupe: Audit
+    libelle: "Organisme certificateur"
+
+  - nom: constats_audit
+    type: json
+    groupe: Audit
+    libelle: "Constats"
+
+  - nom: points_forts
+    type: json
+    groupe: Audit
+    libelle: "Points forts"
+
+  - nom: opportunites_amelioration
+    type: json
+    groupe: Audit
+    libelle: "Opportunites amelioration"
+
+  - nom: nc_mineures_audit
+    type: number
+    groupe: Audit
+    libelle: "NC mineures"
+
+  - nom: nc_majeures_audit
+    type: number
+    groupe: Audit
+    libelle: "NC majeures"
+
+  - nom: observations_audit
+    type: number
+    groupe: Audit
+    libelle: "Observations"
+
+  - nom: rapport_audit
+    type: file
+    groupe: Audit
+    libelle: "Rapport audit"
+
+  # ==========================================================================
+  # DOCUMENTS ET TRACABILITE
+  # ==========================================================================
+  - nom: documents
+    type: json
+    groupe: Documents
+    libelle: "Documents"
+
+  - nom: pieces_jointes
+    type: json
+    groupe: Documents
+    libelle: "Pieces jointes"
+
+  - nom: photos
+    type: json
+    groupe: Documents
+    libelle: "Photos"
+
+  - nom: certificat_liberation
+    type: file
+    groupe: Documents
+    libelle: "Certificat liberation"
+
+  - nom: rapport_controle
+    type: file
+    groupe: Documents
+    libelle: "Rapport controle"
+
+  # ==========================================================================
+  # INDICATEURS
+  # ==========================================================================
+  - nom: gravite
+    type: number
+    groupe: Indicateurs
+    libelle: "Gravite (1-10)"
+
+  - nom: frequence
+    type: number
+    groupe: Indicateurs
+    libelle: "Frequence (1-10)"
+
+  - nom: detectabilite
+    type: number
+    groupe: Indicateurs
+    libelle: "Detectabilite (1-10)"
+
+  - nom: ipn
+    type: number
+    groupe: Indicateurs
+    libelle: "IPN/RPN"
+    description: "Indice Priorite Risque = G x F x D"
+
+  - nom: score_risque
+    type: number
+    groupe: Indicateurs
+    libelle: "Score risque"
+
+  - nom: criticite
+    type: select
+    groupe: Indicateurs
+    libelle: "Criticite"
+    options:
+      - FAIBLE
+      - MOYENNE
+      - ELEVEE
+      - CRITIQUE
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - BROUILLON
+      - A_FAIRE
+      - EN_COURS
+      - EN_ANALYSE
+      - EN_ATTENTE_DECISION
+      - EN_TRAITEMENT
+      - VERIFICATION_EFFICACITE
+      - CONFORME
+      - NON_CONFORME
+      - CLOTURE
+      - ANNULE
+    defaut: A_FAIRE
+
+  - nom: priorite
+    type: select
+    groupe: Statut
+    libelle: "Priorite"
+    options:
+      - URGENTE
+      - HAUTE
+      - NORMALE
+      - BASSE
+    defaut: NORMALE
+
+  - nom: tags
+    type: tags
+    groupe: Statut
+    libelle: "Tags"
+
+  - nom: actif
+    type: boolean
+    groupe: Statut
+    libelle: "Actif"
+    defaut: true
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+    autocompletion: true
+
+# =============================================================================
+# INDEX
+# =============================================================================
+index:
+  - numero
+  - type_enregistrement
+  - produit_id
+  - lot_numero
+  - fournisseur_id
+  - controleur_id
+  - verdict
+  - statut
+  - date_controle
+
+recherche:
+  - numero
+  - titre
+  - lot_numero
+  - reference_produit
+  - fournisseur_id
+
+affichage_liste:
+  - numero
+  - type_enregistrement
+  - titre
+  - produit_id
+  - verdict
+  - taux_conformite
+  - controleur_id
+  - statut
+  - date_controle
+
+# =============================================================================
+# WORKFLOW
+# =============================================================================
+workflow:
+  BROUILLON -> A_FAIRE: "Enregistrer"
+  A_FAIRE -> EN_COURS: "Demarrer"
+  EN_COURS -> EN_ANALYSE: "Analyser"
+  EN_COURS -> CONFORME: "Valider conforme"
+  EN_COURS -> NON_CONFORME: "Declarer NC"
+  EN_ANALYSE -> EN_ATTENTE_DECISION: "Soumettre decision"
+  EN_ATTENTE_DECISION -> EN_TRAITEMENT: "Traiter"
+  EN_TRAITEMENT -> VERIFICATION_EFFICACITE: "Verifier efficacite"
+  VERIFICATION_EFFICACITE -> CLOTURE: "Cloturer"
+  CONFORME -> CLOTURE: "Cloturer"
+  NON_CONFORME -> EN_ANALYSE: "Analyser"
+  NON_CONFORME -> CLOTURE: "Cloturer"
+
+# =============================================================================
+# ACTIONS
+# =============================================================================
+actions:
+  - saisir_resultats
+  - saisir_mesures
+  - declarer_nc
+  - liberer_lot
+  - bloquer_lot
+  - creer_capa
+  - analyser_cause_racine
+  - planifier_action
+  - verifier_efficacite
+  - generer_certificat
+  - generer_rapport
+  - envoyer_alerte
+  - escalader
+  - cloturer
+  - archiver
+  - exporter_8d
+
+# =============================================================================
+# ENTITES LIEES
+# =============================================================================
+entites_liees:
+  # ---------------------------------------------------------------------------
+  # PROCESSUS
+  # ---------------------------------------------------------------------------
+  processus:
+    nom: Processus
+    nom_pluriel: Processus
+    icone: git-branch
+    description: "Cartographie des processus"
+    champs:
+      - nom: code
+        type: text
+        groupe: Identification
+        libelle: "Code"
+        obligatoire: true
+        unique: true
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+        obligatoire: true
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+      - nom: type_processus
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options: [MANAGEMENT, REALISATION, SUPPORT]
+      - nom: pilote_id
+        type: relation
+        groupe: Responsables
+        libelle: "Pilote"
+        relation: employes
+      - nom: finalite
+        type: textarea
+        groupe: Contenu
+        libelle: "Finalite"
+      - nom: donnees_entree
+        type: json
+        groupe: Contenu
+        libelle: "Donnees entree"
+      - nom: donnees_sortie
+        type: json
+        groupe: Contenu
+        libelle: "Donnees sortie"
+      - nom: activites
+        type: json
+        groupe: Contenu
+        libelle: "Activites"
+      - nom: ressources
+        type: json
+        groupe: Contenu
+        libelle: "Ressources"
+      - nom: indicateurs
+        type: json
+        groupe: Contenu
+        libelle: "Indicateurs"
+      - nom: risques
+        type: json
+        groupe: Contenu
+        libelle: "Risques"
+      - nom: opportunites
+        type: json
+        groupe: Contenu
+        libelle: "Opportunites"
+      - nom: interactions
+        type: json
+        groupe: Contenu
+        libelle: "Interactions"
+      - nom: documents
+        type: json
+        groupe: Documents
+        libelle: "Documents"
+      - nom: version
+        type: text
+        groupe: Version
+        libelle: "Version"
+      - nom: date_revision
+        type: date
+        groupe: Version
+        libelle: "Date revision"
+      - nom: actif
+        type: boolean
+        groupe: Statut
+        libelle: "Actif"
+        defaut: true
+
+  # ---------------------------------------------------------------------------
+  # CAPA (Actions Correctives et Preventives)
+  # ---------------------------------------------------------------------------
+  capa:
+    nom: CAPA
+    nom_pluriel: CAPA
+    icone: target
+    description: "Actions Correctives et Preventives"
+    champs:
+      - nom: numero
+        type: text
+        groupe: Identification
+        libelle: "Numero"
+        auto_genere: true
+        format: "CAPA-{AAAA}-{####}"
+      - nom: titre
+        type: text
+        groupe: Identification
+        libelle: "Titre"
+        obligatoire: true
+      - nom: type_capa
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options: [CORRECTIVE, PREVENTIVE, AMELIORATION]
+        obligatoire: true
+      - nom: source
+        type: select
+        groupe: Identification
+        libelle: "Source"
+        options:
+          - NC_INTERNE
+          - RECLAMATION_CLIENT
+          - AUDIT_INTERNE
+          - AUDIT_EXTERNE
+          - REVUE_DIRECTION
+          - ANALYSE_RISQUE
+          - SUGGESTION
+          - AUTRE
+      - nom: nc_origine_id
+        type: relation
+        groupe: Identification
+        libelle: "NC origine"
+        relation: qualite
+
+      # Probleme
+      - nom: description_probleme
+        type: textarea
+        groupe: Probleme
+        libelle: "Description probleme"
+        autocompletion: true
+      - nom: impact
+        type: textarea
+        groupe: Probleme
+        libelle: "Impact"
+      - nom: gravite
+        type: select
+        groupe: Probleme
+        libelle: "Gravite"
+        options: [MINEURE, MODEREE, MAJEURE, CRITIQUE]
+
+      # Action immediate
+      - nom: action_immediate
+        type: textarea
+        groupe: Immediate
+        libelle: "Action immediate"
+      - nom: date_action_immediate
+        type: datetime
+        groupe: Immediate
+        libelle: "Date action"
+      - nom: responsable_immediate_id
+        type: relation
+        groupe: Immediate
+        libelle: "Responsable"
+        relation: employes
+
+      # Analyse
+      - nom: methode_analyse
+        type: select
+        groupe: Analyse
+        libelle: "Methode"
+        options: [5_POURQUOI, ISHIKAWA, 8D, A3, DMAIC, AUTRE]
+      - nom: cause_racine
+        type: textarea
+        groupe: Analyse
+        libelle: "Cause racine"
+        autocompletion: true
+      - nom: analyse_detail
+        type: json
+        groupe: Analyse
+        libelle: "Detail analyse"
+      - nom: pieces_jointes_analyse
+        type: json
+        groupe: Analyse
+        libelle: "PJ analyse"
+
+      # Plan d'action
+      - nom: actions
+        type: json
+        groupe: Actions
+        libelle: "Plan actions"
+        description: "Liste des actions avec responsable et echeance"
+      - nom: pilote_id
+        type: relation
+        groupe: Actions
+        libelle: "Pilote"
+        relation: employes
+
+      # Verification efficacite
+      - nom: criteres_efficacite
+        type: json
+        groupe: Efficacite
+        libelle: "Criteres efficacite"
+      - nom: methode_verification
+        type: textarea
+        groupe: Efficacite
+        libelle: "Methode verification"
+      - nom: date_verification_prevue
+        type: date
+        groupe: Efficacite
+        libelle: "Verification prevue"
+      - nom: date_verification_reelle
+        type: date
+        groupe: Efficacite
+        libelle: "Verification reelle"
+      - nom: efficacite_confirmee
+        type: boolean
+        groupe: Efficacite
+        libelle: "Efficacite confirmee"
+      - nom: preuves_efficacite
+        type: json
+        groupe: Efficacite
+        libelle: "Preuves"
+      - nom: commentaire_efficacite
+        type: textarea
+        groupe: Efficacite
+        libelle: "Commentaire"
+
+      # Dates
+      - nom: date_ouverture
+        type: datetime
+        groupe: Dates
+        libelle: "Date ouverture"
+      - nom: date_echeance
+        type: date
+        groupe: Dates
+        libelle: "Echeance"
+      - nom: date_cloture
+        type: datetime
+        groupe: Dates
+        libelle: "Date cloture"
+      - nom: delai_jours
+        type: number
+        groupe: Dates
+        libelle: "Delai (jours)"
+
+      # Couts
+      - nom: cout_non_qualite
+        type: money
+        groupe: Couts
+        libelle: "Cout non-qualite"
+      - nom: cout_action
+        type: money
+        groupe: Couts
+        libelle: "Cout action"
+      - nom: gains_estimes
+        type: money
+        groupe: Couts
+        libelle: "Gains estimes"
+
+      # Statut
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - OUVERTE
+          - EN_ANALYSE
+          - PLAN_ACTION
+          - EN_COURS
+          - VERIFICATION
+          - CLOTUREE
+          - ANNULEE
+        defaut: OUVERTE
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    workflow:
+      OUVERTE -> EN_ANALYSE: "Analyser"
+      EN_ANALYSE -> PLAN_ACTION: "Planifier"
+      PLAN_ACTION -> EN_COURS: "Executer"
+      EN_COURS -> VERIFICATION: "Verifier"
+      VERIFICATION -> CLOTUREE: "Cloturer"
+      VERIFICATION -> EN_COURS: "Reprendre"
+      OUVERTE -> ANNULEE: "Annuler"
+
+  # ---------------------------------------------------------------------------
+  # FMEA / AMDEC
+  # ---------------------------------------------------------------------------
+  fmea:
+    nom: FMEA
+    nom_pluriel: FMEA
+    icone: alert-triangle
+    description: "Analyse des Modes de Defaillance"
+    champs:
+      - nom: numero
+        type: text
+        groupe: Identification
+        libelle: "Numero"
+        auto_genere: true
+        format: "FMEA-{####}"
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+        obligatoire: true
+      - nom: type_fmea
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options: [PRODUIT, PROCESSUS, SYSTEME, CONCEPTION]
+        obligatoire: true
+      - nom: produit_id
+        type: relation
+        groupe: Identification
+        libelle: "Produit"
+        relation: produits
+      - nom: processus_id
+        type: relation
+        groupe: Identification
+        libelle: "Processus"
+        relation: qualite_processus
+      - nom: version
+        type: text
+        groupe: Identification
+        libelle: "Version"
+      - nom: responsable_id
+        type: relation
+        groupe: Responsables
+        libelle: "Responsable"
+        relation: employes
+      - nom: equipe
+        type: json
+        groupe: Responsables
+        libelle: "Equipe"
+
+      # Analyse
+      - nom: lignes_analyse
+        type: json
+        groupe: Analyse
+        libelle: "Lignes analyse"
+        description: "Fonction, Mode defaillance, Effets, Causes, G, O, D, RPN, Actions"
+      - nom: seuil_rpn
+        type: number
+        groupe: Analyse
+        libelle: "Seuil RPN"
+        defaut: 100
+      - nom: rpn_max
+        type: number
+        groupe: Analyse
+        libelle: "RPN max"
+      - nom: rpn_moyen
+        type: number
+        groupe: Analyse
+        libelle: "RPN moyen"
+      - nom: nb_actions_requises
+        type: number
+        groupe: Analyse
+        libelle: "Actions requises"
+
+      # Dates
+      - nom: date_creation
+        type: date
+        groupe: Dates
+        libelle: "Date creation"
+      - nom: date_revision
+        type: date
+        groupe: Dates
+        libelle: "Date revision"
+      - nom: prochaine_revision
+        type: date
+        groupe: Dates
+        libelle: "Prochaine revision"
+
+      # Statut
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options: [BROUILLON, EN_COURS, VALIDE, ARCHIVE]
+        defaut: BROUILLON
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+  # ---------------------------------------------------------------------------
+  # PLANS DE CONTROLE
+  # ---------------------------------------------------------------------------
+  plans_controle:
+    nom: Plan de Controle
+    nom_pluriel: Plans de Controle
+    icone: clipboard-list
+    description: "Plans de controle produit/processus"
+    champs:
+      - nom: code
+        type: text
+        groupe: Identification
+        libelle: "Code"
+        obligatoire: true
+        unique: true
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+        obligatoire: true
+      - nom: type_plan
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options: [PROTOTYPE, PRE_SERIE, SERIE, MODIFIE]
+      - nom: produit_id
+        type: relation
+        groupe: Identification
+        libelle: "Produit"
+        relation: produits
+      - nom: processus_id
+        type: relation
+        groupe: Identification
+        libelle: "Processus"
+        relation: qualite_processus
+      - nom: client
+        type: text
+        groupe: Identification
+        libelle: "Client"
+      - nom: responsable_id
+        type: relation
+        groupe: Responsables
+        libelle: "Responsable"
+        relation: employes
+
+      # Contenu
+      - nom: operations
+        type: json
+        groupe: Contenu
+        libelle: "Operations"
+        description: "Liste operations avec caracteristiques et controles"
+      - nom: caracteristiques_speciales
+        type: json
+        groupe: Contenu
+        libelle: "Caracteristiques speciales"
+      - nom: moyens_controle
+        type: json
+        groupe: Contenu
+        libelle: "Moyens de controle"
+      - nom: plan_reaction
+        type: json
+        groupe: Contenu
+        libelle: "Plan de reaction"
+
+      # Version
+      - nom: version
+        type: text
+        groupe: Version
+        libelle: "Version"
+      - nom: date_creation
+        type: date
+        groupe: Version
+        libelle: "Date creation"
+      - nom: date_revision
+        type: date
+        groupe: Version
+        libelle: "Date revision"
+      - nom: approuve_par_id
+        type: relation
+        groupe: Version
+        libelle: "Approuve par"
+        relation: employes
+      - nom: date_approbation
+        type: date
+        groupe: Version
+        libelle: "Date approbation"
+
+      # Statut
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options: [BROUILLON, EN_REVUE, APPROUVE, OBSOLETE]
+        defaut: BROUILLON
+
+  # ---------------------------------------------------------------------------
+  # EQUIPEMENTS DE MESURE (MSA)
+  # ---------------------------------------------------------------------------
+  equipements_mesure:
+    nom: Equipement Mesure
+    nom_pluriel: Equipements Mesure
+    icone: ruler
+    description: "Gestion des moyens de mesure et etalonnage"
+    champs:
+      - nom: code
+        type: text
+        groupe: Identification
+        libelle: "Code"
+        obligatoire: true
+        unique: true
+      - nom: designation
+        type: text
+        groupe: Identification
+        libelle: "Designation"
+        obligatoire: true
+      - nom: type_equipement
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options:
+          - PIED_COULISSE
+          - MICROMETRE
+          - COMPARATEUR
+          - JAUGE
+          - CALIBRE
+          - BALANCE
+          - THERMOMETRE
+          - MANOMETRE
+          - DUROMETRE
+          - MACHINE_3D
+          - AUTRE
+      - nom: marque
+        type: text
+        groupe: Identification
+        libelle: "Marque"
+      - nom: modele
+        type: text
+        groupe: Identification
+        libelle: "Modele"
+      - nom: numero_serie
+        type: text
+        groupe: Identification
+        libelle: "Numero serie"
+      - nom: plage_mesure
+        type: text
+        groupe: Identification
+        libelle: "Plage mesure"
+      - nom: resolution
+        type: text
+        groupe: Identification
+        libelle: "Resolution"
+      - nom: incertitude
+        type: text
+        groupe: Identification
+        libelle: "Incertitude"
+      - nom: classe_precision
+        type: text
+        groupe: Identification
+        libelle: "Classe precision"
+
+      # Localisation
+      - nom: service
+        type: text
+        groupe: Localisation
+        libelle: "Service"
+      - nom: emplacement
+        type: text
+        groupe: Localisation
+        libelle: "Emplacement"
+      - nom: utilisateur_id
+        type: relation
+        groupe: Localisation
+        libelle: "Utilisateur"
+        relation: employes
+
+      # Etalonnage
+      - nom: type_verification
+        type: select
+        groupe: Etalonnage
+        libelle: "Type verification"
+        options: [ETALONNAGE_EXTERNE, ETALONNAGE_INTERNE, VERIFICATION_INTERNE, COMPARAISON]
+      - nom: frequence_mois
+        type: number
+        groupe: Etalonnage
+        libelle: "Frequence (mois)"
+      - nom: date_dernier_etalonnage
+        type: date
+        groupe: Etalonnage
+        libelle: "Dernier etalonnage"
+      - nom: date_prochain_etalonnage
+        type: date
+        groupe: Etalonnage
+        libelle: "Prochain etalonnage"
+      - nom: organisme_etalonnage
+        type: text
+        groupe: Etalonnage
+        libelle: "Organisme"
+      - nom: certificat_numero
+        type: text
+        groupe: Etalonnage
+        libelle: "N certificat"
+      - nom: raccordement_national
+        type: boolean
+        groupe: Etalonnage
+        libelle: "Raccordement national"
+        defaut: true
+      - nom: historique_etalonnages
+        type: json
+        groupe: Etalonnage
+        libelle: "Historique"
+
+      # MSA (Measurement System Analysis)
+      - nom: etude_rr
+        type: boolean
+        groupe: MSA
+        libelle: "Etude R&R"
+        defaut: false
+      - nom: grr_pct
+        type: number
+        groupe: MSA
+        libelle: "GRR (%)"
+      - nom: ndc
+        type: number
+        groupe: MSA
+        libelle: "NDC"
+        description: "Nombre de categories distinctes"
+      - nom: date_etude_rr
+        type: date
+        groupe: MSA
+        libelle: "Date etude R&R"
+      - nom: msa_statut
+        type: select
+        groupe: MSA
+        libelle: "Statut MSA"
+        options: [ACCEPTABLE, CONDITIONNEL, INACCEPTABLE]
+
+      # Statut
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - EN_SERVICE
+          - EN_ETALONNAGE
+          - HORS_SERVICE
+          - REFORME
+          - PRETE
+        defaut: EN_SERVICE
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+  # ---------------------------------------------------------------------------
+  # RECLAMATIONS CLIENTS
+  # ---------------------------------------------------------------------------
+  reclamations:
+    nom: Reclamation
+    nom_pluriel: Reclamations
+    icone: message-square
+    description: "Reclamations clients"
+    champs:
+      - nom: numero
+        type: text
+        groupe: Identification
+        libelle: "Numero"
+        auto_genere: true
+        format: "REC-{AAAA}-{####}"
+      - nom: titre
+        type: text
+        groupe: Identification
+        libelle: "Titre"
+        obligatoire: true
+      - nom: client_id
+        type: relation
+        groupe: Identification
+        libelle: "Client"
+        relation: clients
+        obligatoire: true
+      - nom: contact_client
+        type: text
+        groupe: Identification
+        libelle: "Contact"
+      - nom: date_reclamation
+        type: datetime
+        groupe: Identification
+        libelle: "Date reclamation"
+      - nom: canal_reception
+        type: select
+        groupe: Identification
+        libelle: "Canal"
+        options: [EMAIL, TELEPHONE, COURRIER, VISITE, PORTAIL]
+
+      # Produit concerne
+      - nom: produit_id
+        type: relation
+        groupe: Produit
+        libelle: "Produit"
+        relation: produits
+      - nom: lot_numero
+        type: text
+        groupe: Produit
+        libelle: "Lot"
+      - nom: quantite_concernee
+        type: number
+        groupe: Produit
+        libelle: "Quantite concernee"
+      - nom: commande_id
+        type: relation
+        groupe: Produit
+        libelle: "Commande"
+        relation: commandes
+      - nom: facture_id
+        type: relation
+        groupe: Produit
+        libelle: "Facture"
+        relation: factures
+
+      # Description
+      - nom: description
+        type: textarea
+        groupe: Description
+        libelle: "Description"
+        autocompletion: true
+      - nom: type_reclamation
+        type: select
+        groupe: Description
+        libelle: "Type"
+        options:
+          - QUALITE_PRODUIT
+          - QUALITE_SERVICE
+          - DELAI
+          - CONDITIONNEMENT
+          - DOCUMENTATION
+          - FACTURATION
+          - AUTRE
+      - nom: gravite
+        type: select
+        groupe: Description
+        libelle: "Gravite"
+        options: [MINEURE, MODEREE, MAJEURE, CRITIQUE]
+      - nom: photos
+        type: json
+        groupe: Description
+        libelle: "Photos"
+      - nom: documents_client
+        type: json
+        groupe: Description
+        libelle: "Documents client"
+
+      # Traitement
+      - nom: justifiee
+        type: boolean
+        groupe: Traitement
+        libelle: "Justifiee"
+      - nom: analyse
+        type: textarea
+        groupe: Traitement
+        libelle: "Analyse"
+      - nom: cause_racine
+        type: textarea
+        groupe: Traitement
+        libelle: "Cause racine"
+      - nom: actions
+        type: json
+        groupe: Traitement
+        libelle: "Actions"
+      - nom: capa_id
+        type: relation
+        groupe: Traitement
+        libelle: "CAPA"
+        relation: qualite_capa
+
+      # Compensation
+      - nom: compensation_type
+        type: select
+        groupe: Compensation
+        libelle: "Compensation"
+        options: [AUCUNE, AVOIR, REMBOURSEMENT, REMPLACEMENT, REPARATION, AUTRE]
+      - nom: compensation_montant
+        type: money
+        groupe: Compensation
+        libelle: "Montant"
+      - nom: compensation_description
+        type: textarea
+        groupe: Compensation
+        libelle: "Description compensation"
+
+      # Responsables
+      - nom: responsable_id
+        type: relation
+        groupe: Responsables
+        libelle: "Responsable"
+        relation: employes
+      - nom: date_echeance
+        type: date
+        groupe: Dates
+        libelle: "Echeance"
+      - nom: date_cloture
+        type: date
+        groupe: Dates
+        libelle: "Date cloture"
+      - nom: delai_traitement_jours
+        type: number
+        groupe: Dates
+        libelle: "Delai (jours)"
+
+      # Satisfaction
+      - nom: reponse_envoyee
+        type: boolean
+        groupe: Satisfaction
+        libelle: "Reponse envoyee"
+        defaut: false
+      - nom: date_reponse
+        type: datetime
+        groupe: Satisfaction
+        libelle: "Date reponse"
+      - nom: satisfaction_client
+        type: select
+        groupe: Satisfaction
+        libelle: "Satisfaction"
+        options: [SATISFAIT, PARTIELLEMENT, INSATISFAIT]
+
+      # Statut
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - NOUVELLE
+          - EN_ANALYSE
+          - EN_TRAITEMENT
+          - REPONDU
+          - CLOTUREE
+        defaut: NOUVELLE
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    workflow:
+      NOUVELLE -> EN_ANALYSE: "Analyser"
+      EN_ANALYSE -> EN_TRAITEMENT: "Traiter"
+      EN_TRAITEMENT -> REPONDU: "Repondre"
+      REPONDU -> CLOTUREE: "Cloturer"
+
+  # ---------------------------------------------------------------------------
+  # INDICATEURS QUALITE
+  # ---------------------------------------------------------------------------
+  indicateurs:
+    nom: Indicateur
+    nom_pluriel: Indicateurs
+    icone: trending-up
+    description: "Indicateurs qualite"
+    champs:
+      - nom: code
+        type: text
+        groupe: Identification
+        libelle: "Code"
+        obligatoire: true
+        unique: true
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+        obligatoire: true
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+      - nom: processus_id
+        type: relation
+        groupe: Identification
+        libelle: "Processus"
+        relation: qualite_processus
+      - nom: type_indicateur
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options: [EFFICACITE, EFFICIENCE, QUALITE, DELAI, COUT]
+      - nom: unite
+        type: text
+        groupe: Identification
+        libelle: "Unite"
+      - nom: formule
+        type: text
+        groupe: Identification
+        libelle: "Formule"
+      - nom: frequence
+        type: select
+        groupe: Identification
+        libelle: "Frequence"
+        options: [QUOTIDIEN, HEBDOMADAIRE, MENSUEL, TRIMESTRIEL, ANNUEL]
+      - nom: responsable_id
+        type: relation
+        groupe: Responsables
+        libelle: "Responsable"
+        relation: employes
+
+      # Objectifs
+      - nom: objectif_min
+        type: number
+        groupe: Objectifs
+        libelle: "Objectif min"
+      - nom: objectif_cible
+        type: number
+        groupe: Objectifs
+        libelle: "Objectif cible"
+      - nom: objectif_max
+        type: number
+        groupe: Objectifs
+        libelle: "Objectif max"
+      - nom: seuil_alerte
+        type: number
+        groupe: Objectifs
+        libelle: "Seuil alerte"
+
+      # Valeurs
+      - nom: valeur_actuelle
+        type: number
+        groupe: Valeurs
+        libelle: "Valeur actuelle"
+      - nom: date_valeur
+        type: date
+        groupe: Valeurs
+        libelle: "Date valeur"
+      - nom: tendance
+        type: select
+        groupe: Valeurs
+        libelle: "Tendance"
+        options: [AMELIORATION, STABLE, DEGRADATION]
+      - nom: historique
+        type: json
+        groupe: Valeurs
+        libelle: "Historique"
+
+      # Statut
+      - nom: actif
+        type: boolean
+        groupe: Statut
+        libelle: "Actif"
+        defaut: true
+
+# =============================================================================
+# NOTIFICATIONS
+# =============================================================================
+notifications:
+  - evenement: nc_detectee
+    destinataires: [responsable_qualite, controleur]
+    template: "NC detectee: {numero} - {titre}"
+  - evenement: nc_critique
+    destinataires: [direction, responsable_qualite]
+    template: "NC CRITIQUE: {numero} - {nc_description}"
+  - evenement: lot_bloque
+    destinataires: [production, responsable_qualite]
+    template: "Lot bloque: {lot_numero} - {produit_id}"
+  - evenement: capa_ouverte
+    destinataires: [pilote_action]
+    template: "CAPA ouverte: {numero}"
+  - evenement: capa_echeance
+    destinataires: [pilote_action, responsable_qualite]
+    template: "Echeance CAPA: {numero} dans {jours} jours"
+  - evenement: audit_planifie
+    destinataires: [audite, auditeur]
+    template: "Audit planifie: {titre} le {date_controle}"
+  - evenement: etalonnage_proche
+    destinataires: [responsable_qualite, utilisateur]
+    template: "Etalonnage dans {jours} jours: {code} {designation}"
+  - evenement: reclamation_recue
+    destinataires: [responsable_qualite, commercial]
+    template: "Nouvelle reclamation: {numero} - {client_id}"
+  - evenement: indicateur_alerte
+    destinataires: [pilote_processus, responsable_qualite]
+    template: "Alerte indicateur: {nom} = {valeur_actuelle}"
+
+# =============================================================================
+# RAPPORTS
+# =============================================================================
+rapports:
+  - nom: tableau_bord_qualite
+    libelle: "Tableau de bord Qualite"
+    description: "Synthese indicateurs qualite"
+    parametres: [date_debut, date_fin, site_id]
+  - nom: taux_conformite
+    libelle: "Taux de conformite"
+    description: "Evolution taux conformite"
+    parametres: [date_debut, date_fin, produit_id]
+  - nom: pareto_defauts
+    libelle: "Pareto des defauts"
+    description: "Analyse Pareto NC"
+    parametres: [date_debut, date_fin]
+  - nom: suivi_nc
+    libelle: "Suivi NC"
+    description: "Liste NC avec statut"
+    parametres: [date_debut, date_fin, statut]
+  - nom: suivi_capa
+    libelle: "Suivi CAPA"
+    description: "Etat CAPA"
+    parametres: [date_debut, date_fin, statut]
+  - nom: planning_audits
+    libelle: "Planning audits"
+    description: "Programme d'audits"
+    parametres: [annee]
+  - nom: synthese_audits
+    libelle: "Synthese audits"
+    description: "Bilan audits realises"
+    parametres: [date_debut, date_fin]
+  - nom: suivi_etalonnages
+    libelle: "Suivi etalonnages"
+    description: "Etat equipements"
+    parametres: [statut]
+  - nom: cout_non_qualite
+    libelle: "Cout non-qualite"
+    description: "Analyse couts NC"
+    parametres: [date_debut, date_fin]
+  - nom: performance_fournisseurs
+    libelle: "Performance fournisseurs"
+    description: "Qualite fournisseurs"
+    parametres: [date_debut, date_fin, fournisseur_id]
+  - nom: reclamations_clients
+    libelle: "Reclamations clients"
+    description: "Analyse reclamations"
+    parametres: [date_debut, date_fin]
+  - nom: revue_direction
+    libelle: "Revue de direction"
+    description: "Elements revue direction"
+    parametres: [date_debut, date_fin]
+  - nom: capabilite_processus
+    libelle: "Capabilite processus"
+    description: "Cp/Cpk par caracteristique"
+    parametres: [produit_id, caracteristique]
+  - nom: rapport_8d
+    libelle: "Rapport 8D"
+    description: "Export format 8D"
+    parametres: [capa_id]
+
+# =============================================================================
+# STATISTIQUES
+# =============================================================================
+statistiques:
+  - nom: taux_conformite_global
+    libelle: "Taux conformite global (%)"
+    formule: "SUM(quantite_conforme) / SUM(quantite_controlee) * 100"
+  - nom: nb_nc_ouvertes
+    libelle: "NC ouvertes"
+    formule: "COUNT(*) WHERE type_enregistrement = 'NON_CONFORMITE' AND statut NOT IN ('CLOTURE')"
+  - nom: nb_capa_ouvertes
+    libelle: "CAPA ouvertes"
+    formule: "COUNT(capa) WHERE statut NOT IN ('CLOTUREE', 'ANNULEE')"
+  - nom: delai_moyen_capa
+    libelle: "Delai moyen CAPA (j)"
+    formule: "AVG(delai_jours) WHERE type = CAPA"
+  - nom: ppm_global
+    libelle: "PPM global"
+    formule: "SUM(quantite_non_conforme) / SUM(quantite_controlee) * 1000000"
+  - nom: cout_non_qualite_mois
+    libelle: "Cout non-qualite (mois)"
+    formule: "SUM(cout_non_qualite) WHERE date_detection >= debut_mois"
+  - nom: taux_sla_etalonnage
+    libelle: "Taux respect etalonnage (%)"
+    formule: "(COUNT WHERE etalonnage_a_jour) / COUNT(*) * 100"
+  - nom: nb_reclamations_mois
+    libelle: "Reclamations (mois)"
+    formule: "COUNT(reclamations) WHERE date_reclamation >= debut_mois"
+  - nom: taux_efficacite_capa
+    libelle: "Efficacite CAPA (%)"
+    formule: "(COUNT WHERE efficacite_confirmee) / COUNT(*) * 100"
+
+# =============================================================================
+# PERMISSIONS
+# =============================================================================
+permissions:
+  creer:
+    - controleur
+    - technicien_qualite
+    - responsable_qualite
+    - admin
+  lire:
+    - controleur
+    - technicien_qualite
+    - responsable_qualite
+    - production
+    - admin
+  modifier:
+    - controleur
+    - technicien_qualite
+    - responsable_qualite
+    - admin
+  supprimer:
+    - responsable_qualite
+    - admin
+  valider:
+    - responsable_qualite
+    - direction
+  liberer_lot:
+    - controleur
+    - responsable_qualite
+  bloquer_lot:
+    - controleur
+    - responsable_qualite
+  gerer_capa:
+    - technicien_qualite
+    - responsable_qualite
+  auditer:
+    - auditeur_interne
+    - responsable_qualite
+  gerer_equipements:
+    - responsable_metrologie
+    - responsable_qualite
+  export:
+    - responsable_qualite
+    - admin

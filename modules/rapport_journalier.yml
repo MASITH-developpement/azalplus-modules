@@ -1,0 +1,196 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Rapport Journalier Technicien
+# =============================================================================
+# Fiche de renseignement journalière remplie par le technicien.
+
+nom: Rapport_journalier
+nom_pluriel: Rapports journaliers
+icone: clipboard
+menu: Projets
+description: "Rapport d'activité journalier du technicien"
+suites: [AZALBTP, AZALIMMO]
+ordre_menu: 6
+
+liste_colonnes:
+  - date_rapport
+  - technicien_id
+  - nb_interventions
+  - km_total
+  - heures_travail
+  - statut
+
+tri_defaut: date_rapport
+ordre_defaut: desc
+
+champs:
+  - nom: date_rapport
+    type: date
+    groupe: Identification
+    libelle: "Date"
+    obligatoire: true
+    defaut: today
+
+  - nom: technicien_id
+    type: relation
+    groupe: Identification
+    libelle: "Technicien"
+    relation: techniciens
+
+  - nom: technicien_nom
+    type: text
+    groupe: Identification
+    libelle: "Nom technicien"
+
+  # --------------------------------------------------------------------------
+  # Horaires
+  # --------------------------------------------------------------------------
+  - nom: heure_debut
+    type: text
+    groupe: Horaires
+    libelle: "Heure début journée"
+    description: "Ex: 07:30"
+
+  - nom: heure_fin
+    type: text
+    groupe: Horaires
+    libelle: "Heure fin journée"
+    description: "Ex: 17:30"
+
+  - nom: heures_travail
+    type: number
+    groupe: Horaires
+    libelle: "Heures travaillées"
+
+  - nom: heures_trajet
+    type: number
+    groupe: Horaires
+    libelle: "Heures trajet"
+
+  - nom: pause_dejeuner
+    type: boolean
+    groupe: Horaires
+    libelle: "Pause déjeuner prise"
+    defaut: true
+
+  - nom: heures_sup
+    type: number
+    groupe: Horaires
+    libelle: "Heures supplémentaires"
+
+  - nom: astreinte
+    type: boolean
+    groupe: Horaires
+    libelle: "Journée d'astreinte"
+    defaut: false
+
+  # --------------------------------------------------------------------------
+  # Activité
+  # --------------------------------------------------------------------------
+  - nom: nb_interventions
+    type: number
+    groupe: Activité
+    libelle: "Nb interventions réalisées"
+
+  - nom: interventions_ids
+    type: json
+    groupe: Activité
+    libelle: "Interventions du jour"
+    defaut: []
+
+  - nom: resume_activite
+    type: textarea
+    groupe: Activité
+    libelle: "Résumé de la journée"
+
+  - nom: problemes_rencontres
+    type: textarea
+    groupe: Activité
+    libelle: "Problèmes rencontrés"
+
+  - nom: pieces_utilisees
+    type: textarea
+    groupe: Activité
+    libelle: "Pièces / matériel utilisé"
+
+  # --------------------------------------------------------------------------
+  # Kilométrage
+  # --------------------------------------------------------------------------
+  - nom: km_debut
+    type: number
+    groupe: Kilométrage
+    libelle: "Km compteur début"
+
+  - nom: km_fin
+    type: number
+    groupe: Kilométrage
+    libelle: "Km compteur fin"
+
+  - nom: km_total
+    type: number
+    groupe: Kilométrage
+    libelle: "Km parcourus"
+
+  # --------------------------------------------------------------------------
+  # Véhicule
+  # --------------------------------------------------------------------------
+  - nom: vehicule_id
+    type: relation
+    groupe: Véhicule
+    libelle: "Véhicule"
+    relation: vehicules
+
+  - nom: etat_vehicule
+    type: select
+    groupe: Véhicule
+    libelle: "État véhicule"
+    options:
+      - BON
+      - SIGNALEMENT
+      - PANNE
+    defaut: BON
+
+  - nom: signalement_vehicule
+    type: textarea
+    groupe: Véhicule
+    libelle: "Signalement véhicule"
+    description: "Si état = SIGNALEMENT ou PANNE"
+
+  # --------------------------------------------------------------------------
+  # Notes et signature
+  # --------------------------------------------------------------------------
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: photos
+    type: json
+    groupe: Notes
+    libelle: "Photos du jour"
+    defaut: []
+
+  - nom: signature_technicien
+    type: text
+    groupe: Signature
+    libelle: "Signature"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - BROUILLON
+      - VALIDE
+      - TRANSMIS
+    defaut: BROUILLON
+
+actions:
+  - valider_rapport
+  - transmettre
+  - exporter_pdf

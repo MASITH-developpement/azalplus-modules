@@ -1,0 +1,89 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Suite AZALSCHOOL - Progression utilisateur
+# =============================================================================
+# Suit la progression de chaque utilisateur dans le livre AZAL :
+# quizzes passés, scores, chapitres validés.
+# Sert de base au calcul de la certification (80% chapitres validés).
+
+nom: AzalschoolProgression
+nom_pluriel: Progressions AZAL School
+icone: graduation-cap
+menu: Système
+description: "AZAL School - progression et resultats des quiz"
+suites: [AZALSCHOOL]
+masquer_du_menu: true
+
+champs:
+  - nom: user_id
+    type: relation
+    relation: utilisateurs
+    obligatoire: true
+    groupe: Identification
+
+  - nom: chapitre
+    type: text
+    obligatoire: true
+    groupe: Identification
+    description: "Slug du chapitre (ex: utilisateur/devis)"
+
+  - nom: titre_chapitre
+    type: text
+    groupe: Identification
+
+  - nom: quiz_score_pourcent
+    type: number
+    groupe: Score
+    description: "Score du dernier quiz en %"
+
+  - nom: quiz_meilleur_score
+    type: number
+    groupe: Score
+    description: "Meilleur score obtenu sur ce chapitre"
+
+  - nom: quiz_valide
+    type: boolean
+    defaut: false
+    groupe: Score
+    description: "Vrai si le seuil de validation a ete atteint"
+
+  - nom: quiz_tentatives
+    type: number
+    defaut: 0
+    groupe: Score
+    description: "Nombre de fois ou le quiz a ete tente"
+
+  - nom: derniere_tentative_at
+    type: datetime
+    groupe: Dates
+
+  - nom: date_validation
+    type: datetime
+    groupe: Dates
+    description: "Date de la premiere validation reussie"
+
+  - nom: details_dernieres_reponses
+    type: json
+    groupe: Details
+    description: "Reponses donnees a la derniere tentative (pour relecture)"
+
+index:
+  - user_id
+  - chapitre
+  - quiz_valide
+
+recherche:
+  - user_id
+  - chapitre
+
+affichage_liste:
+  - user_id
+  - chapitre
+  - quiz_score_pourcent
+  - quiz_valide
+  - derniere_tentative_at

@@ -1,0 +1,131 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Points de Retrait
+# =============================================================================
+# Gestion des points de retrait Click & Collect
+
+nom: Points de Retrait
+nom_pluriel: Points de Retrait
+icone: map-pin
+menu: Stock
+description: "Points de retrait Click & Collect"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 16
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: type_point
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - Magasin
+      - Relais colis
+      - Consigne automatique
+      - Drive
+    defaut: Magasin
+
+  - nom: actif
+    type: boolean
+    groupe: Identification
+    libelle: "Actif"
+    defaut: true
+
+  - nom: adresse
+    type: textarea
+    groupe: Coordonnees
+    libelle: "Adresse"
+
+  - nom: code_postal
+    type: text
+    groupe: Coordonnees
+    libelle: "Code postal"
+
+  - nom: ville
+    type: text
+    groupe: Coordonnees
+    libelle: "Ville"
+
+  - nom: telephone
+    type: tel
+    groupe: Coordonnees
+    libelle: "Telephone"
+
+  - nom: email
+    type: email
+    groupe: Coordonnees
+    libelle: "Email"
+
+  - nom: latitude
+    type: number
+    groupe: Coordonnees
+    libelle: "Latitude"
+
+  - nom: longitude
+    type: number
+    groupe: Coordonnees
+    libelle: "Longitude"
+
+  - nom: horaires
+    type: textarea
+    groupe: Horaires
+    libelle: "Horaires"
+
+  - nom: delai_conservation_jours
+    type: number
+    groupe: Configuration
+    libelle: "Delai conservation (j)"
+    defaut: 14
+
+  - nom: capacite_max
+    type: number
+    groupe: Configuration
+    libelle: "Capacite max"
+
+  - nom: responsable
+    type: text
+    groupe: Contact
+    libelle: "Responsable"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Actif
+      - Temporairement ferme
+      - Inactif
+    defaut: Actif
+
+affichage_liste:
+  - code
+  - nom
+  - type_point
+  - ville
+  - statut
+
+actions:
+  - voir_colis_en_attente
+  - generer_etiquettes

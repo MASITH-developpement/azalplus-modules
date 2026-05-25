@@ -1,0 +1,173 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Campagnes
+# =============================================================================
+# Gestion des campagnes marketing et commerciales
+
+nom: Campagnes
+nom_pluriel: Campagnes
+icone: megaphone
+menu: Marketing
+description: "Campagnes marketing"
+suites: [AZALSITEWEB]
+ordre_menu: 5
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: type_campagne
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - Email
+      - SMS
+      - Telephonique
+      - Publicite
+      - Reseaux sociaux
+      - Multi-canal
+    defaut: Email
+
+  - nom: objectif
+    type: textarea
+    groupe: Identification
+    libelle: "Objectif"
+
+  - nom: date_debut
+    type: date
+    groupe: Planning
+    libelle: "Date debut"
+
+  - nom: date_fin
+    type: date
+    groupe: Planning
+    libelle: "Date fin"
+
+  - nom: cible
+    type: json
+    groupe: Ciblage
+    libelle: "Cible"
+
+  - nom: nb_cibles
+    type: number
+    groupe: Ciblage
+    libelle: "Nb cibles"
+
+  - nom: budget
+    type: money
+    groupe: Budget
+    libelle: "Budget"
+
+  - nom: cout_reel
+    type: money
+    groupe: Budget
+    libelle: "Cout reel"
+
+  - nom: nb_envois
+    type: number
+    groupe: Resultats
+    libelle: "Envois"
+
+  - nom: nb_ouvertures
+    type: number
+    groupe: Resultats
+    libelle: "Ouvertures"
+
+  - nom: nb_clics
+    type: number
+    groupe: Resultats
+    libelle: "Clics"
+
+  - nom: nb_conversions
+    type: number
+    groupe: Resultats
+    libelle: "Conversions"
+
+  - nom: ca_genere
+    type: money
+    groupe: Resultats
+    libelle: "CA genere"
+
+  - nom: taux_ouverture
+    type: number
+    groupe: KPI
+    libelle: "Taux ouverture (%)"
+
+  - nom: taux_clic
+    type: number
+    groupe: KPI
+    libelle: "Taux clic (%)"
+
+  - nom: taux_conversion
+    type: number
+    groupe: KPI
+    libelle: "Taux conversion (%)"
+
+  - nom: roi
+    type: number
+    groupe: KPI
+    libelle: "ROI (%)"
+
+  - nom: responsable_id
+    type: relation
+    groupe: Organisation
+    libelle: "Responsable"
+    relation: employes
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Brouillon
+      - Planifiee
+      - En cours
+      - En pause
+      - Terminee
+      - Annulee
+    defaut: Brouillon
+
+affichage_liste:
+  - code
+  - nom
+  - type_campagne
+  - date_debut
+  - nb_conversions
+  - statut
+
+workflow:
+  Brouillon -> Planifiee: "Planifier"
+  Planifiee -> En cours: "Lancer"
+  En cours -> En pause: "Mettre en pause"
+  En pause -> En cours: "Reprendre"
+  En cours -> Terminee: "Terminer"
+  Planifiee -> Annulee: "Annuler"
+
+actions:
+  - lancer
+  - mettre_en_pause
+  - calculer_kpi
+  - generer_rapport
+  - dupliquer

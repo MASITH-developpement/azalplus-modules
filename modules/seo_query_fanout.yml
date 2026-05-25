@@ -1,0 +1,122 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Query Fan-Out (sous-requêtes IA)
+# =============================================================================
+# Quand une IA reçoit une requête, elle la décompose en N sous-requêtes pour
+# constituer sa réponse. Ce module suit cette "explosion sémantique" et le taux
+# de couverture du tenant sur ces sous-requêtes.
+# =============================================================================
+
+nom: Query Fan-Out
+nom_pluriel: Query Fan-Out
+icone: git-branch
+menu: SEO
+description: "Analyse de l'éclatement d'une requête en sous-requêtes IA"
+suites: [AZALSITEWEB]
+ordre_menu: 5
+
+champs:
+  - nom: mot_cle_racine
+    type: text
+    groupe: Cible
+    libelle: "Mot-clé racine"
+    obligatoire: true
+    aide: "Requête initiale à éclater"
+
+  - nom: mot_cle_id
+    type: relation
+    groupe: Cible
+    libelle: "Mot-clé lié"
+    relation: seo_keywords
+
+  - nom: ia_provider
+    type: select
+    groupe: Cible
+    libelle: "Source du fan-out"
+    options:
+      - CHATGPT
+      - PERPLEXITY
+      - GEMINI
+      - CLAUDE
+      - SIMULATION
+    defaut: PERPLEXITY
+
+  - nom: sous_requetes
+    type: json
+    groupe: Fan-Out
+    libelle: "Sous-requêtes détectées"
+    aide: "[{texte, intention, importance, couverte_par_url}]"
+
+  - nom: nb_sous_requetes
+    type: number
+    groupe: Métriques
+    libelle: "Nombre de sous-requêtes"
+
+  - nom: nb_couvertes
+    type: number
+    groupe: Métriques
+    libelle: "Sous-requêtes couvertes"
+    aide: "Combien de sous-requêtes ont une page du tenant en source IA"
+
+  - nom: nb_non_couvertes
+    type: number
+    groupe: Métriques
+    libelle: "Sous-requêtes non couvertes"
+
+  - nom: score_couverture
+    type: number
+    groupe: Scores
+    libelle: "Score couverture (%)"
+    aide: "Pourcentage de sous-requêtes couvertes (0-100)"
+
+  - nom: score_profondeur
+    type: number
+    groupe: Scores
+    libelle: "Score profondeur sémantique"
+    aide: "Diversité des intentions couvertes (0-100)"
+
+  - nom: opportunites
+    type: json
+    groupe: Diagnostic
+    libelle: "Opportunités de contenu"
+    aide: "Sous-requêtes non couvertes triées par importance"
+
+  - nom: articles_suggeres
+    type: json
+    groupe: Diagnostic
+    libelle: "Articles suggérés"
+    aide: "[{titre, mot_cle, sous_requetes_visees}] — pistes de rédaction"
+
+  - nom: date_analyse
+    type: date
+    groupe: Dates
+    libelle: "Date analyse"
+    obligatoire: true
+
+  - nom: date_prochaine_analyse
+    type: date
+    groupe: Dates
+    libelle: "Prochaine analyse"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - EN_COURS
+      - TERMINE
+      - ERREUR
+    defaut: EN_COURS
+
+affichage_liste:
+  - mot_cle_racine
+  - ia_provider
+  - nb_sous_requetes
+  - nb_couvertes
+  - score_couverture
+  - date_analyse

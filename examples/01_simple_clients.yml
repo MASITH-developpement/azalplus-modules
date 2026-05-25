@@ -1,0 +1,89 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# Exemple #1 — Module "Clients" minimaliste
+#
+# Ce YAML génère :
+#   - Une table PostgreSQL `azalplus.clients` (avec tenant_id automatique)
+#   - Une API REST sous /api/v1/clients/ (GET, POST, PUT, DELETE, bulk, export)
+#   - Une UI complète (liste paginée, formulaire, détail, recherche)
+#   - Les validations SIRET, email, téléphone
+#   - L'audit trail de chaque modification
+#
+# Pas une seule ligne de Python à écrire. Démarrer le moteur AZALPLUS et tout
+# est instantanément accessible sur /ui/clients/.
+
+nom: Clients
+icone: users
+menu: Commercial
+description: Base de données clients de l'entreprise
+
+champs:
+  # Identification
+  - nom: code
+    label: "Code client"
+    type: text
+    obligatoire: true
+    unique: true
+    placeholder: "C-001"
+
+  - nom: raison_sociale
+    label: "Raison sociale"
+    type: text
+    obligatoire: true
+
+  - nom: siret
+    label: "SIRET"
+    type: text
+    validation:
+      format: siret
+      message: "SIRET invalide (14 chiffres requis)"
+
+  # Contact
+  - nom: email
+    type: email
+    section: contact
+
+  - nom: telephone
+    label: "Téléphone"
+    type: tel
+    section: contact
+
+  - nom: adresse
+    type: textarea
+    section: contact
+
+  # Commercial
+  - nom: commercial_id
+    label: "Commercial dédié"
+    type: relation
+    relation: Utilisateurs
+    section: commercial
+
+  - nom: encours_max
+    label: "Encours maximum (€)"
+    type: money
+    defaut: 0
+    section: commercial
+
+  - nom: statut
+    type: select
+    options: [PROSPECT, ACTIF, INACTIF, BLACKLIST]
+    defaut: PROSPECT
+    section: commercial
+
+actions:
+  - exporter_pdf
+  - envoyer_email
+  - fusionner
+
+liste_colonnes:
+  - code
+  - raison_sociale
+  - email
+  - telephone
+  - statut
+  - encours_max

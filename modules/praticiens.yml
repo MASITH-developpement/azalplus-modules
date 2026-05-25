@@ -1,0 +1,239 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Praticiens
+# =============================================================================
+# Gestion des praticiens medicaux et paramedicaux
+# Suite: AZALMED
+
+nom: Praticiens
+nom_pluriel: Praticiens
+icone: user-md
+menu: Médical
+description: "Praticiens medicaux"
+ordre_menu: 2
+suites: [AZALMED]
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+
+  - nom: civilite
+    type: select
+    groupe: Identification
+    libelle: "Civilite"
+    options:
+      - Dr
+      - Pr
+      - M.
+      - Mme
+    defaut: Dr
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: prenom
+    type: text
+    groupe: Identification
+    libelle: "Prenom"
+
+  - nom: specialite
+    type: select
+    groupe: Identification
+    libelle: "Specialite"
+    options:
+      - Medecin generaliste
+      - Cardiologue
+      - Dermatologue
+      - Gastro-enterologue
+      - Gynecologue
+      - ORL
+      - Ophtalmologue
+      - Pediatre
+      - Psychiatre
+      - Radiologue
+      - Kinesitherapeute
+      - Infirmier
+      - Podologue
+      - Orthophoniste
+      - Autre
+    defaut: Medecin generaliste
+
+  - nom: type_exercice
+    type: select
+    groupe: Identification
+    libelle: "Type exercice"
+    options:
+      - Liberal
+      - Hospitalier
+      - Mixte
+      - Salarie
+    defaut: Liberal
+
+  - nom: actif
+    type: boolean
+    groupe: Identification
+    libelle: "Actif"
+    defaut: true
+
+  - nom: rpps
+    type: text
+    groupe: Professionnel
+    libelle: "RPPS"
+    description: "Repertoire Partage des Professionnels de Sante"
+
+  - nom: adeli
+    type: text
+    groupe: Professionnel
+    libelle: "ADELI"
+
+  - nom: finess
+    type: text
+    groupe: Professionnel
+    libelle: "FINESS"
+
+  - nom: secteur_conventionnel
+    type: select
+    groupe: Professionnel
+    libelle: "Secteur"
+    options:
+      - Secteur 1
+      - Secteur 2
+      - Non conventionne
+    defaut: Secteur 1
+
+  - nom: carte_cps
+    type: text
+    groupe: Professionnel
+    libelle: "N° CPS"
+
+  - nom: cabinet
+    type: text
+    groupe: Cabinet
+    libelle: "Nom cabinet"
+
+  - nom: adresse
+    type: textarea
+    groupe: Cabinet
+    libelle: "Adresse"
+
+  - nom: code_postal
+    type: text
+    groupe: Cabinet
+    libelle: "Code postal"
+
+  - nom: ville
+    type: text
+    groupe: Cabinet
+    libelle: "Ville"
+
+  - nom: telephone
+    type: tel
+    groupe: Contact
+    libelle: "Telephone"
+
+  - nom: telephone_portable
+    type: tel
+    groupe: Contact
+    libelle: "Portable"
+
+  - nom: fax
+    type: tel
+    groupe: Contact
+    libelle: "Fax"
+
+  - nom: email
+    type: email
+    groupe: Contact
+    libelle: "Email"
+
+  - nom: secretariat_tel
+    type: tel
+    groupe: Contact
+    libelle: "Tel secretariat"
+
+  - nom: horaires
+    type: json
+    groupe: Planning
+    libelle: "Horaires"
+    description: "{lundi: [{debut, fin}], ...}"
+
+  - nom: duree_rdv_minutes
+    type: number
+    groupe: Planning
+    libelle: "Duree RDV (min)"
+    defaut: 15
+
+  - nom: delai_rdv_jours
+    type: number
+    groupe: Planning
+    libelle: "Delai RDV (j)"
+
+  - nom: tarif_consultation
+    type: money
+    groupe: Tarifs
+    libelle: "Consultation"
+
+  - nom: tarifs_actes
+    type: json
+    groupe: Tarifs
+    libelle: "Tarifs actes"
+    description: "[{code_acte, libelle, tarif}]"
+
+  - nom: correspondant_principal
+    type: boolean
+    groupe: Reseau
+    libelle: "Correspondant principal"
+    defaut: false
+
+  - nom: nb_patients_adresses
+    type: number
+    groupe: Statistiques
+    libelle: "Patients adresses"
+
+  - nom: derniere_correspondance
+    type: date
+    groupe: Statistiques
+    libelle: "Derniere correspondance"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Actif
+      - Inactif
+      - Retraite
+    defaut: Actif
+
+affichage_liste:
+  - code
+  - nom
+  - prenom
+  - specialite
+  - ville
+  - telephone
+  - statut
+
+actions:
+  - envoyer_courrier
+  - voir_patients_communs
+  - prendre_rdv
+  - generer_annuaire

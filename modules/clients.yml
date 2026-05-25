@@ -1,0 +1,202 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Clients
+# =============================================================================
+# Organisation optimisée pour saisie rapide
+
+nom: Clients
+nom_pluriel: Clients
+icone: users
+menu: CRM
+description: "Gestion des clients"
+ordre_menu: 2
+
+champs:
+  # =========================================================================
+  # IDENTIFICATION (toutes les infos principales)
+  # =========================================================================
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code client"
+
+  - nom: name
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: prenom
+    type: text
+    groupe: Identification
+    libelle: "Prénom"
+
+  - nom: legal_name
+    type: text
+    groupe: Identification
+    libelle: "Raison sociale"
+
+  - nom: type
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - ENTREPRISE
+      - PARTICULIER
+
+  - nom: civilite
+    type: select
+    groupe: Identification
+    libelle: "Civilité"
+    options:
+      - M.
+      - Mme
+      - Mlle
+
+  - nom: address_line1
+    type: text
+    groupe: Identification
+    libelle: "Adresse"
+
+  - nom: address_line2
+    type: text
+    groupe: Identification
+    libelle: "Complément"
+
+  - nom: postal_code
+    type: text
+    groupe: Identification
+    libelle: "Code postal"
+
+  - nom: city
+    type: text
+    groupe: Identification
+    libelle: "Ville"
+
+  - nom: country_code
+    type: text
+    groupe: Identification
+    libelle: "Pays"
+    defaut: "FR"
+
+  - nom: phone
+    type: tel
+    groupe: Identification
+    libelle: "Téléphone"
+
+  - nom: mobile
+    type: tel
+    groupe: Identification
+    libelle: "Mobile"
+
+  - nom: email
+    type: email
+    groupe: Identification
+    libelle: "Email"
+
+  - nom: website
+    type: url
+    groupe: Identification
+    libelle: "Site web"
+
+  - nom: contact_name
+    type: text
+    groupe: Identification
+    libelle: "Contact principal"
+
+  # =========================================================================
+  # INFORMATIONS LÉGALES
+  # =========================================================================
+  - nom: tax_id
+    type: text
+    groupe: Informations légales
+    libelle: "SIRET"
+
+  - nom: registration_number
+    type: text
+    groupe: Informations légales
+    libelle: "SIREN"
+
+  - nom: legal_form
+    type: text
+    groupe: Informations légales
+    libelle: "Forme juridique"
+
+  # =========================================================================
+  # CONDITIONS COMMERCIALES
+  # =========================================================================
+  - nom: payment_terms
+    type: select
+    groupe: Conditions commerciales
+    libelle: "Conditions paiement"
+    options:
+      - COMPTANT
+      - 30_JOURS
+      - 45_JOURS
+      - 60_JOURS
+
+  - nom: payment_method
+    type: select
+    groupe: Conditions commerciales
+    libelle: "Mode paiement"
+    options:
+      - VIREMENT
+      - CHEQUE
+      - CB
+      - PRELEVEMENT
+
+  - nom: remise_permanente
+    type: number
+    groupe: Conditions commerciales
+    libelle: "Remise permanente (%)"
+    description: "Remise automatique appliquée sur tous les devis/factures de ce client"
+    min: 0
+    max: 100
+    permissions:
+      lecture: [admin, manager, user]
+      ecriture: [admin]
+
+  - nom: credit_limit
+    type: money
+    groupe: Conditions commerciales
+    libelle: "Encours max"
+
+  # =========================================================================
+  # NOTES
+  # =========================================================================
+  - nom: is_active
+    type: boolean
+    groupe: Notes
+    libelle: "Actif"
+    defaut: true
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+# Champs recherche
+recherche:
+  - code
+  - name
+  - legal_name
+  - email
+  - city
+  - tax_id
+
+# Colonnes affichées dans la liste
+affichage_liste:
+  - code
+  - name
+  - prenom
+  - city
+  - phone
+  - email
+
+# Champ affiché dans les selects de relation
+champ_affichage: name

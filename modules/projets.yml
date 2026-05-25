@@ -1,0 +1,3577 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Projets 5 ETOILES++
+# =============================================================================
+# Benchmark: Monday.com, Asana, MS Project, Jira, Wrike, Smartsheet
+# Fonctionnalites: PMO, Portfolio, Agile, Gantt, EVM, Resource Management
+# =============================================================================
+
+nom: Projets
+nom_pluriel: Projets
+icone: folder-kanban
+menu: Projets
+description: "PMO complet: portfolios, projets, agile, ressources, temps, EVM"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 1
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION PROJET
+  # ==========================================================================
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Numero"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    format: "PRJ-{AAAA}-{####}"
+
+  - nom: type_projet
+    type: select
+    groupe: Identification
+    libelle: "Type projet"
+    options:
+      - INTERNE
+      - CLIENT
+      - R_AND_D
+      - MAINTENANCE
+      - SUPPORT
+      - STRATEGIQUE
+      - TRANSFORMATION
+      - INFRASTRUCTURE
+      - MARKETING
+      - PRODUIT
+    defaut: CLIENT
+
+  - nom: categorie_projet
+    type: select
+    groupe: Identification
+    libelle: "Categorie"
+    options:
+      - WATERFALL
+      - AGILE_SCRUM
+      - AGILE_KANBAN
+      - HYBRIDE
+      - PRINCE2
+      - PMBOK
+      - SAFe
+    defaut: HYBRIDE
+
+  - nom: titre
+    type: text
+    groupe: Identification
+    libelle: "Titre"
+    obligatoire: true
+    autocompletion: true
+
+  - nom: code_projet
+    type: text
+    groupe: Identification
+    libelle: "Code court"
+    description: "Code 3-6 caracteres pour identification rapide"
+
+  - nom: description
+    type: textarea
+    groupe: Identification
+    libelle: "Description"
+    autocompletion: true
+
+  - nom: objectifs
+    type: textarea
+    groupe: Identification
+    libelle: "Objectifs SMART"
+    autocompletion: true
+
+  - nom: perimetre
+    type: textarea
+    groupe: Identification
+    libelle: "Perimetre (In/Out scope)"
+
+  - nom: hypotheses
+    type: textarea
+    groupe: Identification
+    libelle: "Hypotheses et contraintes"
+
+  # ==========================================================================
+  # RATTACHEMENT HIERARCHIQUE
+  # ==========================================================================
+  - nom: portfolio_id
+    type: relation
+    groupe: Hierarchie
+    libelle: "Portfolio"
+    relation: projets_portfolios
+
+  - nom: programme_id
+    type: relation
+    groupe: Hierarchie
+    libelle: "Programme"
+    relation: projets_programmes
+
+  - nom: projet_parent_id
+    type: relation
+    groupe: Hierarchie
+    libelle: "Projet parent"
+    relation: projets
+
+  - nom: niveau_wbs
+    type: number
+    groupe: Hierarchie
+    libelle: "Niveau WBS"
+    defaut: 1
+
+  - nom: wbs_code
+    type: text
+    groupe: Hierarchie
+    libelle: "Code WBS"
+    description: "Ex: 1.2.3.4"
+
+  # ==========================================================================
+  # CLIENT ET PARTIES PRENANTES
+  # ==========================================================================
+  - nom: client_id
+    type: relation
+    groupe: Parties_Prenantes
+    libelle: "Client"
+    relation: clients
+
+  - nom: contact_client_id
+    type: relation
+    groupe: Parties_Prenantes
+    libelle: "Contact client"
+    relation: crm
+
+  - nom: sponsor_id
+    type: relation
+    groupe: Parties_Prenantes
+    libelle: "Sponsor"
+    relation: employes
+
+  - nom: chef_projet_id
+    type: relation
+    groupe: Parties_Prenantes
+    libelle: "Chef de projet"
+    relation: employes
+    obligatoire: true
+
+  - nom: scrum_master_id
+    type: relation
+    groupe: Parties_Prenantes
+    libelle: "Scrum Master"
+    relation: employes
+
+  - nom: product_owner_id
+    type: relation
+    groupe: Parties_Prenantes
+    libelle: "Product Owner"
+    relation: employes
+
+  - nom: equipe_core
+    type: json
+    groupe: Parties_Prenantes
+    libelle: "Equipe core"
+    description: "Membres permanents du projet"
+
+  - nom: parties_prenantes
+    type: json
+    groupe: Parties_Prenantes
+    libelle: "Parties prenantes"
+    description: "Matrice pouvoir/interet"
+
+  - nom: comite_pilotage
+    type: json
+    groupe: Parties_Prenantes
+    libelle: "COPIL"
+    description: "Membres du comite de pilotage"
+
+  - nom: comite_projet
+    type: json
+    groupe: Parties_Prenantes
+    libelle: "COPROJ"
+    description: "Membres du comite projet"
+
+  # ==========================================================================
+  # PLANNING - DATES
+  # ==========================================================================
+  - nom: date_creation
+    type: datetime
+    groupe: Planning
+    libelle: "Date creation"
+    readonly: true
+
+  - nom: date_cadrage_debut
+    type: date
+    groupe: Planning
+    libelle: "Cadrage debut"
+
+  - nom: date_cadrage_fin
+    type: date
+    groupe: Planning
+    libelle: "Cadrage fin"
+
+  - nom: date_lancement
+    type: date
+    groupe: Planning
+    libelle: "Date lancement"
+
+  - nom: date_debut_prevue
+    type: date
+    groupe: Planning
+    libelle: "Debut prevu"
+    obligatoire: true
+
+  - nom: date_fin_prevue
+    type: date
+    groupe: Planning
+    libelle: "Fin prevue"
+    obligatoire: true
+
+  - nom: date_debut_reelle
+    type: date
+    groupe: Planning
+    libelle: "Debut reel"
+
+  - nom: date_fin_reelle
+    type: date
+    groupe: Planning
+    libelle: "Fin reelle"
+
+  - nom: date_baseline
+    type: date
+    groupe: Planning
+    libelle: "Date baseline"
+    description: "Reference planning approuve"
+
+  - nom: date_fin_baseline
+    type: date
+    groupe: Planning
+    libelle: "Fin baseline"
+
+  - nom: date_cloture
+    type: date
+    groupe: Planning
+    libelle: "Date cloture"
+
+  - nom: duree_prevue_jours
+    type: number
+    groupe: Planning
+    libelle: "Duree prevue (j)"
+
+  - nom: duree_reelle_jours
+    type: number
+    groupe: Planning
+    libelle: "Duree reelle (j)"
+
+  - nom: ecart_delai_jours
+    type: number
+    groupe: Planning
+    libelle: "Ecart delai (j)"
+    description: "Positif = retard"
+
+  - nom: calendrier_id
+    type: text
+    groupe: Planning
+    libelle: "Calendrier"
+    description: "Calendrier jours ouvres"
+
+  # ==========================================================================
+  # BUDGET ET COUTS
+  # ==========================================================================
+  - nom: devise
+    type: select
+    groupe: Budget
+    libelle: "Devise"
+    options:
+      - EUR
+      - USD
+      - GBP
+      - CHF
+    defaut: EUR
+
+  - nom: budget_initial
+    type: money
+    groupe: Budget
+    libelle: "Budget initial"
+
+  - nom: budget_approuve
+    type: money
+    groupe: Budget
+    libelle: "Budget approuve (BAC)"
+    description: "Budget at Completion"
+
+  - nom: budget_reserve
+    type: money
+    groupe: Budget
+    libelle: "Reserve de gestion"
+
+  - nom: budget_contingence
+    type: money
+    groupe: Budget
+    libelle: "Reserve contingence"
+
+  - nom: cout_reel_cumule
+    type: money
+    groupe: Budget
+    libelle: "Cout reel cumule (AC)"
+    description: "Actual Cost"
+
+  - nom: cout_prevu_cumule
+    type: money
+    groupe: Budget
+    libelle: "Cout prevu cumule (PV)"
+    description: "Planned Value"
+
+  - nom: valeur_acquise
+    type: money
+    groupe: Budget
+    libelle: "Valeur acquise (EV)"
+    description: "Earned Value"
+
+  - nom: cout_interne
+    type: money
+    groupe: Budget
+    libelle: "Cout interne"
+
+  - nom: cout_externe
+    type: money
+    groupe: Budget
+    libelle: "Cout externe"
+
+  - nom: cout_achats
+    type: money
+    groupe: Budget
+    libelle: "Cout achats"
+
+  - nom: cout_sous_traitance
+    type: money
+    groupe: Budget
+    libelle: "Cout sous-traitance"
+
+  - nom: cout_licences
+    type: money
+    groupe: Budget
+    libelle: "Cout licences"
+
+  - nom: cout_infrastructure
+    type: money
+    groupe: Budget
+    libelle: "Cout infrastructure"
+
+  - nom: estimation_fin_projet
+    type: money
+    groupe: Budget
+    libelle: "Estimation a fin (EAC)"
+    description: "Estimate at Completion"
+
+  - nom: reste_a_faire
+    type: money
+    groupe: Budget
+    libelle: "Reste a faire (ETC)"
+    description: "Estimate to Complete"
+
+  - nom: ecart_cout
+    type: money
+    groupe: Budget
+    libelle: "Ecart cout (CV)"
+    description: "Cost Variance = EV - AC"
+
+  - nom: ecart_delai_valeur
+    type: money
+    groupe: Budget
+    libelle: "Ecart delai (SV)"
+    description: "Schedule Variance = EV - PV"
+
+  # ==========================================================================
+  # INDICATEURS EVM (Earned Value Management)
+  # ==========================================================================
+  - nom: cpi
+    type: number
+    groupe: EVM
+    libelle: "CPI"
+    description: "Cost Performance Index = EV/AC"
+
+  - nom: spi
+    type: number
+    groupe: EVM
+    libelle: "SPI"
+    description: "Schedule Performance Index = EV/PV"
+
+  - nom: tcpi
+    type: number
+    groupe: EVM
+    libelle: "TCPI"
+    description: "To Complete Performance Index"
+
+  - nom: vac
+    type: money
+    groupe: EVM
+    libelle: "VAC"
+    description: "Variance at Completion = BAC - EAC"
+
+  - nom: pcib
+    type: number
+    groupe: EVM
+    libelle: "PCIB (%)"
+    description: "% Complete Index Budget"
+
+  - nom: trend_cpi
+    type: select
+    groupe: EVM
+    libelle: "Tendance CPI"
+    options:
+      - AMELIORATION
+      - STABLE
+      - DEGRADATION
+
+  - nom: trend_spi
+    type: select
+    groupe: EVM
+    libelle: "Tendance SPI"
+    options:
+      - AMELIORATION
+      - STABLE
+      - DEGRADATION
+
+  - nom: forecast_methode
+    type: select
+    groupe: EVM
+    libelle: "Methode forecast"
+    options:
+      - EAC_CPI
+      - EAC_SPI_CPI
+      - EAC_MANAGER
+      - EAC_NOUVEAU_DEVIS
+
+  # ==========================================================================
+  # CHARGES ET TEMPS
+  # ==========================================================================
+  - nom: charge_prevue_jh
+    type: number
+    groupe: Charges
+    libelle: "Charge prevue (JH)"
+
+  - nom: charge_consommee_jh
+    type: number
+    groupe: Charges
+    libelle: "Charge consommee (JH)"
+
+  - nom: charge_reste_jh
+    type: number
+    groupe: Charges
+    libelle: "Charge reste (JH)"
+
+  - nom: charge_reestimee_jh
+    type: number
+    groupe: Charges
+    libelle: "Charge reestimee (JH)"
+
+  - nom: heures_prevues
+    type: number
+    groupe: Charges
+    libelle: "Heures prevues"
+
+  - nom: heures_passees
+    type: number
+    groupe: Charges
+    libelle: "Heures passees"
+
+  - nom: heures_facturables
+    type: number
+    groupe: Charges
+    libelle: "Heures facturables"
+
+  - nom: heures_non_facturables
+    type: number
+    groupe: Charges
+    libelle: "Heures non-facturables"
+
+  - nom: taux_facturable
+    type: number
+    groupe: Charges
+    libelle: "Taux facturable (%)"
+
+  - nom: taux_horaire_moyen
+    type: money
+    groupe: Charges
+    libelle: "Taux horaire moyen"
+
+  - nom: cout_jour_moyen
+    type: money
+    groupe: Charges
+    libelle: "Cout jour moyen"
+
+  # ==========================================================================
+  # AVANCEMENT
+  # ==========================================================================
+  - nom: avancement_physique
+    type: number
+    groupe: Avancement
+    libelle: "Avancement physique (%)"
+    defaut: 0
+
+  - nom: avancement_temps
+    type: number
+    groupe: Avancement
+    libelle: "Avancement temps (%)"
+
+  - nom: avancement_budget
+    type: number
+    groupe: Avancement
+    libelle: "Avancement budget (%)"
+
+  - nom: avancement_taches
+    type: number
+    groupe: Avancement
+    libelle: "Avancement taches (%)"
+
+  - nom: avancement_jalons
+    type: number
+    groupe: Avancement
+    libelle: "Avancement jalons (%)"
+
+  - nom: methode_avancement
+    type: select
+    groupe: Avancement
+    libelle: "Methode avancement"
+    options:
+      - POURCENTAGE_MANUEL
+      - PROPORTIONNEL_TACHES
+      - PROPORTIONNEL_CHARGE
+      - PROPORTIONNEL_COUT
+      - JALONS_PONDERES
+      - FORMULE_50_50
+      - FORMULE_0_100
+
+  - nom: derniere_maj_avancement
+    type: datetime
+    groupe: Avancement
+    libelle: "Derniere MAJ"
+
+  # ==========================================================================
+  # QUALITE
+  # ==========================================================================
+  - nom: note_qualite
+    type: number
+    groupe: Qualite
+    libelle: "Note qualite (0-100)"
+
+  - nom: defauts_ouverts
+    type: number
+    groupe: Qualite
+    libelle: "Defauts ouverts"
+
+  - nom: defauts_fermes
+    type: number
+    groupe: Qualite
+    libelle: "Defauts fermes"
+
+  - nom: taux_defauts
+    type: number
+    groupe: Qualite
+    libelle: "Taux defauts (%)"
+
+  - nom: criteres_acceptation
+    type: json
+    groupe: Qualite
+    libelle: "Criteres acceptation"
+
+  - nom: revues_qualite
+    type: json
+    groupe: Qualite
+    libelle: "Revues qualite"
+
+  # ==========================================================================
+  # RISQUES
+  # ==========================================================================
+  - nom: niveau_risque_global
+    type: select
+    groupe: Risques
+    libelle: "Niveau risque global"
+    options:
+      - FAIBLE
+      - MODERE
+      - ELEVE
+      - CRITIQUE
+    defaut: MODERE
+
+  - nom: score_risque
+    type: number
+    groupe: Risques
+    libelle: "Score risque (0-100)"
+
+  - nom: risques_ouverts
+    type: number
+    groupe: Risques
+    libelle: "Risques ouverts"
+
+  - nom: risques_critiques
+    type: number
+    groupe: Risques
+    libelle: "Risques critiques"
+
+  - nom: exposition_risque
+    type: money
+    groupe: Risques
+    libelle: "Exposition risque"
+    description: "Somme probabilite x impact"
+
+  - nom: dernier_audit_risque
+    type: date
+    groupe: Risques
+    libelle: "Dernier audit risque"
+
+  # ==========================================================================
+  # PROBLEMES ET CHANGEMENTS
+  # ==========================================================================
+  - nom: problemes_ouverts
+    type: number
+    groupe: Issues
+    libelle: "Problemes ouverts"
+
+  - nom: problemes_critiques
+    type: number
+    groupe: Issues
+    libelle: "Problemes critiques"
+
+  - nom: demandes_changement
+    type: number
+    groupe: Issues
+    libelle: "Demandes changement"
+
+  - nom: changements_approuves
+    type: number
+    groupe: Issues
+    libelle: "Changements approuves"
+
+  - nom: impact_changements_budget
+    type: money
+    groupe: Issues
+    libelle: "Impact changements (EUR)"
+
+  - nom: impact_changements_delai
+    type: number
+    groupe: Issues
+    libelle: "Impact changements (jours)"
+
+  # ==========================================================================
+  # AGILE - SPRINTS
+  # ==========================================================================
+  - nom: est_agile
+    type: boolean
+    groupe: Agile
+    libelle: "Projet Agile"
+    defaut: false
+
+  - nom: sprint_actuel
+    type: number
+    groupe: Agile
+    libelle: "Sprint actuel"
+
+  - nom: sprint_total
+    type: number
+    groupe: Agile
+    libelle: "Nb sprints prevus"
+
+  - nom: duree_sprint_jours
+    type: number
+    groupe: Agile
+    libelle: "Duree sprint (j)"
+    defaut: 14
+
+  - nom: velocity_moyenne
+    type: number
+    groupe: Agile
+    libelle: "Velocity moyenne"
+
+  - nom: velocity_tendance
+    type: select
+    groupe: Agile
+    libelle: "Tendance velocity"
+    options:
+      - EN_HAUSSE
+      - STABLE
+      - EN_BAISSE
+
+  - nom: points_backlog_total
+    type: number
+    groupe: Agile
+    libelle: "Points backlog total"
+
+  - nom: points_realises
+    type: number
+    groupe: Agile
+    libelle: "Points realises"
+
+  - nom: burndown_ideal
+    type: json
+    groupe: Agile
+    libelle: "Burndown ideal"
+
+  - nom: burndown_reel
+    type: json
+    groupe: Agile
+    libelle: "Burndown reel"
+
+  - nom: definition_of_done
+    type: json
+    groupe: Agile
+    libelle: "Definition of Done"
+
+  - nom: definition_of_ready
+    type: json
+    groupe: Agile
+    libelle: "Definition of Ready"
+
+  # ==========================================================================
+  # CHANTIER BTP
+  # ==========================================================================
+  - nom: est_chantier
+    type: boolean
+    groupe: Chantier
+    libelle: "Est un chantier"
+    defaut: false
+    suites: [AZALBTP]
+
+  - nom: adresse_chantier
+    type: textarea
+    groupe: Chantier
+    libelle: "Adresse chantier"
+    suites: [AZALBTP]
+
+  - nom: coordonnees_gps
+    type: text
+    groupe: Chantier
+    libelle: "Coordonnees GPS"
+    suites: [AZALBTP]
+
+  - nom: permis_construire
+    type: text
+    groupe: Chantier
+    libelle: "Permis de construire"
+    suites: [AZALBTP]
+
+  - nom: date_permis
+    type: date
+    groupe: Chantier
+    libelle: "Date permis"
+    suites: [AZALBTP]
+
+  - nom: maitre_ouvrage
+    type: text
+    groupe: Chantier
+    libelle: "Maitre d'ouvrage"
+    suites: [AZALBTP]
+
+  - nom: maitre_oeuvre
+    type: text
+    groupe: Chantier
+    libelle: "Maitre d'oeuvre"
+    suites: [AZALBTP]
+
+  - nom: architecte
+    type: text
+    groupe: Chantier
+    libelle: "Architecte"
+    suites: [AZALBTP]
+
+  - nom: bureau_etudes
+    type: text
+    groupe: Chantier
+    libelle: "Bureau d'etudes"
+    suites: [AZALBTP]
+
+  - nom: bureau_controle
+    type: text
+    groupe: Chantier
+    libelle: "Bureau de controle"
+    suites: [AZALBTP]
+
+  - nom: coordonnateur_sps
+    type: text
+    groupe: Chantier
+    libelle: "Coordonnateur SPS"
+    suites: [AZALBTP]
+
+  - nom: lot_travaux
+    type: text
+    groupe: Chantier
+    libelle: "Lot de travaux"
+    suites: [AZALBTP]
+
+  - nom: retenue_garantie_pct
+    type: number
+    groupe: Chantier
+    libelle: "Retenue garantie (%)"
+    defaut: 5
+    suites: [AZALBTP]
+
+  - nom: retenue_garantie_montant
+    type: money
+    groupe: Chantier
+    libelle: "Retenue garantie (EUR)"
+    suites: [AZALBTP]
+
+  - nom: date_levee_reserves
+    type: date
+    groupe: Chantier
+    libelle: "Date levee reserves"
+    suites: [AZALBTP]
+
+  - nom: date_reception
+    type: date
+    groupe: Chantier
+    libelle: "Date reception"
+    suites: [AZALBTP]
+
+  - nom: garantie_parfait_achevement
+    type: date
+    groupe: Chantier
+    libelle: "Fin GPA"
+    suites: [AZALBTP]
+
+  - nom: garantie_biennale
+    type: date
+    groupe: Chantier
+    libelle: "Fin garantie biennale"
+    suites: [AZALBTP]
+
+  - nom: garantie_decennale
+    type: date
+    groupe: Chantier
+    libelle: "Fin garantie decennale"
+    suites: [AZALBTP]
+
+  # ==========================================================================
+  # FACTURATION PROJET
+  # ==========================================================================
+  - nom: mode_facturation
+    type: select
+    groupe: Facturation
+    libelle: "Mode facturation"
+    options:
+      - FORFAIT
+      - REGIE
+      - AVANCEMENT
+      - JALONS
+      - MIXTE
+      - NON_FACTURABLE
+
+  - nom: montant_forfait
+    type: money
+    groupe: Facturation
+    libelle: "Montant forfait"
+
+  - nom: taux_journalier
+    type: money
+    groupe: Facturation
+    libelle: "Taux journalier"
+
+  - nom: plafond_regie
+    type: money
+    groupe: Facturation
+    libelle: "Plafond regie"
+
+  - nom: montant_facture
+    type: money
+    groupe: Facturation
+    libelle: "Montant facture"
+
+  - nom: montant_encaisse
+    type: money
+    groupe: Facturation
+    libelle: "Montant encaisse"
+
+  - nom: montant_reste_facturer
+    type: money
+    groupe: Facturation
+    libelle: "Reste a facturer"
+
+  - nom: echeancier_facturation
+    type: json
+    groupe: Facturation
+    libelle: "Echeancier facturation"
+
+  - nom: conditions_paiement
+    type: text
+    groupe: Facturation
+    libelle: "Conditions paiement"
+
+  # ==========================================================================
+  # RENTABILITE
+  # ==========================================================================
+  - nom: chiffre_affaires
+    type: money
+    groupe: Rentabilite
+    libelle: "Chiffre d'affaires"
+
+  - nom: marge_brute
+    type: money
+    groupe: Rentabilite
+    libelle: "Marge brute"
+
+  - nom: taux_marge_brute
+    type: number
+    groupe: Rentabilite
+    libelle: "Taux marge brute (%)"
+
+  - nom: marge_nette
+    type: money
+    groupe: Rentabilite
+    libelle: "Marge nette"
+
+  - nom: taux_marge_nette
+    type: number
+    groupe: Rentabilite
+    libelle: "Taux marge nette (%)"
+
+  - nom: marge_prevue
+    type: money
+    groupe: Rentabilite
+    libelle: "Marge prevue"
+
+  - nom: ecart_marge
+    type: money
+    groupe: Rentabilite
+    libelle: "Ecart marge"
+
+  - nom: roi_prevu
+    type: number
+    groupe: Rentabilite
+    libelle: "ROI prevu (%)"
+
+  - nom: roi_reel
+    type: number
+    groupe: Rentabilite
+    libelle: "ROI reel (%)"
+
+  # ==========================================================================
+  # DOCUMENTS ET LIVRABLES
+  # ==========================================================================
+  - nom: charte_projet
+    type: file
+    groupe: Documents
+    libelle: "Charte projet"
+
+  - nom: plan_management
+    type: file
+    groupe: Documents
+    libelle: "Plan management"
+
+  - nom: cahier_charges
+    type: file
+    groupe: Documents
+    libelle: "Cahier des charges"
+
+  - nom: specifications
+    type: file
+    groupe: Documents
+    libelle: "Specifications"
+
+  - nom: dossier_architecture
+    type: file
+    groupe: Documents
+    libelle: "Dossier architecture"
+
+  - nom: plan_qualite
+    type: file
+    groupe: Documents
+    libelle: "Plan qualite"
+
+  - nom: plan_risques
+    type: file
+    groupe: Documents
+    libelle: "Plan risques"
+
+  - nom: plan_communication
+    type: file
+    groupe: Documents
+    libelle: "Plan communication"
+
+  - nom: pv_reception
+    type: file
+    groupe: Documents
+    libelle: "PV reception"
+
+  - nom: bilan_projet
+    type: file
+    groupe: Documents
+    libelle: "Bilan projet (REX)"
+
+  - nom: documents_json
+    type: json
+    groupe: Documents
+    libelle: "Liste documents"
+
+  - nom: livrables_json
+    type: json
+    groupe: Documents
+    libelle: "Liste livrables"
+
+  # ==========================================================================
+  # COMMUNICATION
+  # ==========================================================================
+  - nom: frequence_reporting
+    type: select
+    groupe: Communication
+    libelle: "Frequence reporting"
+    options:
+      - QUOTIDIEN
+      - HEBDOMADAIRE
+      - BI_MENSUEL
+      - MENSUEL
+      - TRIMESTRIEL
+
+  - nom: jour_reporting
+    type: select
+    groupe: Communication
+    libelle: "Jour reporting"
+    options:
+      - LUNDI
+      - MARDI
+      - MERCREDI
+      - JEUDI
+      - VENDREDI
+
+  - nom: derniere_reunion
+    type: datetime
+    groupe: Communication
+    libelle: "Derniere reunion"
+
+  - nom: prochaine_reunion
+    type: datetime
+    groupe: Communication
+    libelle: "Prochaine reunion"
+
+  - nom: canal_communication
+    type: select
+    groupe: Communication
+    libelle: "Canal principal"
+    options:
+      - EMAIL
+      - TEAMS
+      - SLACK
+      - DISCORD
+      - AUTRE
+
+  - nom: url_espace_projet
+    type: text
+    groupe: Communication
+    libelle: "URL espace projet"
+
+  - nom: url_wiki
+    type: text
+    groupe: Communication
+    libelle: "URL Wiki"
+
+  - nom: url_repository
+    type: text
+    groupe: Communication
+    libelle: "URL Repository"
+
+  # ==========================================================================
+  # PRIORITE ET SCORING
+  # ==========================================================================
+  - nom: priorite
+    type: select
+    groupe: Priorite
+    libelle: "Priorite"
+    options:
+      - CRITIQUE
+      - HAUTE
+      - MOYENNE
+      - BASSE
+    defaut: MOYENNE
+
+  - nom: score_strategique
+    type: number
+    groupe: Priorite
+    libelle: "Score strategique"
+    description: "0-100, importance strategique"
+
+  - nom: score_urgence
+    type: number
+    groupe: Priorite
+    libelle: "Score urgence"
+
+  - nom: score_valeur
+    type: number
+    groupe: Priorite
+    libelle: "Score valeur"
+
+  - nom: score_effort
+    type: number
+    groupe: Priorite
+    libelle: "Score effort"
+
+  - nom: score_rice
+    type: number
+    groupe: Priorite
+    libelle: "Score RICE"
+    description: "Reach x Impact x Confidence / Effort"
+
+  - nom: score_wsjf
+    type: number
+    groupe: Priorite
+    libelle: "Score WSJF"
+    description: "Weighted Shortest Job First (SAFe)"
+
+  - nom: couleur
+    type: text
+    groupe: Priorite
+    libelle: "Couleur"
+    defaut: "#3B82F6"
+
+  - nom: tags
+    type: tags
+    groupe: Priorite
+    libelle: "Tags"
+
+  # ==========================================================================
+  # STATUT ET SANTE
+  # ==========================================================================
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - IDEE
+      - ETUDE
+      - CADRAGE
+      - PLANIFIE
+      - EN_COURS
+      - EN_PAUSE
+      - EN_ATTENTE
+      - TERMINE
+      - CLOTURE
+      - ANNULE
+      - ARCHIVE
+    defaut: IDEE
+
+  - nom: sante_globale
+    type: select
+    groupe: Statut
+    libelle: "Sante globale"
+    options:
+      - VERT
+      - JAUNE
+      - ORANGE
+      - ROUGE
+    defaut: VERT
+
+  - nom: sante_delai
+    type: select
+    groupe: Statut
+    libelle: "Sante delai"
+    options:
+      - VERT
+      - JAUNE
+      - ORANGE
+      - ROUGE
+    defaut: VERT
+
+  - nom: sante_budget
+    type: select
+    groupe: Statut
+    libelle: "Sante budget"
+    options:
+      - VERT
+      - JAUNE
+      - ORANGE
+      - ROUGE
+    defaut: VERT
+
+  - nom: sante_perimetre
+    type: select
+    groupe: Statut
+    libelle: "Sante perimetre"
+    options:
+      - VERT
+      - JAUNE
+      - ORANGE
+      - ROUGE
+    defaut: VERT
+
+  - nom: sante_qualite
+    type: select
+    groupe: Statut
+    libelle: "Sante qualite"
+    options:
+      - VERT
+      - JAUNE
+      - ORANGE
+      - ROUGE
+    defaut: VERT
+
+  - nom: sante_ressources
+    type: select
+    groupe: Statut
+    libelle: "Sante ressources"
+    options:
+      - VERT
+      - JAUNE
+      - ORANGE
+      - ROUGE
+    defaut: VERT
+
+  - nom: commentaire_sante
+    type: textarea
+    groupe: Statut
+    libelle: "Commentaire sante"
+    autocompletion: true
+
+  - nom: derniere_revue_sante
+    type: date
+    groupe: Statut
+    libelle: "Derniere revue sante"
+
+  - nom: actif
+    type: boolean
+    groupe: Statut
+    libelle: "Actif"
+    defaut: true
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+    autocompletion: true
+
+# =============================================================================
+# INDEX
+# =============================================================================
+index:
+  - numero
+  - code_projet
+  - portfolio_id
+  - programme_id
+  - client_id
+  - chef_projet_id
+  - type_projet
+  - categorie_projet
+  - statut
+  - sante_globale
+  - priorite
+  - date_debut_prevue
+  - date_fin_prevue
+
+recherche:
+  - numero
+  - code_projet
+  - titre
+  - description
+  - client_id
+  - chef_projet_id
+
+affichage_liste:
+  - numero
+  - titre
+  - client_id
+  - chef_projet_id
+  - date_fin_prevue
+  - avancement_physique
+  - sante_globale
+  - statut
+
+# =============================================================================
+# WORKFLOW
+# =============================================================================
+workflow:
+  IDEE -> ETUDE: "Lancer etude"
+  ETUDE -> CADRAGE: "Valider etude"
+  CADRAGE -> PLANIFIE: "Approuver cadrage"
+  PLANIFIE -> EN_COURS: "Demarrer"
+  EN_COURS -> EN_PAUSE: "Suspendre"
+  EN_PAUSE -> EN_COURS: "Reprendre"
+  EN_COURS -> EN_ATTENTE: "Mettre en attente"
+  EN_ATTENTE -> EN_COURS: "Reprendre"
+  EN_COURS -> TERMINE: "Terminer"
+  TERMINE -> CLOTURE: "Cloturer"
+  CLOTURE -> ARCHIVE: "Archiver"
+  IDEE -> ANNULE: "Annuler"
+  ETUDE -> ANNULE: "Annuler"
+  CADRAGE -> ANNULE: "Annuler"
+  PLANIFIE -> ANNULE: "Annuler"
+  EN_COURS -> ANNULE: "Annuler"
+
+# =============================================================================
+# ACTIONS
+# =============================================================================
+actions:
+  - creer_tache
+  - creer_jalon
+  - affecter_ressource
+  - saisir_temps
+  - creer_sprint
+  - planifier_reunion
+  - generer_rapport_avancement
+  - generer_rapport_evm
+  - calculer_indicateurs
+  - mettre_a_jour_sante
+  - dupliquer_projet
+  - creer_baseline
+  - comparer_baseline
+  - exporter_gantt
+  - exporter_ms_project
+  - envoyer_reporting
+  - creer_situation_travaux
+  - facturer_avancement
+  - cloturer_projet
+  - archiver_projet
+
+# =============================================================================
+# ENTITES LIEES
+# =============================================================================
+entites_liees:
+  # ---------------------------------------------------------------------------
+  # PORTFOLIOS
+  # ---------------------------------------------------------------------------
+  portfolios:
+    nom: Portfolio
+    nom_pluriel: Portfolios
+    icone: briefcase
+    description: "Regroupement strategique de programmes et projets"
+    champs:
+      # Identification
+      - nom: code
+        type: text
+        groupe: Identification
+        libelle: "Code"
+        obligatoire: true
+        unique: true
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+        obligatoire: true
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+      - nom: objectifs_strategiques
+        type: textarea
+        groupe: Identification
+        libelle: "Objectifs strategiques"
+
+      # Responsables
+      - nom: directeur_portfolio_id
+        type: relation
+        groupe: Responsables
+        libelle: "Directeur portfolio"
+        relation: employes
+      - nom: sponsor_id
+        type: relation
+        groupe: Responsables
+        libelle: "Sponsor"
+        relation: employes
+      - nom: comite_gouvernance
+        type: json
+        groupe: Responsables
+        libelle: "Comite gouvernance"
+
+      # Budget global
+      - nom: budget_annuel
+        type: money
+        groupe: Budget
+        libelle: "Budget annuel"
+      - nom: budget_consomme
+        type: money
+        groupe: Budget
+        libelle: "Budget consomme"
+      - nom: budget_engage
+        type: money
+        groupe: Budget
+        libelle: "Budget engage"
+      - nom: budget_disponible
+        type: money
+        groupe: Budget
+        libelle: "Budget disponible"
+
+      # Capacite ressources
+      - nom: capacite_totale_jh
+        type: number
+        groupe: Capacite
+        libelle: "Capacite totale (JH)"
+      - nom: charge_affectee_jh
+        type: number
+        groupe: Capacite
+        libelle: "Charge affectee (JH)"
+      - nom: disponibilite_jh
+        type: number
+        groupe: Capacite
+        libelle: "Disponibilite (JH)"
+
+      # Indicateurs
+      - nom: nb_programmes
+        type: number
+        groupe: Indicateurs
+        libelle: "Nb programmes"
+      - nom: nb_projets
+        type: number
+        groupe: Indicateurs
+        libelle: "Nb projets"
+      - nom: nb_projets_vert
+        type: number
+        groupe: Indicateurs
+        libelle: "Projets verts"
+      - nom: nb_projets_jaune
+        type: number
+        groupe: Indicateurs
+        libelle: "Projets jaunes"
+      - nom: nb_projets_rouge
+        type: number
+        groupe: Indicateurs
+        libelle: "Projets rouges"
+      - nom: sante_globale
+        type: select
+        groupe: Indicateurs
+        libelle: "Sante globale"
+        options: [VERT, JAUNE, ORANGE, ROUGE]
+      - nom: score_performance
+        type: number
+        groupe: Indicateurs
+        libelle: "Score performance"
+
+      # Priorisation
+      - nom: methode_priorisation
+        type: select
+        groupe: Priorisation
+        libelle: "Methode priorisation"
+        options: [RICE, WSJF, MOSCOW, VALEUR_EFFORT, SCORING_CUSTOM]
+      - nom: criteres_priorisation
+        type: json
+        groupe: Priorisation
+        libelle: "Criteres priorisation"
+      - nom: matrice_priorisation
+        type: json
+        groupe: Priorisation
+        libelle: "Matrice priorisation"
+
+      # Roadmap
+      - nom: roadmap
+        type: json
+        groupe: Roadmap
+        libelle: "Roadmap"
+      - nom: horizons
+        type: json
+        groupe: Roadmap
+        libelle: "Horizons planification"
+
+      # Statut
+      - nom: actif
+        type: boolean
+        groupe: Statut
+        libelle: "Actif"
+        defaut: true
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    workflow:
+      ACTIF -> ARCHIVE: "Archiver"
+
+  # ---------------------------------------------------------------------------
+  # PROGRAMMES
+  # ---------------------------------------------------------------------------
+  programmes:
+    nom: Programme
+    nom_pluriel: Programmes
+    icone: layers
+    description: "Regroupement de projets lies avec objectifs communs"
+    champs:
+      # Identification
+      - nom: code
+        type: text
+        groupe: Identification
+        libelle: "Code"
+        obligatoire: true
+        unique: true
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+        obligatoire: true
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+      - nom: portfolio_id
+        type: relation
+        groupe: Identification
+        libelle: "Portfolio"
+        relation: projets_portfolios
+
+      # Objectifs
+      - nom: objectifs
+        type: textarea
+        groupe: Objectifs
+        libelle: "Objectifs"
+      - nom: benefices_attendus
+        type: textarea
+        groupe: Objectifs
+        libelle: "Benefices attendus"
+      - nom: kpis
+        type: json
+        groupe: Objectifs
+        libelle: "KPIs"
+
+      # Responsables
+      - nom: directeur_programme_id
+        type: relation
+        groupe: Responsables
+        libelle: "Directeur programme"
+        relation: employes
+      - nom: sponsor_id
+        type: relation
+        groupe: Responsables
+        libelle: "Sponsor"
+        relation: employes
+      - nom: comite_programme
+        type: json
+        groupe: Responsables
+        libelle: "Comite programme"
+
+      # Planning
+      - nom: date_debut
+        type: date
+        groupe: Planning
+        libelle: "Date debut"
+      - nom: date_fin_prevue
+        type: date
+        groupe: Planning
+        libelle: "Date fin prevue"
+      - nom: date_fin_reelle
+        type: date
+        groupe: Planning
+        libelle: "Date fin reelle"
+      - nom: phases
+        type: json
+        groupe: Planning
+        libelle: "Phases programme"
+
+      # Budget
+      - nom: budget_total
+        type: money
+        groupe: Budget
+        libelle: "Budget total"
+      - nom: budget_consomme
+        type: money
+        groupe: Budget
+        libelle: "Budget consomme"
+      - nom: budget_par_projet
+        type: json
+        groupe: Budget
+        libelle: "Budget par projet"
+
+      # Indicateurs
+      - nom: nb_projets
+        type: number
+        groupe: Indicateurs
+        libelle: "Nb projets"
+      - nom: avancement_global
+        type: number
+        groupe: Indicateurs
+        libelle: "Avancement global (%)"
+      - nom: sante_globale
+        type: select
+        groupe: Indicateurs
+        libelle: "Sante globale"
+        options: [VERT, JAUNE, ORANGE, ROUGE]
+
+      # Dependances
+      - nom: dependances_projets
+        type: json
+        groupe: Dependances
+        libelle: "Dependances entre projets"
+      - nom: chemin_critique
+        type: json
+        groupe: Dependances
+        libelle: "Chemin critique"
+
+      # Statut
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options: [INITIATION, PLANIFICATION, EXECUTION, CLOTURE, ARCHIVE]
+        defaut: INITIATION
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    workflow:
+      INITIATION -> PLANIFICATION: "Planifier"
+      PLANIFICATION -> EXECUTION: "Demarrer"
+      EXECUTION -> CLOTURE: "Terminer"
+      CLOTURE -> ARCHIVE: "Archiver"
+
+  # ---------------------------------------------------------------------------
+  # TACHES
+  # ---------------------------------------------------------------------------
+  taches:
+    nom: Tache
+    nom_pluriel: Taches
+    icone: check-square
+    description: "Taches projet avec dependances et suivi"
+    champs:
+      # Identification
+      - nom: numero
+        type: text
+        groupe: Identification
+        libelle: "Numero"
+        auto_genere: true
+        format: "T-{####}"
+      - nom: titre
+        type: text
+        groupe: Identification
+        libelle: "Titre"
+        obligatoire: true
+        autocompletion: true
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+        autocompletion: true
+      - nom: projet_id
+        type: relation
+        groupe: Identification
+        libelle: "Projet"
+        relation: projets
+        obligatoire: true
+      - nom: tache_parent_id
+        type: relation
+        groupe: Identification
+        libelle: "Tache parent"
+        relation: projets_taches
+      - nom: wbs_code
+        type: text
+        groupe: Identification
+        libelle: "Code WBS"
+      - nom: niveau
+        type: number
+        groupe: Identification
+        libelle: "Niveau"
+        defaut: 1
+
+      # Type et categorie
+      - nom: type_tache
+        type: select
+        groupe: Type
+        libelle: "Type"
+        options:
+          - TACHE
+          - SOUS_TACHE
+          - JALON
+          - TACHE_RECURRENTE
+          - TACHE_RESUME
+          - PHASE
+        defaut: TACHE
+      - nom: categorie
+        type: select
+        groupe: Type
+        libelle: "Categorie"
+        options:
+          - DEVELOPPEMENT
+          - CONCEPTION
+          - TEST
+          - DOCUMENTATION
+          - REUNION
+          - FORMATION
+          - SUPPORT
+          - ADMINISTRATION
+          - AUTRE
+
+      # Planning
+      - nom: date_debut_prevue
+        type: datetime
+        groupe: Planning
+        libelle: "Debut prevu"
+      - nom: date_fin_prevue
+        type: datetime
+        groupe: Planning
+        libelle: "Fin prevue"
+      - nom: date_debut_reelle
+        type: datetime
+        groupe: Planning
+        libelle: "Debut reel"
+      - nom: date_fin_reelle
+        type: datetime
+        groupe: Planning
+        libelle: "Fin reelle"
+      - nom: date_echeance
+        type: datetime
+        groupe: Planning
+        libelle: "Echeance"
+      - nom: duree_prevue_heures
+        type: number
+        groupe: Planning
+        libelle: "Duree prevue (h)"
+      - nom: duree_reelle_heures
+        type: number
+        groupe: Planning
+        libelle: "Duree reelle (h)"
+      - nom: contrainte_type
+        type: select
+        groupe: Planning
+        libelle: "Contrainte"
+        options:
+          - AUCUNE
+          - DES_QUE_POSSIBLE
+          - AUSSI_TARD_QUE_POSSIBLE
+          - DEBUT_AU_PLUS_TOT
+          - DEBUT_AU_PLUS_TARD
+          - FIN_AU_PLUS_TOT
+          - FIN_AU_PLUS_TARD
+          - DOIT_COMMENCER_LE
+          - DOIT_FINIR_LE
+      - nom: contrainte_date
+        type: datetime
+        groupe: Planning
+        libelle: "Date contrainte"
+
+      # Dependances
+      - nom: predecesseurs
+        type: json
+        groupe: Dependances
+        libelle: "Predecesseurs"
+        description: "Format: [{id, type, lag}] - types: FS, FF, SS, SF"
+      - nom: successeurs
+        type: json
+        groupe: Dependances
+        libelle: "Successeurs"
+      - nom: est_chemin_critique
+        type: boolean
+        groupe: Dependances
+        libelle: "Chemin critique"
+        defaut: false
+      - nom: marge_libre
+        type: number
+        groupe: Dependances
+        libelle: "Marge libre (h)"
+      - nom: marge_totale
+        type: number
+        groupe: Dependances
+        libelle: "Marge totale (h)"
+
+      # Affectation
+      - nom: responsable_id
+        type: relation
+        groupe: Affectation
+        libelle: "Responsable"
+        relation: employes
+      - nom: assignes
+        type: json
+        groupe: Affectation
+        libelle: "Assignes"
+        description: "Liste des ressources assignees"
+      - nom: charge_prevue_heures
+        type: number
+        groupe: Affectation
+        libelle: "Charge prevue (h)"
+      - nom: charge_consommee_heures
+        type: number
+        groupe: Affectation
+        libelle: "Charge consommee (h)"
+      - nom: charge_reste_heures
+        type: number
+        groupe: Affectation
+        libelle: "Charge reste (h)"
+
+      # Avancement
+      - nom: avancement
+        type: number
+        groupe: Avancement
+        libelle: "Avancement (%)"
+        defaut: 0
+      - nom: methode_avancement
+        type: select
+        groupe: Avancement
+        libelle: "Methode"
+        options: [MANUEL, PROPORTIONNEL_CHARGE, FORMULE_50_50, FORMULE_0_100]
+
+      # Agile
+      - nom: sprint_id
+        type: relation
+        groupe: Agile
+        libelle: "Sprint"
+        relation: projets_sprints
+      - nom: story_points
+        type: number
+        groupe: Agile
+        libelle: "Story points"
+      - nom: epic_id
+        type: text
+        groupe: Agile
+        libelle: "Epic"
+      - nom: user_story
+        type: textarea
+        groupe: Agile
+        libelle: "User story"
+        description: "En tant que... je veux... afin de..."
+      - nom: criteres_acceptation
+        type: json
+        groupe: Agile
+        libelle: "Criteres acceptation"
+
+      # Priorite
+      - nom: priorite
+        type: select
+        groupe: Priorite
+        libelle: "Priorite"
+        options: [CRITIQUE, HAUTE, MOYENNE, BASSE]
+        defaut: MOYENNE
+      - nom: ordre
+        type: number
+        groupe: Priorite
+        libelle: "Ordre"
+
+      # Cout
+      - nom: cout_prevu
+        type: money
+        groupe: Cout
+        libelle: "Cout prevu"
+      - nom: cout_reel
+        type: money
+        groupe: Cout
+        libelle: "Cout reel"
+
+      # Statut
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - A_FAIRE
+          - EN_COURS
+          - EN_REVUE
+          - BLOQUEE
+          - TERMINEE
+          - ANNULEE
+        defaut: A_FAIRE
+      - nom: bloqueur
+        type: text
+        groupe: Statut
+        libelle: "Bloqueur"
+      - nom: tags
+        type: tags
+        groupe: Statut
+        libelle: "Tags"
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    workflow:
+      A_FAIRE -> EN_COURS: "Demarrer"
+      EN_COURS -> EN_REVUE: "Soumettre"
+      EN_REVUE -> TERMINEE: "Valider"
+      EN_REVUE -> EN_COURS: "Renvoyer"
+      EN_COURS -> BLOQUEE: "Bloquer"
+      BLOQUEE -> EN_COURS: "Debloquer"
+      A_FAIRE -> ANNULEE: "Annuler"
+      EN_COURS -> ANNULEE: "Annuler"
+
+  # ---------------------------------------------------------------------------
+  # JALONS
+  # ---------------------------------------------------------------------------
+  jalons:
+    nom: Jalon
+    nom_pluriel: Jalons
+    icone: flag
+    description: "Jalons projet (milestones)"
+    champs:
+      - nom: code
+        type: text
+        groupe: Identification
+        libelle: "Code"
+        auto_genere: true
+        format: "M-{###}"
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+        obligatoire: true
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+      - nom: projet_id
+        type: relation
+        groupe: Identification
+        libelle: "Projet"
+        relation: projets
+        obligatoire: true
+
+      # Type
+      - nom: type_jalon
+        type: select
+        groupe: Type
+        libelle: "Type"
+        options:
+          - DEMARRAGE
+          - LIVRAISON
+          - VALIDATION
+          - GO_NO_GO
+          - FACTURATION
+          - CONTRACTUEL
+          - INTERNE
+          - CLOTURE
+        defaut: INTERNE
+      - nom: est_facturable
+        type: boolean
+        groupe: Type
+        libelle: "Facturable"
+        defaut: false
+      - nom: montant_facturation
+        type: money
+        groupe: Type
+        libelle: "Montant facturation"
+      - nom: poids_avancement
+        type: number
+        groupe: Type
+        libelle: "Poids avancement (%)"
+        description: "Pour calcul avancement par jalons"
+
+      # Dates
+      - nom: date_prevue
+        type: date
+        groupe: Dates
+        libelle: "Date prevue"
+        obligatoire: true
+      - nom: date_baseline
+        type: date
+        groupe: Dates
+        libelle: "Date baseline"
+      - nom: date_reelle
+        type: date
+        groupe: Dates
+        libelle: "Date reelle"
+      - nom: ecart_jours
+        type: number
+        groupe: Dates
+        libelle: "Ecart (jours)"
+
+      # Livrables
+      - nom: livrables_requis
+        type: json
+        groupe: Livrables
+        libelle: "Livrables requis"
+      - nom: livrables_valides
+        type: json
+        groupe: Livrables
+        libelle: "Livrables valides"
+      - nom: criteres_acceptation
+        type: json
+        groupe: Livrables
+        libelle: "Criteres acceptation"
+
+      # Validation
+      - nom: validateur_id
+        type: relation
+        groupe: Validation
+        libelle: "Validateur"
+        relation: employes
+      - nom: date_validation
+        type: datetime
+        groupe: Validation
+        libelle: "Date validation"
+      - nom: commentaire_validation
+        type: textarea
+        groupe: Validation
+        libelle: "Commentaire validation"
+
+      # Dependances
+      - nom: taches_prerequises
+        type: json
+        groupe: Dependances
+        libelle: "Taches prerequises"
+      - nom: jalons_prerequis
+        type: json
+        groupe: Dependances
+        libelle: "Jalons prerequis"
+
+      # Statut
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - PLANIFIE
+          - EN_COURS
+          - A_VALIDER
+          - VALIDE
+          - REPORTE
+          - ANNULE
+        defaut: PLANIFIE
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    workflow:
+      PLANIFIE -> EN_COURS: "Demarrer"
+      EN_COURS -> A_VALIDER: "Soumettre"
+      A_VALIDER -> VALIDE: "Valider"
+      A_VALIDER -> EN_COURS: "Refuser"
+      PLANIFIE -> REPORTE: "Reporter"
+      REPORTE -> PLANIFIE: "Replanifier"
+      PLANIFIE -> ANNULE: "Annuler"
+
+  # ---------------------------------------------------------------------------
+  # SPRINTS (AGILE)
+  # ---------------------------------------------------------------------------
+  sprints:
+    nom: Sprint
+    nom_pluriel: Sprints
+    icone: zap
+    description: "Iterations Agile/Scrum"
+    champs:
+      - nom: numero
+        type: number
+        groupe: Identification
+        libelle: "Numero sprint"
+        obligatoire: true
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+      - nom: objectif
+        type: textarea
+        groupe: Identification
+        libelle: "Objectif sprint"
+      - nom: projet_id
+        type: relation
+        groupe: Identification
+        libelle: "Projet"
+        relation: projets
+        obligatoire: true
+
+      # Dates
+      - nom: date_debut
+        type: date
+        groupe: Dates
+        libelle: "Date debut"
+        obligatoire: true
+      - nom: date_fin
+        type: date
+        groupe: Dates
+        libelle: "Date fin"
+        obligatoire: true
+      - nom: duree_jours
+        type: number
+        groupe: Dates
+        libelle: "Duree (jours)"
+
+      # Capacite
+      - nom: capacite_equipe
+        type: number
+        groupe: Capacite
+        libelle: "Capacite equipe (pts)"
+      - nom: capacite_heures
+        type: number
+        groupe: Capacite
+        libelle: "Capacite (heures)"
+      - nom: velocity_cible
+        type: number
+        groupe: Capacite
+        libelle: "Velocity cible"
+
+      # Backlog sprint
+      - nom: points_planifies
+        type: number
+        groupe: Backlog
+        libelle: "Points planifies"
+      - nom: points_ajoutes
+        type: number
+        groupe: Backlog
+        libelle: "Points ajoutes"
+      - nom: points_retires
+        type: number
+        groupe: Backlog
+        libelle: "Points retires"
+      - nom: points_realises
+        type: number
+        groupe: Backlog
+        libelle: "Points realises"
+      - nom: taches_planifiees
+        type: number
+        groupe: Backlog
+        libelle: "Taches planifiees"
+      - nom: taches_terminees
+        type: number
+        groupe: Backlog
+        libelle: "Taches terminees"
+
+      # Burndown
+      - nom: burndown_ideal
+        type: json
+        groupe: Burndown
+        libelle: "Burndown ideal"
+      - nom: burndown_reel
+        type: json
+        groupe: Burndown
+        libelle: "Burndown reel"
+      - nom: burnup_reel
+        type: json
+        groupe: Burndown
+        libelle: "Burnup reel"
+
+      # Velocity
+      - nom: velocity_realisee
+        type: number
+        groupe: Velocity
+        libelle: "Velocity realisee"
+      - nom: velocity_tendance
+        type: select
+        groupe: Velocity
+        libelle: "Tendance"
+        options: [EN_HAUSSE, STABLE, EN_BAISSE]
+
+      # Ceremonies
+      - nom: date_planning
+        type: datetime
+        groupe: Ceremonies
+        libelle: "Sprint Planning"
+      - nom: date_review
+        type: datetime
+        groupe: Ceremonies
+        libelle: "Sprint Review"
+      - nom: date_retro
+        type: datetime
+        groupe: Ceremonies
+        libelle: "Retrospective"
+      - nom: daily_heure
+        type: text
+        groupe: Ceremonies
+        libelle: "Daily heure"
+
+      # Retrospective
+      - nom: retro_bien
+        type: json
+        groupe: Retro
+        libelle: "Ce qui a bien marche"
+      - nom: retro_ameliorer
+        type: json
+        groupe: Retro
+        libelle: "A ameliorer"
+      - nom: retro_actions
+        type: json
+        groupe: Retro
+        libelle: "Actions"
+
+      # Statut
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - PLANIFIE
+          - EN_COURS
+          - EN_REVIEW
+          - TERMINE
+          - ANNULE
+        defaut: PLANIFIE
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    workflow:
+      PLANIFIE -> EN_COURS: "Demarrer"
+      EN_COURS -> EN_REVIEW: "Review"
+      EN_REVIEW -> TERMINE: "Cloturer"
+      PLANIFIE -> ANNULE: "Annuler"
+
+  # ---------------------------------------------------------------------------
+  # RESSOURCES
+  # ---------------------------------------------------------------------------
+  ressources:
+    nom: Ressource Projet
+    nom_pluriel: Ressources Projet
+    icone: user-cog
+    description: "Affectation ressources aux projets"
+    champs:
+      - nom: projet_id
+        type: relation
+        groupe: Identification
+        libelle: "Projet"
+        relation: projets
+        obligatoire: true
+      - nom: employe_id
+        type: relation
+        groupe: Identification
+        libelle: "Employe"
+        relation: employes
+        obligatoire: true
+
+      # Role
+      - nom: role
+        type: select
+        groupe: Role
+        libelle: "Role"
+        options:
+          - CHEF_PROJET
+          - SCRUM_MASTER
+          - PRODUCT_OWNER
+          - TECH_LEAD
+          - DEVELOPPEUR
+          - TESTEUR
+          - ANALYSTE
+          - ARCHITECTE
+          - CONSULTANT
+          - SUPPORT
+          - AUTRE
+      - nom: responsabilites
+        type: textarea
+        groupe: Role
+        libelle: "Responsabilites"
+
+      # Affectation
+      - nom: date_debut
+        type: date
+        groupe: Affectation
+        libelle: "Date debut"
+      - nom: date_fin
+        type: date
+        groupe: Affectation
+        libelle: "Date fin"
+      - nom: taux_affectation
+        type: number
+        groupe: Affectation
+        libelle: "Taux affectation (%)"
+        defaut: 100
+      - nom: heures_semaine
+        type: number
+        groupe: Affectation
+        libelle: "Heures/semaine"
+
+      # Charge
+      - nom: charge_prevue_heures
+        type: number
+        groupe: Charge
+        libelle: "Charge prevue (h)"
+      - nom: charge_consommee_heures
+        type: number
+        groupe: Charge
+        libelle: "Charge consommee (h)"
+      - nom: charge_reste_heures
+        type: number
+        groupe: Charge
+        libelle: "Charge reste (h)"
+
+      # Cout
+      - nom: taux_horaire
+        type: money
+        groupe: Cout
+        libelle: "Taux horaire"
+      - nom: taux_journalier
+        type: money
+        groupe: Cout
+        libelle: "Taux journalier"
+      - nom: cout_prevu
+        type: money
+        groupe: Cout
+        libelle: "Cout prevu"
+      - nom: cout_reel
+        type: money
+        groupe: Cout
+        libelle: "Cout reel"
+
+      # Facturation
+      - nom: facturable
+        type: boolean
+        groupe: Facturation
+        libelle: "Facturable"
+        defaut: true
+      - nom: taux_facturation
+        type: money
+        groupe: Facturation
+        libelle: "Taux facturation"
+
+      # Statut
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options: [PLANIFIE, AFFECTE, ACTIF, TERMINE, ANNULE]
+        defaut: PLANIFIE
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+  # ---------------------------------------------------------------------------
+  # TEMPS
+  # ---------------------------------------------------------------------------
+  temps:
+    nom: Saisie Temps
+    nom_pluriel: Saisies Temps
+    icone: clock
+    description: "Feuilles de temps projet"
+    champs:
+      - nom: date
+        type: date
+        groupe: Identification
+        libelle: "Date"
+        obligatoire: true
+      - nom: employe_id
+        type: relation
+        groupe: Identification
+        libelle: "Employe"
+        relation: employes
+        obligatoire: true
+      - nom: projet_id
+        type: relation
+        groupe: Identification
+        libelle: "Projet"
+        relation: projets
+        obligatoire: true
+      - nom: tache_id
+        type: relation
+        groupe: Identification
+        libelle: "Tache"
+        relation: projets_taches
+
+      # Temps
+      - nom: heures
+        type: number
+        groupe: Temps
+        libelle: "Heures"
+        obligatoire: true
+      - nom: heure_debut
+        type: text
+        groupe: Temps
+        libelle: "Heure debut"
+      - nom: heure_fin
+        type: text
+        groupe: Temps
+        libelle: "Heure fin"
+      - nom: pause_minutes
+        type: number
+        groupe: Temps
+        libelle: "Pause (min)"
+
+      # Description
+      - nom: description
+        type: textarea
+        groupe: Description
+        libelle: "Description"
+        autocompletion: true
+      - nom: categorie
+        type: select
+        groupe: Description
+        libelle: "Categorie"
+        options:
+          - DEVELOPPEMENT
+          - REUNION
+          - SUPPORT
+          - DOCUMENTATION
+          - TEST
+          - FORMATION
+          - ADMINISTRATIF
+          - DEPLACEMENT
+          - AUTRE
+
+      # Facturation
+      - nom: facturable
+        type: boolean
+        groupe: Facturation
+        libelle: "Facturable"
+        defaut: true
+      - nom: facture
+        type: boolean
+        groupe: Facturation
+        libelle: "Facture"
+        defaut: false
+      - nom: facture_id
+        type: text
+        groupe: Facturation
+        libelle: "N facture"
+      - nom: taux_applique
+        type: money
+        groupe: Facturation
+        libelle: "Taux applique"
+      - nom: montant
+        type: money
+        groupe: Facturation
+        libelle: "Montant"
+
+      # Validation
+      - nom: statut
+        type: select
+        groupe: Validation
+        libelle: "Statut"
+        options:
+          - BROUILLON
+          - SOUMIS
+          - VALIDE
+          - REFUSE
+          - FACTURE
+        defaut: BROUILLON
+      - nom: validateur_id
+        type: relation
+        groupe: Validation
+        libelle: "Validateur"
+        relation: employes
+      - nom: date_validation
+        type: datetime
+        groupe: Validation
+        libelle: "Date validation"
+      - nom: commentaire_validation
+        type: textarea
+        groupe: Validation
+        libelle: "Commentaire"
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    workflow:
+      BROUILLON -> SOUMIS: "Soumettre"
+      SOUMIS -> VALIDE: "Valider"
+      SOUMIS -> REFUSE: "Refuser"
+      REFUSE -> BROUILLON: "Corriger"
+      VALIDE -> FACTURE: "Facturer"
+
+  # ---------------------------------------------------------------------------
+  # RISQUES
+  # ---------------------------------------------------------------------------
+  risques:
+    nom: Risque
+    nom_pluriel: Risques
+    icone: alert-triangle
+    description: "Registre des risques projet"
+    champs:
+      - nom: code
+        type: text
+        groupe: Identification
+        libelle: "Code"
+        auto_genere: true
+        format: "RSK-{####}"
+      - nom: titre
+        type: text
+        groupe: Identification
+        libelle: "Titre"
+        obligatoire: true
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+      - nom: projet_id
+        type: relation
+        groupe: Identification
+        libelle: "Projet"
+        relation: projets
+        obligatoire: true
+
+      # Classification
+      - nom: categorie
+        type: select
+        groupe: Classification
+        libelle: "Categorie"
+        options:
+          - TECHNIQUE
+          - RESSOURCES
+          - PLANNING
+          - BUDGET
+          - PERIMETRE
+          - QUALITE
+          - FOURNISSEUR
+          - LEGAL
+          - ENVIRONNEMENT
+          - EXTERNE
+      - nom: type_risque
+        type: select
+        groupe: Classification
+        libelle: "Type"
+        options: [MENACE, OPPORTUNITE]
+        defaut: MENACE
+
+      # Evaluation
+      - nom: probabilite
+        type: select
+        groupe: Evaluation
+        libelle: "Probabilite"
+        options:
+          - TRES_FAIBLE
+          - FAIBLE
+          - MOYENNE
+          - ELEVEE
+          - TRES_ELEVEE
+      - nom: probabilite_score
+        type: number
+        groupe: Evaluation
+        libelle: "Score probabilite (1-5)"
+      - nom: impact
+        type: select
+        groupe: Evaluation
+        libelle: "Impact"
+        options:
+          - MINEUR
+          - MODERE
+          - SIGNIFICATIF
+          - MAJEUR
+          - CRITIQUE
+      - nom: impact_score
+        type: number
+        groupe: Evaluation
+        libelle: "Score impact (1-5)"
+      - nom: criticite
+        type: number
+        groupe: Evaluation
+        libelle: "Criticite"
+        description: "Probabilite x Impact"
+      - nom: niveau
+        type: select
+        groupe: Evaluation
+        libelle: "Niveau risque"
+        options: [FAIBLE, MODERE, ELEVE, CRITIQUE]
+
+      # Impact detaille
+      - nom: impact_delai_jours
+        type: number
+        groupe: Impact
+        libelle: "Impact delai (j)"
+      - nom: impact_cout
+        type: money
+        groupe: Impact
+        libelle: "Impact cout"
+      - nom: impact_qualite
+        type: textarea
+        groupe: Impact
+        libelle: "Impact qualite"
+      - nom: exposition
+        type: money
+        groupe: Impact
+        libelle: "Exposition"
+        description: "Probabilite% x Impact cout"
+
+      # Traitement
+      - nom: strategie
+        type: select
+        groupe: Traitement
+        libelle: "Strategie"
+        options:
+          - EVITER
+          - TRANSFERER
+          - ATTENUER
+          - ACCEPTER
+          - EXPLOITER
+          - PARTAGER
+          - AMELIORER
+        description: "4T: Eviter, Transferer, Attenuer, Accepter"
+      - nom: plan_reponse
+        type: textarea
+        groupe: Traitement
+        libelle: "Plan reponse"
+      - nom: actions_preventives
+        type: json
+        groupe: Traitement
+        libelle: "Actions preventives"
+      - nom: actions_correctives
+        type: json
+        groupe: Traitement
+        libelle: "Actions correctives"
+      - nom: plan_contingence
+        type: textarea
+        groupe: Traitement
+        libelle: "Plan contingence"
+      - nom: declencheurs
+        type: json
+        groupe: Traitement
+        libelle: "Declencheurs"
+
+      # Responsables
+      - nom: proprietaire_id
+        type: relation
+        groupe: Responsables
+        libelle: "Proprietaire"
+        relation: employes
+      - nom: responsable_action_id
+        type: relation
+        groupe: Responsables
+        libelle: "Responsable action"
+        relation: employes
+
+      # Suivi
+      - nom: date_identification
+        type: date
+        groupe: Suivi
+        libelle: "Date identification"
+      - nom: date_revue
+        type: date
+        groupe: Suivi
+        libelle: "Derniere revue"
+      - nom: date_cloture
+        type: date
+        groupe: Suivi
+        libelle: "Date cloture"
+      - nom: historique_evaluations
+        type: json
+        groupe: Suivi
+        libelle: "Historique evaluations"
+
+      # Statut
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - IDENTIFIE
+          - EN_ANALYSE
+          - EN_TRAITEMENT
+          - SURVEILLE
+          - REALISE
+          - CLOTURE
+        defaut: IDENTIFIE
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    workflow:
+      IDENTIFIE -> EN_ANALYSE: "Analyser"
+      EN_ANALYSE -> EN_TRAITEMENT: "Traiter"
+      EN_TRAITEMENT -> SURVEILLE: "Surveiller"
+      SURVEILLE -> REALISE: "Risque realise"
+      SURVEILLE -> CLOTURE: "Cloturer"
+      EN_TRAITEMENT -> CLOTURE: "Cloturer"
+
+  # ---------------------------------------------------------------------------
+  # PROBLEMES (ISSUES)
+  # ---------------------------------------------------------------------------
+  problemes:
+    nom: Probleme
+    nom_pluriel: Problemes
+    icone: alert-circle
+    description: "Problemes et incidents projet"
+    champs:
+      - nom: code
+        type: text
+        groupe: Identification
+        libelle: "Code"
+        auto_genere: true
+        format: "ISS-{####}"
+      - nom: titre
+        type: text
+        groupe: Identification
+        libelle: "Titre"
+        obligatoire: true
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+      - nom: projet_id
+        type: relation
+        groupe: Identification
+        libelle: "Projet"
+        relation: projets
+        obligatoire: true
+      - nom: tache_id
+        type: relation
+        groupe: Identification
+        libelle: "Tache liee"
+        relation: projets_taches
+
+      # Classification
+      - nom: type_probleme
+        type: select
+        groupe: Classification
+        libelle: "Type"
+        options:
+          - BUG
+          - BLOCAGE
+          - CONFLIT
+          - MANQUE_RESSOURCE
+          - DEPENDANCE
+          - TECHNIQUE
+          - PROCESSUS
+          - COMMUNICATION
+          - AUTRE
+      - nom: gravite
+        type: select
+        groupe: Classification
+        libelle: "Gravite"
+        options: [MINEURE, MODEREE, MAJEURE, CRITIQUE, BLOQUANTE]
+      - nom: urgence
+        type: select
+        groupe: Classification
+        libelle: "Urgence"
+        options: [BASSE, MOYENNE, HAUTE, CRITIQUE]
+      - nom: priorite
+        type: select
+        groupe: Classification
+        libelle: "Priorite"
+        options: [BASSE, MOYENNE, HAUTE, CRITIQUE]
+
+      # Impact
+      - nom: impact_description
+        type: textarea
+        groupe: Impact
+        libelle: "Description impact"
+      - nom: impact_delai_jours
+        type: number
+        groupe: Impact
+        libelle: "Impact delai (j)"
+      - nom: impact_cout
+        type: money
+        groupe: Impact
+        libelle: "Impact cout"
+
+      # Resolution
+      - nom: cause_racine
+        type: textarea
+        groupe: Resolution
+        libelle: "Cause racine"
+      - nom: solution_proposee
+        type: textarea
+        groupe: Resolution
+        libelle: "Solution proposee"
+      - nom: solution_retenue
+        type: textarea
+        groupe: Resolution
+        libelle: "Solution retenue"
+      - nom: actions_resolution
+        type: json
+        groupe: Resolution
+        libelle: "Actions resolution"
+
+      # Responsables
+      - nom: rapporteur_id
+        type: relation
+        groupe: Responsables
+        libelle: "Rapporteur"
+        relation: employes
+      - nom: responsable_id
+        type: relation
+        groupe: Responsables
+        libelle: "Responsable"
+        relation: employes
+
+      # Dates
+      - nom: date_detection
+        type: datetime
+        groupe: Dates
+        libelle: "Date detection"
+      - nom: date_echeance
+        type: datetime
+        groupe: Dates
+        libelle: "Echeance"
+      - nom: date_resolution
+        type: datetime
+        groupe: Dates
+        libelle: "Date resolution"
+      - nom: delai_resolution_heures
+        type: number
+        groupe: Dates
+        libelle: "Delai resolution (h)"
+
+      # Escalade
+      - nom: escalade
+        type: boolean
+        groupe: Escalade
+        libelle: "Escalade"
+        defaut: false
+      - nom: niveau_escalade
+        type: number
+        groupe: Escalade
+        libelle: "Niveau escalade"
+      - nom: escalade_a_id
+        type: relation
+        groupe: Escalade
+        libelle: "Escalade a"
+        relation: employes
+      - nom: date_escalade
+        type: datetime
+        groupe: Escalade
+        libelle: "Date escalade"
+
+      # Statut
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - OUVERT
+          - EN_ANALYSE
+          - EN_COURS
+          - EN_ATTENTE
+          - RESOLU
+          - CLOTURE
+        defaut: OUVERT
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    workflow:
+      OUVERT -> EN_ANALYSE: "Analyser"
+      EN_ANALYSE -> EN_COURS: "Traiter"
+      EN_COURS -> EN_ATTENTE: "Mettre en attente"
+      EN_ATTENTE -> EN_COURS: "Reprendre"
+      EN_COURS -> RESOLU: "Resoudre"
+      RESOLU -> CLOTURE: "Cloturer"
+      RESOLU -> EN_COURS: "Rouvrir"
+
+  # ---------------------------------------------------------------------------
+  # DEMANDES DE CHANGEMENT
+  # ---------------------------------------------------------------------------
+  changements:
+    nom: Demande Changement
+    nom_pluriel: Demandes Changement
+    icone: git-branch
+    description: "Change requests et modifications perimetre"
+    champs:
+      - nom: numero
+        type: text
+        groupe: Identification
+        libelle: "Numero"
+        auto_genere: true
+        format: "CR-{####}"
+      - nom: titre
+        type: text
+        groupe: Identification
+        libelle: "Titre"
+        obligatoire: true
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+      - nom: justification
+        type: textarea
+        groupe: Identification
+        libelle: "Justification"
+      - nom: projet_id
+        type: relation
+        groupe: Identification
+        libelle: "Projet"
+        relation: projets
+        obligatoire: true
+
+      # Classification
+      - nom: type_changement
+        type: select
+        groupe: Classification
+        libelle: "Type"
+        options:
+          - PERIMETRE
+          - PLANNING
+          - BUDGET
+          - RESSOURCES
+          - TECHNIQUE
+          - QUALITE
+          - CONTRAT
+      - nom: origine
+        type: select
+        groupe: Classification
+        libelle: "Origine"
+        options:
+          - CLIENT
+          - INTERNE
+          - REGLEMENTAIRE
+          - TECHNIQUE
+          - RISQUE_REALISE
+      - nom: priorite
+        type: select
+        groupe: Classification
+        libelle: "Priorite"
+        options: [BASSE, MOYENNE, HAUTE, CRITIQUE]
+
+      # Impact
+      - nom: impact_perimetre
+        type: textarea
+        groupe: Impact
+        libelle: "Impact perimetre"
+      - nom: impact_delai_jours
+        type: number
+        groupe: Impact
+        libelle: "Impact delai (j)"
+      - nom: impact_cout
+        type: money
+        groupe: Impact
+        libelle: "Impact cout"
+      - nom: impact_ressources
+        type: textarea
+        groupe: Impact
+        libelle: "Impact ressources"
+      - nom: impact_qualite
+        type: textarea
+        groupe: Impact
+        libelle: "Impact qualite"
+      - nom: impact_risques
+        type: textarea
+        groupe: Impact
+        libelle: "Nouveaux risques"
+
+      # Analyse
+      - nom: analyse
+        type: textarea
+        groupe: Analyse
+        libelle: "Analyse"
+      - nom: alternatives
+        type: json
+        groupe: Analyse
+        libelle: "Alternatives"
+      - nom: recommandation
+        type: textarea
+        groupe: Analyse
+        libelle: "Recommandation"
+
+      # Responsables
+      - nom: demandeur_id
+        type: relation
+        groupe: Responsables
+        libelle: "Demandeur"
+        relation: employes
+      - nom: analyste_id
+        type: relation
+        groupe: Responsables
+        libelle: "Analyste"
+        relation: employes
+      - nom: approbateur_id
+        type: relation
+        groupe: Responsables
+        libelle: "Approbateur"
+        relation: employes
+
+      # Dates
+      - nom: date_demande
+        type: datetime
+        groupe: Dates
+        libelle: "Date demande"
+      - nom: date_analyse
+        type: datetime
+        groupe: Dates
+        libelle: "Date analyse"
+      - nom: date_decision
+        type: datetime
+        groupe: Dates
+        libelle: "Date decision"
+      - nom: date_implementation
+        type: datetime
+        groupe: Dates
+        libelle: "Date implementation"
+
+      # Decision
+      - nom: decision
+        type: select
+        groupe: Decision
+        libelle: "Decision"
+        options:
+          - EN_ATTENTE
+          - APPROUVE
+          - APPROUVE_AVEC_RESERVE
+          - REFUSE
+          - REPORTE
+      - nom: commentaire_decision
+        type: textarea
+        groupe: Decision
+        libelle: "Commentaire decision"
+
+      # Implementation
+      - nom: plan_implementation
+        type: textarea
+        groupe: Implementation
+        libelle: "Plan implementation"
+      - nom: taches_associees
+        type: json
+        groupe: Implementation
+        libelle: "Taches associees"
+
+      # Statut
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - SOUMISE
+          - EN_ANALYSE
+          - EN_DECISION
+          - APPROUVEE
+          - EN_IMPLEMENTATION
+          - IMPLEMENTEE
+          - REFUSEE
+          - REPORTEE
+        defaut: SOUMISE
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    workflow:
+      SOUMISE -> EN_ANALYSE: "Analyser"
+      EN_ANALYSE -> EN_DECISION: "Soumettre decision"
+      EN_DECISION -> APPROUVEE: "Approuver"
+      EN_DECISION -> REFUSEE: "Refuser"
+      EN_DECISION -> REPORTEE: "Reporter"
+      APPROUVEE -> EN_IMPLEMENTATION: "Implementer"
+      EN_IMPLEMENTATION -> IMPLEMENTEE: "Terminer"
+      REPORTEE -> EN_ANALYSE: "Reprendre"
+
+  # ---------------------------------------------------------------------------
+  # LIVRABLES
+  # ---------------------------------------------------------------------------
+  livrables:
+    nom: Livrable
+    nom_pluriel: Livrables
+    icone: package
+    description: "Livrables et deliverables projet"
+    champs:
+      - nom: code
+        type: text
+        groupe: Identification
+        libelle: "Code"
+        auto_genere: true
+        format: "DEL-{####}"
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+        obligatoire: true
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+      - nom: projet_id
+        type: relation
+        groupe: Identification
+        libelle: "Projet"
+        relation: projets
+        obligatoire: true
+      - nom: jalon_id
+        type: relation
+        groupe: Identification
+        libelle: "Jalon"
+        relation: projets_jalons
+
+      # Type
+      - nom: type_livrable
+        type: select
+        groupe: Type
+        libelle: "Type"
+        options:
+          - DOCUMENT
+          - LOGICIEL
+          - MATERIEL
+          - SERVICE
+          - FORMATION
+          - RAPPORT
+          - PROTOTYPE
+          - PRODUIT_FINAL
+      - nom: nature
+        type: select
+        groupe: Type
+        libelle: "Nature"
+        options:
+          - INTERMEDIAIRE
+          - FINAL
+          - INTERNE
+          - CLIENT
+
+      # Planning
+      - nom: date_prevue
+        type: date
+        groupe: Planning
+        libelle: "Date prevue"
+      - nom: date_livraison
+        type: date
+        groupe: Planning
+        libelle: "Date livraison"
+
+      # Fichier
+      - nom: fichier
+        type: file
+        groupe: Fichier
+        libelle: "Fichier"
+      - nom: version
+        type: text
+        groupe: Fichier
+        libelle: "Version"
+      - nom: historique_versions
+        type: json
+        groupe: Fichier
+        libelle: "Historique versions"
+
+      # Validation
+      - nom: criteres_acceptation
+        type: json
+        groupe: Validation
+        libelle: "Criteres acceptation"
+      - nom: validateur_id
+        type: relation
+        groupe: Validation
+        libelle: "Validateur"
+        relation: employes
+      - nom: date_validation
+        type: datetime
+        groupe: Validation
+        libelle: "Date validation"
+      - nom: commentaires_validation
+        type: textarea
+        groupe: Validation
+        libelle: "Commentaires"
+
+      # Statut
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - PLANIFIE
+          - EN_COURS
+          - A_VALIDER
+          - VALIDE
+          - REFUSE
+          - LIVRE
+        defaut: PLANIFIE
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    workflow:
+      PLANIFIE -> EN_COURS: "Demarrer"
+      EN_COURS -> A_VALIDER: "Soumettre"
+      A_VALIDER -> VALIDE: "Valider"
+      A_VALIDER -> REFUSE: "Refuser"
+      REFUSE -> EN_COURS: "Reprendre"
+      VALIDE -> LIVRE: "Livrer"
+
+  # ---------------------------------------------------------------------------
+  # REUNIONS
+  # ---------------------------------------------------------------------------
+  reunions:
+    nom: Reunion
+    nom_pluriel: Reunions
+    icone: users
+    description: "Reunions et comites projet"
+    champs:
+      - nom: titre
+        type: text
+        groupe: Identification
+        libelle: "Titre"
+        obligatoire: true
+      - nom: type_reunion
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options:
+          - COPIL
+          - COPROJ
+          - REVUE_PROJET
+          - POINT_AVANCEMENT
+          - TECHNIQUE
+          - SPRINT_PLANNING
+          - DAILY
+          - SPRINT_REVIEW
+          - RETROSPECTIVE
+          - KICK_OFF
+          - CLOTURE
+      - nom: projet_id
+        type: relation
+        groupe: Identification
+        libelle: "Projet"
+        relation: projets
+
+      # Planning
+      - nom: date_debut
+        type: datetime
+        groupe: Planning
+        libelle: "Date debut"
+        obligatoire: true
+      - nom: date_fin
+        type: datetime
+        groupe: Planning
+        libelle: "Date fin"
+      - nom: duree_minutes
+        type: number
+        groupe: Planning
+        libelle: "Duree (min)"
+      - nom: recurrence
+        type: select
+        groupe: Planning
+        libelle: "Recurrence"
+        options:
+          - UNIQUE
+          - QUOTIDIEN
+          - HEBDOMADAIRE
+          - BI_MENSUEL
+          - MENSUEL
+
+      # Lieu
+      - nom: lieu
+        type: text
+        groupe: Lieu
+        libelle: "Lieu"
+      - nom: salle
+        type: text
+        groupe: Lieu
+        libelle: "Salle"
+      - nom: lien_visio
+        type: text
+        groupe: Lieu
+        libelle: "Lien visio"
+
+      # Participants
+      - nom: organisateur_id
+        type: relation
+        groupe: Participants
+        libelle: "Organisateur"
+        relation: employes
+      - nom: participants
+        type: json
+        groupe: Participants
+        libelle: "Participants"
+      - nom: participants_externes
+        type: json
+        groupe: Participants
+        libelle: "Externes"
+
+      # Contenu
+      - nom: ordre_jour
+        type: json
+        groupe: Contenu
+        libelle: "Ordre du jour"
+      - nom: compte_rendu
+        type: textarea
+        groupe: Contenu
+        libelle: "Compte rendu"
+      - nom: decisions
+        type: json
+        groupe: Contenu
+        libelle: "Decisions"
+      - nom: actions
+        type: json
+        groupe: Contenu
+        libelle: "Actions"
+      - nom: documents
+        type: json
+        groupe: Contenu
+        libelle: "Documents"
+
+      # Statut
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options: [PLANIFIEE, CONFIRMEE, EN_COURS, TERMINEE, ANNULEE]
+        defaut: PLANIFIEE
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    workflow:
+      PLANIFIEE -> CONFIRMEE: "Confirmer"
+      CONFIRMEE -> EN_COURS: "Demarrer"
+      EN_COURS -> TERMINEE: "Terminer"
+      PLANIFIEE -> ANNULEE: "Annuler"
+      CONFIRMEE -> ANNULEE: "Annuler"
+
+  # ---------------------------------------------------------------------------
+  # BASELINES
+  # ---------------------------------------------------------------------------
+  baselines:
+    nom: Baseline
+    nom_pluriel: Baselines
+    icone: git-commit
+    description: "References de planification"
+    champs:
+      - nom: numero
+        type: number
+        groupe: Identification
+        libelle: "Numero"
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+        obligatoire: true
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+      - nom: projet_id
+        type: relation
+        groupe: Identification
+        libelle: "Projet"
+        relation: projets
+        obligatoire: true
+
+      # Dates
+      - nom: date_creation
+        type: datetime
+        groupe: Dates
+        libelle: "Date creation"
+      - nom: date_debut_baseline
+        type: date
+        groupe: Dates
+        libelle: "Debut baseline"
+      - nom: date_fin_baseline
+        type: date
+        groupe: Dates
+        libelle: "Fin baseline"
+
+      # Snapshot
+      - nom: budget_baseline
+        type: money
+        groupe: Snapshot
+        libelle: "Budget baseline"
+      - nom: charge_baseline_jh
+        type: number
+        groupe: Snapshot
+        libelle: "Charge baseline (JH)"
+      - nom: perimetre_snapshot
+        type: json
+        groupe: Snapshot
+        libelle: "Perimetre snapshot"
+      - nom: taches_snapshot
+        type: json
+        groupe: Snapshot
+        libelle: "Taches snapshot"
+      - nom: jalons_snapshot
+        type: json
+        groupe: Snapshot
+        libelle: "Jalons snapshot"
+
+      # Approbation
+      - nom: approuveur_id
+        type: relation
+        groupe: Approbation
+        libelle: "Approuveur"
+        relation: employes
+      - nom: date_approbation
+        type: datetime
+        groupe: Approbation
+        libelle: "Date approbation"
+
+      # Statut
+      - nom: est_active
+        type: boolean
+        groupe: Statut
+        libelle: "Baseline active"
+        defaut: false
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+# =============================================================================
+# NOTIFICATIONS
+# =============================================================================
+notifications:
+  - evenement: projet_cree
+    destinataires: [chef_projet, sponsor]
+    template: "Nouveau projet {numero} cree"
+  - evenement: projet_demarre
+    destinataires: [equipe, client]
+    template: "Projet {numero} demarre"
+  - evenement: jalon_proche
+    destinataires: [chef_projet, equipe]
+    template: "Jalon {nom} dans {jours} jours"
+    condition: "jours_avant_echeance <= 7"
+  - evenement: jalon_depasse
+    destinataires: [chef_projet, sponsor]
+    template: "ALERTE: Jalon {nom} depasse de {jours} jours"
+  - evenement: budget_depasse_80
+    destinataires: [chef_projet, sponsor]
+    template: "Budget projet {numero} a 80%"
+  - evenement: budget_depasse
+    destinataires: [chef_projet, sponsor, directeur]
+    template: "ALERTE: Budget projet {numero} depasse"
+  - evenement: sante_degradee
+    destinataires: [chef_projet, sponsor]
+    template: "Sante projet {numero} degradee: {sante_globale}"
+  - evenement: risque_critique
+    destinataires: [chef_projet, sponsor]
+    template: "Risque critique identifie: {titre}"
+  - evenement: tache_assignee
+    destinataires: [assignee]
+    template: "Tache {titre} vous a ete assignee"
+  - evenement: tache_echeance
+    destinataires: [responsable]
+    template: "Tache {titre} echeance dans {jours} jours"
+  - evenement: sprint_demarre
+    destinataires: [equipe]
+    template: "Sprint {numero} demarre"
+  - evenement: sprint_termine
+    destinataires: [equipe, product_owner]
+    template: "Sprint {numero} termine - Velocity: {velocity}"
+  - evenement: temps_a_valider
+    destinataires: [chef_projet]
+    template: "{nb} saisies de temps a valider"
+  - evenement: changement_approuve
+    destinataires: [chef_projet, demandeur]
+    template: "Demande changement {numero} approuvee"
+  - evenement: probleme_critique
+    destinataires: [chef_projet, sponsor]
+    template: "Probleme critique: {titre}"
+  - evenement: reunion_rappel
+    destinataires: [participants]
+    template: "Reunion {titre} dans 1 heure"
+
+# =============================================================================
+# RAPPORTS
+# =============================================================================
+rapports:
+  - nom: tableau_bord_projet
+    libelle: "Tableau de bord projet"
+    description: "Vue synthetique projet avec indicateurs cles"
+    parametres: [projet_id]
+  - nom: rapport_avancement
+    libelle: "Rapport d'avancement"
+    description: "Rapport periodique avancement projet"
+    parametres: [projet_id, date_debut, date_fin]
+  - nom: rapport_evm
+    libelle: "Rapport EVM"
+    description: "Analyse Earned Value Management"
+    parametres: [projet_id, date_reference]
+  - nom: gantt_projet
+    libelle: "Diagramme Gantt"
+    description: "Planning Gantt avec dependances"
+    parametres: [projet_id, afficher_baseline]
+  - nom: charge_ressources
+    libelle: "Charge ressources"
+    description: "Plan de charge par ressource"
+    parametres: [projet_id, date_debut, date_fin]
+  - nom: burndown_sprint
+    libelle: "Burndown Sprint"
+    description: "Courbe burndown sprint actif"
+    parametres: [sprint_id]
+  - nom: velocity_chart
+    libelle: "Velocity Chart"
+    description: "Evolution velocity par sprint"
+    parametres: [projet_id]
+  - nom: registre_risques
+    libelle: "Registre des risques"
+    description: "Liste complete risques avec evaluation"
+    parametres: [projet_id]
+  - nom: matrice_risques
+    libelle: "Matrice des risques"
+    description: "Matrice probabilite/impact"
+    parametres: [projet_id]
+  - nom: suivi_problemes
+    libelle: "Suivi problemes"
+    description: "Liste problemes ouverts"
+    parametres: [projet_id, statut]
+  - nom: feuille_temps
+    libelle: "Feuille de temps"
+    description: "Temps saisis par employe"
+    parametres: [employe_id, date_debut, date_fin]
+  - nom: rentabilite_projet
+    libelle: "Rentabilite projet"
+    description: "Analyse rentabilite et marges"
+    parametres: [projet_id]
+  - nom: comparaison_baseline
+    libelle: "Comparaison baseline"
+    description: "Ecarts vs baseline reference"
+    parametres: [projet_id, baseline_id]
+  - nom: tableau_bord_portfolio
+    libelle: "Tableau de bord portfolio"
+    description: "Vue globale tous projets"
+    parametres: [portfolio_id]
+  - nom: capacite_ressources
+    libelle: "Capacite ressources"
+    description: "Disponibilite ressources"
+    parametres: [date_debut, date_fin]
+  - nom: bilan_projet
+    libelle: "Bilan projet (REX)"
+    description: "Retour experience fin projet"
+    parametres: [projet_id]
+
+# =============================================================================
+# STATISTIQUES
+# =============================================================================
+statistiques:
+  - nom: nb_projets_actifs
+    libelle: "Projets actifs"
+    formule: "COUNT(*) WHERE statut = 'EN_COURS'"
+  - nom: nb_projets_vert
+    libelle: "Projets sante verte"
+    formule: "COUNT(*) WHERE sante_globale = 'VERT'"
+  - nom: nb_projets_rouge
+    libelle: "Projets sante rouge"
+    formule: "COUNT(*) WHERE sante_globale = 'ROUGE'"
+  - nom: budget_total_projets
+    libelle: "Budget total projets"
+    formule: "SUM(budget_approuve)"
+  - nom: cout_total_projets
+    libelle: "Cout total realise"
+    formule: "SUM(cout_reel_cumule)"
+  - nom: cpi_moyen
+    libelle: "CPI moyen"
+    formule: "AVG(cpi)"
+  - nom: spi_moyen
+    libelle: "SPI moyen"
+    formule: "AVG(spi)"
+  - nom: taux_projets_retard
+    libelle: "Taux projets en retard"
+    formule: "COUNT(*) WHERE ecart_delai_jours > 0 / COUNT(*) * 100"
+  - nom: taux_projets_budget
+    libelle: "Taux projets sur budget"
+    formule: "COUNT(*) WHERE cout_reel_cumule <= budget_approuve / COUNT(*) * 100"
+  - nom: nb_taches_ouvertes
+    libelle: "Taches ouvertes"
+    formule: "COUNT(taches) WHERE statut NOT IN ('TERMINEE', 'ANNULEE')"
+  - nom: nb_risques_critiques
+    libelle: "Risques critiques"
+    formule: "COUNT(risques) WHERE niveau = 'CRITIQUE'"
+  - nom: nb_problemes_ouverts
+    libelle: "Problemes ouverts"
+    formule: "COUNT(problemes) WHERE statut NOT IN ('CLOTURE', 'RESOLU')"
+  - nom: heures_facturables
+    libelle: "Heures facturables"
+    formule: "SUM(temps.heures) WHERE facturable = true"
+  - nom: velocity_moyenne_equipe
+    libelle: "Velocity moyenne"
+    formule: "AVG(sprints.velocity_realisee)"
+  - nom: taux_transformation
+    libelle: "Taux transformation devis"
+    formule: "COUNT(*) WHERE statut != 'ANNULE' / COUNT(*) * 100"
+
+# =============================================================================
+# PERMISSIONS
+# =============================================================================
+permissions:
+  creer:
+    - chef_projet
+    - directeur_projet
+    - pmo
+    - admin
+  lire:
+    - tous
+  modifier:
+    - chef_projet
+    - directeur_projet
+    - pmo
+    - admin
+  supprimer:
+    - directeur_projet
+    - admin
+  valider_temps:
+    - chef_projet
+    - directeur_projet
+  approuver_changement:
+    - sponsor
+    - directeur_projet
+    - comite_pilotage
+  gerer_budget:
+    - chef_projet
+    - directeur_projet
+    - daf
+  gerer_risques:
+    - chef_projet
+    - pmo
+  gerer_portfolio:
+    - directeur_portfolio
+    - pmo
+    - direction
+  export:
+    - chef_projet
+    - pmo
+    - admin

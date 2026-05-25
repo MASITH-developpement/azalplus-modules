@@ -1,0 +1,944 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# MODULE RECRUTEMENT - AZALPLUS
+# =============================================================================
+# ATS (Applicant Tracking System) complet
+# - Gestion des offres d'emploi
+# - Suivi des candidatures
+# - Process de recrutement
+# - Scoring et évaluation
+# - Intégration jobboards
+# =============================================================================
+
+nom: Recrutement
+nom_pluriel: Recrutements
+icone: user-plus
+menu: RH
+description: "Gestion complète du recrutement (ATS)"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION POSTE
+  # ==========================================================================
+  - nom: reference_poste
+    type: text
+    groupe: Poste
+    libelle: "Référence poste"
+    obligatoire: true
+
+  - nom: intitule_poste
+    type: text
+    groupe: Poste
+    libelle: "Intitulé du poste"
+    obligatoire: true
+    autocompletion: true
+
+  - nom: type_recrutement
+    type: select
+    groupe: Poste
+    libelle: "Type de recrutement"
+    options:
+      - Création de poste
+      - Remplacement
+      - Accroissement temporaire
+      - Transformation de poste
+      - Mobilité interne
+    obligatoire: true
+
+  - nom: motif_recrutement
+    type: text
+    groupe: Poste
+    libelle: "Motif du recrutement"
+    autocompletion: true
+
+  - nom: remplace
+    type: relation
+    groupe: Poste
+    libelle: "Remplace"
+    relation: rh
+
+  - nom: service
+    type: text
+    groupe: Poste
+    libelle: "Service"
+    autocompletion: true
+
+  - nom: departement
+    type: text
+    groupe: Poste
+    libelle: "Département"
+    autocompletion: true
+
+  - nom: etablissement
+    type: text
+    groupe: Poste
+    libelle: "Établissement"
+    autocompletion: true
+
+  - nom: lieu_travail
+    type: text
+    groupe: Poste
+    libelle: "Lieu de travail"
+    autocompletion: true
+
+  - nom: manager_recruteur
+    type: relation
+    groupe: Poste
+    libelle: "Manager recruteur"
+    relation: rh
+
+  - nom: responsable_rh
+    type: relation
+    groupe: Poste
+    libelle: "Responsable RH"
+    relation: rh
+
+  - nom: nombre_postes
+    type: number
+    groupe: Poste
+    libelle: "Nombre de postes"
+    defaut: 1
+
+  - nom: priorite
+    type: select
+    groupe: Poste
+    libelle: "Priorité"
+    options:
+      - Urgente
+      - Haute
+      - Normale
+      - Basse
+
+  # ==========================================================================
+  # CONTRAT PROPOSÉ
+  # ==========================================================================
+  - nom: type_contrat
+    type: select
+    groupe: Contrat
+    libelle: "Type de contrat"
+    options:
+      - CDI
+      - CDD
+      - Intérim
+      - Alternance (apprentissage)
+      - Alternance (professionnalisation)
+      - Stage
+      - Freelance
+      - CDI chantier
+    obligatoire: true
+
+  - nom: duree_contrat
+    type: text
+    groupe: Contrat
+    libelle: "Durée contrat"
+    description: "Pour CDD/intérim"
+    autocompletion: true
+
+  - nom: temps_travail
+    type: select
+    groupe: Contrat
+    libelle: "Temps de travail"
+    options:
+      - Temps plein
+      - Temps partiel 80%
+      - Temps partiel 50%
+      - Temps partiel autre
+      - Forfait jours
+
+  - nom: horaires
+    type: text
+    groupe: Contrat
+    libelle: "Horaires"
+    autocompletion: true
+
+  - nom: teletravail_possible
+    type: select
+    groupe: Contrat
+    libelle: "Télétravail"
+    options:
+      - Non
+      - Occasionnel
+      - 1 jour/semaine
+      - 2 jours/semaine
+      - 3 jours/semaine
+      - Full remote
+
+  - nom: deplacements
+    type: select
+    groupe: Contrat
+    libelle: "Déplacements"
+    options:
+      - Aucun
+      - Occasionnels
+      - Fréquents (région)
+      - Fréquents (national)
+      - International
+
+  - nom: date_prise_poste_souhaitee
+    type: date
+    groupe: Contrat
+    libelle: "Date prise de poste souhaitée"
+
+  - nom: date_prise_poste_limite
+    type: date
+    groupe: Contrat
+    libelle: "Date limite prise de poste"
+
+  # ==========================================================================
+  # RÉMUNÉRATION
+  # ==========================================================================
+  - nom: salaire_min
+    type: money
+    groupe: Remuneration
+    libelle: "Salaire minimum"
+
+  - nom: salaire_max
+    type: money
+    groupe: Remuneration
+    libelle: "Salaire maximum"
+
+  - nom: base_salaire
+    type: select
+    groupe: Remuneration
+    libelle: "Base salaire"
+    options:
+      - Annuel brut
+      - Mensuel brut
+      - Horaire brut
+      - TJM
+
+  - nom: salaire_affiche
+    type: boolean
+    groupe: Remuneration
+    libelle: "Salaire affiché dans l'offre"
+    defaut: false
+
+  - nom: variable
+    type: boolean
+    groupe: Remuneration
+    libelle: "Part variable"
+    defaut: false
+
+  - nom: description_variable
+    type: text
+    groupe: Remuneration
+    libelle: "Description variable"
+    autocompletion: true
+
+  - nom: avantages
+    type: tags
+    groupe: Remuneration
+    libelle: "Avantages"
+    options:
+      - Tickets restaurant
+      - Mutuelle famille
+      - Véhicule de fonction
+      - Téléphone
+      - Ordinateur portable
+      - Participation
+      - Intéressement
+      - PEE/PERCO
+      - RTT
+      - Télétravail
+      - Formation
+      - CE/CSE
+
+  - nom: autres_avantages
+    type: text
+    groupe: Remuneration
+    libelle: "Autres avantages"
+    autocompletion: true
+
+  # ==========================================================================
+  # PROFIL RECHERCHÉ
+  # ==========================================================================
+  - nom: niveau_etudes
+    type: select
+    groupe: Profil
+    libelle: "Niveau d'études minimum"
+    options:
+      - Sans diplôme
+      - CAP/BEP
+      - Bac
+      - Bac+2
+      - Bac+3
+      - Bac+4
+      - Bac+5
+      - Bac+8
+
+  - nom: diplome_requis
+    type: text
+    groupe: Profil
+    libelle: "Diplôme requis"
+    autocompletion: true
+
+  - nom: experience_minimum
+    type: select
+    groupe: Profil
+    libelle: "Expérience minimum"
+    options:
+      - Débutant accepté
+      - 1-2 ans
+      - 3-5 ans
+      - 5-10 ans
+      - Plus de 10 ans
+
+  - nom: experience_secteur
+    type: text
+    groupe: Profil
+    libelle: "Expérience secteur"
+    autocompletion: true
+
+  - nom: competences_requises
+    type: tags
+    groupe: Profil
+    libelle: "Compétences requises"
+
+  - nom: competences_souhaitees
+    type: tags
+    groupe: Profil
+    libelle: "Compétences souhaitées"
+
+  - nom: langues_requises
+    type: json
+    groupe: Profil
+    libelle: "Langues requises"
+    description: "Langue et niveau"
+
+  - nom: permis_requis
+    type: tags
+    groupe: Profil
+    libelle: "Permis requis"
+    options:
+      - Permis B
+      - Permis C
+      - Permis D
+      - Permis CE
+      - CACES
+      - Autre
+
+  - nom: habilitations_requises
+    type: tags
+    groupe: Profil
+    libelle: "Habilitations requises"
+
+  - nom: qualites_recherchees
+    type: tags
+    groupe: Profil
+    libelle: "Qualités recherchées"
+
+  - nom: contre_indications
+    type: text
+    groupe: Profil
+    libelle: "Contre-indications"
+    autocompletion: true
+
+  # ==========================================================================
+  # DESCRIPTION POSTE
+  # ==========================================================================
+  - nom: missions_principales
+    type: textarea
+    groupe: Description
+    libelle: "Missions principales"
+    autocompletion: true
+
+  - nom: missions_secondaires
+    type: textarea
+    groupe: Description
+    libelle: "Missions secondaires"
+    autocompletion: true
+
+  - nom: responsabilites
+    type: textarea
+    groupe: Description
+    libelle: "Responsabilités"
+    autocompletion: true
+
+  - nom: environnement_travail
+    type: textarea
+    groupe: Description
+    libelle: "Environnement de travail"
+    autocompletion: true
+
+  - nom: equipe
+    type: text
+    groupe: Description
+    libelle: "Équipe"
+    autocompletion: true
+
+  - nom: outils_utilises
+    type: tags
+    groupe: Description
+    libelle: "Outils utilisés"
+
+  - nom: kpi_poste
+    type: text
+    groupe: Description
+    libelle: "KPIs du poste"
+    autocompletion: true
+
+  # ==========================================================================
+  # OFFRE D'EMPLOI
+  # ==========================================================================
+  - nom: titre_offre
+    type: text
+    groupe: Offre
+    libelle: "Titre de l'offre"
+    autocompletion: true
+
+  - nom: accroche_offre
+    type: textarea
+    groupe: Offre
+    libelle: "Accroche"
+    autocompletion: true
+
+  - nom: description_entreprise
+    type: textarea
+    groupe: Offre
+    libelle: "Description entreprise"
+    autocompletion: true
+
+  - nom: description_offre
+    type: textarea
+    groupe: Offre
+    libelle: "Description offre"
+    autocompletion: true
+
+  - nom: process_recrutement_affiche
+    type: textarea
+    groupe: Offre
+    libelle: "Process recrutement affiché"
+    autocompletion: true
+
+  - nom: date_publication
+    type: date
+    groupe: Offre
+    libelle: "Date de publication"
+
+  - nom: date_fin_publication
+    type: date
+    groupe: Offre
+    libelle: "Date fin publication"
+
+  - nom: offre_active
+    type: boolean
+    groupe: Offre
+    libelle: "Offre active"
+    defaut: true
+
+  - nom: offre_confidentielle
+    type: boolean
+    groupe: Offre
+    libelle: "Offre confidentielle"
+    defaut: false
+
+  # ==========================================================================
+  # DIFFUSION
+  # ==========================================================================
+  - nom: canaux_diffusion
+    type: tags
+    groupe: Diffusion
+    libelle: "Canaux de diffusion"
+    options:
+      - Site carrières
+      - LinkedIn
+      - Indeed
+      - Pôle Emploi
+      - APEC
+      - Monster
+      - RegionsJob
+      - Cadremploi
+      - Welcome to the Jungle
+      - HelloWork
+      - Jobteaser
+      - Cooptation interne
+      - Cabinet de recrutement
+      - Chasse de tête
+      - Réseaux sociaux
+      - Écoles/Universités
+      - Salons emploi
+
+  - nom: url_offre_site
+    type: text
+    groupe: Diffusion
+    libelle: "URL offre site carrières"
+
+  - nom: url_linkedin
+    type: text
+    groupe: Diffusion
+    libelle: "URL LinkedIn"
+
+  - nom: url_indeed
+    type: text
+    groupe: Diffusion
+    libelle: "URL Indeed"
+
+  - nom: url_pole_emploi
+    type: text
+    groupe: Diffusion
+    libelle: "URL Pôle Emploi"
+
+  - nom: budget_diffusion
+    type: money
+    groupe: Diffusion
+    libelle: "Budget diffusion"
+
+  - nom: cout_diffusion_reel
+    type: money
+    groupe: Diffusion
+    libelle: "Coût diffusion réel"
+
+  - nom: cabinet_recrutement
+    type: text
+    groupe: Diffusion
+    libelle: "Cabinet de recrutement"
+    autocompletion: true
+
+  - nom: honoraires_cabinet
+    type: money
+    groupe: Diffusion
+    libelle: "Honoraires cabinet"
+
+  - nom: pourcentage_honoraires
+    type: number
+    groupe: Diffusion
+    libelle: "% honoraires"
+
+  # ==========================================================================
+  # PROCESS RECRUTEMENT
+  # ==========================================================================
+  - nom: etapes_process
+    type: json
+    groupe: Process
+    libelle: "Étapes du process"
+
+  - nom: nombre_etapes
+    type: number
+    groupe: Process
+    libelle: "Nombre d'étapes"
+
+  - nom: duree_process_estimee
+    type: number
+    groupe: Process
+    libelle: "Durée process estimée (jours)"
+
+  - nom: tests_prevus
+    type: tags
+    groupe: Process
+    libelle: "Tests prévus"
+    options:
+      - Test technique
+      - Test de personnalité
+      - Assessment
+      - Mise en situation
+      - Case study
+      - Test de langue
+      - Prise de références
+
+  - nom: grille_evaluation
+    type: file
+    groupe: Process
+    libelle: "Grille d'évaluation"
+
+  - nom: questions_entretien
+    type: json
+    groupe: Process
+    libelle: "Questions d'entretien"
+
+  - nom: scorecard
+    type: json
+    groupe: Process
+    libelle: "Scorecard critères"
+
+  # ==========================================================================
+  # CANDIDATURES
+  # ==========================================================================
+  - nom: nombre_candidatures
+    type: number
+    groupe: Candidatures
+    libelle: "Nombre de candidatures"
+
+  - nom: candidatures_nouvelles
+    type: number
+    groupe: Candidatures
+    libelle: "Candidatures nouvelles"
+
+  - nom: candidatures_en_cours
+    type: number
+    groupe: Candidatures
+    libelle: "Candidatures en cours"
+
+  - nom: candidatures_shortlist
+    type: number
+    groupe: Candidatures
+    libelle: "Candidatures shortlist"
+
+  - nom: candidatures_rejetees
+    type: number
+    groupe: Candidatures
+    libelle: "Candidatures rejetées"
+
+  - nom: taux_conversion
+    type: number
+    groupe: Candidatures
+    libelle: "Taux de conversion (%)"
+
+  - nom: source_principale
+    type: text
+    groupe: Candidatures
+    libelle: "Source principale"
+    autocompletion: true
+
+  - nom: candidats
+    type: json
+    groupe: Candidatures
+    libelle: "Liste candidats"
+
+  # ==========================================================================
+  # STATISTIQUES
+  # ==========================================================================
+  - nom: time_to_hire
+    type: number
+    groupe: Stats
+    libelle: "Time to hire (jours)"
+
+  - nom: time_to_fill
+    type: number
+    groupe: Stats
+    libelle: "Time to fill (jours)"
+
+  - nom: cout_par_recrutement
+    type: money
+    groupe: Stats
+    libelle: "Coût par recrutement"
+
+  - nom: qualite_recrutement
+    type: select
+    groupe: Stats
+    libelle: "Qualité recrutement"
+    options:
+      - Excellente
+      - Bonne
+      - Moyenne
+      - Insuffisante
+
+  - nom: evaluation_6_mois
+    type: select
+    groupe: Stats
+    libelle: "Évaluation à 6 mois"
+    options:
+      - Dépasse les attentes
+      - Conforme aux attentes
+      - En dessous des attentes
+      - Départ anticipé
+
+  - nom: depart_periode_essai
+    type: boolean
+    groupe: Stats
+    libelle: "Départ en période d'essai"
+    defaut: false
+
+  # ==========================================================================
+  # COOPTATION
+  # ==========================================================================
+  - nom: cooptation_active
+    type: boolean
+    groupe: Cooptation
+    libelle: "Cooptation active"
+    defaut: true
+
+  - nom: prime_cooptation
+    type: money
+    groupe: Cooptation
+    libelle: "Prime cooptation"
+
+  - nom: cooptations_recues
+    type: number
+    groupe: Cooptation
+    libelle: "Cooptations reçues"
+
+  - nom: coopteur_retenu
+    type: relation
+    groupe: Cooptation
+    libelle: "Coopteur retenu"
+    relation: rh
+
+  # ==========================================================================
+  # DÉCISION
+  # ==========================================================================
+  - nom: candidat_retenu
+    type: text
+    groupe: Decision
+    libelle: "Candidat retenu"
+    autocompletion: true
+
+  - nom: date_decision
+    type: date
+    groupe: Decision
+    libelle: "Date décision"
+
+  - nom: salaire_negocie
+    type: money
+    groupe: Decision
+    libelle: "Salaire négocié"
+
+  - nom: date_embauche
+    type: date
+    groupe: Decision
+    libelle: "Date d'embauche"
+
+  - nom: promesse_embauche
+    type: file
+    groupe: Decision
+    libelle: "Promesse d'embauche"
+
+  - nom: contrat_signe
+    type: boolean
+    groupe: Decision
+    libelle: "Contrat signé"
+    defaut: false
+
+  - nom: date_signature_contrat
+    type: date
+    groupe: Decision
+    libelle: "Date signature contrat"
+
+  - nom: employe_cree
+    type: relation
+    groupe: Decision
+    libelle: "Employé créé"
+    relation: rh
+
+  - nom: motif_non_aboutissement
+    type: text
+    groupe: Decision
+    libelle: "Motif non aboutissement"
+    autocompletion: true
+
+  # ==========================================================================
+  # CONFORMITÉ
+  # ==========================================================================
+  - nom: offre_non_discriminante
+    type: boolean
+    groupe: Conformite
+    libelle: "Offre non discriminante"
+    defaut: true
+
+  - nom: rgpd_conforme
+    type: boolean
+    groupe: Conformite
+    libelle: "RGPD conforme"
+    defaut: true
+
+  - nom: duree_conservation_cv
+    type: number
+    groupe: Conformite
+    libelle: "Durée conservation CV (mois)"
+    defaut: 24
+
+  - nom: information_candidats
+    type: boolean
+    groupe: Conformite
+    libelle: "Information candidats RGPD"
+    defaut: true
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Brouillon
+      - En validation
+      - Validé
+      - Publié
+      - En cours
+      - Shortlist
+      - Offre envoyée
+      - Négociation
+      - Pourvu
+      - Annulé
+      - Suspendu
+    defaut: Brouillon
+
+  - nom: date_changement_statut
+    type: datetime
+    groupe: Statut
+    libelle: "Date changement statut"
+
+  - nom: notes
+    type: textarea
+    groupe: Statut
+    libelle: "Notes"
+    autocompletion: true
+
+  - nom: date_creation
+    type: datetime
+    groupe: Statut
+    libelle: "Date de création"
+
+  - nom: cree_par
+    type: relation
+    groupe: Statut
+    libelle: "Créé par"
+    relation: utilisateurs
+
+# =============================================================================
+# INDEX
+# =============================================================================
+index:
+  - reference_poste
+  - intitule_poste
+  - type_contrat
+  - service
+  - manager_recruteur
+  - statut
+  - date_publication
+  - priorite
+
+# =============================================================================
+# RECHERCHE
+# =============================================================================
+recherche:
+  - intitule_poste
+  - service
+  - lieu_travail
+  - competences_requises
+
+# =============================================================================
+# AFFICHAGE LISTE
+# =============================================================================
+affichage_liste:
+  - reference_poste
+  - intitule_poste
+  - type_contrat
+  - service
+  - nombre_candidatures
+  - priorite
+  - statut
+
+# =============================================================================
+# GROUPES
+# =============================================================================
+groupes:
+  - Poste
+  - Contrat
+  - Remuneration
+  - Profil
+  - Description
+  - Offre
+  - Diffusion
+  - Process
+  - Candidatures
+  - Stats
+  - Cooptation
+  - Decision
+  - Conformite
+  - Statut
+
+# =============================================================================
+# WORKFLOW
+# =============================================================================
+workflow:
+  Brouillon -> En validation: "Soumettre"
+  En validation -> Validé: "Valider"
+  En validation -> Brouillon: "Retourner"
+  Validé -> Publié: "Publier"
+  Publié -> En cours: "Lancer sourcing"
+  En cours -> Shortlist: "Constituer shortlist"
+  Shortlist -> Offre envoyée: "Envoyer offre"
+  Offre envoyée -> Négociation: "Négocier"
+  Offre envoyée -> En cours: "Offre refusée"
+  Négociation -> Pourvu: "Finaliser"
+  Négociation -> En cours: "Échec négo"
+  En cours -> Annulé: "Annuler"
+  En cours -> Suspendu: "Suspendre"
+  Suspendu -> En cours: "Reprendre"
+  Publié -> Annulé: "Annuler"
+
+# =============================================================================
+# ACTIONS
+# =============================================================================
+actions:
+  # --- Gestion poste ---
+  - creer_poste
+  - modifier_poste
+  - dupliquer_poste
+  - archiver_poste
+
+  # --- Validation ---
+  - soumettre_validation
+  - valider_poste
+  - refuser_poste
+  - demander_modification
+
+  # --- Publication ---
+  - publier_offre
+  - depublier_offre
+  - prolonger_publication
+  - modifier_offre
+
+  # --- Diffusion ---
+  - diffuser_linkedin
+  - diffuser_indeed
+  - diffuser_pole_emploi
+  - diffuser_apec
+  - diffuser_site_carrieres
+  - partager_interne
+  - mandater_cabinet
+  - calculer_cout_diffusion
+
+  # --- Candidatures ---
+  - ajouter_candidat
+  - importer_cv
+  - trier_candidatures
+  - qualifier_candidat
+  - rejeter_candidat
+  - shortlister
+  - envoyer_accusé_reception
+  - relancer_candidat
+
+  # --- Process ---
+  - planifier_entretien
+  - realiser_entretien
+  - noter_entretien
+  - faire_passer_test
+  - prendre_references
+  - evaluer_candidat
+  - comparer_candidats
+
+  # --- Décision ---
+  - selectionner_candidat
+  - envoyer_offre
+  - negocier_conditions
+  - generer_promesse_embauche
+  - finaliser_recrutement
+  - creer_employe
+
+  # --- Cooptation ---
+  - activer_cooptation
+  - enregistrer_cooptation
+  - valider_cooptation
+  - verser_prime_cooptation
+
+  # --- Reporting ---
+  - rapport_sourcing
+  - rapport_pipeline
+  - analyse_time_to_hire
+  - bilan_recrutement
+  - dashboard_recrutement
+
+  # --- Communication ---
+  - envoyer_email_candidat
+  - envoyer_refus
+  - envoyer_convocation
+  - notifier_manager
+  - notifier_rh

@@ -1,0 +1,112 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Utilisateurs
+# =============================================================================
+# Gestion des utilisateurs du système (alias vers employes pour certaines relations)
+# Note: Ce module est un alias/vue sur les employés pour les relations utilisateurs
+
+nom: Utilisateurs
+nom_pluriel: Utilisateurs
+icone: user
+menu: Paramètres
+groupe_principal: systeme
+description: "Utilisateurs du système"
+ordre_menu: 99
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+
+  - nom: email
+    type: email
+    groupe: Identification
+    libelle: "Email"
+    obligatoire: true
+    unique: true
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: prenom
+    type: text
+    groupe: Identification
+    libelle: "Prenom"
+
+  - nom: role
+    type: select
+    groupe: Identification
+    libelle: "Role (legacy)"
+    options:
+      - Administrateur
+      - Manager
+      - Commercial
+      - Comptable
+      - Technicien
+      - Utilisateur
+    defaut: Utilisateur
+    aide: "Compatibilite legacy. Utilisez plutot le champ Profil ci-dessous."
+
+  - nom: profil_code
+    type: text
+    groupe: Identification
+    libelle: "Profil (AZAP-PROFIL)"
+    aide: "Code du profil — voir config/profils/. Exemples: admin, manager, commercial, comptable, technicien, lecture_seule, praticien, client_portail."
+
+  - nom: preferences
+    type: json
+    groupe: Identification
+    libelle: "Preferences personnelles"
+    aide: "AZAP-PROFIL-005 : overrides perso autorises (ui.density, ui.default_page, push). Sous-ensemble strict."
+
+  - nom: employe_id
+    type: relation
+    groupe: Lien
+    libelle: "Employe lie"
+    relation: employes
+
+  - nom: actif
+    type: boolean
+    groupe: Statut
+    libelle: "Actif"
+    defaut: true
+
+  - nom: derniere_connexion
+    type: datetime
+    groupe: Activite
+    libelle: "Derniere connexion"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Actif
+      - Inactif
+      - Bloque
+    defaut: Actif
+
+affichage_liste:
+  - code
+  - nom
+  - prenom
+  - email
+  - role
+  - statut
+
+actions:
+  - activer
+  - desactiver
+  - reinitialiser_mot_de_passe

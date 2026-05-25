@@ -1,0 +1,208 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Commandes Fournisseurs
+# =============================================================================
+# Gestion des commandes aux fournisseurs (achats)
+
+nom: Commandes Fournisseurs
+nom_pluriel: Commandes Fournisseurs
+genre: feminin
+icone: shopping-bag
+menu: Achats
+description: "Commandes aux fournisseurs"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 3
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Numero"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "CF-"
+
+  - nom: reference_interne
+    type: text
+    groupe: Identification
+    libelle: "Reference interne"
+
+  - nom: fournisseur_id
+    type: relation
+    groupe: Identification
+    libelle: "Fournisseur"
+    relation: fournisseurs
+    obligatoire: true
+
+  - nom: date_commande
+    type: date
+    groupe: Dates
+    libelle: "Date commande"
+    obligatoire: true
+    defaut: today
+
+  - nom: date_livraison_prevue
+    type: date
+    groupe: Dates
+    libelle: "Livraison prevue"
+
+  - nom: date_livraison_reelle
+    type: date
+    groupe: Dates
+    libelle: "Livraison reelle"
+
+  - nom: lignes
+    type: json
+    groupe: Contenu
+    libelle: "Lignes"
+    description: "[{produit_id, designation, quantite, prix_unitaire, remise, total}]"
+
+  - nom: montant_ht
+    type: money
+    groupe: Montants
+    libelle: "Montant HT"
+
+  - nom: montant_tva
+    type: money
+    groupe: Montants
+    libelle: "TVA"
+
+  - nom: montant_ttc
+    type: money
+    groupe: Montants
+    libelle: "Montant TTC"
+
+  - nom: remise_globale
+    type: money
+    groupe: Montants
+    libelle: "Remise globale"
+
+  - nom: frais_port
+    type: money
+    groupe: Montants
+    libelle: "Frais de port"
+
+  - nom: devise
+    type: select
+    groupe: Montants
+    libelle: "Devise"
+    options:
+      - EUR
+      - USD
+      - GBP
+      - CHF
+    defaut: EUR
+
+  - nom: adresse_livraison
+    type: textarea
+    groupe: Livraison
+    libelle: "Adresse livraison"
+
+  - nom: etablissement_id
+    type: relation
+    groupe: Livraison
+    libelle: "Etablissement"
+    relation: etablissements
+
+  - nom: mode_livraison
+    type: select
+    groupe: Livraison
+    libelle: "Mode livraison"
+    options:
+      - Franco
+      - Port du
+      - Enlevement
+    defaut: Franco
+
+  - nom: conditions_paiement
+    type: select
+    groupe: Paiement
+    libelle: "Conditions paiement"
+    options:
+      - Comptant
+      - 30 jours
+      - 30 jours fin de mois
+      - 45 jours
+      - 60 jours
+    defaut: 30 jours
+
+  - nom: acompte
+    type: money
+    groupe: Paiement
+    libelle: "Acompte"
+
+  - nom: responsable_id
+    type: relation
+    groupe: Suivi
+    libelle: "Responsable"
+    relation: employes
+
+  - nom: demande_achat_id
+    type: relation
+    groupe: Suivi
+    libelle: "Demande achat"
+    relation: demandes_achat
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: notes_internes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes internes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Brouillon
+      - En attente validation
+      - Validee
+      - Envoyee
+      - Confirmee
+      - En cours livraison
+      - Livree partiellement
+      - Livree
+      - Facturee
+      - Annulee
+    defaut: Brouillon
+
+affichage_liste:
+  - numero
+  - fournisseur_id
+  - date_commande
+  - montant_ttc
+  - date_livraison_prevue
+  - statut
+
+workflow:
+  Brouillon -> En attente validation: "Soumettre"
+  En attente validation -> Validee: "Valider"
+  En attente validation -> Brouillon: "Rejeter"
+  Validee -> Envoyee: "Envoyer"
+  Envoyee -> Confirmee: "Confirmer reception"
+  Confirmee -> En cours livraison: "En livraison"
+  En cours livraison -> Livree partiellement: "Reception partielle"
+  En cours livraison -> Livree: "Livraison complete"
+  Livree partiellement -> Livree: "Livraison complete"
+  Livree -> Facturee: "Facturer"
+  Brouillon -> Annulee: "Annuler"
+  En attente validation -> Annulee: "Annuler"
+
+actions:
+  - valider
+  - envoyer_fournisseur
+  - imprimer
+  - dupliquer
+  - creer_reception
+  - relancer
+  - generer_facture_achat

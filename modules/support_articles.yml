@@ -1,0 +1,34 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Articles Support
+nom_pluriel: Articles Support
+icone: book-open
+menu: Support
+description: "Base de connaissances"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+
+champs:
+  - nom: titre
+    type: text
+    groupe: Identification
+    libelle: "Titre"
+    obligatoire: true
+  - nom: contenu
+    type: textarea
+    groupe: Contenu
+    libelle: "Contenu"
+  - nom: categorie
+    type: text
+    groupe: Categorie
+    libelle: "Categorie"
+  - nom: publie
+    type: boolean
+    groupe: Statut
+    libelle: "Publie"
+    defaut: false
+
+affichage_liste: [titre, categorie, publie]

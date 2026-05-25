@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MASITH-developpement/azalplus-modules/blob/main/schemas/module.schema.json",
+  "title": "AZALPLUS Module Definition",
+  "description": "Schema for AZALPLUS YAML module definitions. Each module describes a business entity (clients, invoices, products, etc.) that the AZALPLUS engine transforms into a PostgreSQL table, REST API, UI, validation rules and workflows.",
+  "type": "object",
+  "required": ["nom", "champs"],
+  "additionalProperties": true,
+  "properties": {
+    "nom": {
+      "type": "string",
+      "description": "Module display name (shown in menus and headers)",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "icone": {
+      "type": "string",
+      "description": "Lucide icon name (e.g. 'file-text', 'users', 'shopping-cart')",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "menu": {
+      "type": "string",
+      "description": "Navigation category (e.g. 'Commercial', 'Finance', 'RH')"
+    },
+    "description": {
+      "type": "string",
+      "description": "Short description of the module purpose"
+    },
+    "suites": {
+      "type": "array",
+      "description": "Required paid suites for this module to be visible. Empty/absent = base AZALPLUS (free).",
+      "items": {
+        "type": "string",
+        "enum": ["AZALCOFFRE", "AZALBTP", "AZALIMMO", "AZALMED", "AZALFLOTTE", "AZALHOTEL", "AZALRESTAU", "AZALNOTES", "AZALSCHOOL", "AZALSITEWEB"]
+      }
+    },
+    "champs": {
+      "type": "array",
+      "description": "Field definitions for this module",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["nom", "type"],
+        "additionalProperties": true,
+        "properties": {
+          "nom": {
+            "type": "string",
+            "description": "Field name (snake_case, becomes the SQL column name and API/form field key)",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "type": {
+            "type": "string",
+            "description": "Field type",
+            "enum": [
+              "text", "textarea", "number", "money", "percent",
+              "date", "datetime", "boolean",
+              "select", "multiselect", "tags",
+              "relation",
+              "email", "tel", "url",
+              "json", "file", "image", "signature", "password"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "description": "Display label (defaults to humanized `nom`)"
+          },
+          "obligatoire": {
+            "type": "boolean",
+            "description": "Required field (NOT NULL in SQL)",
+            "default": false
+          },
+          "unique": {
+            "type": "boolean",
+            "description": "Unique constraint (per tenant)",
+            "default": false
+          },
+          "defaut": {
+            "description": "Default value (any type — string, number, boolean, or special keywords like 'today', 'now', 'uuid')"
+          },
+          "options": {
+            "type": "array",
+            "description": "Allowed values (required for type=select/multiselect)",
+            "items": {"type": ["string", "number"]}
+          },
+          "relation": {
+            "type": "string",
+            "description": "Target module name (required for type=relation)"
+          },
+          "placeholder": {"type": "string"},
+          "description": {"type": "string"},
+          "section": {
+            "type": "string",
+            "description": "Logical group for form rendering"
+          },
+          "suites": {
+            "type": "array",
+            "description": "Field visible only when listed suites are active",
+            "items": {"type": "string"}
+          },
+          "validation": {
+            "type": "object",
+            "description": "Field-level validation rules",
+            "properties": {
+              "regex": {"type": "string"},
+              "min": {"type": "number"},
+              "max": {"type": "number"},
+              "format": {"type": "string", "enum": ["email", "siret", "siren", "iban", "tva", "url", "phone"]},
+              "message": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "workflow": {
+      "type": "object",
+      "description": "State machine transitions. Key format: 'FROM_STATE -> TO_STATE', value: 'action action_name' or 'null'.",
+      "additionalProperties": {"type": ["string", "null"]}
+    },
+    "actions": {
+      "type": "array",
+      "description": "Available actions on records (e.g. 'exporter_pdf', 'envoyer_email', 'dupliquer')",
+      "items": {"type": "string"}
+    },
+    "liste_colonnes": {
+      "type": "array",
+      "description": "Columns shown in list view (defaults to first few fields)",
+      "items": {"type": "string"}
+    },
+    "permissions": {
+      "type": "object",
+      "description": "Role-based access rules per action",
+      "additionalProperties": {
+        "type": "array",
+        "items": {"type": "string"}
+      }
+    }
+  }
+}

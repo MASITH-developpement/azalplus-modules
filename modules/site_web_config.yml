@@ -1,0 +1,286 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Configuration Site Web (No-Code)
+# =============================================================================
+# Configuration globale du site : domaine, thème, header, footer, réseaux sociaux
+# Un seul enregistrement par tenant.
+# =============================================================================
+
+nom: Configuration Site Web
+nom_pluriel: Configuration Site Web
+icone: settings
+menu: Site Web
+description: "Paramètres globaux de votre site vitrine"
+suites: [AZALSITEWEB]
+ordre_menu: 16
+
+champs:
+  # ==========================================================================
+  # DOMAINE
+  # ==========================================================================
+  - nom: domaine
+    type: text
+    groupe: Domaine
+    libelle: "Nom de domaine"
+    description: "Ex: stephane-moreau.fr (sans https://)"
+
+  - nom: domaine_actif
+    type: boolean
+    groupe: Domaine
+    libelle: "Site actif"
+    defaut: false
+
+  - nom: ssl_actif
+    type: boolean
+    groupe: Domaine
+    libelle: "SSL (HTTPS)"
+    defaut: true
+
+  # ==========================================================================
+  # IDENTITÉ
+  # ==========================================================================
+  - nom: nom_entreprise
+    type: text
+    groupe: Identite
+    libelle: "Nom de l'entreprise"
+    obligatoire: true
+
+  - nom: slogan
+    type: text
+    groupe: Identite
+    libelle: "Slogan"
+    autocompletion: true
+
+  - nom: logo_url
+    type: text
+    groupe: Identite
+    libelle: "Logo"
+
+  - nom: favicon_url
+    type: text
+    groupe: Identite
+    libelle: "Favicon"
+
+  # ==========================================================================
+  # COORDONNÉES
+  # ==========================================================================
+  - nom: telephone
+    type: tel
+    groupe: Coordonnees
+    libelle: "Téléphone principal"
+
+  - nom: telephone_urgence
+    type: tel
+    groupe: Coordonnees
+    libelle: "Téléphone urgences"
+
+  - nom: email
+    type: email
+    groupe: Coordonnees
+    libelle: "Email"
+
+  - nom: adresse
+    type: textarea
+    groupe: Coordonnees
+    libelle: "Adresse"
+
+  - nom: horaires
+    type: json
+    groupe: Coordonnees
+    libelle: "Horaires d'ouverture"
+
+  - nom: google_maps_embed
+    type: text
+    groupe: Coordonnees
+    libelle: "Lien Google Maps (embed)"
+
+  # ==========================================================================
+  # THÈME (utilise les variables CSS centralisées AZALPLUS)
+  # ==========================================================================
+  - nom: theme
+    type: select
+    groupe: Theme
+    libelle: "Thème"
+    options:
+      - professionnel
+      - moderne
+      - artisan
+      - medical
+      - immobilier
+      - minimal
+      - sombre
+      - personnalise
+    defaut: professionnel
+    description: "Utilise les variables CSS centralisées (config/themes.yml)"
+
+  - nom: couleur_primaire
+    type: text
+    groupe: Theme
+    libelle: "Couleur principale"
+    defaut: "#2563EB"
+    description: "Correspond à var(--primary)"
+
+  - nom: couleur_secondaire
+    type: text
+    groupe: Theme
+    libelle: "Couleur secondaire"
+    defaut: "#DC2626"
+    description: "Correspond à var(--secondary)"
+
+  - nom: couleur_accent
+    type: text
+    groupe: Theme
+    libelle: "Couleur accent"
+    defaut: "#10B981"
+
+  - nom: police
+    type: select
+    groupe: Theme
+    libelle: "Police"
+    options:
+      - Inter
+      - Poppins
+      - Roboto
+      - Open Sans
+      - Montserrat
+      - Lato
+      - Playfair Display
+    defaut: Inter
+
+  - nom: style_header
+    type: select
+    groupe: Theme
+    libelle: "Style du header"
+    options:
+      - fixe_transparent
+      - fixe_blanc
+      - fixe_couleur
+      - simple
+    defaut: fixe_blanc
+
+  - nom: style_bouton_appel
+    type: select
+    groupe: Theme
+    libelle: "Bouton d'appel"
+    options:
+      - rouge_pulsant
+      - primaire
+      - discret
+      - aucun
+    defaut: rouge_pulsant
+
+  # ==========================================================================
+  # RÉSEAUX SOCIAUX
+  # ==========================================================================
+  - nom: facebook
+    type: text
+    groupe: ReseauxSociaux
+    libelle: "Facebook"
+
+  - nom: instagram
+    type: text
+    groupe: ReseauxSociaux
+    libelle: "Instagram"
+
+  - nom: linkedin
+    type: text
+    groupe: ReseauxSociaux
+    libelle: "LinkedIn"
+
+  - nom: google_business
+    type: text
+    groupe: ReseauxSociaux
+    libelle: "Google My Business"
+
+  # ==========================================================================
+  # SEO GLOBAL
+  # ==========================================================================
+  - nom: meta_titre_defaut
+    type: text
+    groupe: SEO
+    libelle: "Titre par défaut"
+    autocompletion: true
+
+  - nom: meta_description_defaut
+    type: textarea
+    groupe: SEO
+    libelle: "Description par défaut"
+    autocompletion: true
+
+  - nom: google_analytics_id
+    type: text
+    groupe: SEO
+    libelle: "Google Analytics ID"
+    description: "Ex: G-XXXXXXXXXX"
+
+  - nom: google_tag_manager_id
+    type: text
+    groupe: SEO
+    libelle: "Google Tag Manager ID"
+
+  # ==========================================================================
+  # MENTIONS LÉGALES
+  # ==========================================================================
+  - nom: siret
+    type: text
+    groupe: Legal
+    libelle: "SIRET"
+
+  - nom: forme_juridique
+    type: text
+    groupe: Legal
+    libelle: "Forme juridique"
+
+  - nom: mentions_legales
+    type: textarea
+    groupe: Legal
+    libelle: "Mentions légales"
+    autocompletion: true
+
+  - nom: politique_cookies
+    type: textarea
+    groupe: Legal
+    libelle: "Politique cookies"
+    autocompletion: true
+
+  # ==========================================================================
+  # FOOTER
+  # ==========================================================================
+  - nom: footer_texte
+    type: textarea
+    groupe: Footer
+    libelle: "Texte du footer"
+
+  - nom: footer_liens
+    type: json
+    groupe: Footer
+    libelle: "Liens du footer"
+    description: "[{texte, url}]"
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - BROUILLON
+      - ACTIF
+    defaut: BROUILLON
+
+affichage_liste:
+  - nom_entreprise
+  - domaine
+  - theme
+  - domaine_actif
+  - statut
+
+workflow:
+  BROUILLON -> ACTIF: "Activer le site"
+  ACTIF -> BROUILLON: "Désactiver"

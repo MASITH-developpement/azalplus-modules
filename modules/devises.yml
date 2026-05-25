@@ -1,0 +1,52 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# AZALPLUS - Module Devises
+nom: Devises
+nom_pluriel: Devises
+icone: dollar-sign
+menu: Paramètres
+groupe_principal: systeme
+description: "Gestion des devises"
+ordre_menu: 90
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code ISO"
+    obligatoire: true
+    unique: true
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: symbole
+    type: text
+    groupe: Identification
+    libelle: "Symbole"
+
+  - nom: taux_change
+    type: number
+    groupe: Taux
+    libelle: "Taux de change"
+    defaut: 1
+
+  - nom: actif
+    type: boolean
+    groupe: Statut
+    libelle: "Actif"
+    defaut: true
+
+affichage_liste:
+  - code
+  - nom
+  - symbole
+  - taux_change
+  - actif

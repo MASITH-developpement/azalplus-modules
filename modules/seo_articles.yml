@@ -1,0 +1,176 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - SEO Articles (générés IA, optimisés SEO + GEO)
+# =============================================================================
+# Articles longs format générés par IA pour positionnement SEO classique
+# (Google) et GEO (Generative Engine Optimization : ChatGPT, Perplexity...).
+# =============================================================================
+
+nom: Articles SEO
+nom_pluriel: Articles SEO
+icone: edit-3
+menu: SEO
+description: "Articles longs optimisés SEO + GEO générés par IA"
+suites: [AZALSITEWEB]
+ordre_menu: 1
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Numéro"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "SEOART-"
+
+  - nom: titre
+    type: text
+    groupe: Contenu
+    libelle: "Titre H1"
+    obligatoire: true
+
+  - nom: mot_cle
+    type: text
+    groupe: Stratégie
+    libelle: "Mot-clé principal"
+    obligatoire: true
+    aide: "Le mot-clé que cet article doit cibler en priorité"
+
+  - nom: mots_cles_secondaires
+    type: tags
+    groupe: Stratégie
+    libelle: "Mots-clés secondaires"
+    aide: "Mots-clés sémantiquement liés ciblés en complément"
+
+  - nom: intention_recherche
+    type: select
+    groupe: Stratégie
+    libelle: "Intention"
+    options:
+      - INFORMATIONNELLE
+      - COMMERCIALE
+      - NAVIGATIONNELLE
+      - TRANSACTIONNELLE
+    defaut: INFORMATIONNELLE
+
+  - nom: contenu
+    type: textarea
+    groupe: Contenu
+    libelle: "Contenu (Markdown)"
+    aide: "Corps de l'article au format Markdown"
+
+  - nom: meta_description
+    type: text
+    groupe: SEO
+    libelle: "Meta description"
+    aide: "150-160 caractères max"
+
+  - nom: meta_title
+    type: text
+    groupe: SEO
+    libelle: "Meta title (SERP)"
+    aide: "50-60 caractères max"
+
+  - nom: slug
+    type: text
+    groupe: SEO
+    libelle: "Slug URL"
+    aide: "Partie de l'URL après le domaine, en minuscules avec tirets"
+
+  - nom: score_seo
+    type: number
+    groupe: Scores
+    libelle: "Score SEO"
+    aide: "Note 0-100 selon critères SEO classiques (longueur, densité, structure...)"
+
+  - nom: score_geo
+    type: number
+    groupe: Scores
+    libelle: "Score GEO (IA-friendly)"
+    aide: "Note 0-100 selon critères de citabilité par les LLM"
+
+  - nom: score_lisibilite
+    type: number
+    groupe: Scores
+    libelle: "Score lisibilité"
+    aide: "Indice Flesch / Gunning Fog adapté"
+
+  - nom: confiance_ia
+    type: number
+    groupe: Génération IA
+    libelle: "Confiance IA (%)"
+    aide: "Niveau de confiance du modèle générateur dans la qualité produite"
+
+  - nom: modele_genere
+    type: text
+    groupe: Génération IA
+    libelle: "Modèle utilisé"
+    aide: "Ex: claude-sonnet-4, gpt-4o..."
+
+  - nom: temps_lecture_minutes
+    type: number
+    groupe: Métadonnées
+    libelle: "Temps de lecture (min)"
+
+  - nom: nb_mots
+    type: number
+    groupe: Métadonnées
+    libelle: "Nombre de mots"
+
+  - nom: url_publiee
+    type: text
+    groupe: Publication
+    libelle: "URL publiée"
+    aide: "URL complète une fois l'article publié sur le site"
+
+  - nom: date_publication
+    type: date
+    groupe: Publication
+    libelle: "Date publication"
+
+  - nom: image_couverture
+    type: text
+    groupe: Publication
+    libelle: "Image de couverture (URL)"
+
+  - nom: site_web_id
+    type: relation
+    groupe: Publication
+    libelle: "Site web"
+    relation: sites_web
+
+  - nom: auteur_id
+    type: relation
+    groupe: Publication
+    libelle: "Auteur"
+    relation: utilisateurs
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - BROUILLON
+      - PUBLIE
+      - ARCHIVE
+    defaut: BROUILLON
+
+workflow:
+  BROUILLON -> PUBLIE: "Publier l'article"
+  PUBLIE -> ARCHIVE: "Archiver"
+  PUBLIE -> BROUILLON: "Repasser en brouillon"
+
+affichage_liste:
+  - numero
+  - titre
+  - mot_cle
+  - score_seo
+  - score_geo
+  - statut
+  - date_publication

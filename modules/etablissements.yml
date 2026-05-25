@@ -1,0 +1,197 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Etablissements
+# =============================================================================
+# Gestion multi-sites : succursales, agences, points de vente
+
+nom: Établissements
+nom_pluriel: Etablissements
+icone: building
+menu: Paramètres
+groupe_principal: systeme
+description: "Gestion des etablissements et sites"
+ordre_menu: 50
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: type_etablissement
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - Siege
+      - Agence
+      - Succursale
+      - Depot
+      - Point de vente
+      - Entrepot
+    defaut: Agence
+
+  - nom: est_siege
+    type: boolean
+    groupe: Identification
+    libelle: "Siege social"
+    defaut: false
+
+  - nom: actif
+    type: boolean
+    groupe: Identification
+    libelle: "Actif"
+    defaut: true
+
+  # ==========================================================================
+  # COORDONNEES
+  # ==========================================================================
+  - nom: adresse
+    type: textarea
+    groupe: Coordonnees
+    libelle: "Adresse"
+
+  - nom: code_postal
+    type: text
+    groupe: Coordonnees
+    libelle: "Code postal"
+
+  - nom: ville
+    type: text
+    groupe: Coordonnees
+    libelle: "Ville"
+
+  - nom: pays
+    type: text
+    groupe: Coordonnees
+    libelle: "Pays"
+    defaut: "France"
+
+  - nom: telephone
+    type: tel
+    groupe: Coordonnees
+    libelle: "Telephone"
+
+  - nom: email
+    type: email
+    groupe: Coordonnees
+    libelle: "Email"
+
+  - nom: site_web
+    type: text
+    groupe: Coordonnees
+    libelle: "Site web"
+
+  # ==========================================================================
+  # INFORMATIONS LEGALES
+  # ==========================================================================
+  - nom: siret
+    type: text
+    groupe: Legal
+    libelle: "SIRET"
+
+  - nom: code_ape
+    type: text
+    groupe: Legal
+    libelle: "Code APE"
+
+  - nom: tva_intra
+    type: text
+    groupe: Legal
+    libelle: "TVA Intra"
+
+  # ==========================================================================
+  # RESPONSABLE
+  # ==========================================================================
+  - nom: responsable_id
+    type: relation
+    groupe: Organisation
+    libelle: "Responsable"
+    relation: employes
+
+  - nom: responsable_nom
+    type: text
+    groupe: Organisation
+    libelle: "Nom responsable"
+
+  # ==========================================================================
+  # CONFIGURATION
+  # ==========================================================================
+  - nom: horaires_ouverture
+    type: textarea
+    groupe: Configuration
+    libelle: "Horaires"
+
+  - nom: capacite_stockage
+    type: number
+    groupe: Configuration
+    libelle: "Capacite stockage"
+
+  - nom: surface_m2
+    type: number
+    groupe: Configuration
+    libelle: "Surface (m2)"
+
+  # ==========================================================================
+  # COMPTABILITE
+  # ==========================================================================
+  - nom: code_analytique
+    type: text
+    groupe: Comptabilite
+    libelle: "Code analytique"
+
+  - nom: centre_profit
+    type: text
+    groupe: Comptabilite
+    libelle: "Centre de profit"
+
+  # ==========================================================================
+  # NOTES
+  # ==========================================================================
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Actif
+      - Inactif
+      - En cours de fermeture
+    defaut: Actif
+
+affichage_liste:
+  - code
+  - nom
+  - type_etablissement
+  - ville
+  - responsable_id
+  - statut
+
+workflow:
+  Actif -> Inactif: "Desactiver"
+  Inactif -> Actif: "Reactiver"
+  Actif -> En cours de fermeture: "Planifier fermeture"
+
+actions:
+  - generer_fiche
+  - exporter_donnees

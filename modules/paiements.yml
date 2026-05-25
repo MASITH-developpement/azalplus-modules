@@ -1,0 +1,49 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Paiements
+nom_pluriel: Paiements
+icone: credit-card
+menu: Finance
+description: "Paiements"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+
+champs:
+  - nom: reference
+    type: text
+    groupe: Identification
+    libelle: "Reference"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "PAY-"
+  - nom: facture_id
+    type: relation
+    groupe: Facture
+    libelle: "Facture"
+    relation: factures
+  - nom: montant
+    type: money
+    groupe: Montant
+    libelle: "Montant"
+  - nom: date_paiement
+    type: date
+    groupe: Dates
+    libelle: "Date"
+  - nom: mode_paiement
+    type: select
+    groupe: Mode
+    libelle: "Mode"
+    options: [Virement, CB, Cheque, Especes, Prelevement]
+    defaut: Virement
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [En attente, Valide, Rejete]
+    defaut: Valide
+
+affichage_liste: [reference, facture_id, montant, date_paiement, statut]

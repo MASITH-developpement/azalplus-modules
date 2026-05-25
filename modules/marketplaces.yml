@@ -1,0 +1,198 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Marketplaces
+# =============================================================================
+# Gestion des connexions aux places de marche
+
+nom: Marketplaces
+nom_pluriel: Marketplaces
+icone: store
+menu: Ventes
+description: "Connexions aux marketplaces"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 10
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: plateforme
+    type: select
+    groupe: Identification
+    libelle: "Plateforme"
+    options:
+      - Amazon
+      - Cdiscount
+      - Fnac
+      - Rakuten
+      - eBay
+      - Etsy
+      - ManoMano
+      - Leroy Merlin
+      - Autre
+    obligatoire: true
+
+  - nom: url_boutique
+    type: text
+    groupe: Identification
+    libelle: "URL boutique"
+
+  - nom: actif
+    type: boolean
+    groupe: Identification
+    libelle: "Actif"
+    defaut: true
+
+  # ==========================================================================
+  # CONNEXION API
+  # ==========================================================================
+  - nom: api_url
+    type: text
+    groupe: API
+    libelle: "URL API"
+
+  - nom: api_key
+    type: text
+    groupe: API
+    libelle: "Cle API"
+
+  - nom: api_secret
+    type: text
+    groupe: API
+    libelle: "Secret API"
+
+  - nom: merchant_id
+    type: text
+    groupe: API
+    libelle: "Merchant ID"
+
+  - nom: derniere_synchro
+    type: datetime
+    groupe: API
+    libelle: "Derniere synchro"
+
+  - nom: synchro_auto
+    type: boolean
+    groupe: API
+    libelle: "Synchro auto"
+    defaut: true
+
+  # ==========================================================================
+  # COMMISSIONS
+  # ==========================================================================
+  - nom: commission_pourcent
+    type: number
+    groupe: Commission
+    libelle: "Commission (%)"
+
+  - nom: frais_fixes
+    type: money
+    groupe: Commission
+    libelle: "Frais fixes"
+
+  - nom: abonnement_mensuel
+    type: money
+    groupe: Commission
+    libelle: "Abonnement"
+
+  # ==========================================================================
+  # CATALOGUE
+  # ==========================================================================
+  - nom: nb_produits_publies
+    type: number
+    groupe: Catalogue
+    libelle: "Produits publies"
+
+  - nom: synchro_stock
+    type: boolean
+    groupe: Catalogue
+    libelle: "Synchro stock"
+    defaut: true
+
+  - nom: synchro_prix
+    type: boolean
+    groupe: Catalogue
+    libelle: "Synchro prix"
+    defaut: true
+
+  - nom: majoration_prix_pourcent
+    type: number
+    groupe: Catalogue
+    libelle: "Majoration prix (%)"
+
+  # ==========================================================================
+  # STATISTIQUES
+  # ==========================================================================
+  - nom: ca_mensuel
+    type: money
+    groupe: Statistiques
+    libelle: "CA mensuel"
+
+  - nom: nb_commandes_mois
+    type: number
+    groupe: Statistiques
+    libelle: "Commandes/mois"
+
+  - nom: note_vendeur
+    type: number
+    groupe: Statistiques
+    libelle: "Note vendeur"
+
+  # ==========================================================================
+  # NOTES
+  # ==========================================================================
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Actif
+      - Suspendu
+      - En erreur
+      - Deconnecte
+    defaut: Actif
+
+affichage_liste:
+  - code
+  - nom
+  - plateforme
+  - nb_produits_publies
+  - ca_mensuel
+  - statut
+
+workflow:
+  Actif -> Suspendu: "Suspendre"
+  Actif -> Deconnecte: "Deconnecter"
+  Suspendu -> Actif: "Reactiver"
+  Deconnecte -> Actif: "Reconnecter"
+  En erreur -> Actif: "Resoudre"
+
+actions:
+  - synchroniser
+  - tester_connexion
+  - publier_catalogue
+  - importer_commandes
+  - voir_statistiques

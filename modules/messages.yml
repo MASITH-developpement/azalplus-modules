@@ -1,0 +1,88 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Messages
+icone: mail
+menu: Marketing
+description: "Messages individuels dans les conversations"
+visible_menu: false
+
+champs:
+  - nom: conversation_id
+    type: relation
+    relation: Messagerie
+    obligatoire: true
+    label: "Conversation"
+
+  - nom: auteur_id
+    type: relation
+    relation: Utilisateurs
+    label: "Auteur"
+
+  - nom: auteur_nom
+    type: text
+    label: "Nom auteur"
+
+  - nom: auteur_email
+    type: email
+    label: "Email auteur"
+
+  - nom: contenu
+    type: textarea
+    obligatoire: true
+    label: "Message"
+
+  - nom: date_envoi
+    type: datetime
+    label: "Date d'envoi"
+    defaut: now
+
+  - nom: lu
+    type: boolean
+    defaut: false
+    label: "Lu"
+
+  - nom: date_lecture
+    type: datetime
+    label: "Date de lecture"
+
+  - nom: piece_jointe_1
+    type: file
+    label: "Pièce jointe 1"
+
+  - nom: piece_jointe_2
+    type: file
+    label: "Pièce jointe 2"
+
+  - nom: piece_jointe_3
+    type: file
+    label: "Pièce jointe 3"
+
+  - nom: pieces_jointes
+    type: json
+    label: "Pièces jointes (liste)"
+    description: "Liste structurée des PJ [{id, filename, size, mime_type, is_image, url}]"
+
+  - nom: type_message
+    type: select
+    options:
+      - TEXTE
+      - SYSTEME
+      - NOTIFICATION
+      - FICHIER
+    defaut: TEXTE
+    label: "Type"
+
+  - nom: est_createur
+    type: boolean
+    defaut: false
+    label: "Message du créateur AZALPLUS"
+
+liste_colonnes:
+  - auteur_nom
+  - contenu
+  - date_envoi
+  - lu

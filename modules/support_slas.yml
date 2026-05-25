@@ -1,0 +1,40 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: SLA
+nom_pluriel: SLAs
+icone: clock
+menu: Support
+description: "Accords de niveau de service"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+
+champs:
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+  - nom: delai_reponse_h
+    type: number
+    groupe: Delais
+    libelle: "Delai reponse (h)"
+  - nom: delai_resolution_h
+    type: number
+    groupe: Delais
+    libelle: "Delai resolution (h)"
+  - nom: priorite
+    type: select
+    groupe: Priorite
+    libelle: "Priorite"
+    options: [Critique, Haute, Normale, Basse]
+    defaut: Normale
+  - nom: actif
+    type: boolean
+    groupe: Statut
+    libelle: "Actif"
+    defaut: true
+
+affichage_liste: [nom, delai_reponse_h, delai_resolution_h, priorite, actif]

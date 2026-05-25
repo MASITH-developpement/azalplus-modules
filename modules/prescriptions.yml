@@ -1,0 +1,218 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Prescriptions
+# =============================================================================
+# Gestion des prescriptions medicales
+# Suite: AZALMED
+
+nom: Prescriptions
+nom_pluriel: Prescriptions
+icone: file-text
+menu: Médical
+description: "Prescriptions medicales"
+ordre_menu: 3
+suites: [AZALMED]
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Numero"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "ORD-"
+
+  - nom: type_prescription
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - Medicaments
+      - Examens biologiques
+      - Imagerie
+      - Kinesitherapie
+      - Soins infirmiers
+      - Autre
+    defaut: Medicaments
+
+  - nom: patient_id
+    type: relation
+    groupe: Patient
+    libelle: "Patient"
+    relation: patients
+    obligatoire: true
+
+  - nom: praticien_id
+    type: relation
+    groupe: Prescripteur
+    libelle: "Prescripteur"
+    relation: praticiens
+    obligatoire: true
+
+  - nom: consultation_id
+    type: relation
+    groupe: Prescripteur
+    libelle: "Consultation"
+    relation: consultations
+
+  - nom: date_prescription
+    type: date
+    groupe: Dates
+    libelle: "Date prescription"
+    defaut: today
+    obligatoire: true
+
+  - nom: date_debut
+    type: date
+    groupe: Dates
+    libelle: "Date debut"
+
+  - nom: date_fin
+    type: date
+    groupe: Dates
+    libelle: "Date fin"
+
+  - nom: duree_jours
+    type: number
+    groupe: Dates
+    libelle: "Duree (jours)"
+
+  - nom: lignes
+    type: json
+    groupe: Contenu
+    libelle: "Lignes"
+    description: "[{medicament, posologie, duree, quantite, renouvellement}]"
+
+  - nom: ald
+    type: boolean
+    groupe: Prise en charge
+    libelle: "ALD"
+    defaut: false
+
+  - nom: numero_ald
+    type: text
+    groupe: Prise en charge
+    libelle: "N° ALD"
+
+  - nom: accident_travail
+    type: boolean
+    groupe: Prise en charge
+    libelle: "Accident travail"
+    defaut: false
+
+  - nom: maternite
+    type: boolean
+    groupe: Prise en charge
+    libelle: "Maternite"
+    defaut: false
+
+  - nom: non_substituable
+    type: boolean
+    groupe: Options
+    libelle: "Non substituable"
+    defaut: false
+
+  - nom: mentions_speciales
+    type: textarea
+    groupe: Options
+    libelle: "Mentions speciales"
+
+  - nom: renouvellement_possible
+    type: boolean
+    groupe: Renouvellement
+    libelle: "Renouvellement possible"
+    defaut: false
+
+  - nom: nb_renouvellements
+    type: number
+    groupe: Renouvellement
+    libelle: "Nb renouvellements"
+
+  - nom: renouvellements_restants
+    type: number
+    groupe: Renouvellement
+    libelle: "Renouvellements restants"
+
+  - nom: dernier_renouvellement
+    type: date
+    groupe: Renouvellement
+    libelle: "Dernier renouvellement"
+
+  - nom: delivree
+    type: boolean
+    groupe: Suivi
+    libelle: "Delivree"
+    defaut: false
+
+  - nom: date_delivrance
+    type: date
+    groupe: Suivi
+    libelle: "Date delivrance"
+
+  - nom: pharmacie
+    type: text
+    groupe: Suivi
+    libelle: "Pharmacie"
+
+  - nom: observations
+    type: textarea
+    groupe: Observations
+    libelle: "Observations"
+
+  - nom: contre_indications
+    type: tags
+    groupe: Alertes
+    libelle: "Contre-indications"
+
+  - nom: interactions
+    type: tags
+    groupe: Alertes
+    libelle: "Interactions"
+
+  - nom: alertes
+    type: json
+    groupe: Alertes
+    libelle: "Alertes"
+    description: "[{type, message, niveau}]"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Active
+      - Delivree
+      - Expiree
+      - Annulee
+    defaut: Active
+
+affichage_liste:
+  - numero
+  - patient_id
+  - praticien_id
+  - type_prescription
+  - date_prescription
+  - statut
+
+workflow:
+  Active -> Delivree: "Marquer delivree"
+  Active -> Expiree: "Expirer"
+  Active -> Annulee: "Annuler"
+
+actions:
+  - imprimer
+  - renouveler
+  - envoyer_pharmacie
+  - verifier_interactions
+  - dupliquer

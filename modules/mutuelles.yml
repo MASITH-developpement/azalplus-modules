@@ -1,0 +1,194 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Mutuelles
+# =============================================================================
+# Gestion des mutuelles et organismes complementaires
+# Suite: AZALMED
+
+nom: Mutuelles
+nom_pluriel: Mutuelles
+icone: shield
+menu: Médical
+description: "Mutuelles et complementaires"
+ordre_menu: 4
+suites: [AZALMED]
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: type_organisme
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - Mutuelle
+      - Assurance
+      - Institution prevoyance
+      - CMU-C
+      - AME
+    defaut: Mutuelle
+
+  - nom: code_organisme
+    type: text
+    groupe: Identification
+    libelle: "Code organisme"
+
+  - nom: actif
+    type: boolean
+    groupe: Identification
+    libelle: "Actif"
+    defaut: true
+
+  - nom: adresse
+    type: textarea
+    groupe: Contact
+    libelle: "Adresse"
+
+  - nom: code_postal
+    type: text
+    groupe: Contact
+    libelle: "Code postal"
+
+  - nom: ville
+    type: text
+    groupe: Contact
+    libelle: "Ville"
+
+  - nom: telephone
+    type: tel
+    groupe: Contact
+    libelle: "Telephone"
+
+  - nom: fax
+    type: tel
+    groupe: Contact
+    libelle: "Fax"
+
+  - nom: email
+    type: email
+    groupe: Contact
+    libelle: "Email"
+
+  - nom: site_web
+    type: url
+    groupe: Contact
+    libelle: "Site web"
+
+  - nom: tiers_payant
+    type: boolean
+    groupe: Paiement
+    libelle: "Tiers payant"
+    defaut: true
+
+  - nom: delai_remboursement_jours
+    type: number
+    groupe: Paiement
+    libelle: "Delai remboursement (j)"
+
+  - nom: mode_envoi
+    type: select
+    groupe: Technique
+    libelle: "Mode envoi"
+    options:
+      - Electronique (NOEMIE)
+      - Papier
+      - Les deux
+    defaut: Electronique (NOEMIE)
+
+  - nom: numero_emetteur
+    type: text
+    groupe: Technique
+    libelle: "Numero emetteur"
+
+  - nom: conventions
+    type: tags
+    groupe: Conventions
+    libelle: "Conventions"
+
+  - nom: garanties_standard
+    type: json
+    groupe: Garanties
+    libelle: "Garanties standard"
+    description: "[{acte, taux_remboursement}]"
+
+  - nom: plafonds
+    type: json
+    groupe: Garanties
+    libelle: "Plafonds"
+    description: "[{type, montant_annuel}]"
+
+  - nom: nb_adherents
+    type: number
+    groupe: Statistiques
+    libelle: "Nb adherents"
+
+  - nom: montant_facture
+    type: money
+    groupe: Statistiques
+    libelle: "Montant facture"
+
+  - nom: montant_regle
+    type: money
+    groupe: Statistiques
+    libelle: "Montant regle"
+
+  - nom: contact_gestion
+    type: text
+    groupe: Contacts
+    libelle: "Contact gestion"
+
+  - nom: email_gestion
+    type: email
+    groupe: Contacts
+    libelle: "Email gestion"
+
+  - nom: tel_gestion
+    type: tel
+    groupe: Contacts
+    libelle: "Tel gestion"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Actif
+      - Convention en cours
+      - Suspendu
+      - Inactif
+    defaut: Actif
+
+affichage_liste:
+  - code
+  - nom
+  - type_organisme
+  - tiers_payant
+  - nb_adherents
+  - statut
+
+actions:
+  - voir_factures
+  - relancer_impaye
+  - exporter_noemie
+  - generer_bordereaux

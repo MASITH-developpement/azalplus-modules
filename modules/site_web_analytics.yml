@@ -1,0 +1,49 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Site Web Analytics
+icone: bar-chart-2
+menu: Analytics
+description: "Statistiques de visite et conversion de vos sites web"
+suites: [AZALSITEWEB]
+ordre_menu: 1
+dashboard_url: "/ui/sites-web/dashboard"
+
+champs:
+  - nom: site_id
+    type: text
+    obligatoire: true
+    description: "Domaine du site (ex: stephane-moreau.fr)"
+
+  - nom: page
+    type: text
+    description: "Chemin de la page visitee"
+
+  - nom: event_type
+    type: select
+    options: [page_view, click_tel, click_wa, form_submit, diag_used, click_cta]
+    obligatoire: true
+    description: "Type d'evenement"
+
+  - nom: referrer
+    type: text
+    description: "Source de trafic"
+
+  - nom: user_agent
+    type: text
+    description: "User-Agent du navigateur"
+
+  - nom: session_id
+    type: text
+    description: "Identifiant anonyme de session"
+
+  - nom: duration_seconds
+    type: entier
+    description: "Duree de la visite en secondes"
+
+  - nom: metadata
+    type: json
+    description: "Donnees supplementaires (JSON)"

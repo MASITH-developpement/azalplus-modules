@@ -1,0 +1,159 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Zones Geofencing (AZALFLOTTE)
+# =============================================================================
+# Definition des zones geographiques pour alertes entree/sortie
+
+nom: Zones géofencing
+nom_pluriel: Zones de geofencing
+icone: map-pin
+menu: Flotte
+description: Zones geographiques pour alertes vehicules
+suites: [AZALFLOTTE]
+ordre_menu: 5
+
+liste_colonnes:
+  - nom_zone
+  - type_zone
+  - type_geometrie
+  - alerte_entree
+  - alerte_sortie
+  - is_active
+
+tri_defaut: nom_zone
+ordre_defaut: asc
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: nom_zone
+    type: text
+    groupe: Identification
+    obligatoire: true
+    description: Nom de la zone
+    autocompletion: true
+
+  - nom: description
+    type: textarea
+    groupe: Identification
+    obligatoire: false
+    description: Description de la zone
+
+  - nom: type_zone
+    type: select
+    groupe: Identification
+    obligatoire: true
+    defaut: INTERVENTION
+    options:
+      - INTERVENTION
+      - DEPOT
+      - INTERDIT
+      - CLIENT
+      - CHANTIER
+    description: Type de zone
+
+  # ==========================================================================
+  # GEOMETRIE
+  # ==========================================================================
+  - nom: type_geometrie
+    type: select
+    groupe: Geometrie
+    obligatoire: true
+    defaut: CERCLE
+    options: [CERCLE, POLYGONE]
+    description: Forme de la zone
+
+  - nom: centre_ville
+    type: text
+    groupe: Geometrie
+    obligatoire: false
+    description: Ville centre (pour cercle, geocodee automatiquement)
+    autocompletion: true
+
+  - nom: centre_latitude
+    type: number
+    groupe: Geometrie
+    obligatoire: false
+    description: Latitude du centre
+
+  - nom: centre_longitude
+    type: number
+    groupe: Geometrie
+    obligatoire: false
+    description: Longitude du centre
+
+  - nom: rayon_km
+    type: number
+    groupe: Geometrie
+    obligatoire: false
+    description: Rayon en km (pour cercle)
+
+  - nom: polygone_json
+    type: json
+    groupe: Geometrie
+    obligatoire: false
+    description: Points du polygone (pour polygone)
+
+  # ==========================================================================
+  # REGLES D'ALERTE
+  # ==========================================================================
+  - nom: alerte_entree
+    type: boolean
+    groupe: Regles
+    obligatoire: false
+    defaut: false
+    description: Alerter a l'entree dans la zone
+
+  - nom: alerte_sortie
+    type: boolean
+    groupe: Regles
+    obligatoire: false
+    defaut: true
+    description: Alerter a la sortie de la zone
+
+  - nom: detection_arrivee_depart
+    type: boolean
+    groupe: Regles
+    obligatoire: false
+    defaut: false
+    description: Logger les arrivees/departs (depot, client)
+
+  - nom: horaires_actifs
+    type: text
+    groupe: Regles
+    obligatoire: false
+    description: "Horaires d'activation (ex: LUN-VEN 07:00-19:00)"
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: is_active
+    type: boolean
+    groupe: Statut
+    obligatoire: true
+    defaut: true
+    description: Zone active
+
+  - nom: couleur
+    type: text
+    groupe: Affichage
+    obligatoire: false
+    defaut: "#3454D1"
+    description: Couleur sur la carte (hex)
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Notes
+
+actions:
+  - creer_zone_geofencing
+  - activer
+  - desactiver

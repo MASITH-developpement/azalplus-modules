@@ -1,0 +1,523 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Signature Électronique
+# =============================================================================
+# Signature de documents: devis, contrats, mandats SEPA, avec valeur légale
+
+nom: Signature Électronique
+nom_pluriel: Signatures Électroniques
+icone: pen-tool
+menu: GED
+description: "Signature électronique de documents avec valeur légale"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 1
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Numéro"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    format: "SIG-{AAAA}{MM}-{####}"
+
+  - nom: type_document
+    type: select
+    groupe: Informations
+    libelle: "Type document"
+    obligatoire: true
+    options:
+      - DEVIS
+      - CONTRAT
+      - MANDAT_SEPA
+      - BON_COMMANDE
+      - AVENANT
+      - CGV
+      - NDA
+      - PROCES_VERBAL
+      - AUTRE
+
+  - nom: titre
+    type: text
+    groupe: Identification
+    libelle: "Titre"
+    obligatoire: true
+
+  - nom: description
+    type: textarea
+    groupe: Informations
+    libelle: "Description"
+
+  # ==========================================================================
+  # DOCUMENT SOURCE
+  # ==========================================================================
+  - nom: document_source_type
+    type: text
+    groupe: Informations
+    libelle: "Type source"
+    description: "devis, contrats, etc."
+
+  - nom: document_source_id
+    type: text
+    groupe: Relations
+    libelle: "ID source"
+
+  - nom: fichier_original
+    type: text
+    groupe: Fichiers
+    libelle: "Fichier original"
+    description: "Chemin PDF à signer"
+
+  - nom: fichier_signe
+    type: text
+    groupe: Fichiers
+    libelle: "Fichier signé"
+    description: "PDF avec signatures"
+
+  - nom: hash_document
+    type: text
+    groupe: Informations
+    libelle: "Hash SHA-256"
+    description: "Empreinte du document"
+
+  - nom: taille_fichier
+    type: number
+    groupe: Fichiers
+    libelle: "Taille (octets)"
+
+  # ==========================================================================
+  # DEMANDEUR
+  # ==========================================================================
+  - nom: demandeur_id
+    type: text
+    groupe: Relations
+    libelle: "Demandeur"
+    description: "Utilisateur ayant initié"
+
+  - nom: demandeur_nom
+    type: text
+    groupe: Identification
+    libelle: "Nom demandeur"
+
+  - nom: demandeur_email
+    type: email
+    groupe: Contact
+    libelle: "Email demandeur"
+
+  - nom: date_creation
+    type: datetime
+    groupe: Dates
+    libelle: "Date création"
+
+  - nom: date_envoi
+    type: datetime
+    groupe: Dates
+    libelle: "Date envoi"
+
+  - nom: date_expiration
+    type: datetime
+    groupe: Dates
+    libelle: "Date expiration"
+    description: "Limite pour signer"
+
+  # ==========================================================================
+  # SIGNATAIRES
+  # ==========================================================================
+  - nom: signataires
+    type: json
+    groupe: Metadata
+    libelle: "Signataires"
+    description: "Liste des signataires avec ordre et statut"
+    # Structure: [{ordre, nom, email, telephone, type, statut, date_signature, ip, certificat}]
+
+  - nom: nombre_signataires
+    type: number
+    groupe: Informations
+    libelle: "Nb signataires"
+
+  - nom: signatures_requises
+    type: number
+    groupe: Informations
+    libelle: "Signatures requises"
+
+  - nom: signatures_obtenues
+    type: number
+    groupe: Informations
+    libelle: "Signatures obtenues"
+    defaut: 0
+
+  - nom: ordre_signature
+    type: select
+    groupe: Informations
+    libelle: "Ordre signature"
+    options:
+      - SEQUENTIEL
+      - PARALLELE
+    defaut: PARALLELE
+
+  # ==========================================================================
+  # SIGNATAIRE PRINCIPAL (CLIENT)
+  # ==========================================================================
+  - nom: client_id
+    type: relation
+    groupe: Relations
+    libelle: "Client"
+    relation: clients
+
+  - nom: signataire_nom
+    type: text
+    groupe: Identification
+    libelle: "Nom signataire"
+
+  - nom: signataire_email
+    type: email
+    groupe: Contact
+    libelle: "Email signataire"
+
+  - nom: signataire_telephone
+    type: tel
+    groupe: Contact
+    libelle: "Tél. signataire"
+
+  - nom: signataire_fonction
+    type: text
+    groupe: Informations
+    libelle: "Fonction"
+
+  # ==========================================================================
+  # PROCESSUS DE SIGNATURE
+  # ==========================================================================
+  - nom: methode_signature
+    type: select
+    groupe: Informations
+    libelle: "Méthode"
+    options:
+      - SIMPLE
+      - AVANCEE
+      - QUALIFIEE
+    defaut: AVANCEE
+    description: "Niveau eIDAS"
+
+  - nom: authentification
+    type: select
+    groupe: Informations
+    libelle: "Authentification"
+    options:
+      - EMAIL
+      - SMS
+      - EMAIL_SMS
+      - CERTIFICAT
+    defaut: EMAIL_SMS
+
+  - nom: code_otp
+    type: text
+    groupe: Identification
+    libelle: "Code OTP"
+
+  - nom: code_otp_expiration
+    type: datetime
+    groupe: Identification
+    libelle: "Expiration OTP"
+
+  - nom: tentatives_otp
+    type: number
+    groupe: Informations
+    libelle: "Tentatives OTP"
+    defaut: 0
+
+  # ==========================================================================
+  # TOKEN ET LIENS
+  # ==========================================================================
+  - nom: token_signature
+    type: text
+    groupe: Securite
+    libelle: "Token"
+    description: "Token unique pour lien de signature"
+
+  - nom: lien_signature
+    type: text
+    groupe: Informations
+    libelle: "Lien signature"
+
+  - nom: lien_consultation
+    type: text
+    groupe: Informations
+    libelle: "Lien consultation"
+    description: "Pour voir le document signé"
+
+  # ==========================================================================
+  # SIGNATURE EFFECTUÉE
+  # ==========================================================================
+  - nom: date_signature
+    type: datetime
+    groupe: Dates
+    libelle: "Date signature"
+
+  - nom: ip_signature
+    type: text
+    groupe: Informations
+    libelle: "IP signature"
+
+  - nom: user_agent_signature
+    type: text
+    groupe: Relations
+    libelle: "User Agent"
+
+  - nom: geolocalisation
+    type: text
+    groupe: Informations
+    libelle: "Géolocalisation"
+
+  - nom: signature_visuelle
+    type: text
+    groupe: Informations
+    libelle: "Signature visuelle"
+    description: "Image signature manuscrite (base64)"
+
+  # ==========================================================================
+  # CERTIFICAT ET HORODATAGE
+  # ==========================================================================
+  - nom: certificat_signature
+    type: text
+    groupe: Informations
+    libelle: "Certificat"
+    description: "Certificat X.509 utilisé"
+
+  - nom: horodatage_tsa
+    type: text
+    groupe: Informations
+    libelle: "Horodatage TSA"
+    description: "Token d'horodatage qualifié"
+
+  - nom: autorite_horodatage
+    type: text
+    groupe: Informations
+    libelle: "TSA"
+    defaut: "Universign"
+
+  - nom: cachet_serveur
+    type: text
+    groupe: Informations
+    libelle: "Cachet serveur"
+    description: "Signature serveur du document"
+
+  # ==========================================================================
+  # PREUVE ET AUDIT
+  # ==========================================================================
+  - nom: fichier_preuve
+    type: text
+    groupe: Fichiers
+    libelle: "Fichier preuve"
+    description: "Dossier de preuve PDF"
+
+  - nom: journal_audit
+    type: json
+    groupe: Metadata
+    libelle: "Journal audit"
+    description: "Toutes les actions horodatées"
+
+  - nom: empreinte_preuve
+    type: text
+    groupe: Informations
+    libelle: "Hash preuve"
+
+  # ==========================================================================
+  # RAPPELS
+  # ==========================================================================
+  - nom: rappel_automatique
+    type: boolean
+    groupe: Informations
+    libelle: "Rappels auto"
+    defaut: true
+
+  - nom: frequence_rappel
+    type: number
+    groupe: Informations
+    libelle: "Fréquence rappel (j)"
+    defaut: 3
+
+  - nom: nombre_rappels
+    type: number
+    groupe: Informations
+    libelle: "Rappels envoyés"
+    defaut: 0
+
+  - nom: dernier_rappel
+    type: datetime
+    groupe: Dates
+    libelle: "Dernier rappel"
+
+  - nom: max_rappels
+    type: number
+    groupe: Informations
+    libelle: "Max rappels"
+    defaut: 3
+
+  # ==========================================================================
+  # ANNULATION / REFUS
+  # ==========================================================================
+  - nom: annule
+    type: boolean
+    groupe: Informations
+    libelle: "Annulé"
+    defaut: false
+
+  - nom: date_annulation
+    type: datetime
+    groupe: Dates
+    libelle: "Date annulation"
+
+  - nom: motif_annulation
+    type: text
+    groupe: Informations
+    libelle: "Motif annulation"
+
+  - nom: refuse
+    type: boolean
+    groupe: Informations
+    libelle: "Refusé"
+    defaut: false
+
+  - nom: date_refus
+    type: datetime
+    groupe: Dates
+    libelle: "Date refus"
+
+  - nom: motif_refus
+    type: text
+    groupe: Informations
+    libelle: "Motif refus"
+
+  # ==========================================================================
+  # INTÉGRATION PROVIDER
+  # ==========================================================================
+  - nom: provider
+    type: select
+    groupe: Informations
+    libelle: "Provider"
+    options:
+      - INTERNE
+      - YOUSIGN
+      - DOCUSIGN
+      - UNIVERSIGN
+      - CONTRALIA
+    defaut: INTERNE
+
+  - nom: provider_id
+    type: text
+    groupe: Relations
+    libelle: "ID Provider"
+    description: "ID chez le prestataire"
+
+  - nom: provider_statut
+    type: text
+    groupe: Informations
+    libelle: "Statut provider"
+
+  - nom: webhook_url
+    type: text
+    groupe: Fichiers
+    libelle: "Webhook URL"
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - BROUILLON
+      - EN_ATTENTE
+      - EN_COURS
+      - PARTIELLEMENT_SIGNE
+      - SIGNE
+      - REFUSE
+      - EXPIRE
+      - ANNULE
+    defaut: BROUILLON
+
+  # ==========================================================================
+  # ARCHIVAGE
+  # ==========================================================================
+  - nom: archive
+    type: boolean
+    groupe: Statut
+    libelle: "Archivé"
+    defaut: false
+
+  - nom: date_archivage
+    type: datetime
+    groupe: Dates
+    libelle: "Date archivage"
+
+  - nom: coffre_fort_id
+    type: text
+    groupe: Relations
+    libelle: "Coffre-fort"
+    description: "ID dans le coffre-fort numérique"
+
+  - nom: duree_conservation
+    type: number
+    groupe: Informations
+    libelle: "Conservation (ans)"
+    defaut: 10
+
+  # Notes
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+# Index
+index:
+  - numero
+  - client_id
+  - token_signature
+  - statut
+  - type_document
+
+recherche:
+  - numero
+  - titre
+  - signataire_nom
+  - signataire_email
+
+affichage_liste:
+  - numero
+  - titre
+  - type_document
+  - signataire_nom
+  - date_envoi
+  - signatures_obtenues
+  - statut
+
+workflow:
+  BROUILLON -> EN_ATTENTE: "Envoyer"
+  EN_ATTENTE -> EN_COURS: null
+  EN_COURS -> PARTIELLEMENT_SIGNE: null
+  EN_COURS -> SIGNE: null
+  PARTIELLEMENT_SIGNE -> SIGNE: null
+  EN_ATTENTE -> REFUSE: null
+  EN_COURS -> REFUSE: null
+  EN_ATTENTE -> EXPIRE: null
+  EN_COURS -> EXPIRE: null
+  BROUILLON -> ANNULE: "Annuler"
+  EN_ATTENTE -> ANNULE: "Annuler"
+
+actions:
+  - envoyer_signature
+  - renvoyer_invitation
+  - verifier_signature
+  - telecharger_preuve
+  - archiver_document
+  - annuler_demande

@@ -1,0 +1,218 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Maintenance Flotte (AZALFLOTTE)
+# =============================================================================
+# Suivi maintenance vehicules avec alertes automatiques km/date
+
+nom: Maintenance flotte
+nom_pluriel: Maintenance flotte
+icone: tool
+menu: Flotte
+description: Suivi maintenance et entretien vehicules
+suites: [AZALFLOTTE]
+ordre_menu: 3
+
+liste_colonnes:
+  - vehicule_id
+  - type_entretien
+  - statut
+  - prochain_km
+  - prochaine_date
+  - cout
+  - obligatoire_legal
+
+tri_defaut: prochaine_date
+ordre_defaut: asc
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: vehicule_id
+    type: relation
+    groupe: Identification
+    obligatoire: true
+    relation: Vehicules
+    description: Vehicule concerne
+
+  - nom: type_entretien
+    type: text
+    groupe: Identification
+    obligatoire: true
+    description: Type d'entretien (Vidange, Pneus, CT, VGP, etc.)
+    autocompletion: true
+
+  - nom: description
+    type: textarea
+    groupe: Identification
+    obligatoire: false
+    description: Description detaillee
+
+  # ==========================================================================
+  # PERIODICITE
+  # ==========================================================================
+  - nom: periodicite_km
+    type: number
+    groupe: Periodicite
+    obligatoire: false
+    description: Periodicite en kilometres
+
+  - nom: periodicite_mois
+    type: number
+    groupe: Periodicite
+    obligatoire: false
+    description: Periodicite en mois
+
+  - nom: periodicite_heures
+    type: number
+    groupe: Periodicite
+    obligatoire: false
+    description: Periodicite en heures (engins de chantier)
+
+  # ==========================================================================
+  # DERNIER ENTRETIEN
+  # ==========================================================================
+  - nom: dernier_km
+    type: number
+    groupe: Historique
+    obligatoire: false
+    description: Kilometrage au dernier entretien
+
+  - nom: derniere_date
+    type: date
+    groupe: Historique
+    obligatoire: false
+    description: Date du dernier entretien
+
+  - nom: dernieres_heures
+    type: number
+    groupe: Historique
+    obligatoire: false
+    description: Compteur heures au dernier entretien (engins)
+
+  # ==========================================================================
+  # PROCHAIN ENTRETIEN
+  # ==========================================================================
+  - nom: prochain_km
+    type: number
+    groupe: Prochain
+    obligatoire: false
+    description: Kilometrage prochain entretien (calcule auto)
+
+  - nom: prochaine_date
+    type: date
+    groupe: Prochain
+    obligatoire: false
+    description: Date prochain entretien (calculee auto)
+
+  - nom: prochaines_heures
+    type: number
+    groupe: Prochain
+    obligatoire: false
+    description: Compteur heures prochain entretien (engins)
+
+  - nom: km_restant
+    type: number
+    groupe: Prochain
+    obligatoire: false
+    description: Kilometres restants avant entretien (calcule auto)
+    cache: true
+
+  - nom: jours_restant
+    type: number
+    groupe: Prochain
+    obligatoire: false
+    description: Jours restants avant entretien (calcule auto)
+    cache: true
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: statut
+    type: select
+    groupe: Statut
+    obligatoire: true
+    defaut: OK
+    options: [OK, A_PREVOIR, URGENT, DEPASSE]
+    description: Statut de l'entretien
+
+  - nom: priorite
+    type: select
+    groupe: Statut
+    obligatoire: false
+    defaut: NORMALE
+    options: [BASSE, NORMALE, HAUTE, CRITIQUE]
+    description: Priorite
+
+  - nom: obligatoire_legal
+    type: boolean
+    groupe: Statut
+    obligatoire: false
+    defaut: false
+    description: Obligation legale (CT, VGP, chronotachygraphe)
+
+  # ==========================================================================
+  # REALISATION
+  # ==========================================================================
+  - nom: cout
+    type: number
+    groupe: Realisation
+    obligatoire: false
+    description: "Cout de l'entretien (euros)"
+
+  - nom: prestataire
+    type: text
+    groupe: Realisation
+    obligatoire: false
+    description: Prestataire/Garage
+    autocompletion: true
+
+  - nom: facture_id
+    type: relation
+    groupe: Realisation
+    obligatoire: false
+    relation: Factures
+    description: Facture associee
+
+  - nom: date_realisation
+    type: date
+    groupe: Realisation
+    obligatoire: false
+    description: Date de realisation effective
+
+  - nom: km_realisation
+    type: number
+    groupe: Realisation
+    obligatoire: false
+    description: Kilometrage a la realisation
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Notes et observations
+
+workflow:
+  OK -> A_PREVOIR: alerter
+  A_PREVOIR -> URGENT: urgence
+  URGENT -> DEPASSE: depasser
+  A_PREVOIR -> OK: realiser
+  URGENT -> OK: realiser
+  DEPASSE -> OK: realiser
+
+actions:
+  - planifier_maintenance
+  - realiser
+  - reporter
+
+marceau:
+  alertes:
+    - si statut = DEPASSE: "URGENT - Entretien depasse"
+    - si statut = URGENT et obligatoire_legal = true: "CRITIQUE - Obligation legale non respectee"
+    - si km_restant < 500 et km_restant > 0: "Entretien imminent (moins de 500 km)"
+    - si jours_restant < 7 et jours_restant > 0: "Entretien imminent (moins de 7 jours)"

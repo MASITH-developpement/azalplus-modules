@@ -1,0 +1,152 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Commissions Plateforme
+# =============================================================================
+# Suivi des commissions prélevées sur les paiements des tenants
+# Ces commissions financent la plateforme AZALPLUS
+
+nom: Commissions Plateforme
+nom_pluriel: CommissionsPlateforme
+icone: percent
+menu: Paramètres
+groupe_principal: systeme
+description: "Commissions de plateforme sur les paiements"
+ordre_menu: 99
+visible_menu: false  # Module système, pas visible dans le menu
+
+champs:
+  # ==========================================================================
+  # RÉFÉRENCE PAIEMENT
+  # ==========================================================================
+  - nom: echeance_id
+    type: text
+    libelle: "ID Échéance"
+    groupe: Reference
+    obligatoire: true
+    description: "UUID de l'échéance source"
+
+  - nom: document_type
+    type: select
+    libelle: "Type document"
+    groupe: Reference
+    options:
+      - COMMANDE
+      - FACTURE
+      - DEVIS
+
+  - nom: document_number
+    type: text
+    libelle: "N° Document"
+    groupe: Reference
+
+  # ==========================================================================
+  # MONTANTS
+  # ==========================================================================
+  - nom: montant_paiement
+    type: money
+    libelle: "Montant paiement"
+    groupe: Montants
+    obligatoire: true
+    description: "Montant total payé par le client"
+
+  - nom: taux_commission
+    type: number
+    libelle: "Taux (%)"
+    groupe: Montants
+    obligatoire: true
+    description: "Taux de commission appliqué"
+
+  - nom: montant_commission
+    type: money
+    libelle: "Commission"
+    groupe: Montants
+    obligatoire: true
+    description: "Montant de la commission AZALPLUS"
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: statut
+    type: select
+    libelle: "Statut"
+    groupe: Statut
+    obligatoire: true
+    options:
+      - EN_ATTENTE      # Commission calculée, en attente de versement
+      - PRELEVE         # Prélevé via split payment
+      - FACTURE         # Inclus dans une facture mensuelle
+      - VERSE           # Versé sur le compte Shine
+      - ANNULE          # Paiement annulé/remboursé
+    defaut: EN_ATTENTE
+
+  - nom: mode_prelevement
+    type: select
+    libelle: "Mode"
+    groupe: Statut
+    options:
+      - SPLIT           # Split payment direct
+      - CUMUL           # Cumulé pour facturation
+      - DEDUIT          # Déduit du versement
+
+  # ==========================================================================
+  # VERSEMENT
+  # ==========================================================================
+  - nom: facture_id
+    type: text
+    libelle: "ID Facture"
+    groupe: Versement
+    description: "UUID de la facture de commission (mode cumul)"
+
+  - nom: virement_id
+    type: text
+    libelle: "ID Virement"
+    groupe: Versement
+    description: "Référence du virement vers Shine"
+
+  - nom: date_versement
+    type: datetime
+    libelle: "Date versement"
+    groupe: Versement
+
+  # ==========================================================================
+  # PROVIDER
+  # ==========================================================================
+  - nom: provider
+    type: text
+    libelle: "Provider"
+    groupe: Provider
+    description: "stripe, fintecture, virement, etc."
+
+  - nom: stripe_transfer_id
+    type: text
+    libelle: "Stripe Transfer"
+    groupe: Provider
+    description: "ID du transfert Stripe Connect"
+
+# Recherche
+recherche:
+  - document_number
+  - echeance_id
+
+# Colonnes liste
+affichage_liste:
+  - document_number
+  - montant_paiement
+  - montant_commission
+  - statut
+  - date_versement
+
+# Champ affichage
+champ_affichage: document_number
+
+# Workflow
+workflow:
+  EN_ATTENTE -> PRELEVE: auto si mode split
+  EN_ATTENTE -> FACTURE: action generer_facture
+  FACTURE -> VERSE: action marquer_verse
+  EN_ATTENTE -> ANNULE: action annuler

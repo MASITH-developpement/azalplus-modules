@@ -1,0 +1,49 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Assets IT
+nom_pluriel: Assets IT
+icone: server
+menu: Support
+description: "Gestion des assets IT"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+
+champs:
+  - nom: reference
+    type: text
+    groupe: Identification
+    libelle: "Reference"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+  - nom: type_asset
+    type: select
+    groupe: Type
+    libelle: "Type"
+    options: [Serveur, PC, Laptop, Imprimante, Reseau, Logiciel]
+    defaut: PC
+  - nom: localisation
+    type: text
+    groupe: Localisation
+    libelle: "Localisation"
+  - nom: utilisateur_id
+    type: relation
+    groupe: Utilisateur
+    libelle: "Utilisateur"
+    relation: employes
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [En service, En stock, En maintenance, Reforme]
+    defaut: En service
+
+affichage_liste: [reference, nom, type_asset, utilisateur_id, statut]

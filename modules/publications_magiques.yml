@@ -1,0 +1,597 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Publications Magiques
+# =============================================================================
+# Module createur-only pour creer des publications virales sur les reseaux
+# sociaux en quelques clics, sans aucune connaissance en marketing digital.
+#
+# Philosophie: L'utilisateur donne un SUJET + un OBJECTIF, l'IA fait le reste.
+# =============================================================================
+
+nom: Publications Magiques
+nom_pluriel: Publications Magiques
+icone: sparkles
+menu: Créateur
+description: "Creez des publications virales en 3 clics, meme sans experience reseaux sociaux"
+suites: [AZALSITEWEB]
+ordre_menu: 1
+acces: admin
+
+champs:
+  # ==========================================================================
+  # ETAPE 1 - CE QUE VOUS VOULEZ DIRE (seuls champs obligatoires)
+  # ==========================================================================
+  - nom: sujet
+    type: text
+    groupe: "Votre message"
+    libelle: "De quoi voulez-vous parler ?"
+    obligatoire: true
+    placeholder: "Ex: Lancement de mon nouveau service BTP"
+    description: "Decrivez en une phrase le sujet de votre publication"
+
+  - nom: objectif
+    type: select
+    groupe: "Votre message"
+    libelle: "Quel est votre objectif ?"
+    obligatoire: true
+    defaut: FAIRE_CONNAITRE
+    options:
+      - FAIRE_CONNAITRE
+      - PROMOUVOIR_PRODUIT
+      - ATTIRER_CLIENTS
+      - RECRUTER
+      - PARTAGER_ACTUALITE
+      - EVENEMENT
+      - TEMOIGNAGE_CLIENT
+      - OFFRE_SPECIALE
+
+  - nom: ton
+    type: select
+    groupe: "Votre message"
+    libelle: "Quel ton souhaitez-vous ?"
+    obligatoire: true
+    defaut: PROFESSIONNEL
+    options:
+      - PROFESSIONNEL
+      - AMICAL
+      - INSPIRANT
+      - HUMORISTIQUE
+      - PERCUTANT
+      - STORYTELLING
+
+  # ==========================================================================
+  # ETAPE 2 - OU PUBLIER (pre-selectionne par defaut)
+  # ==========================================================================
+  - nom: reseaux
+    type: tags
+    groupe: "Ou publier"
+    libelle: "Sur quels reseaux ?"
+    obligatoire: true
+    defaut: "Facebook,LinkedIn,Instagram"
+    description: "Selectionnez les reseaux cibles"
+
+  - nom: date_publication
+    type: datetime
+    groupe: "Ou publier"
+    libelle: "Quand publier ?"
+    obligatoire: false
+    description: "Laissez vide pour publier au meilleur moment (calcule par l'IA)"
+
+  # ==========================================================================
+  # ETAPE 3 - CONTENU GENERE PAR L'IA (auto-rempli, modifiable)
+  # ==========================================================================
+  - nom: titre_accrocheur
+    type: text
+    groupe: "Publication generee"
+    libelle: "Titre accrocheur"
+    readonly: false
+    description: "Genere automatiquement, vous pouvez le modifier"
+
+  - nom: texte_facebook
+    type: textarea
+    groupe: "Publication generee"
+    libelle: "Texte Facebook"
+    readonly: false
+    description: "Texte optimise pour Facebook (engagement, emojis, CTA)"
+
+  - nom: texte_linkedin
+    type: textarea
+    groupe: "Publication generee"
+    libelle: "Texte LinkedIn"
+    readonly: false
+    description: "Texte optimise pour LinkedIn (professionnel, storytelling)"
+
+  - nom: texte_instagram
+    type: textarea
+    groupe: "Publication generee"
+    libelle: "Texte Instagram"
+    readonly: false
+    description: "Texte optimise pour Instagram (court, hashtags, emojis)"
+
+  - nom: texte_twitter
+    type: textarea
+    groupe: "Publication generee"
+    libelle: "Texte Twitter/X"
+    readonly: false
+    description: "Texte optimise pour Twitter (280 caracteres max)"
+
+  - nom: texte_tiktok
+    type: textarea
+    groupe: "Publication generee"
+    libelle: "Texte TikTok"
+    readonly: false
+    description: "Description video TikTok (court, tendance, hashtags)"
+
+  - nom: hashtags
+    type: tags
+    groupe: "Publication generee"
+    libelle: "Hashtags suggerees"
+    description: "Hashtags generes automatiquement pour maximiser la visibilite"
+
+  - nom: heure_optimale
+    type: text
+    groupe: "Publication generee"
+    libelle: "Heures optimales"
+    readonly: true
+    description: "Meilleur moment pour publier sur chaque reseau"
+
+  # ==========================================================================
+  # ESTIMATION TEMPS DE GENERATION IA
+  # ==========================================================================
+  - nom: estimation_secondes
+    type: number
+    groupe: "Progression IA"
+    libelle: "Temps estime (secondes)"
+    readonly: true
+    defaut: 0
+    description: "Temps de generation estime affiche a l'utilisateur"
+
+  - nom: progression_pourcent
+    type: number
+    groupe: "Progression IA"
+    libelle: "Progression (%)"
+    readonly: true
+    defaut: 0
+    description: "Barre de progression pendant la generation IA"
+
+  - nom: etape_generation
+    type: text
+    groupe: "Progression IA"
+    libelle: "Etape en cours"
+    readonly: true
+    description: "Message affiche pendant la generation"
+
+  # ==========================================================================
+  # MEDIAS
+  # ==========================================================================
+  - nom: medias
+    type: json
+    groupe: "Medias"
+    libelle: "Images ou videos"
+    description: "Ajoutez vos photos ou videos (ou laissez l'IA suggerer)"
+
+  - nom: lien
+    type: text
+    groupe: "Medias"
+    libelle: "Lien a inclure"
+    placeholder: "https://votre-site.com"
+    description: "Lien vers votre site, produit ou page"
+
+  # ==========================================================================
+  # PUBLICITE PAYANTE (optionnel, section cachee par defaut)
+  # ==========================================================================
+  - nom: est_publicite
+    type: boolean
+    groupe: "Publicite payante"
+    libelle: "Transformer en publicite payante ?"
+    defaut: false
+    description: "Activez pour booster la publication avec un budget"
+
+  - nom: budget_euros
+    type: number
+    groupe: "Publicite payante"
+    libelle: "Budget (euros)"
+    description: "Budget quotidien pour la publicite"
+
+  - nom: duree_campagne_jours
+    type: number
+    groupe: "Publicite payante"
+    libelle: "Duree (jours)"
+    defaut: 7
+    description: "Nombre de jours de diffusion"
+
+  - nom: audience_cible
+    type: text
+    groupe: "Publicite payante"
+    libelle: "Audience cible"
+    readonly: true
+    description: "Generee automatiquement selon votre activite et objectif"
+
+  # ==========================================================================
+  # ANALYTIQUE PAR RESEAU (rempli automatiquement apres publication)
+  # ==========================================================================
+
+  # --- Totaux globaux ---
+  - nom: vues
+    type: number
+    groupe: Resultats
+    libelle: "Vues totales"
+    readonly: true
+    defaut: 0
+
+  - nom: likes
+    type: number
+    groupe: Resultats
+    libelle: "Likes / Reactions"
+    readonly: true
+    defaut: 0
+
+  - nom: partages
+    type: number
+    groupe: Resultats
+    libelle: "Partages"
+    readonly: true
+    defaut: 0
+
+  - nom: commentaires_count
+    type: number
+    groupe: Resultats
+    libelle: "Commentaires"
+    readonly: true
+    defaut: 0
+
+  - nom: clics
+    type: number
+    groupe: Resultats
+    libelle: "Clics sur le lien"
+    readonly: true
+    defaut: 0
+
+  - nom: score_viralite
+    type: number
+    groupe: Resultats
+    libelle: "Score de viralite (%)"
+    readonly: true
+    description: "Calcule automatiquement selon l'engagement"
+
+  - nom: taux_engagement
+    type: number
+    groupe: Resultats
+    libelle: "Taux d'engagement (%)"
+    readonly: true
+    defaut: 0
+    description: "(likes + partages + commentaires) / vues x 100"
+
+  - nom: portee_estimee
+    type: number
+    groupe: Resultats
+    libelle: "Portee estimee (personnes)"
+    readonly: true
+    defaut: 0
+    description: "Nombre de personnes ayant vu la publication"
+
+  # --- Detail par reseau (JSON) ---
+  - nom: stats_par_reseau
+    type: json
+    groupe: "Detail par reseau"
+    libelle: "Statistiques par reseau"
+    readonly: true
+    description: "Vues, likes, partages, commentaires ventiles par reseau"
+
+  - nom: meilleur_reseau
+    type: text
+    groupe: "Detail par reseau"
+    libelle: "Meilleur reseau"
+    readonly: true
+    description: "Le reseau qui a le mieux performe"
+
+  - nom: pire_reseau
+    type: text
+    groupe: "Detail par reseau"
+    libelle: "Reseau le moins performant"
+    readonly: true
+    description: "Le reseau avec le moins d'engagement"
+
+  # --- Evolution dans le temps ---
+  - nom: historique_engagement
+    type: json
+    groupe: "Evolution"
+    libelle: "Historique engagement"
+    readonly: true
+    description: "Courbe d'engagement sur 7 jours (pour graphique)"
+
+  - nom: pic_engagement
+    type: datetime
+    groupe: "Evolution"
+    libelle: "Pic d'engagement"
+    readonly: true
+    description: "Date et heure du pic maximal d'engagement"
+
+  # --- Comparaison et tendance ---
+  - nom: tendance_vs_precedent
+    type: number
+    groupe: "Tendance"
+    libelle: "Evolution vs publication precedente (%)"
+    readonly: true
+    description: "Positif = mieux, negatif = moins bien"
+
+  - nom: rang_performance
+    type: text
+    groupe: "Tendance"
+    libelle: "Classement performance"
+    readonly: true
+    description: "Position par rapport a vos autres publications"
+
+  - nom: conseil_ia
+    type: textarea
+    groupe: "Tendance"
+    libelle: "Conseil de l'IA"
+    readonly: true
+    description: "Suggestion pour ameliorer la prochaine publication"
+
+  # ==========================================================================
+  # SYSTEME
+  # ==========================================================================
+  - nom: statut
+    type: select
+    groupe: Systeme
+    libelle: "Statut"
+    obligatoire: true
+    defaut: BROUILLON
+    options:
+      - BROUILLON
+      - GENERATION_IA
+      - PRET
+      - PLANIFIE
+      - PUBLIE
+      - ECHEC
+      - ARCHIVE
+
+  - nom: erreur_publication
+    type: textarea
+    groupe: Systeme
+    libelle: "Detail erreur"
+    readonly: true
+    description: "En cas d'echec de publication"
+
+  - nom: genere_par_ia
+    type: boolean
+    groupe: Systeme
+    libelle: "Contenu genere par IA"
+    defaut: false
+    readonly: true
+
+  - nom: relance_auto
+    type: boolean
+    groupe: Systeme
+    libelle: "Republier dans 3 jours (texte adapte)"
+    defaut: false
+    description: "L'IA republiera une version legerement differente pour toucher plus de monde"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes personnelles"
+
+  # ==========================================================================
+  # MULTI-SOCIETE & MULTI-LANGUE (conformité AZAP les 4 multi-*)
+  # ==========================================================================
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    groupe: Systeme
+    libelle: "Société émettrice"
+    description: "Société du tenant à l'origine de la publication (multi-société)"
+
+  - nom: langue
+    type: select
+    groupe: Systeme
+    libelle: "Langue de la publication"
+    defaut: fr
+    options:
+      - fr
+      - en
+      - es
+      - de
+      - it
+      - ar
+      - zh
+    description: "Code ISO 639-1 de la langue (multi-langue)"
+
+# =============================================================================
+# WORKFLOW
+# =============================================================================
+workflow:
+  BROUILLON -> GENERATION_IA: generer_contenu
+  GENERATION_IA -> PRET: valider
+  PRET -> PLANIFIE: planifier
+  PRET -> PUBLIE: publier_maintenant
+  PLANIFIE -> PUBLIE: publier
+  PLANIFIE -> BROUILLON: annuler
+  PUBLIE -> ARCHIVE: archiver
+  PUBLIE -> BROUILLON: recycler
+  PRET -> BROUILLON: modifier
+
+actions:
+  - generer_contenu
+  - publier_maintenant
+  - planifier
+  - previsualiser
+  - dupliquer
+  - recycler
+  - analyser_performance
+
+# =============================================================================
+# DASHBOARD - WIDGETS ANALYTIQUES
+# =============================================================================
+dashboard:
+  titre: "Mes Publications - Performance"
+  refresh_interval: 300
+  widgets:
+    # --- KPIs en haut ---
+    - type: kpi
+      titre: "Publications ce mois"
+      source: count
+      filtre: "statut = PUBLIE AND created_at >= debut_mois"
+      icone: send
+      couleur: primary
+
+    - type: kpi
+      titre: "Vues totales"
+      source: sum(vues)
+      filtre: "statut = PUBLIE"
+      icone: eye
+      couleur: info
+      format: nombre
+
+    - type: kpi
+      titre: "Engagement moyen"
+      source: avg(taux_engagement)
+      filtre: "statut = PUBLIE"
+      icone: heart
+      couleur: success
+      format: pourcentage
+      seuil_vert: 5
+      seuil_orange: 2
+      seuil_rouge: 1
+
+    - type: kpi
+      titre: "Score viralite moyen"
+      source: avg(score_viralite)
+      filtre: "statut = PUBLIE"
+      icone: trending-up
+      couleur: warning
+      format: pourcentage
+      seuil_vert: 20
+      seuil_orange: 10
+      seuil_rouge: 5
+
+    # --- Graphiques ---
+    - type: graphique_lignes
+      titre: "Evolution engagement (30 jours)"
+      source: historique_engagement
+      axe_x: date
+      axe_y: taux_engagement
+      periode: 30j
+      largeur: 8
+      hauteur: 3
+
+    - type: camembert
+      titre: "Repartition par reseau"
+      source: stats_par_reseau
+      champ: vues
+      largeur: 4
+      hauteur: 3
+
+    - type: graphique_barres
+      titre: "Performance par publication"
+      source: top_10
+      axe_x: sujet
+      axe_y: score_viralite
+      tri: desc
+      largeur: 6
+      hauteur: 3
+
+    - type: graphique_barres
+      titre: "Likes par reseau"
+      source: stats_par_reseau
+      champ: likes
+      empile: true
+      largeur: 6
+      hauteur: 3
+
+    # --- Tableau recapitulatif ---
+    - type: tableau
+      titre: "Dernieres publications"
+      colonnes:
+        - sujet
+        - reseaux
+        - vues
+        - likes
+        - partages
+        - taux_engagement
+        - score_viralite
+        - statut
+      tri: created_at desc
+      limite: 10
+      largeur: 12
+      hauteur: 4
+
+    # --- Jauge score viralite ---
+    - type: jauge
+      titre: "Score viralite derniere publication"
+      source: last(score_viralite)
+      min: 0
+      max: 100
+      seuil_vert: 20
+      seuil_orange: 10
+      seuil_rouge: 5
+      largeur: 4
+      hauteur: 2
+
+    # --- Top hashtags ---
+    - type: liste
+      titre: "Hashtags les plus performants"
+      source: top_hashtags
+      limite: 10
+      largeur: 4
+      hauteur: 2
+
+    # --- Conseil IA ---
+    - type: texte
+      titre: "Conseil de l'IA pour votre prochaine publication"
+      source: last(conseil_ia)
+      icone: sparkles
+      largeur: 4
+      hauteur: 2
+
+# =============================================================================
+# ESTIMATION TEMPS IA
+# =============================================================================
+generation_ia:
+  etapes:
+    - nom: "Analyse du sujet"
+      duree_estimee: 3
+      message: "Analyse de votre sujet et de votre secteur d'activite..."
+    - nom: "Recherche tendances"
+      duree_estimee: 5
+      message: "Recherche des tendances actuelles sur les reseaux sociaux..."
+    - nom: "Generation titre"
+      duree_estimee: 4
+      message: "Creation d'un titre accrocheur..."
+    - nom: "Redaction Facebook"
+      duree_estimee: 6
+      message: "Redaction du texte optimise pour Facebook..."
+    - nom: "Redaction LinkedIn"
+      duree_estimee: 6
+      message: "Redaction du texte professionnel pour LinkedIn..."
+    - nom: "Redaction Instagram"
+      duree_estimee: 4
+      message: "Creation du texte Instagram avec hashtags..."
+    - nom: "Redaction Twitter"
+      duree_estimee: 3
+      message: "Condensation en 280 caracteres pour Twitter/X..."
+    - nom: "Redaction TikTok"
+      duree_estimee: 3
+      message: "Creation de la description TikTok tendance..."
+    - nom: "Hashtags et horaires"
+      duree_estimee: 4
+      message: "Selection des meilleurs hashtags et horaires de publication..."
+    - nom: "Finalisation"
+      duree_estimee: 2
+      message: "Verification finale et optimisation..."
+  temps_total_estime: 40
+  message_initial: "Generation en cours... Temps estime: ~40 secondes"
+  message_final: "Vos publications sont pretes ! Vous pouvez les modifier avant de publier."
+
+marceau:
+  alertes:
+    - si statut = ECHEC: "Publication echouee, verifiez les comptes connectes"
+    - si score_viralite < 5 et statut = PUBLIE: "Engagement faible, essayez un autre ton ou horaire"
+    - si statut = BROUILLON et age > 7: "Publication en brouillon depuis plus d'une semaine"
+    - si taux_engagement > 10 et statut = PUBLIE: "Excellente publication ! Pensez a la recycler"

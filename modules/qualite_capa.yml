@@ -1,0 +1,40 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: CAPA
+nom_pluriel: CAPA
+icone: alert-triangle
+menu: Qualité
+description: "Actions correctives et preventives"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+
+champs:
+  - nom: reference
+    type: text
+    groupe: Identification
+    libelle: "Reference"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+  - nom: titre
+    type: text
+    groupe: Identification
+    libelle: "Titre"
+    obligatoire: true
+  - nom: type_capa
+    type: select
+    groupe: Type
+    libelle: "Type"
+    options: [Corrective, Preventive]
+    defaut: Corrective
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [Ouvert, En cours, Clos]
+    defaut: Ouvert
+
+affichage_liste: [reference, titre, type_capa, statut]

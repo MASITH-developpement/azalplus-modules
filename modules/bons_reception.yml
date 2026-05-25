@@ -1,0 +1,108 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Bons de Réception
+nom_pluriel: Bons de Réception
+icone: package
+menu: Achats
+description: "Bons de réception fournisseur — entrée marchandises (OCR + archivage AZALCOFFRE)"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 5
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Numéro BR"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "BR-"
+
+  - nom: numero_bl_fournisseur
+    type: text
+    groupe: Identification
+    libelle: "N° BL fournisseur"
+    aide: "Numéro figurant sur le BL papier du fournisseur"
+
+  - nom: fournisseur_id
+    type: relation
+    groupe: Fournisseur
+    libelle: "Fournisseur"
+    relation: fournisseurs
+    obligatoire: true
+
+  - nom: fournisseur_nom
+    type: text
+    groupe: Fournisseur
+    libelle: "Nom fournisseur"
+
+  - nom: commande_fournisseur_id
+    type: relation
+    groupe: Commande
+    libelle: "Commande fournisseur liée"
+    relation: commandes_fournisseurs
+
+  - nom: date_reception
+    type: date
+    groupe: Dates
+    libelle: "Date réception"
+    obligatoire: true
+
+  - nom: date_bl
+    type: date
+    groupe: Dates
+    libelle: "Date du BL fournisseur"
+
+  - nom: adresse_livraison
+    type: textarea
+    groupe: Livraison
+    libelle: "Adresse de livraison"
+
+  - nom: lignes
+    type: json
+    groupe: Lignes
+    libelle: "Lignes du BR"
+    aide: "[{produit_id, designation, quantite, quantite_commandee, unite, notes}]"
+
+  - nom: pdf_document
+    type: text
+    groupe: Documents
+    libelle: "PDF original"
+    aide: "Chemin du PDF scanné (ou URL AZALCOFFRE si archivé)"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes / Réserves"
+    aide: "Indiquer ici toute réserve sur la marchandise reçue"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - BROUILLON
+      - VALIDEE
+      - ANNULE
+    defaut: BROUILLON
+
+  - nom: receptionnaire_id
+    type: relation
+    groupe: Statut
+    libelle: "Réceptionné par"
+    relation: utilisateurs
+
+workflow:
+  BROUILLON -> VALIDEE: "Valider et entrer en stock"
+  BROUILLON -> ANNULE: "Annuler"
+
+affichage_liste:
+  - numero
+  - fournisseur_nom
+  - date_reception
+  - numero_bl_fournisseur
+  - statut

@@ -1,0 +1,75 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# AZALPLUS - Module Modeles Email
+nom: Modèles Email
+icone: mail
+menu: Paramètres
+groupe_principal: systeme
+description: Templates d'emails personnalisables
+
+champs:
+  - nom: nom
+    type: text
+    groupe: Identification
+    obligatoire: true
+    description: "Nom du modèle"
+    autocompletion: true
+
+  - nom: type
+    type: select
+    groupe: Informations
+    obligatoire: true
+    options: [devis_envoye, devis_accepte, facture_envoyee, rappel_paiement, confirmation_paiement, relance_niveau_1, relance_niveau_2, relance_niveau_3, relance_devis, bienvenue_client, intervention_planifiee, intervention_terminee, reunion_invitation, reunion_compte_rendu, conge_valide, autre]
+    description: Type de document pour selection automatique
+
+  - nom: sujet
+    type: text
+    groupe: Informations
+    obligatoire: true
+    description: Sujet de l'email avec variables
+    autocompletion: true
+
+  - nom: variables_disponibles
+    type: textarea
+    groupe: Informations
+    obligatoire: false
+    readonly: true
+    defaut: "{{tenant_nom}} — Nom entreprise\n{{tenant_email}} — Email entreprise\n{{tenant_telephone}} — Téléphone entreprise\n{{tenant_telephone_raw}} — Téléphone sans espaces (pour lien tel:)\n{{logo_html}} — Logo entreprise\n{{client_name}} — Nom du client\n{{numero_doc}} — Numéro du document\n{{doc_name}} — Type (Devis, Facture)\n{{message}} — Message personnalisé\n{{bouton_portail}} — Bouton validation en ligne\n{{total_ht}} — Total HT\n{{total_ttc}} — Total TTC\n{{date_doc}} — Date du document\n{{numero_os}} — Numéro OS"
+    description: "Variables utilisables dans le sujet et le contenu (copier-coller)"
+
+  - nom: contenu
+    type: textarea
+    groupe: Notes
+    obligatoire: true
+    description: "Contenu HTML de l'email — utilisez les variables {{variable}}"
+
+  - nom: actif
+    type: boolean
+    groupe: Statut
+    obligatoire: false
+    defaut: true
+    description: Template actif
+
+  - nom: par_defaut
+    type: boolean
+    groupe: Informations
+    obligatoire: false
+    defaut: false
+    description: Template par defaut pour ce type
+
+  - nom: ordre
+    type: number
+    groupe: Informations
+    obligatoire: false
+    defaut: 0
+    description: Ordre d'affichage
+
+actions:
+  - apercu
+  - dupliquer
+  - activer
+  - desactiver

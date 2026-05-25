@@ -1,0 +1,186 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Frais Technicien
+# =============================================================================
+# Notes de frais saisies par le technicien sur le terrain.
+
+nom: Frais technicien
+nom_pluriel: Notes de frais
+icone: receipt
+menu: Projets
+description: "Notes de frais terrain du technicien"
+suites: [AZALBTP, AZALIMMO]
+ordre_menu: 7
+
+liste_colonnes:
+  - date_frais
+  - technicien_id
+  - categorie
+  - description
+  - montant_ttc
+  - statut
+
+tri_defaut: date_frais
+ordre_defaut: desc
+
+champs:
+  - nom: date_frais
+    type: date
+    groupe: Identification
+    libelle: "Date"
+    obligatoire: true
+    defaut: today
+
+  - nom: technicien_id
+    type: relation
+    groupe: Identification
+    libelle: "Technicien"
+    relation: techniciens
+
+  - nom: technicien_nom
+    type: text
+    groupe: Identification
+    libelle: "Nom technicien"
+
+  - nom: intervention_id
+    type: relation
+    groupe: Identification
+    libelle: "Intervention liée"
+    relation: interventions
+
+  # --------------------------------------------------------------------------
+  # Frais
+  # --------------------------------------------------------------------------
+  - nom: categorie
+    type: select
+    groupe: Frais
+    libelle: "Catégorie"
+    obligatoire: true
+    options:
+      - CARBURANT
+      - PEAGE
+      - PARKING
+      - REPAS
+      - HEBERGEMENT
+      - OUTILLAGE
+      - FOURNITURES
+      - PIECES_DETACHEES
+      - TELEPHONE
+      - POSTE
+      - TRANSPORT_PUBLIC
+      - AUTRE
+
+  - nom: description
+    type: text
+    groupe: Frais
+    libelle: "Description"
+    obligatoire: true
+    autocompletion: true
+
+  - nom: montant_ht
+    type: money
+    groupe: Montants
+    libelle: "Montant HT"
+
+  - nom: tva
+    type: number
+    groupe: Montants
+    libelle: "TVA (%)"
+    defaut: 20
+
+  - nom: montant_tva
+    type: money
+    groupe: Montants
+    libelle: "Montant TVA"
+
+  - nom: montant_ttc
+    type: money
+    groupe: Montants
+    libelle: "Montant TTC"
+    obligatoire: true
+
+  # --------------------------------------------------------------------------
+  # Justificatif
+  # --------------------------------------------------------------------------
+  - nom: photo_justificatif
+    type: image
+    groupe: Justificatif
+    libelle: "Photo justificatif"
+    description: "Photo du ticket, facturette ou reçu"
+
+  - nom: fichier_justificatif
+    type: file
+    groupe: Justificatif
+    libelle: "Fichier justificatif"
+    description: "Scan ou PDF du justificatif"
+
+  - nom: moyen_paiement
+    type: select
+    groupe: Paiement
+    libelle: "Moyen de paiement"
+    options:
+      - CB_ENTREPRISE
+      - CB_PERSO
+      - ESPECES
+      - CARTE_CARBURANT
+      - AVANCE_FRAIS
+    defaut: CB_PERSO
+
+  - nom: remboursement_demande
+    type: boolean
+    groupe: Paiement
+    libelle: "Remboursement demandé"
+    defaut: false
+
+  # --------------------------------------------------------------------------
+  # Validation
+  # --------------------------------------------------------------------------
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - BROUILLON
+      - SOUMIS
+      - VALIDE
+      - REFUSE
+      - REMBOURSE
+    defaut: BROUILLON
+
+  - nom: motif_refus
+    type: textarea
+    groupe: Statut
+    libelle: "Motif de refus"
+
+  - nom: date_validation
+    type: date
+    groupe: Statut
+    libelle: "Date validation"
+
+  - nom: valide_par
+    type: text
+    groupe: Statut
+    libelle: "Validé par"
+
+workflow:
+  BROUILLON -> SOUMIS: "Soumettre"
+  SOUMIS -> VALIDE: "Valider"
+  SOUMIS -> REFUSE: "Refuser"
+  VALIDE -> REMBOURSE: "Marquer remboursé"
+  REFUSE -> BROUILLON: "Corriger"
+
+actions:
+  - soumettre
+  - valider
+  - refuser
+  - exporter_pdf

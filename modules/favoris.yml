@@ -1,0 +1,48 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# AZALPLUS - Module Favoris (Bookmarks)
+nom: Favoris
+icone: star
+menu: Paramètres
+groupe_principal: systeme
+description: Marque-pages et raccourcis vers pages, enregistrements ou recherches
+
+champs:
+  - nom: nom
+    type: text
+    groupe: Identification
+    obligatoire: true
+    description: Nom du favori
+
+  - nom: url
+    type: url
+    groupe: Identification
+    obligatoire: true
+    description: URL de la page ou de l'enregistrement
+
+  - nom: module
+    type: text
+    groupe: Details
+    obligatoire: false
+    description: Module source du favori
+
+  - nom: record_id
+    type: text
+    groupe: Details
+    obligatoire: false
+    description: Identifiant de l'enregistrement
+
+  - nom: type
+    type: select
+    groupe: Details
+    obligatoire: true
+    defaut: page
+    options:
+      - page
+      - enregistrement
+      - recherche
+    description: Type de favori

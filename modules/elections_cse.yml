@@ -1,0 +1,732 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# MODULE ÉLECTIONS CSE - AZALPLUS
+# =============================================================================
+# Gestion des élections professionnelles
+# - Organisation élections CSE
+# - Protocole d'accord préélectoral
+# - Listes électorales et candidats
+# - Déroulement du scrutin
+# - Résultats et PV
+# =============================================================================
+
+nom: Élections CSE
+nom_pluriel: Élections CSE
+icone: vote-yea
+menu: RH
+description: "Gestion des élections professionnelles CSE"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: reference
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+
+  - nom: type_election
+    type: select
+    groupe: Identification
+    libelle: "Type d'élection"
+    options:
+      - Élection CSE (mise en place)
+      - Renouvellement CSE
+      - Élection partielle
+      - Élection CSEC (central)
+      - Élection CSEE (établissement)
+    obligatoire: true
+
+  - nom: etablissement
+    type: text
+    groupe: Identification
+    libelle: "Établissement"
+    autocompletion: true
+
+  - nom: perimetre
+    type: select
+    groupe: Identification
+    libelle: "Périmètre"
+    options:
+      - Entreprise
+      - Établissement distinct
+      - UES
+
+  - nom: effectif_reference
+    type: number
+    groupe: Identification
+    libelle: "Effectif de référence"
+
+  - nom: date_calcul_effectif
+    type: date
+    groupe: Identification
+    libelle: "Date calcul effectif"
+
+  - nom: seuil_cse
+    type: select
+    groupe: Identification
+    libelle: "Seuil CSE"
+    options:
+      - 11-24 salariés
+      - 25-49 salariés
+      - 50-74 salariés
+      - 75-99 salariés
+      - 100-124 salariés
+      - 125-149 salariés
+      - 150-174 salariés
+      - 175-199 salariés
+      - 200-249 salariés
+      - 250-299 salariés
+      - 300-399 salariés
+      - 400-499 salariés
+      - 500-599 salariés
+      - 600-699 salariés
+      - 700-799 salariés
+      - 800-899 salariés
+      - 900-999 salariés
+      - 1000 et plus
+
+  # ==========================================================================
+  # CALENDRIER
+  # ==========================================================================
+  - nom: date_fin_mandat_precedent
+    type: date
+    groupe: Calendrier
+    libelle: "Date fin mandat précédent"
+
+  - nom: date_information_syndicats
+    type: date
+    groupe: Calendrier
+    libelle: "Date information syndicats"
+    description: "J-90 minimum"
+
+  - nom: date_invitation_negociation
+    type: date
+    groupe: Calendrier
+    libelle: "Date invitation négociation PAP"
+
+  - nom: date_negociation_pap
+    type: date
+    groupe: Calendrier
+    libelle: "Date négociation PAP"
+
+  - nom: date_signature_pap
+    type: date
+    groupe: Calendrier
+    libelle: "Date signature PAP"
+
+  - nom: date_affichage_listes_electorales
+    type: date
+    groupe: Calendrier
+    libelle: "Date affichage listes électorales"
+
+  - nom: date_limite_depot_candidatures
+    type: date
+    groupe: Calendrier
+    libelle: "Date limite dépôt candidatures"
+
+  - nom: date_affichage_candidatures
+    type: date
+    groupe: Calendrier
+    libelle: "Date affichage candidatures"
+
+  - nom: date_1er_tour
+    type: date
+    groupe: Calendrier
+    libelle: "Date 1er tour"
+    obligatoire: true
+
+  - nom: date_2nd_tour
+    type: date
+    groupe: Calendrier
+    libelle: "Date 2nd tour"
+
+  - nom: duree_mandat
+    type: number
+    groupe: Calendrier
+    libelle: "Durée mandat (années)"
+    defaut: 4
+
+  - nom: date_fin_mandat
+    type: date
+    groupe: Calendrier
+    libelle: "Date fin mandat"
+
+  # ==========================================================================
+  # PROTOCOLE D'ACCORD PRÉÉLECTORAL (PAP)
+  # ==========================================================================
+  - nom: pap_negocie
+    type: boolean
+    groupe: PAP
+    libelle: "PAP négocié"
+    defaut: false
+
+  - nom: syndicats_invites
+    type: tags
+    groupe: PAP
+    libelle: "Syndicats invités"
+
+  - nom: syndicats_presents
+    type: tags
+    groupe: PAP
+    libelle: "Syndicats présents"
+
+  - nom: syndicats_signataires
+    type: tags
+    groupe: PAP
+    libelle: "Syndicats signataires"
+
+  - nom: double_condition_majorite
+    type: boolean
+    groupe: PAP
+    libelle: "Double condition de majorité"
+    defaut: false
+
+  - nom: pap_unanime
+    type: boolean
+    groupe: PAP
+    libelle: "PAP unanime"
+    defaut: false
+
+  - nom: nb_sieges_titulaires
+    type: number
+    groupe: PAP
+    libelle: "Nombre sièges titulaires"
+
+  - nom: nb_sieges_suppleants
+    type: number
+    groupe: PAP
+    libelle: "Nombre sièges suppléants"
+
+  - nom: heures_delegation
+    type: number
+    groupe: PAP
+    libelle: "Heures de délégation/mois"
+
+  - nom: colleges_electoraux
+    type: json
+    groupe: PAP
+    libelle: "Collèges électoraux"
+
+  - nom: repartition_sieges
+    type: json
+    groupe: PAP
+    libelle: "Répartition sièges par collège"
+
+  - nom: representation_equilibree
+    type: json
+    groupe: PAP
+    libelle: "Représentation équilibrée H/F"
+
+  - nom: modalites_vote
+    type: select
+    groupe: PAP
+    libelle: "Modalités de vote"
+    options:
+      - Urne physique
+      - Vote électronique
+      - Correspondance
+      - Mixte
+
+  - nom: prestataire_vote_electronique
+    type: text
+    groupe: PAP
+    libelle: "Prestataire vote électronique"
+    autocompletion: true
+
+  - nom: horaires_scrutin
+    type: text
+    groupe: PAP
+    libelle: "Horaires scrutin"
+    autocompletion: true
+
+  - nom: lieu_scrutin
+    type: text
+    groupe: PAP
+    libelle: "Lieu scrutin"
+    autocompletion: true
+
+  - nom: document_pap
+    type: file
+    groupe: PAP
+    libelle: "Document PAP"
+
+  # ==========================================================================
+  # LISTES ÉLECTORALES
+  # ==========================================================================
+  - nom: liste_electorale_college_1
+    type: json
+    groupe: ListesElectorales
+    libelle: "Liste électorale collège 1"
+
+  - nom: liste_electorale_college_2
+    type: json
+    groupe: ListesElectorales
+    libelle: "Liste électorale collège 2"
+
+  - nom: liste_electorale_college_3
+    type: json
+    groupe: ListesElectorales
+    libelle: "Liste électorale collège 3"
+
+  - nom: electeurs_college_1
+    type: number
+    groupe: ListesElectorales
+    libelle: "Électeurs collège 1"
+
+  - nom: electeurs_college_2
+    type: number
+    groupe: ListesElectorales
+    libelle: "Électeurs collège 2"
+
+  - nom: electeurs_college_3
+    type: number
+    groupe: ListesElectorales
+    libelle: "Électeurs collège 3"
+
+  - nom: total_electeurs
+    type: number
+    groupe: ListesElectorales
+    libelle: "Total électeurs"
+
+  - nom: contestations_liste
+    type: boolean
+    groupe: ListesElectorales
+    libelle: "Contestations liste"
+    defaut: false
+
+  - nom: detail_contestations
+    type: textarea
+    groupe: ListesElectorales
+    libelle: "Détail contestations"
+    autocompletion: true
+
+  - nom: documents_listes
+    type: file
+    groupe: ListesElectorales
+    libelle: "Documents listes"
+
+  # ==========================================================================
+  # CANDIDATURES
+  # ==========================================================================
+  - nom: listes_candidats_1er_tour
+    type: json
+    groupe: Candidatures
+    libelle: "Listes candidats 1er tour"
+
+  - nom: listes_candidats_2nd_tour
+    type: json
+    groupe: Candidatures
+    libelle: "Listes candidats 2nd tour"
+
+  - nom: candidats_titulaires
+    type: json
+    groupe: Candidatures
+    libelle: "Candidats titulaires"
+
+  - nom: candidats_suppleants
+    type: json
+    groupe: Candidatures
+    libelle: "Candidats suppléants"
+
+  - nom: professions_foi
+    type: file
+    groupe: Candidatures
+    libelle: "Professions de foi"
+
+  - nom: respect_parite
+    type: boolean
+    groupe: Candidatures
+    libelle: "Respect parité H/F"
+    defaut: false
+
+  - nom: contestations_candidatures
+    type: boolean
+    groupe: Candidatures
+    libelle: "Contestations candidatures"
+    defaut: false
+
+  # ==========================================================================
+  # BUREAU DE VOTE
+  # ==========================================================================
+  - nom: president_bureau
+    type: text
+    groupe: BureauVote
+    libelle: "Président bureau"
+    autocompletion: true
+
+  - nom: assesseurs
+    type: json
+    groupe: BureauVote
+    libelle: "Assesseurs"
+
+  - nom: delegues_liste
+    type: json
+    groupe: BureauVote
+    libelle: "Délégués de liste"
+
+  - nom: representant_employeur
+    type: text
+    groupe: BureauVote
+    libelle: "Représentant employeur"
+    autocompletion: true
+
+  # ==========================================================================
+  # PREMIER TOUR
+  # ==========================================================================
+  - nom: quorum_1er_tour
+    type: boolean
+    groupe: PremierTour
+    libelle: "Quorum atteint"
+    defaut: false
+
+  - nom: votants_1er_tour
+    type: number
+    groupe: PremierTour
+    libelle: "Nombre de votants"
+
+  - nom: taux_participation_1er
+    type: number
+    groupe: PremierTour
+    libelle: "Taux participation (%)"
+
+  - nom: bulletins_blancs_1er
+    type: number
+    groupe: PremierTour
+    libelle: "Bulletins blancs"
+
+  - nom: bulletins_nuls_1er
+    type: number
+    groupe: PremierTour
+    libelle: "Bulletins nuls"
+
+  - nom: suffrages_exprimes_1er
+    type: number
+    groupe: PremierTour
+    libelle: "Suffrages exprimés"
+
+  - nom: resultats_1er_tour
+    type: json
+    groupe: PremierTour
+    libelle: "Résultats par liste"
+
+  - nom: sieges_pourvus_1er_tour
+    type: number
+    groupe: PremierTour
+    libelle: "Sièges pourvus"
+
+  - nom: pv_1er_tour
+    type: file
+    groupe: PremierTour
+    libelle: "PV 1er tour"
+
+  - nom: carence_1er_tour
+    type: boolean
+    groupe: PremierTour
+    libelle: "Carence 1er tour"
+    defaut: false
+
+  - nom: second_tour_necessaire
+    type: boolean
+    groupe: PremierTour
+    libelle: "2nd tour nécessaire"
+    defaut: false
+
+  # ==========================================================================
+  # SECOND TOUR
+  # ==========================================================================
+  - nom: votants_2nd_tour
+    type: number
+    groupe: SecondTour
+    libelle: "Nombre de votants"
+
+  - nom: taux_participation_2nd
+    type: number
+    groupe: SecondTour
+    libelle: "Taux participation (%)"
+
+  - nom: bulletins_blancs_2nd
+    type: number
+    groupe: SecondTour
+    libelle: "Bulletins blancs"
+
+  - nom: bulletins_nuls_2nd
+    type: number
+    groupe: SecondTour
+    libelle: "Bulletins nuls"
+
+  - nom: suffrages_exprimes_2nd
+    type: number
+    groupe: SecondTour
+    libelle: "Suffrages exprimés"
+
+  - nom: resultats_2nd_tour
+    type: json
+    groupe: SecondTour
+    libelle: "Résultats par liste"
+
+  - nom: sieges_pourvus_2nd_tour
+    type: number
+    groupe: SecondTour
+    libelle: "Sièges pourvus"
+
+  - nom: pv_2nd_tour
+    type: file
+    groupe: SecondTour
+    libelle: "PV 2nd tour"
+
+  - nom: carence_totale
+    type: boolean
+    groupe: SecondTour
+    libelle: "Carence totale"
+    defaut: false
+
+  # ==========================================================================
+  # RÉSULTATS FINAUX
+  # ==========================================================================
+  - nom: elus_titulaires
+    type: json
+    groupe: Resultats
+    libelle: "Élus titulaires"
+
+  - nom: elus_suppleants
+    type: json
+    groupe: Resultats
+    libelle: "Élus suppléants"
+
+  - nom: representativite_syndicale
+    type: json
+    groupe: Resultats
+    libelle: "Représentativité syndicale"
+
+  - nom: pv_final
+    type: file
+    groupe: Resultats
+    libelle: "PV final"
+
+  - nom: cerfa_pv
+    type: file
+    groupe: Resultats
+    libelle: "Cerfa PV"
+
+  - nom: affichage_resultats
+    type: boolean
+    groupe: Resultats
+    libelle: "Résultats affichés"
+    defaut: false
+
+  - nom: date_affichage_resultats
+    type: date
+    groupe: Resultats
+    libelle: "Date affichage résultats"
+
+  - nom: transmission_direccte
+    type: boolean
+    groupe: Resultats
+    libelle: "Transmission DREETS"
+    defaut: false
+
+  - nom: date_transmission_direccte
+    type: date
+    groupe: Resultats
+    libelle: "Date transmission DREETS"
+
+  # ==========================================================================
+  # CONTENTIEUX
+  # ==========================================================================
+  - nom: contestation_elections
+    type: boolean
+    groupe: Contentieux
+    libelle: "Contestation élections"
+    defaut: false
+
+  - nom: motif_contestation
+    type: textarea
+    groupe: Contentieux
+    libelle: "Motif contestation"
+    autocompletion: true
+
+  - nom: auteur_contestation
+    type: text
+    groupe: Contentieux
+    libelle: "Auteur contestation"
+    autocompletion: true
+
+  - nom: date_saisine_tribunal
+    type: date
+    groupe: Contentieux
+    libelle: "Date saisine tribunal"
+
+  - nom: decision_tribunal
+    type: select
+    groupe: Contentieux
+    libelle: "Décision tribunal"
+    options:
+      - En attente
+      - Validation élections
+      - Annulation partielle
+      - Annulation totale
+
+  - nom: jugement
+    type: file
+    groupe: Contentieux
+    libelle: "Jugement"
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Planifiée
+      - Négociation PAP
+      - PAP signé
+      - Listes électorales
+      - Dépôt candidatures
+      - 1er tour en cours
+      - Entre deux tours
+      - 2nd tour en cours
+      - Dépouillement
+      - Clôturée
+      - Annulée
+    defaut: Planifiée
+
+  - nom: notes
+    type: textarea
+    groupe: Statut
+    libelle: "Notes"
+    autocompletion: true
+
+  - nom: date_creation
+    type: datetime
+    groupe: Statut
+    libelle: "Date création"
+
+  - nom: cree_par
+    type: relation
+    groupe: Statut
+    libelle: "Créé par"
+    relation: utilisateurs
+
+# =============================================================================
+# INDEX
+# =============================================================================
+index:
+  - reference
+  - type_election
+  - etablissement
+  - date_1er_tour
+  - statut
+
+# =============================================================================
+# RECHERCHE
+# =============================================================================
+recherche:
+  - etablissement
+  - syndicats_signataires
+
+# =============================================================================
+# AFFICHAGE LISTE
+# =============================================================================
+affichage_liste:
+  - reference
+  - type_election
+  - etablissement
+  - date_1er_tour
+  - effectif_reference
+  - statut
+
+# =============================================================================
+# GROUPES
+# =============================================================================
+groupes:
+  - Identification
+  - Calendrier
+  - PAP
+  - ListesElectorales
+  - Candidatures
+  - BureauVote
+  - PremierTour
+  - SecondTour
+  - Resultats
+  - Contentieux
+  - Statut
+
+# =============================================================================
+# WORKFLOW
+# =============================================================================
+workflow:
+  Planifiée -> Négociation PAP: "Lancer négociation"
+  Négociation PAP -> PAP signé: "Signer PAP"
+  PAP signé -> Listes électorales: "Établir listes"
+  Listes électorales -> Dépôt candidatures: "Ouvrir dépôt"
+  Dépôt candidatures -> 1er tour en cours: "Lancer 1er tour"
+  1er tour en cours -> Entre deux tours: "2nd tour nécessaire"
+  1er tour en cours -> Dépouillement: "Élection en 1 tour"
+  Entre deux tours -> 2nd tour en cours: "Lancer 2nd tour"
+  2nd tour en cours -> Dépouillement: "Dépouiller"
+  Dépouillement -> Clôturée: "Clôturer"
+  Planifiée -> Annulée: "Annuler"
+
+# =============================================================================
+# ACTIONS
+# =============================================================================
+actions:
+  # --- Préparation ---
+  - planifier_elections
+  - calculer_effectif
+  - determiner_colleges
+  - inviter_syndicats
+  - negocier_pap
+  - signer_pap
+
+  # --- Listes électorales ---
+  - etablir_listes_electorales
+  - afficher_listes
+  - traiter_reclamation_liste
+  - valider_listes
+
+  # --- Candidatures ---
+  - ouvrir_depot_candidatures
+  - enregistrer_liste_candidats
+  - verifier_eligibilite
+  - valider_candidatures
+  - afficher_candidatures
+
+  # --- Organisation scrutin ---
+  - designer_bureau_vote
+  - preparer_materiel_vote
+  - configurer_vote_electronique
+  - envoyer_matériel_correspondance
+
+  # --- Scrutin ---
+  - ouvrir_scrutin
+  - emarger_electeur
+  - fermer_scrutin
+  - depouiller
+  - proclamer_resultats
+
+  # --- PV et transmission ---
+  - rediger_pv
+  - generer_cerfa
+  - afficher_resultats
+  - transmettre_dreets
+  - notifier_elus
+
+  # --- Contentieux ---
+  - contester_elections
+  - repondre_contestation
+
+  # --- Reporting ---
+  - rapport_elections
+  - statistiques_participation
+  - evolution_representativite

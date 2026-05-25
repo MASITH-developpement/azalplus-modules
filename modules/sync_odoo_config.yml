@@ -1,0 +1,410 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Configuration Synchronisation Odoo
+# =============================================================================
+# Stocke les paramètres de connexion et sync par tenant
+# Une seule configuration active par tenant
+
+nom: Configuration Sync Odoo
+nom_pluriel: Configs Sync Odoo
+icone: link
+menu: Paramètres
+groupe_principal: systeme
+description: "Configuration de la synchronisation bidirectionnelle avec Odoo"
+ordre_menu: 1
+
+liste_colonnes:
+  - nom
+  - odoo_url
+  - sync_mode
+  - sync_status
+  - last_sync_at
+  - is_active
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom de la configuration"
+    obligatoire: true
+    defaut: "Connexion Odoo principale"
+
+  - nom: is_active
+    type: boolean
+    groupe: Identification
+    libelle: "Active"
+    defaut: true
+    description: "Une seule config peut être active par tenant"
+
+  # ==========================================================================
+  # CONNEXION ODOO
+  # ==========================================================================
+  - nom: odoo_url
+    type: text
+    groupe: Connexion
+    libelle: "URL Odoo"
+    obligatoire: true
+    description: "URL de l'instance Odoo (ex: https://monentreprise.odoo.com)"
+
+  - nom: odoo_database
+    type: text
+    groupe: Connexion
+    libelle: "Base de données"
+    obligatoire: true
+    description: "Nom de la base Odoo"
+
+  - nom: odoo_username
+    type: text
+    groupe: Connexion
+    libelle: "Utilisateur"
+    obligatoire: true
+    description: "Login ou email Odoo"
+
+  - nom: odoo_api_key
+    type: text
+    groupe: Connexion
+    libelle: "Clé API"
+    obligatoire: true
+    description: "Clé API Odoo (Paramètres > Clés API)"
+
+  - nom: connection_status
+    type: select
+    groupe: Connexion
+    libelle: "État connexion"
+    options:
+      - NON_TESTE
+      - CONNECTE
+      - ERREUR
+    defaut: NON_TESTE
+
+  - nom: last_connection_test
+    type: datetime
+    groupe: Connexion
+    libelle: "Dernier test"
+
+  - nom: odoo_version
+    type: text
+    groupe: Connexion
+    libelle: "Version Odoo"
+    description: "Détectée automatiquement"
+
+  # ==========================================================================
+  # MODE DE SYNCHRONISATION
+  # ==========================================================================
+  - nom: sync_mode
+    type: select
+    groupe: Synchronisation
+    libelle: "Mode sync"
+    options:
+      - BIDIRECTIONNEL
+      - ODOO_MASTER
+      - AZALPLUS_MASTER
+      - MANUEL
+    defaut: BIDIRECTIONNEL
+    description: "BIDIRECTIONNEL=les deux modifient, ODOO_MASTER=Odoo prioritaire, AZALPLUS_MASTER=AZALPLUS prioritaire"
+
+  - nom: sync_frequency
+    type: select
+    groupe: Synchronisation
+    libelle: "Fréquence"
+    options:
+      - TEMPS_REEL
+      - 5_MINUTES
+      - 15_MINUTES
+      - 30_MINUTES
+      - 1_HEURE
+      - 4_HEURES
+      - QUOTIDIEN
+      - MANUEL
+    defaut: 15_MINUTES
+
+  - nom: sync_status
+    type: select
+    groupe: Synchronisation
+    libelle: "État sync"
+    options:
+      - INACTIF
+      - EN_COURS
+      - ACTIF
+      - ERREUR
+      - PAUSE
+    defaut: INACTIF
+
+  - nom: last_sync_at
+    type: datetime
+    groupe: Synchronisation
+    libelle: "Dernière sync"
+
+  - nom: next_sync_at
+    type: datetime
+    groupe: Synchronisation
+    libelle: "Prochaine sync"
+
+  # ==========================================================================
+  # MODULES À SYNCHRONISER
+  # ==========================================================================
+  - nom: sync_clients
+    type: boolean
+    groupe: Modules
+    libelle: "Clients/Contacts"
+    defaut: true
+
+  - nom: sync_fournisseurs
+    type: boolean
+    groupe: Modules
+    libelle: "Fournisseurs"
+    defaut: true
+
+  - nom: sync_produits
+    type: boolean
+    groupe: Modules
+    libelle: "Produits"
+    defaut: true
+
+  - nom: sync_commandes
+    type: boolean
+    groupe: Modules
+    libelle: "Commandes vente"
+    defaut: true
+
+  - nom: sync_commandes_achat
+    type: boolean
+    groupe: Modules
+    libelle: "Commandes achat"
+    defaut: true
+
+  - nom: sync_factures
+    type: boolean
+    groupe: Modules
+    libelle: "Factures"
+    defaut: true
+
+  - nom: sync_comptabilite
+    type: boolean
+    groupe: Modules
+    libelle: "Comptabilité (écritures)"
+    defaut: true
+
+  - nom: sync_plan_comptable
+    type: boolean
+    groupe: Modules
+    libelle: "Plan comptable"
+    defaut: true
+
+  - nom: sync_journaux
+    type: boolean
+    groupe: Modules
+    libelle: "Journaux comptables"
+    defaut: true
+
+  - nom: sync_taxes
+    type: boolean
+    groupe: Modules
+    libelle: "TVA/Taxes"
+    defaut: true
+
+  - nom: sync_paiements
+    type: boolean
+    groupe: Modules
+    libelle: "Paiements"
+    defaut: true
+
+  - nom: sync_banque
+    type: boolean
+    groupe: Modules
+    libelle: "Relevés bancaires"
+    defaut: true
+
+  - nom: sync_stock
+    type: boolean
+    groupe: Modules
+    libelle: "Stock/Inventaire"
+    defaut: true
+
+  - nom: sync_employes
+    type: boolean
+    groupe: Modules
+    libelle: "Employés"
+    defaut: false
+
+  - nom: sync_paie
+    type: boolean
+    groupe: Modules
+    libelle: "Paie/Bulletins"
+    defaut: false
+
+  - nom: sync_projets
+    type: boolean
+    groupe: Modules
+    libelle: "Projets/Tâches"
+    defaut: true
+
+  - nom: sync_crm
+    type: boolean
+    groupe: Modules
+    libelle: "CRM/Leads"
+    defaut: true
+
+  - nom: sync_interventions
+    type: boolean
+    groupe: Modules
+    libelle: "Interventions/SAV"
+    defaut: true
+
+  - nom: sync_analytique
+    type: boolean
+    groupe: Modules
+    libelle: "Analytique"
+    defaut: true
+
+  # ==========================================================================
+  # OPTIONS AVANCÉES
+  # ==========================================================================
+  - nom: conflict_resolution
+    type: select
+    groupe: Options
+    libelle: "Résolution conflits"
+    options:
+      - DERNIERE_MODIFICATION
+      - ODOO_PRIORITAIRE
+      - AZALPLUS_PRIORITAIRE
+      - MANUEL
+    defaut: DERNIERE_MODIFICATION
+    description: "Quand un enregistrement est modifié des deux côtés"
+
+  - nom: delete_sync
+    type: select
+    groupe: Options
+    libelle: "Sync suppressions"
+    options:
+      - BIDIRECTIONNEL
+      - ODOO_VERS_AZAL
+      - AZAL_VERS_ODOO
+      - JAMAIS
+    defaut: JAMAIS
+    description: "Propager les suppressions"
+
+  - nom: create_missing
+    type: boolean
+    groupe: Options
+    libelle: "Créer manquants"
+    defaut: true
+    description: "Créer automatiquement les enregistrements manquants"
+
+  - nom: update_existing
+    type: boolean
+    groupe: Options
+    libelle: "Mettre à jour existants"
+    defaut: true
+
+  - nom: batch_size
+    type: number
+    groupe: Options
+    libelle: "Taille lot"
+    defaut: 100
+    description: "Nombre d'enregistrements par lot"
+
+  - nom: retry_on_error
+    type: boolean
+    groupe: Options
+    libelle: "Réessayer sur erreur"
+    defaut: true
+
+  - nom: max_retries
+    type: number
+    groupe: Options
+    libelle: "Max tentatives"
+    defaut: 3
+
+  # ==========================================================================
+  # WEBHOOKS (temps réel)
+  # ==========================================================================
+  - nom: webhook_enabled
+    type: boolean
+    groupe: Webhooks
+    libelle: "Webhooks activés"
+    defaut: false
+    description: "Recevoir les notifications Odoo en temps réel"
+
+  - nom: webhook_secret
+    type: text
+    groupe: Webhooks
+    libelle: "Secret webhook"
+    description: "Clé secrète pour valider les webhooks"
+
+  - nom: webhook_url
+    type: text
+    groupe: Webhooks
+    libelle: "URL webhook"
+    description: "URL à configurer dans Odoo (auto-générée)"
+
+  # ==========================================================================
+  # STATISTIQUES
+  # ==========================================================================
+  - nom: total_synced
+    type: number
+    groupe: Statistiques
+    libelle: "Total synchronisés"
+    defaut: 0
+
+  - nom: total_errors
+    type: number
+    groupe: Statistiques
+    libelle: "Total erreurs"
+    defaut: 0
+
+  - nom: stats_by_module
+    type: json
+    groupe: Statistiques
+    libelle: "Stats par module"
+    defaut: {}
+
+  # ==========================================================================
+  # LOGS
+  # ==========================================================================
+  - nom: last_error
+    type: textarea
+    groupe: Logs
+    libelle: "Dernière erreur"
+
+  - nom: sync_log
+    type: json
+    groupe: Logs
+    libelle: "Journal sync"
+    defaut: []
+
+# Index
+index:
+  - is_active
+  - sync_status
+  - odoo_url
+
+# Recherche
+recherche:
+  - nom
+  - odoo_url
+
+# Workflow
+workflow:
+  INACTIF -> ACTIF: "Activer sync"
+  ACTIF -> PAUSE: "Mettre en pause"
+  PAUSE -> ACTIF: "Reprendre"
+  ACTIF -> INACTIF: "Désactiver"
+  ERREUR -> ACTIF: "Réactiver"
+
+# Actions
+actions:
+  - tester_connexion
+  - lancer_sync
+  - sync_complete
+  - pause_sync
+  - voir_logs
+  - generer_webhook_url

@@ -1,0 +1,818 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# AZALPLUS - Module Sinistres
+nom: Sinistres
+icone: exclamation-triangle
+menu: Assurance
+description: Declaration et suivi des sinistres
+suites: [AZALBTP, AZALIMMO]
+
+champs:
+  - nom: claim_number
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: Numero de sinistre (attribue par l'assureur)
+
+  - nom: reference
+    type: text
+    groupe: Identification
+    obligatoire: true
+    unique: true
+    description: Reference interne
+
+  - nom: provider_claim_ref
+    type: text
+    groupe: Identification
+    obligatoire: false
+    description: Reference chez l'assureur
+
+  - nom: policy_type
+    type: select
+    groupe: Informations
+    obligatoire: true
+    options: [RC_PRO, DECENNALE, GLI, MRP, PJ, CYBER, FLOTTE, PNO]
+    description: Type de police concernee
+    autocompletion: true
+
+  - nom: policy_id
+    type: relation
+    groupe: Relations
+    obligatoire: false
+    relation: PolicesAssurance
+    description: Police concernee
+    autocompletion: true
+
+  - nom: policy_number
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: Numero de police
+    autocompletion: true
+
+  - nom: claim_type
+    type: select
+    groupe: Informations
+    obligatoire: true
+    options: [WATER_DAMAGE, FIRE, THEFT, STORM, NATURAL_DISASTER, CIVIL_LIABILITY, GLASS_BREAKAGE, ELECTRICAL, UNPAID_RENT, RENTAL_DAMAGE, PROFESSIONAL_LIABILITY, CONSTRUCTION_DEFECT, CYBER, OTHER]
+    description: Type de sinistre
+
+  - nom: title
+    type: text
+    groupe: Identification
+    obligatoire: true
+    description: Titre du sinistre
+    autocompletion: true
+
+  - nom: description
+    type: textarea
+    groupe: Informations
+    obligatoire: true
+    description: Description detaillee
+
+  - nom: circumstances
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Circonstances du sinistre
+
+  - nom: incident_date
+    type: datetime
+    groupe: Dates
+    obligatoire: true
+    description: Date et heure du sinistre
+
+  - nom: incident_location
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Lieu du sinistre
+    autocompletion: true
+
+  - nom: incident_city
+    type: text
+    groupe: Informations
+    obligatoire: false
+    autocompletion: true
+
+  - nom: incident_postal_code
+    type: text
+    groupe: Identification
+    obligatoire: false
+    autocompletion: true
+
+  - nom: declarant_civilite
+    type: select
+    groupe: Informations
+    obligatoire: false
+    options: [Mr, Mme, Melle]
+    description: Civilite du declarant
+
+  - nom: declarant_name
+    type: text
+    groupe: Informations
+    obligatoire: true
+    description: Nom du declarant
+    autocompletion: true
+
+  - nom: declarant_email
+    type: email
+    groupe: Contact
+    obligatoire: false
+    autocompletion: true
+
+  - nom: declarant_phone
+    type: tel
+    groupe: Contact
+    obligatoire: false
+
+  - nom: declarant_role
+    type: select
+    groupe: Informations
+    obligatoire: false
+    options: [owner, tenant, manager, insured, other]
+    description: Role du declarant
+
+  # Personne ou societe touchee par le sinistre
+  - nom: victime_type
+    type: select
+    groupe: Victime
+    obligatoire: false
+    options: [personne, societe]
+    description: Type de victime
+
+  - nom: victime_nom
+    type: text
+    groupe: Victime
+    obligatoire: false
+    description: Nom de la personne ou societe touchee
+    autocompletion: true
+
+  - nom: victime_adresse
+    type: textarea
+    groupe: Victime
+    obligatoire: false
+    description: Adresse de la victime
+
+  - nom: victime_telephone
+    type: tel
+    groupe: Victime
+    obligatoire: false
+
+  - nom: victime_email
+    type: email
+    groupe: Victime
+    obligatoire: false
+
+  - nom: third_parties
+    type: json
+    groupe: Metadata
+    obligatoire: false
+    description: Tiers impliques
+
+  - nom: witnesses
+    type: json
+    groupe: Metadata
+    obligatoire: false
+    description: Temoins
+
+  - nom: damage_description
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Description des dommages
+
+  - nom: damaged_items
+    type: json
+    groupe: Metadata
+    obligatoire: false
+    description: Elements endommages
+
+  - nom: estimated_damage_amount
+    type: number
+    groupe: Informations
+    obligatoire: false
+    description: Montant estime des dommages
+
+  - nom: has_injuries
+    type: boolean
+    groupe: Statut
+    obligatoire: false
+    defaut: false
+    description: Blessures corporelles
+
+  - nom: injuries_description
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Description des blessures
+
+  - nom: status
+    type: select
+    groupe: Statut
+    obligatoire: true
+    defaut: DRAFT
+    options: [DRAFT, SUBMITTED, ACKNOWLEDGED, UNDER_INVESTIGATION, EXPERTISE_REQUIRED, EXPERTISE_SCHEDULED, EXPERTISE_COMPLETED, APPROVED, PARTIALLY_APPROVED, REJECTED, PAYMENT_PENDING, PAID, CLOSED, REOPENED]
+    description: Statut du sinistre
+
+  - nom: priority
+    type: select
+    groupe: Informations
+    obligatoire: false
+    defaut: MEDIUM
+    options: [LOW, MEDIUM, HIGH, URGENT]
+    description: Priorite
+
+  # Gestionnaire interne
+  - nom: gestionnaire_id
+    type: relation
+    groupe: Gestion
+    obligatoire: false
+    relation: Employes
+    description: Responsable interne du dossier
+
+  # Indicateur de fraude
+  - nom: fraude_suspectee
+    type: boolean
+    groupe: Gestion
+    obligatoire: false
+    defaut: false
+    description: Suspicion de fraude
+
+  - nom: fraude_notes
+    type: textarea
+    groupe: Gestion
+    obligatoire: false
+    description: Notes sur la suspicion de fraude
+
+  # Date declaration assureur
+  - nom: date_declaration_assureur
+    type: date
+    groupe: Dates
+    obligatoire: false
+    description: Date de declaration a l'assureur
+
+  - nom: expertise_required
+    type: boolean
+    groupe: Informations
+    obligatoire: false
+    defaut: false
+    description: Expertise necessaire
+
+  - nom: expert_name
+    type: text
+    groupe: Expert
+    obligatoire: false
+    description: Nom de l'expert
+    autocompletion: true
+
+  - nom: expert_reference
+    type: text
+    groupe: Expert
+    obligatoire: false
+    description: Reference de l'expert
+
+  - nom: expert_phone
+    type: tel
+    groupe: Expert
+    obligatoire: false
+
+  - nom: expertise_date
+    type: datetime
+    groupe: Dates
+    obligatoire: false
+    description: Date du rendez-vous d'expertise
+
+  - nom: expertise_conclusion
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Conclusion de l'expertise
+
+  # Contre-expertise
+  - nom: contre_expertise
+    type: boolean
+    groupe: Contre-Expertise
+    obligatoire: false
+    defaut: false
+    description: Contre-expertise demandee
+
+  - nom: contre_expert_nom
+    type: text
+    groupe: Contre-Expertise
+    obligatoire: false
+    description: Nom du contre-expert
+
+  - nom: contre_expert_reference
+    type: text
+    groupe: Contre-Expertise
+    obligatoire: false
+    description: Reference du contre-expert
+
+  - nom: contre_expertise_date
+    type: datetime
+    groupe: Contre-Expertise
+    obligatoire: false
+    description: Date de la contre-expertise
+
+  - nom: contre_expertise_conclusion
+    type: textarea
+    groupe: Contre-Expertise
+    obligatoire: false
+    description: Conclusion de la contre-expertise
+
+  # Contentieux / Litige
+  - nom: contentieux
+    type: boolean
+    groupe: Contentieux
+    obligatoire: false
+    defaut: false
+    description: Litige en cours
+
+  - nom: contentieux_type
+    type: select
+    groupe: Contentieux
+    obligatoire: false
+    options: [amiable, judiciaire, arbitrage, mediation]
+    description: Type de contentieux
+
+  - nom: contentieux_avocat
+    type: text
+    groupe: Contentieux
+    obligatoire: false
+    description: Avocat en charge
+
+  - nom: contentieux_tribunal
+    type: text
+    groupe: Contentieux
+    obligatoire: false
+    description: Tribunal competent
+
+  - nom: contentieux_reference
+    type: text
+    groupe: Contentieux
+    obligatoire: false
+    description: Reference du dossier judiciaire
+
+  - nom: contentieux_date_audience
+    type: date
+    groupe: Contentieux
+    obligatoire: false
+    description: Date de la prochaine audience
+
+  - nom: contentieux_notes
+    type: textarea
+    groupe: Contentieux
+    obligatoire: false
+    description: Notes sur le contentieux
+
+  - nom: decision
+    type: select
+    groupe: Informations
+    obligatoire: false
+    options: [APPROVED, REJECTED, PARTIAL]
+    description: Decision finale
+
+  - nom: decision_date
+    type: datetime
+    groupe: Dates
+    obligatoire: false
+
+  - nom: decision_reason
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Motif de la decision
+
+  - nom: approved_amount
+    type: number
+    groupe: Montants
+    obligatoire: false
+    description: Montant approuve par l'assureur
+
+  # Documents des travaux ayant cause le sinistre
+  - nom: devis_cause_id
+    type: relation
+    groupe: Travaux Cause
+    obligatoire: false
+    relation: Devis
+    description: Devis des travaux ayant cause le sinistre
+
+  - nom: commande_cause_id
+    type: relation
+    groupe: Travaux Cause
+    obligatoire: false
+    relation: Commandes
+    description: Commande des travaux ayant cause le sinistre
+
+  - nom: facture_cause_id
+    type: relation
+    groupe: Travaux Cause
+    obligatoire: false
+    relation: Factures
+    description: Facture des travaux ayant cause le sinistre
+
+  # Documents des travaux de reparation
+  - nom: devis_travaux_id
+    type: relation
+    groupe: Travaux Reparation
+    obligatoire: false
+    relation: Devis
+    description: Devis des travaux de reparation
+
+  - nom: commande_travaux_id
+    type: relation
+    groupe: Travaux Reparation
+    obligatoire: false
+    relation: Commandes
+    description: Commande des travaux de reparation
+
+  - nom: facture_travaux_id
+    type: relation
+    groupe: Travaux Reparation
+    obligatoire: false
+    relation: Factures
+    description: Facture des travaux de reparation
+
+  # Lien vers intervention
+  - nom: intervention_id
+    type: relation
+    groupe: Travaux Reparation
+    obligatoire: false
+    relation: Interventions
+    description: Intervention liee aux travaux
+
+  - nom: chantier_id
+    type: relation
+    groupe: Travaux Reparation
+    obligatoire: false
+    relation: Projets
+    description: Chantier/Projet lie au sinistre
+
+  # Photos et documents
+  - nom: photos
+    type: json
+    groupe: Documents
+    obligatoire: false
+    description: Photos du sinistre (liste URLs)
+
+  - nom: rapport_expert_file
+    type: text
+    groupe: Documents
+    obligatoire: false
+    description: Rapport d'expertise (URL ou chemin)
+
+  - nom: rapport_police_file
+    type: text
+    groupe: Documents
+    obligatoire: false
+    description: Rapport de police (URL ou chemin)
+
+  - nom: constat_amiable_file
+    type: text
+    groupe: Documents
+    obligatoire: false
+    description: Constat amiable (URL ou chemin)
+
+  - nom: autres_documents
+    type: json
+    groupe: Documents
+    obligatoire: false
+    description: Autres documents (liste)
+
+  # Montants financiers
+  - nom: montant_travaux_avant_sinistre
+    type: number
+    groupe: Montants
+    obligatoire: false
+    description: Montant des travaux realises avant sinistre
+
+  - nom: montant_indemnisation
+    type: number
+    groupe: Montants
+    obligatoire: false
+    description: Montant de l'indemnisation
+
+  - nom: montant_pris_en_charge
+    type: number
+    groupe: Montants
+    obligatoire: false
+    description: Montant pris en charge par nous
+
+  - nom: franchise
+    type: number
+    groupe: Montants
+    obligatoire: false
+    description: Montant de la franchise
+
+  - nom: plafond_garantie
+    type: number
+    groupe: Montants
+    obligatoire: false
+    description: Plafond de garantie applicable
+
+  - nom: reserve
+    type: number
+    groupe: Montants
+    obligatoire: false
+    description: Provision reservee pour le sinistre
+
+  # Paiement
+  - nom: paiement_date
+    type: date
+    groupe: Paiement
+    obligatoire: false
+    description: Date du paiement effectif
+
+  - nom: paiement_reference
+    type: text
+    groupe: Paiement
+    obligatoire: false
+    description: Reference du virement
+
+  - nom: paiement_mode
+    type: select
+    groupe: Paiement
+    obligatoire: false
+    options: [virement, cheque, especes, compensation]
+    description: Mode de paiement
+
+  - nom: paiement_beneficiaire
+    type: text
+    groupe: Paiement
+    obligatoire: false
+    description: Beneficiaire du paiement
+
+  # Recours contre tiers
+  - nom: recours
+    type: boolean
+    groupe: Recours
+    obligatoire: false
+    defaut: false
+    description: Recours contre tiers engage
+
+  - nom: recours_tiers_nom
+    type: text
+    groupe: Recours
+    obligatoire: false
+    description: Nom du tiers vise par le recours
+
+  - nom: recours_montant_demande
+    type: number
+    groupe: Recours
+    obligatoire: false
+    description: Montant demande en recours
+
+  - nom: recours_montant_recupere
+    type: number
+    groupe: Recours
+    obligatoire: false
+    description: Montant effectivement recupere
+
+  - nom: recours_statut
+    type: select
+    groupe: Recours
+    obligatoire: false
+    options: [en_cours, accepte, refuse, partiel, abandon]
+    description: Statut du recours
+
+  - nom: recours_notes
+    type: textarea
+    groupe: Recours
+    obligatoire: false
+    description: Notes sur le recours
+
+  # Resultat du sinistre
+  - nom: resultat
+    type: select
+    groupe: Resultat
+    obligatoire: false
+    options: [a_tort, non_a_tort, sans_suite, non_recevable]
+    description: Resultat du sinistre
+
+  # Avancement
+  - nom: avancement
+    type: select
+    groupe: Suivi
+    obligatoire: false
+    defaut: en_expertise
+    options: [en_expertise, travaux_en_cours, indemnise, abandonne, termine, cloture]
+    description: Avancement du dossier
+
+  # ========== RDV EXPERTISE ==========
+  - nom: rdv_expertise_1_date
+    type: datetime
+    groupe: RDV Expertise
+    obligatoire: false
+    description: Date du 1er RDV expertise
+
+  - nom: rdv_expertise_1_lieu
+    type: text
+    groupe: RDV Expertise
+    obligatoire: false
+    description: Lieu du 1er RDV
+
+  - nom: rdv_expertise_1_statut
+    type: select
+    groupe: RDV Expertise
+    obligatoire: false
+    options: [planifie, confirme, realise, annule, reporte]
+    description: Statut du 1er RDV
+
+  - nom: rdv_expertise_1_notes
+    type: textarea
+    groupe: RDV Expertise
+    obligatoire: false
+    description: Notes du 1er RDV
+
+  - nom: rdv_expertise_2_date
+    type: datetime
+    groupe: RDV Expertise
+    obligatoire: false
+    description: Date du 2eme RDV expertise
+
+  - nom: rdv_expertise_2_lieu
+    type: text
+    groupe: RDV Expertise
+    obligatoire: false
+    description: Lieu du 2eme RDV
+
+  - nom: rdv_expertise_2_statut
+    type: select
+    groupe: RDV Expertise
+    obligatoire: false
+    options: [planifie, confirme, realise, annule, reporte]
+    description: Statut du 2eme RDV
+
+  - nom: rdv_expertise_2_notes
+    type: textarea
+    groupe: RDV Expertise
+    obligatoire: false
+    description: Notes du 2eme RDV
+
+  - nom: rdv_expertise_autres
+    type: json
+    groupe: RDV Expertise
+    obligatoire: false
+    description: Autres RDV expertise (tableau JSON)
+
+  # ========== COURRIERS EXPERT ==========
+  - nom: courrier_expert_date_dernier
+    type: date
+    groupe: Courriers Expert
+    obligatoire: false
+    description: Date du dernier courrier expert
+
+  - nom: courrier_expert_nombre
+    type: number
+    groupe: Courriers Expert
+    obligatoire: false
+    defaut: 0
+    description: Nombre de courriers expert
+
+  - nom: courrier_expert_liste
+    type: json
+    groupe: Courriers Expert
+    obligatoire: false
+    description: "Liste des courriers expert (date, type, objet, notes)"
+
+  - nom: courrier_expert_notes
+    type: textarea
+    groupe: Courriers Expert
+    obligatoire: false
+    description: Notes sur les courriers expert
+
+  # ========== COURRIERS ASSURANCE ==========
+  - nom: courrier_assurance_date_dernier
+    type: date
+    groupe: Courriers Assurance
+    obligatoire: false
+    description: Date du dernier courrier assurance
+
+  - nom: courrier_assurance_nombre
+    type: number
+    groupe: Courriers Assurance
+    obligatoire: false
+    defaut: 0
+    description: Nombre de courriers assurance
+
+  - nom: courrier_assurance_liste
+    type: json
+    groupe: Courriers Assurance
+    obligatoire: false
+    description: "Liste des courriers assurance (date, type, objet, notes)"
+
+  - nom: courrier_assurance_notes
+    type: textarea
+    groupe: Courriers Assurance
+    obligatoire: false
+    description: Notes sur les courriers assurance
+
+  # ========== COURRIERS SINISTRE ==========
+  - nom: courrier_sinistre_date_dernier
+    type: date
+    groupe: Courriers Sinistre
+    obligatoire: false
+    description: Date du dernier courrier sinistre
+
+  - nom: courrier_sinistre_nombre
+    type: number
+    groupe: Courriers Sinistre
+    obligatoire: false
+    defaut: 0
+    description: Nombre de courriers sinistre
+
+  - nom: courrier_sinistre_liste
+    type: json
+    groupe: Courriers Sinistre
+    obligatoire: false
+    description: "Liste des courriers sinistre (date, type, objet, notes)"
+
+  - nom: courrier_sinistre_notes
+    type: textarea
+    groupe: Courriers Sinistre
+    obligatoire: false
+    description: Notes sur les courriers sinistre
+
+  # ========== COURRIERS CLIENT ==========
+  - nom: courrier_client_date_dernier
+    type: date
+    groupe: Courriers Client
+    obligatoire: false
+    description: Date du dernier courrier client
+
+  - nom: courrier_client_nombre
+    type: number
+    groupe: Courriers Client
+    obligatoire: false
+    defaut: 0
+    description: Nombre de courriers client
+
+  - nom: courrier_client_liste
+    type: json
+    groupe: Courriers Client
+    obligatoire: false
+    description: "Liste des courriers client (date, type, objet, notes)"
+
+  - nom: courrier_client_notes
+    type: textarea
+    groupe: Courriers Client
+    obligatoire: false
+    description: Notes sur les courriers client
+
+  - nom: submitted_at
+    type: datetime
+    groupe: Dates
+    obligatoire: false
+    description: Date de soumission
+
+  - nom: closed_at
+    type: datetime
+    groupe: Dates
+    obligatoire: false
+    description: Date de cloture
+
+  - nom: internal_notes
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Notes internes
+
+workflow:
+  DRAFT -> SUBMITTED: soumettre
+  SUBMITTED -> ACKNOWLEDGED: accuser reception
+  ACKNOWLEDGED -> UNDER_INVESTIGATION: investiguer
+  ACKNOWLEDGED -> EXPERTISE_REQUIRED: demander expertise
+  EXPERTISE_REQUIRED -> EXPERTISE_SCHEDULED: planifier expertise
+  EXPERTISE_SCHEDULED -> EXPERTISE_COMPLETED: expertise realisee
+  EXPERTISE_COMPLETED -> APPROVED: approuver
+  EXPERTISE_COMPLETED -> REJECTED: rejeter
+  EXPERTISE_COMPLETED -> PARTIALLY_APPROVED: approuver partiellement
+  APPROVED -> PAYMENT_PENDING: preparer paiement
+  PARTIALLY_APPROVED -> PAYMENT_PENDING: preparer paiement
+  PAYMENT_PENDING -> PAID: payer
+  PAID -> CLOSED: cloturer
+  REJECTED -> CLOSED: cloturer
+  CLOSED -> REOPENED: rouvrir
+
+actions:
+  - soumettre_declaration
+  - ajouter_document
+  - programmer_expertise
+  - approuver_sinistre
+  - rejeter_sinistre
+  - programmer_paiement
+  - cloturer
+  - rouvrir
+
+marceau:
+  alertes:
+    - si status = SUBMITTED et submitted_at > 2 jours: "Sinistre en attente d'accuse de reception"
+    - si status = EXPERTISE_SCHEDULED et expertise_date < aujourd'hui: "Expertise passee - mettre a jour le statut"
+    - si status = PAYMENT_PENDING et decision_date > 15 jours: "Paiement en retard"
+    - si priority = URGENT: "Sinistre urgent a traiter en priorite"
+    - si has_injuries = true: "Sinistre avec blessures - attention particuliere"

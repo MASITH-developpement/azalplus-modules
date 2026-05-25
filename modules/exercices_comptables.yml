@@ -1,0 +1,39 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Exercices Comptables
+nom_pluriel: Exercices Comptables
+icone: calendar
+menu: Comptabilité
+description: "Exercices comptables"
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+  - nom: libelle
+    type: text
+    groupe: Identification
+    libelle: "Libelle"
+  - nom: date_debut
+    type: date
+    groupe: Periode
+    libelle: "Debut"
+  - nom: date_fin
+    type: date
+    groupe: Periode
+    libelle: "Fin"
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [Ouvert, Cloture]
+    defaut: Ouvert
+
+affichage_liste: [code, libelle, date_debut, date_fin, statut]

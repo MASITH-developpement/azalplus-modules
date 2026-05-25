@@ -1,0 +1,37 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Formulaires de Consentement
+nom_pluriel: Formulaires Consentement
+icone: check-square
+menu: Paramètres
+groupe_principal: systeme
+description: "Formulaires de consentement RGPD"
+
+champs:
+  - nom: reference
+    type: text
+    groupe: Identification
+    libelle: "Reference"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+  - nom: version
+    type: text
+    groupe: Version
+    libelle: "Version"
+  - nom: actif
+    type: boolean
+    groupe: Statut
+    libelle: "Actif"
+    defaut: true
+
+affichage_liste: [reference, nom, version, actif]

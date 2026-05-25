@@ -1,0 +1,149 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Salons
+# =============================================================================
+# Gestion des salons professionnels et evenements
+
+nom: Salons
+nom_pluriel: Salons
+icone: calendar-event
+menu: Ventes
+description: "Salons et evenements"
+ordre_menu: 20
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: type_evenement
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - Salon professionnel
+      - Foire
+      - Conference
+      - Portes ouvertes
+      - Webinar
+    defaut: Salon professionnel
+
+  - nom: date_debut
+    type: date
+    groupe: Dates
+    libelle: "Date debut"
+    obligatoire: true
+
+  - nom: date_fin
+    type: date
+    groupe: Dates
+    libelle: "Date fin"
+
+  - nom: lieu
+    type: text
+    groupe: Lieu
+    libelle: "Lieu"
+
+  - nom: adresse
+    type: textarea
+    groupe: Lieu
+    libelle: "Adresse"
+
+  - nom: ville
+    type: text
+    groupe: Lieu
+    libelle: "Ville"
+
+  - nom: numero_stand
+    type: text
+    groupe: Lieu
+    libelle: "Stand"
+
+  - nom: surface_m2
+    type: number
+    groupe: Lieu
+    libelle: "Surface (m2)"
+
+  - nom: responsable_id
+    type: relation
+    groupe: Organisation
+    libelle: "Responsable"
+    relation: employes
+
+  - nom: equipe
+    type: json
+    groupe: Organisation
+    libelle: "Equipe"
+
+  - nom: budget_prevu
+    type: money
+    groupe: Budget
+    libelle: "Budget prevu"
+
+  - nom: cout_reel
+    type: money
+    groupe: Budget
+    libelle: "Cout reel"
+
+  - nom: nb_contacts
+    type: number
+    groupe: Resultats
+    libelle: "Contacts"
+
+  - nom: nb_devis
+    type: number
+    groupe: Resultats
+    libelle: "Devis"
+
+  - nom: ca_genere
+    type: money
+    groupe: Resultats
+    libelle: "CA genere"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Planifie
+      - En cours
+      - Termine
+      - Annule
+    defaut: Planifie
+
+affichage_liste:
+  - code
+  - nom
+  - date_debut
+  - ville
+  - nb_contacts
+  - statut
+
+workflow:
+  Planifie -> En cours: "Demarrer"
+  En cours -> Termine: "Terminer"
+  Planifie -> Annule: "Annuler"
+
+actions:
+  - importer_contacts
+  - generer_rapport
+  - calculer_roi

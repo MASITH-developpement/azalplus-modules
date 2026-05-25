@@ -1,0 +1,1738 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Tableaux de Bord
+nom_pluriel: Tableaux de Bord
+icone: chart-bar
+menu: Analytics
+description: Tableaux de bord, KPIs, analytics et Business Intelligence
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 5
+champs:
+- nom: numero
+  type: text
+  groupe: Identification
+  libelle: Numéro
+  unique: true
+  auto_genere: true
+  format: TDB-{AAAA}-{####}
+  autocompletion: true
+- nom: nom
+  type: text
+  groupe: Identification
+  libelle: Nom du tableau de bord
+  obligatoire: true
+  autocompletion: true
+- nom: slug
+  type: text
+  groupe: Identification
+  libelle: Slug URL
+  unique: true
+  autocompletion: true
+- nom: description
+  type: textarea
+  groupe: Identification
+  libelle: Description
+  autocompletion: true
+- nom: type_dashboard
+  type: select
+  groupe: Identification
+  libelle: Type
+  obligatoire: true
+  options:
+  - Dirigeant
+  - Commercial
+  - Financier
+  - RH
+  - Production
+  - Projet
+  - Marketing
+  - Support
+  - Technique
+  - Opérationnel
+  - Personnalisé
+  defaut: Personnalisé
+- nom: categorie
+  type: select
+  groupe: Identification
+  libelle: Catégorie
+  options:
+  - Stratégique
+  - Tactique
+  - Opérationnel
+  - Analytique
+  - Temps réel
+- nom: icone
+  type: text
+  groupe: Identification
+  libelle: Icône
+  defaut: chart-bar
+  autocompletion: true
+- nom: couleur_theme
+  type: text
+  groupe: Identification
+  libelle: Couleur thème
+  defaut: '#3B82F6'
+  autocompletion: true
+- nom: image_couverture
+  type: text
+  groupe: Identification
+  libelle: Image de couverture
+  autocompletion: true
+- nom: tags
+  type: tags
+  groupe: Identification
+  libelle: Tags
+- nom: layout_type
+  type: select
+  groupe: Configuration
+  libelle: Type de layout
+  options:
+  - Grille libre
+  - Colonnes fixes
+  - Lignes fixes
+  - Masonry
+  - Tableau
+  - Liste
+  defaut: Grille libre
+- nom: colonnes
+  type: number
+  groupe: Configuration
+  libelle: Nombre de colonnes
+  defaut: 12
+- nom: espacement
+  type: number
+  groupe: Configuration
+  libelle: Espacement (px)
+  defaut: 16
+- nom: hauteur_ligne
+  type: number
+  groupe: Configuration
+  libelle: Hauteur ligne (px)
+  defaut: 100
+- nom: layout_config
+  type: json
+  groupe: Configuration
+  libelle: Configuration layout
+- nom: theme_dashboard
+  type: select
+  groupe: Configuration
+  libelle: Thème
+  options:
+  - Clair
+  - Sombre
+  - Automatique
+  - Personnalisé
+  defaut: Automatique
+- nom: theme_config
+  type: json
+  groupe: Configuration
+  libelle: Configuration thème
+- nom: responsive
+  type: boolean
+  groupe: Configuration
+  libelle: Responsive
+  defaut: true
+- nom: breakpoints
+  type: json
+  groupe: Configuration
+  libelle: Breakpoints responsive
+- nom: mode_presentation
+  type: boolean
+  groupe: Configuration
+  libelle: Mode présentation
+  defaut: false
+- nom: rotation_auto
+  type: boolean
+  groupe: Configuration
+  libelle: Rotation automatique
+  description: Pour affichage TV/écran
+  defaut: false
+- nom: duree_rotation
+  type: number
+  groupe: Configuration
+  libelle: Durée rotation (sec)
+  defaut: 30
+- nom: plein_ecran
+  type: boolean
+  groupe: Configuration
+  libelle: Plein écran par défaut
+  defaut: false
+- nom: widgets
+  type: json
+  groupe: Widgets
+  libelle: Liste des widgets
+- nom: widgets_count
+  type: number
+  groupe: Widgets
+  libelle: Nombre de widgets
+  defaut: 0
+- nom: widgets_layout
+  type: json
+  groupe: Widgets
+  libelle: Positions des widgets
+- nom: widget_defaut_hauteur
+  type: number
+  groupe: Widgets
+  libelle: Hauteur widget par défaut
+  defaut: 2
+- nom: widget_defaut_largeur
+  type: number
+  groupe: Widgets
+  libelle: Largeur widget par défaut
+  defaut: 4
+- nom: widgets_verrouilles
+  type: boolean
+  groupe: Widgets
+  libelle: Widgets verrouillés
+  description: Empêcher le déplacement
+  defaut: false
+- nom: bibliotheque_widgets
+  type: json
+  groupe: Widgets
+  libelle: Bibliothèque widgets
+  description: Widgets disponibles
+- nom: types_widgets_actifs
+  type: json
+  groupe: TypesWidgets
+  libelle: Types de widgets actifs
+- nom: widget_kpi_simple
+  type: boolean
+  groupe: TypesWidgets
+  libelle: KPI simple
+  defaut: true
+- nom: widget_kpi_evolution
+  type: boolean
+  groupe: TypesWidgets
+  libelle: KPI avec évolution
+  defaut: true
+- nom: widget_kpi_jauge
+  type: boolean
+  groupe: TypesWidgets
+  libelle: KPI jauge
+  defaut: true
+- nom: widget_graphique_barres
+  type: boolean
+  groupe: TypesWidgets
+  libelle: Graphique barres
+  defaut: true
+- nom: widget_graphique_lignes
+  type: boolean
+  groupe: TypesWidgets
+  libelle: Graphique lignes
+  defaut: true
+- nom: widget_graphique_aires
+  type: boolean
+  groupe: TypesWidgets
+  libelle: Graphique aires
+  defaut: true
+- nom: widget_camembert
+  type: boolean
+  groupe: TypesWidgets
+  libelle: Camembert/Donut
+  defaut: true
+- nom: widget_tableau
+  type: boolean
+  groupe: TypesWidgets
+  libelle: Tableau de données
+  defaut: true
+- nom: widget_liste
+  type: boolean
+  groupe: TypesWidgets
+  libelle: Liste/Top N
+  defaut: true
+- nom: widget_carte
+  type: boolean
+  groupe: TypesWidgets
+  libelle: Carte géographique
+  defaut: true
+- nom: widget_heatmap
+  type: boolean
+  groupe: TypesWidgets
+  libelle: Carte de chaleur
+  defaut: true
+- nom: widget_treemap
+  type: boolean
+  groupe: TypesWidgets
+  libelle: Treemap
+  defaut: true
+- nom: widget_funnel
+  type: boolean
+  groupe: TypesWidgets
+  libelle: Entonnoir
+  defaut: true
+- nom: widget_scatter
+  type: boolean
+  groupe: TypesWidgets
+  libelle: Nuage de points
+  defaut: true
+- nom: widget_radar
+  type: boolean
+  groupe: TypesWidgets
+  libelle: Radar
+  defaut: true
+- nom: widget_sparkline
+  type: boolean
+  groupe: TypesWidgets
+  libelle: Sparkline
+  defaut: true
+- nom: widget_compteur
+  type: boolean
+  groupe: TypesWidgets
+  libelle: Compteur animé
+  defaut: true
+- nom: widget_progression
+  type: boolean
+  groupe: TypesWidgets
+  libelle: Barre de progression
+  defaut: true
+- nom: widget_calendrier
+  type: boolean
+  groupe: TypesWidgets
+  libelle: Calendrier chaleur
+  defaut: true
+- nom: widget_timeline
+  type: boolean
+  groupe: TypesWidgets
+  libelle: Timeline
+  defaut: true
+- nom: widget_texte
+  type: boolean
+  groupe: TypesWidgets
+  libelle: Texte/Markdown
+  defaut: true
+- nom: widget_iframe
+  type: boolean
+  groupe: TypesWidgets
+  libelle: iFrame externe
+  defaut: false
+- nom: widget_image
+  type: boolean
+  groupe: TypesWidgets
+  libelle: Image
+  defaut: true
+- nom: widget_video
+  type: boolean
+  groupe: TypesWidgets
+  libelle: Vidéo
+  defaut: false
+- nom: kpis
+  type: json
+  groupe: KPIs
+  libelle: Liste des KPIs
+- nom: kpis_count
+  type: number
+  groupe: KPIs
+  libelle: Nombre de KPIs
+  defaut: 0
+- nom: kpi_principal
+  type: text
+  groupe: KPIs
+  libelle: KPI principal
+  autocompletion: true
+- nom: kpi_principal_valeur
+  type: number
+  groupe: KPIs
+  libelle: Valeur KPI principal
+- nom: kpi_principal_unite
+  type: text
+  groupe: KPIs
+  libelle: Unité KPI principal
+  autocompletion: true
+- nom: kpi_principal_tendance
+  type: select
+  groupe: KPIs
+  libelle: Tendance KPI principal
+  options:
+  - En hausse forte
+  - En hausse
+  - Stable
+  - En baisse
+  - En baisse forte
+- nom: kpi_principal_evolution
+  type: number
+  groupe: KPIs
+  libelle: Évolution KPI (%)
+- nom: kpis_secondaires
+  type: json
+  groupe: KPIs
+  libelle: KPIs secondaires
+- nom: kpis_formules
+  type: json
+  groupe: KPIs
+  libelle: Formules KPIs
+  description: Calculs personnalisés
+- nom: kpis_sources
+  type: json
+  groupe: KPIs
+  libelle: Sources des KPIs
+- nom: kpi_nom
+  type: text
+  groupe: DefinitionKPI
+  libelle: Nom du KPI
+  autocompletion: true
+- nom: kpi_description
+  type: textarea
+  groupe: DefinitionKPI
+  libelle: Description KPI
+  autocompletion: true
+- nom: kpi_formule
+  type: text
+  groupe: DefinitionKPI
+  libelle: Formule de calcul
+  autocompletion: true
+- nom: kpi_unite
+  type: select
+  groupe: DefinitionKPI
+  libelle: Unité
+  options:
+  - Nombre
+  - Euro (€)
+  - Pourcentage (%)
+  - Durée (heures)
+  - Durée (jours)
+  - Quantité
+  - Score
+  - Ratio
+  - Personnalisé
+- nom: kpi_format
+  type: text
+  groupe: DefinitionKPI
+  libelle: Format d'affichage
+  description: 'Ex: #,##0.00 €'
+  autocompletion: true
+- nom: kpi_decimales
+  type: number
+  groupe: DefinitionKPI
+  libelle: Décimales
+  defaut: 2
+- nom: kpi_objectif
+  type: number
+  groupe: DefinitionKPI
+  libelle: Objectif
+- nom: kpi_seuil_vert
+  type: number
+  groupe: DefinitionKPI
+  libelle: Seuil vert (bon)
+- nom: kpi_seuil_orange
+  type: number
+  groupe: DefinitionKPI
+  libelle: Seuil orange (attention)
+- nom: kpi_seuil_rouge
+  type: number
+  groupe: DefinitionKPI
+  libelle: Seuil rouge (critique)
+- nom: kpi_sens
+  type: select
+  groupe: DefinitionKPI
+  libelle: Sens d'amélioration
+  options:
+  - Plus c'est haut, mieux c'est
+  - Plus c'est bas, mieux c'est
+  - Proche de l'objectif
+  defaut: Plus c'est haut, mieux c'est
+- nom: kpi_frequence_calcul
+  type: select
+  groupe: DefinitionKPI
+  libelle: Fréquence de calcul
+  options:
+  - Temps réel
+  - Toutes les 5 minutes
+  - Toutes les 15 minutes
+  - Toutes les heures
+  - Quotidien
+  - Hebdomadaire
+  - Mensuel
+- nom: kpi_historique
+  type: json
+  groupe: DefinitionKPI
+  libelle: Historique valeurs
+- nom: sources_donnees
+  type: json
+  groupe: SourcesDonnees
+  libelle: Sources de données
+- nom: modules_connectes
+  type: json
+  groupe: SourcesDonnees
+  libelle: Modules AZALPLUS connectés
+- nom: requetes_sql
+  type: json
+  groupe: SourcesDonnees
+  libelle: Requêtes SQL personnalisées
+- nom: api_externes
+  type: json
+  groupe: SourcesDonnees
+  libelle: APIs externes
+- nom: fichiers_importes
+  type: json
+  groupe: SourcesDonnees
+  libelle: Fichiers importés
+- nom: connexion_base_externe
+  type: boolean
+  groupe: SourcesDonnees
+  libelle: Base de données externe
+  defaut: false
+- nom: connexion_config
+  type: json
+  groupe: SourcesDonnees
+  libelle: Configuration connexion
+- nom: google_sheets_id
+  type: text
+  groupe: SourcesDonnees
+  libelle: Google Sheets ID
+  autocompletion: true
+- nom: excel_fichier
+  type: text
+  groupe: SourcesDonnees
+  libelle: Fichier Excel
+  autocompletion: true
+- nom: csv_url
+  type: text
+  groupe: SourcesDonnees
+  libelle: URL CSV
+  autocompletion: true
+- nom: webhook_data
+  type: text
+  groupe: SourcesDonnees
+  libelle: Webhook données
+  autocompletion: true
+- nom: derniere_sync_donnees
+  type: datetime
+  groupe: SourcesDonnees
+  libelle: Dernière synchronisation
+- nom: erreur_sync
+  type: text
+  groupe: SourcesDonnees
+  libelle: Erreur de sync
+  autocompletion: true
+- nom: filtres_globaux
+  type: json
+  groupe: Filtres
+  libelle: Filtres globaux
+- nom: filtre_periode
+  type: select
+  groupe: Filtres
+  libelle: Période par défaut
+  options:
+  - Aujourd'hui
+  - Hier
+  - Cette semaine
+  - Semaine dernière
+  - Ce mois
+  - Mois dernier
+  - Ce trimestre
+  - Trimestre dernier
+  - Cette année
+  - Année dernière
+  - 12 derniers mois
+  - Personnalisé
+  defaut: Ce mois
+- nom: filtre_date_debut
+  type: date
+  groupe: Filtres
+  libelle: Date début
+- nom: filtre_date_fin
+  type: date
+  groupe: Filtres
+  libelle: Date fin
+- nom: filtre_entite
+  type: select
+  groupe: Filtres
+  libelle: Entité
+  options:
+  - Toutes
+  - Siège
+  - Filiale
+  - Agence
+  - Département
+- nom: filtre_equipe
+  type: relation
+  groupe: Filtres
+  libelle: Équipe
+  relation: equipes
+- nom: filtre_utilisateur
+  type: relation
+  groupe: Filtres
+  libelle: Utilisateur
+  relation: utilisateurs
+- nom: filtre_client
+  type: relation
+  groupe: Filtres
+  libelle: Client
+  relation: clients
+- nom: filtre_produit
+  type: relation
+  groupe: Filtres
+  libelle: Produit
+  relation: produits
+- nom: filtre_projet
+  type: relation
+  groupe: Filtres
+  libelle: Projet
+  relation: projets
+- nom: filtres_personnalises
+  type: json
+  groupe: Filtres
+  libelle: Filtres personnalisés
+- nom: filtres_rapides
+  type: json
+  groupe: Filtres
+  libelle: Filtres rapides
+  description: Boutons de filtre
+- nom: memoriser_filtres
+  type: boolean
+  groupe: Filtres
+  libelle: Mémoriser les filtres
+  defaut: true
+- nom: filtres_sauvegardes
+  type: json
+  groupe: Filtres
+  libelle: Filtres sauvegardés
+- nom: alertes_actives
+  type: boolean
+  groupe: Alertes
+  libelle: Alertes activées
+  defaut: true
+- nom: alertes_config
+  type: json
+  groupe: Alertes
+  libelle: Configuration alertes
+- nom: alerte_seuil_haut
+  type: number
+  groupe: Alertes
+  libelle: Seuil haut
+- nom: alerte_seuil_bas
+  type: number
+  groupe: Alertes
+  libelle: Seuil bas
+- nom: alerte_variation
+  type: number
+  groupe: Alertes
+  libelle: Alerte si variation (%)
+- nom: alerte_tendance
+  type: select
+  groupe: Alertes
+  libelle: Alerte tendance
+  options:
+  - Désactivée
+  - Baisse 3 jours consécutifs
+  - Baisse 5 jours consécutifs
+  - Hausse anormale
+  - Anomalie détectée
+- nom: destinataires_alertes
+  type: json
+  groupe: Alertes
+  libelle: Destinataires alertes
+- nom: canal_alerte
+  type: select
+  groupe: Alertes
+  libelle: Canal d'alerte
+  options:
+  - Email
+  - SMS
+  - Push notification
+  - Slack
+  - Teams
+  - Tous
+  defaut: Email
+- nom: frequence_alerte
+  type: select
+  groupe: Alertes
+  libelle: Fréquence max alertes
+  options:
+  - Immédiate
+  - Max 1 par heure
+  - Max 1 par jour
+  - Résumé quotidien
+  - Résumé hebdomadaire
+- nom: alertes_historique
+  type: json
+  groupe: Alertes
+  libelle: Historique alertes
+- nom: derniere_alerte
+  type: datetime
+  groupe: Alertes
+  libelle: Dernière alerte
+- nom: alertes_acquittees
+  type: json
+  groupe: Alertes
+  libelle: Alertes acquittées
+- nom: escalade_alerte
+  type: boolean
+  groupe: Alertes
+  libelle: Escalade si non traitée
+  defaut: false
+- nom: escalade_delai
+  type: number
+  groupe: Alertes
+  libelle: Délai escalade (heures)
+  defaut: 24
+- nom: escalade_destinataire
+  type: relation
+  groupe: Alertes
+  libelle: Escalader vers
+  relation: utilisateurs
+- nom: comparaison_active
+  type: boolean
+  groupe: Comparaisons
+  libelle: Comparaison activée
+  defaut: false
+- nom: type_comparaison
+  type: select
+  groupe: Comparaisons
+  libelle: Type de comparaison
+  options:
+  - Période précédente
+  - Même période année précédente
+  - Objectif
+  - Budget
+  - Prévision
+  - Benchmark secteur
+  - Personnalisé
+- nom: periode_comparaison
+  type: select
+  groupe: Comparaisons
+  libelle: Période de comparaison
+  options:
+  - Jour précédent
+  - Semaine précédente
+  - Mois précédent
+  - Trimestre précédent
+  - Année précédente
+  - N-1 glissant
+- nom: objectifs_config
+  type: json
+  groupe: Comparaisons
+  libelle: Configuration objectifs
+- nom: budget_reference
+  type: json
+  groupe: Comparaisons
+  libelle: Budget de référence
+- nom: previsions_config
+  type: json
+  groupe: Comparaisons
+  libelle: Prévisions
+- nom: benchmark_secteur
+  type: json
+  groupe: Comparaisons
+  libelle: Benchmark secteur
+- nom: afficher_ecart
+  type: boolean
+  groupe: Comparaisons
+  libelle: Afficher écart
+  defaut: true
+- nom: afficher_pourcentage
+  type: boolean
+  groupe: Comparaisons
+  libelle: Afficher % variation
+  defaut: true
+- nom: couleur_positif
+  type: text
+  groupe: Comparaisons
+  libelle: Couleur positif
+  defaut: '#10B981'
+  autocompletion: true
+- nom: couleur_negatif
+  type: text
+  groupe: Comparaisons
+  libelle: Couleur négatif
+  defaut: '#EF4444'
+  autocompletion: true
+- nom: drill_down_actif
+  type: boolean
+  groupe: DrillDown
+  libelle: Drill-down activé
+  defaut: true
+- nom: niveaux_drill
+  type: json
+  groupe: DrillDown
+  libelle: Niveaux de drill-down
+- nom: drill_hierarchie
+  type: json
+  groupe: DrillDown
+  libelle: Hiérarchie drill-down
+  description: Année > Trimestre > Mois > Semaine > Jour
+- nom: drill_dimensions
+  type: json
+  groupe: DrillDown
+  libelle: Dimensions drill-down
+- nom: drill_liens
+  type: json
+  groupe: DrillDown
+  libelle: Liens drill-down
+  description: Vers autres dashboards
+- nom: drill_detail_module
+  type: text
+  groupe: DrillDown
+  libelle: Module de détail
+  autocompletion: true
+- nom: drill_filtre_auto
+  type: boolean
+  groupe: DrillDown
+  libelle: Filtre automatique
+  defaut: true
+- nom: breadcrumb_actif
+  type: boolean
+  groupe: DrillDown
+  libelle: Fil d'Ariane
+  defaut: true
+- nom: retour_niveau
+  type: boolean
+  groupe: DrillDown
+  libelle: Bouton retour niveau
+  defaut: true
+- nom: est_template
+  type: boolean
+  groupe: Templates
+  libelle: Est un template
+  defaut: false
+- nom: template_source_id
+  type: text
+  groupe: Templates
+  libelle: Template source
+  autocompletion: true
+- nom: template_nom
+  type: text
+  groupe: Templates
+  libelle: Nom du template
+  autocompletion: true
+- nom: template_description
+  type: textarea
+  groupe: Templates
+  libelle: Description template
+  autocompletion: true
+- nom: template_categorie
+  type: select
+  groupe: Templates
+  libelle: Catégorie template
+  options:
+  - Direction générale
+  - Commercial
+  - Finance
+  - RH
+  - Production
+  - Marketing
+  - Support
+  - Projet
+  - Startup
+  - E-commerce
+  - SaaS
+  - Autre
+- nom: template_public
+  type: boolean
+  groupe: Templates
+  libelle: Template public
+  defaut: false
+- nom: template_premium
+  type: boolean
+  groupe: Templates
+  libelle: Template premium
+  defaut: false
+- nom: template_utilisations
+  type: number
+  groupe: Templates
+  libelle: Utilisations
+  defaut: 0
+- nom: template_note
+  type: number
+  groupe: Templates
+  libelle: Note moyenne
+- nom: template_avis
+  type: json
+  groupe: Templates
+  libelle: Avis utilisateurs
+- nom: templates_recommandes
+  type: json
+  groupe: Templates
+  libelle: Templates recommandés
+- nom: rapport_actif
+  type: boolean
+  groupe: Rapports
+  libelle: Rapport programmé
+  defaut: false
+- nom: rapport_frequence
+  type: select
+  groupe: Rapports
+  libelle: Fréquence rapport
+  options:
+  - Quotidien
+  - Hebdomadaire (lundi)
+  - Hebdomadaire (vendredi)
+  - Bimensuel
+  - Mensuel (1er)
+  - Mensuel (dernier jour)
+  - Trimestriel
+  - Annuel
+  - Personnalisé
+- nom: rapport_heure
+  type: text
+  groupe: Rapports
+  libelle: Heure d'envoi
+  defaut: 08:00
+  autocompletion: true
+- nom: rapport_destinataires
+  type: json
+  groupe: Rapports
+  libelle: Destinataires rapport
+- nom: rapport_format
+  type: select
+  groupe: Rapports
+  libelle: Format rapport
+  options:
+  - PDF
+  - Excel
+  - PowerPoint
+  - HTML email
+  - Lien dashboard
+  - Tous formats
+- nom: rapport_contenu
+  type: json
+  groupe: Rapports
+  libelle: Contenu rapport
+- nom: rapport_commentaire_auto
+  type: boolean
+  groupe: Rapports
+  libelle: Commentaire IA
+  description: Analyse automatique des KPIs
+  defaut: false
+- nom: rapport_historique
+  type: json
+  groupe: Rapports
+  libelle: Historique rapports
+- nom: dernier_rapport
+  type: datetime
+  groupe: Rapports
+  libelle: Dernier rapport
+- nom: prochain_rapport
+  type: datetime
+  groupe: Rapports
+  libelle: Prochain rapport
+- nom: rapport_erreur
+  type: text
+  groupe: Rapports
+  libelle: Erreur rapport
+  autocompletion: true
+- nom: export_pdf_actif
+  type: boolean
+  groupe: Export
+  libelle: Export PDF
+  defaut: true
+- nom: export_excel_actif
+  type: boolean
+  groupe: Export
+  libelle: Export Excel
+  defaut: true
+- nom: export_image_actif
+  type: boolean
+  groupe: Export
+  libelle: Export Image
+  defaut: true
+- nom: export_csv_actif
+  type: boolean
+  groupe: Export
+  libelle: Export CSV
+  defaut: true
+- nom: export_pptx_actif
+  type: boolean
+  groupe: Export
+  libelle: Export PowerPoint
+  defaut: false
+- nom: export_api_actif
+  type: boolean
+  groupe: Export
+  libelle: Export API
+  defaut: false
+- nom: export_config
+  type: json
+  groupe: Export
+  libelle: Configuration export
+- nom: export_logo
+  type: boolean
+  groupe: Export
+  libelle: Inclure logo
+  defaut: true
+- nom: export_date
+  type: boolean
+  groupe: Export
+  libelle: Inclure date
+  defaut: true
+- nom: export_filtres
+  type: boolean
+  groupe: Export
+  libelle: Inclure filtres appliqués
+  defaut: true
+- nom: derniers_exports
+  type: json
+  groupe: Export
+  libelle: Historique exports
+- nom: proprietaire_id
+  type: relation
+  groupe: Partage
+  libelle: Propriétaire
+  relation: utilisateurs
+  obligatoire: true
+- nom: partage_equipe
+  type: boolean
+  groupe: Partage
+  libelle: Partagé avec l'équipe
+  defaut: false
+- nom: partage_entreprise
+  type: boolean
+  groupe: Partage
+  libelle: Partagé entreprise
+  defaut: false
+- nom: partage_public
+  type: boolean
+  groupe: Partage
+  libelle: Lien public
+  defaut: false
+- nom: lien_public
+  type: text
+  groupe: Partage
+  libelle: URL publique
+  autocompletion: true
+- nom: lien_public_expire
+  type: datetime
+  groupe: Partage
+  libelle: Expiration lien
+- nom: mot_de_passe_lien
+  type: text
+  groupe: Partage
+  libelle: Mot de passe lien
+  autocompletion: true
+- nom: roles_autorises
+  type: json
+  groupe: Partage
+  libelle: Rôles autorisés
+- nom: utilisateurs_autorises
+  type: json
+  groupe: Partage
+  libelle: Utilisateurs autorisés
+- nom: equipes_autorisees
+  type: json
+  groupe: Partage
+  libelle: Équipes autorisées
+- nom: permissions_edition
+  type: json
+  groupe: Partage
+  libelle: Droits d'édition
+- nom: embed_autorise
+  type: boolean
+  groupe: Partage
+  libelle: Embed autorisé
+  defaut: false
+- nom: embed_code
+  type: text
+  groupe: Partage
+  libelle: Code embed
+  autocompletion: true
+- nom: domaines_embed
+  type: json
+  groupe: Partage
+  libelle: Domaines autorisés embed
+- nom: commentaires_actifs
+  type: boolean
+  groupe: Collaboration
+  libelle: Commentaires activés
+  defaut: true
+- nom: commentaires
+  type: json
+  groupe: Collaboration
+  libelle: Commentaires
+- nom: annotations
+  type: json
+  groupe: Collaboration
+  libelle: Annotations
+- nom: annotation_widget
+  type: boolean
+  groupe: Collaboration
+  libelle: Annotation sur widgets
+  defaut: true
+- nom: mentions
+  type: json
+  groupe: Collaboration
+  libelle: Mentions (@user)
+- nom: reactions
+  type: json
+  groupe: Collaboration
+  libelle: Réactions
+- nom: discussions
+  type: json
+  groupe: Collaboration
+  libelle: Discussions
+- nom: abonnes
+  type: json
+  groupe: Collaboration
+  libelle: Abonnés
+- nom: notification_modification
+  type: boolean
+  groupe: Collaboration
+  libelle: Notifier modifications
+  defaut: false
+- nom: historique_collaboratif
+  type: json
+  groupe: Collaboration
+  libelle: Historique collaboratif
+- nom: vue_mobile
+  type: boolean
+  groupe: Mobile
+  libelle: Vue mobile optimisée
+  defaut: true
+- nom: layout_mobile
+  type: json
+  groupe: Mobile
+  libelle: Layout mobile
+- nom: widgets_mobile
+  type: json
+  groupe: Mobile
+  libelle: Widgets version mobile
+- nom: kpis_mobile
+  type: json
+  groupe: Mobile
+  libelle: KPIs prioritaires mobile
+- nom: swipe_navigation
+  type: boolean
+  groupe: Mobile
+  libelle: Navigation swipe
+  defaut: true
+- nom: pull_refresh
+  type: boolean
+  groupe: Mobile
+  libelle: Pull to refresh
+  defaut: true
+- nom: mode_hors_ligne
+  type: boolean
+  groupe: Mobile
+  libelle: Mode hors ligne
+  defaut: false
+- nom: donnees_cache_mobile
+  type: json
+  groupe: Mobile
+  libelle: Données en cache
+- nom: notifications_mobile
+  type: boolean
+  groupe: Mobile
+  libelle: Push notifications
+  defaut: true
+- nom: temps_reel
+  type: boolean
+  groupe: TempsReel
+  libelle: Temps réel
+  defaut: false
+- nom: refresh_interval
+  type: select
+  groupe: TempsReel
+  libelle: Intervalle refresh
+  options:
+  - Temps réel (WebSocket)
+  - 5 secondes
+  - 10 secondes
+  - 30 secondes
+  - 1 minute
+  - 5 minutes
+  - 15 minutes
+  - 30 minutes
+  - 1 heure
+  - Manuel
+  defaut: Manuel
+- nom: websocket_actif
+  type: boolean
+  groupe: TempsReel
+  libelle: WebSocket actif
+  defaut: false
+- nom: derniere_maj
+  type: datetime
+  groupe: TempsReel
+  libelle: Dernière MAJ
+- nom: prochaine_maj
+  type: datetime
+  groupe: TempsReel
+  libelle: Prochaine MAJ
+- nom: auto_refresh
+  type: boolean
+  groupe: TempsReel
+  libelle: Auto-refresh
+  defaut: true
+- nom: pause_refresh
+  type: boolean
+  groupe: TempsReel
+  libelle: Pause refresh
+  defaut: false
+- nom: indicateur_live
+  type: boolean
+  groupe: TempsReel
+  libelle: Indicateur LIVE
+  defaut: true
+- nom: animation_update
+  type: boolean
+  groupe: TempsReel
+  libelle: Animation MAJ
+  defaut: true
+- nom: analytics_ia_actif
+  type: boolean
+  groupe: AnalyticsIA
+  libelle: Analytics IA activé
+  defaut: false
+- nom: detection_anomalies
+  type: boolean
+  groupe: AnalyticsIA
+  libelle: Détection anomalies
+  defaut: false
+- nom: anomalies_detectees
+  type: json
+  groupe: AnalyticsIA
+  libelle: Anomalies détectées
+- nom: prediction_active
+  type: boolean
+  groupe: AnalyticsIA
+  libelle: Prédictions activées
+  defaut: false
+- nom: predictions
+  type: json
+  groupe: AnalyticsIA
+  libelle: Prédictions
+- nom: horizon_prediction
+  type: select
+  groupe: AnalyticsIA
+  libelle: Horizon prédiction
+  options:
+  - 7 jours
+  - 30 jours
+  - 90 jours
+  - 6 mois
+  - 1 an
+- nom: tendances_ia
+  type: json
+  groupe: AnalyticsIA
+  libelle: Tendances détectées
+- nom: insights_ia
+  type: json
+  groupe: AnalyticsIA
+  libelle: Insights IA
+- nom: recommandations_ia
+  type: json
+  groupe: AnalyticsIA
+  libelle: Recommandations IA
+- nom: resume_ia
+  type: textarea
+  groupe: AnalyticsIA
+  libelle: Résumé IA
+  autocompletion: true
+- nom: questions_ia
+  type: json
+  groupe: AnalyticsIA
+  libelle: Questions suggérées
+- nom: derniere_analyse_ia
+  type: datetime
+  groupe: AnalyticsIA
+  libelle: Dernière analyse IA
+- nom: confiance_predictions
+  type: number
+  groupe: AnalyticsIA
+  libelle: Confiance prédictions (%)
+- nom: modele_ia
+  type: select
+  groupe: AnalyticsIA
+  libelle: Modèle IA
+  options:
+  - Auto (recommandé)
+  - Régression linéaire
+  - Série temporelle
+  - Machine learning
+  - Deep learning
+- nom: objectifs_definis
+  type: boolean
+  groupe: Objectifs
+  libelle: Objectifs définis
+  defaut: false
+- nom: objectifs_liste
+  type: json
+  groupe: Objectifs
+  libelle: Liste objectifs
+- nom: objectif_principal
+  type: text
+  groupe: Objectifs
+  libelle: Objectif principal
+  autocompletion: true
+- nom: valeur_cible
+  type: number
+  groupe: Objectifs
+  libelle: Valeur cible
+- nom: valeur_actuelle
+  type: number
+  groupe: Objectifs
+  libelle: Valeur actuelle
+- nom: progression_objectif
+  type: number
+  groupe: Objectifs
+  libelle: Progression (%)
+- nom: date_objectif
+  type: date
+  groupe: Objectifs
+  libelle: Date cible
+- nom: jours_restants
+  type: number
+  groupe: Objectifs
+  libelle: Jours restants
+- nom: rythme_necessaire
+  type: number
+  groupe: Objectifs
+  libelle: Rythme nécessaire
+- nom: rythme_actuel
+  type: number
+  groupe: Objectifs
+  libelle: Rythme actuel
+- nom: projection_atteinte
+  type: select
+  groupe: Objectifs
+  libelle: Projection
+  options:
+  - En avance
+  - Dans les temps
+  - Léger retard
+  - Retard important
+  - Critique
+- nom: objectifs_secondaires
+  type: json
+  groupe: Objectifs
+  libelle: Objectifs secondaires
+- nom: snapshots_actifs
+  type: boolean
+  groupe: Historique
+  libelle: Snapshots activés
+  defaut: true
+- nom: frequence_snapshot
+  type: select
+  groupe: Historique
+  libelle: Fréquence snapshots
+  options:
+  - Quotidien
+  - Hebdomadaire
+  - Mensuel
+  - Trimestriel
+  defaut: Quotidien
+- nom: snapshots
+  type: json
+  groupe: Historique
+  libelle: Snapshots
+- nom: retention_snapshots
+  type: number
+  groupe: Historique
+  libelle: Rétention (jours)
+  defaut: 365
+- nom: comparaison_snapshot
+  type: boolean
+  groupe: Historique
+  libelle: Comparaison snapshots
+  defaut: true
+- nom: historique_kpis
+  type: json
+  groupe: Historique
+  libelle: Historique KPIs
+- nom: tendance_30j
+  type: json
+  groupe: Historique
+  libelle: Tendance 30 jours
+- nom: tendance_90j
+  type: json
+  groupe: Historique
+  libelle: Tendance 90 jours
+- nom: tendance_12m
+  type: json
+  groupe: Historique
+  libelle: Tendance 12 mois
+- nom: version_dashboard
+  type: number
+  groupe: Historique
+  libelle: Version
+  defaut: 1
+- nom: historique_versions
+  type: json
+  groupe: Historique
+  libelle: Historique versions
+- nom: cache_actif
+  type: boolean
+  groupe: Performances
+  libelle: Cache activé
+  defaut: true
+- nom: duree_cache
+  type: number
+  groupe: Performances
+  libelle: Durée cache (min)
+  defaut: 5
+- nom: derniere_invalidation
+  type: datetime
+  groupe: Performances
+  libelle: Dernière invalidation
+- nom: temps_chargement
+  type: number
+  groupe: Performances
+  libelle: Temps chargement (ms)
+- nom: temps_chargement_moyen
+  type: number
+  groupe: Performances
+  libelle: Temps moyen (ms)
+- nom: requetes_count
+  type: number
+  groupe: Performances
+  libelle: Nombre de requêtes
+- nom: donnees_volume
+  type: number
+  groupe: Performances
+  libelle: Volume données (Ko)
+- nom: optimisation_suggere
+  type: json
+  groupe: Performances
+  libelle: Optimisations suggérées
+- nom: lazy_loading
+  type: boolean
+  groupe: Performances
+  libelle: Lazy loading
+  defaut: true
+- nom: prefetch_data
+  type: boolean
+  groupe: Performances
+  libelle: Préchargement données
+  defaut: false
+- nom: acces_restreint
+  type: boolean
+  groupe: Securite
+  libelle: Accès restreint
+  defaut: false
+- nom: niveau_confidentialite
+  type: select
+  groupe: Securite
+  libelle: Niveau confidentialité
+  options:
+  - Public
+  - Interne
+  - Confidentiel
+  - Secret
+  defaut: Interne
+- nom: audit_actif
+  type: boolean
+  groupe: Securite
+  libelle: Audit activé
+  defaut: true
+- nom: log_consultations
+  type: boolean
+  groupe: Securite
+  libelle: Log consultations
+  defaut: true
+- nom: consultations_log
+  type: json
+  groupe: Securite
+  libelle: Journal consultations
+- nom: ip_autorisees
+  type: json
+  groupe: Securite
+  libelle: IPs autorisées
+- nom: 2fa_requis
+  type: boolean
+  groupe: Securite
+  libelle: 2FA requis
+  defaut: false
+- nom: watermark
+  type: boolean
+  groupe: Securite
+  libelle: Watermark export
+  defaut: false
+- nom: watermark_texte
+  type: text
+  groupe: Securite
+  libelle: Texte watermark
+  autocompletion: true
+- nom: expiration_session
+  type: number
+  groupe: Securite
+  libelle: Expiration session (min)
+  defaut: 60
+- nom: personnalisation_utilisateur
+  type: boolean
+  groupe: Personnalisation
+  libelle: Personnalisation autorisée
+  defaut: true
+- nom: personnalisations
+  type: json
+  groupe: Personnalisation
+  libelle: Personnalisations par user
+- nom: theme_utilisateur
+  type: boolean
+  groupe: Personnalisation
+  libelle: Thème personnalisé
+  defaut: false
+- nom: widgets_utilisateur
+  type: boolean
+  groupe: Personnalisation
+  libelle: Widgets personnalisés
+  defaut: false
+- nom: filtres_utilisateur
+  type: boolean
+  groupe: Personnalisation
+  libelle: Filtres personnalisés
+  defaut: true
+- nom: preferences_utilisateur
+  type: json
+  groupe: Personnalisation
+  libelle: Préférences utilisateur
+- nom: reset_personnalisation
+  type: boolean
+  groupe: Personnalisation
+  libelle: Reset possible
+  defaut: true
+- nom: statut
+  type: select
+  groupe: Statut
+  libelle: Statut
+  options:
+  - Brouillon
+  - Actif
+  - Archivé
+  - Suspendu
+  defaut: Brouillon
+- nom: favori
+  type: boolean
+  groupe: Statut
+  libelle: Favori
+  defaut: false
+- nom: epingle
+  type: boolean
+  groupe: Statut
+  libelle: Épinglé
+  defaut: false
+- nom: ordre_affichage
+  type: number
+  groupe: Statut
+  libelle: Ordre d'affichage
+- nom: nb_consultations
+  type: number
+  groupe: Statut
+  libelle: Consultations
+  defaut: 0
+- nom: derniere_consultation
+  type: datetime
+  groupe: Statut
+  libelle: Dernière consultation
+- nom: consultations_jour
+  type: number
+  groupe: Statut
+  libelle: Consultations/jour
+- nom: consultations_semaine
+  type: number
+  groupe: Statut
+  libelle: Consultations/semaine
+- nom: popularite_score
+  type: number
+  groupe: Statut
+  libelle: Score popularité
+- nom: date_creation
+  type: datetime
+  groupe: Statut
+  libelle: Date création
+- nom: date_modification
+  type: datetime
+  groupe: Statut
+  libelle: Date modification
+- nom: cree_par
+  type: relation
+  groupe: Statut
+  libelle: Créé par
+  relation: utilisateurs
+- nom: modifie_par
+  type: relation
+  groupe: Statut
+  libelle: Modifié par
+  relation: utilisateurs
+- nom: notes
+  type: textarea
+  groupe: Statut
+  libelle: Notes
+  autocompletion: true
+- nom: metadata
+  type: json
+  groupe: Statut
+  libelle: Métadonnées
+index:
+- proprietaire_id
+- type_dashboard
+- statut
+- favori
+- partage_equipe
+- partage_public
+- derniere_consultation
+- popularite_score
+recherche:
+- numero
+- nom
+- description
+- type_dashboard
+- proprietaire_id
+- tags
+affichage_liste:
+- nom
+- type_dashboard
+- widgets_count
+- derniere_consultation
+- nb_consultations
+- statut
+- favori
+workflow:
+  Brouillon -> Actif: Publier
+  Actif -> Archivé: Archiver
+  Archivé -> Actif: Réactiver
+  Actif -> Suspendu: Suspendre
+  Suspendu -> Actif: Réactiver
+actions:
+- creer_dashboard
+- dupliquer
+- archiver
+- supprimer
+- renommer
+- changer_icone
+- changer_theme
+- ajouter_widget
+- supprimer_widget
+- configurer_widget
+- deplacer_widget
+- redimensionner_widget
+- dupliquer_widget
+- verrouiller_widgets
+- deverrouiller_widgets
+- reset_layout
+- importer_widget
+- exporter_widget
+- ajouter_kpi
+- configurer_kpi
+- definir_seuils
+- definir_objectif
+- calculer_kpi
+- historique_kpi
+- comparer_kpi
+- exporter_kpi
+- ajouter_source
+- configurer_source
+- tester_connexion
+- synchroniser_donnees
+- mapper_champs
+- importer_donnees
+- rafraichir_donnees
+- appliquer_filtre
+- sauvegarder_filtre
+- supprimer_filtre
+- reset_filtres
+- partager_filtre
+- filtre_rapide
+- configurer_alerte
+- activer_alerte
+- desactiver_alerte
+- tester_alerte
+- acquitter_alerte
+- historique_alertes
+- escalader_alerte
+- comparer_periodes
+- comparer_objectif
+- comparer_budget
+- benchmark_secteur
+- afficher_ecarts
+- masquer_ecarts
+- drill_down
+- drill_up
+- explorer_dimension
+- voir_detail
+- filtrer_selection
+- exporter_selection
+- sauver_template
+- appliquer_template
+- partager_template
+- importer_template
+- noter_template
+- parcourir_templates
+- generer_rapport
+- programmer_rapport
+- annuler_rapport
+- envoyer_rapport
+- telecharger_rapport
+- historique_rapports
+- exporter_pdf
+- exporter_excel
+- exporter_image
+- exporter_csv
+- exporter_pptx
+- exporter_api
+- planifier_export
+- partager_equipe
+- partager_entreprise
+- generer_lien_public
+- revoquer_lien
+- definir_permissions
+- generer_embed
+- envoyer_par_email
+- ajouter_commentaire
+- repondre_commentaire
+- ajouter_annotation
+- mentionner_utilisateur
+- s_abonner
+- se_desabonner
+- voir_activite
+- optimiser_mobile
+- configurer_mobile
+- preview_mobile
+- activer_hors_ligne
+- sync_mobile
+- activer_temps_reel
+- desactiver_temps_reel
+- pause_refresh
+- reprendre_refresh
+- forcer_refresh
+- configurer_websocket
+- analyser_ia
+- detecter_anomalies
+- generer_predictions
+- obtenir_insights
+- poser_question_ia
+- expliquer_tendance
+- suggerer_actions
+- resume_ia
+- definir_objectif
+- suivre_progression
+- ajuster_objectif
+- celebrer_objectif
+- alerter_retard
+- creer_snapshot
+- voir_snapshot
+- comparer_snapshots
+- restaurer_snapshot
+- voir_historique
+- exporter_historique
+- vider_cache
+- optimiser_requetes
+- analyser_performances
+- reduire_donnees
+- activer_lazy_loading
+- configurer_acces
+- voir_audit
+- exporter_audit
+- activer_watermark
+- restreindre_ip
+- activer_2fa
+- personnaliser
+- reset_personnalisation
+- sauver_preferences
+- appliquer_theme_perso
+- vue_grille
+- vue_liste
+- vue_presentation
+- mode_plein_ecran
+- mode_focus
+- imprimer
+- ajouter_favori
+- retirer_favori
+- epingler
+- desepingler
+- exporter_config
+- importer_config
+- cloner_dashboard
+- fusionner_dashboards

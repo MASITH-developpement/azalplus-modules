@@ -1,0 +1,204 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Catalogues Fournisseurs (Import depuis grossistes)
+# =============================================================================
+# Import des catalogues prix depuis les espaces clients fournisseurs
+# 100% légal : données fournies par le grossiste à son client
+
+nom: Catalogues Fournisseurs
+nom_pluriel: Catalogues Fournisseurs
+icone: download
+menu: Achats
+description: "Import des catalogues prix depuis vos grossistes (Rexel, Cedeo, Richardson...)"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 24
+
+champs:
+  # Identification
+  - nom: nom
+    type: text
+    libelle: Nom du catalogue
+    obligatoire: true
+    description: "Ex: Cedeo Plomberie Mars 2024"
+
+  - nom: fournisseur_id
+    type: relation
+    relation: Fournisseurs
+    libelle: Fournisseur
+    obligatoire: true
+
+  - nom: fournisseur_code
+    type: select
+    libelle: Type fournisseur
+    options:
+      - rexel
+      - cedeo
+      - richardson
+      - brossette
+      - pointp
+      - sonepar
+      - prolians
+      - descours_cabaud
+      - gedimat
+      - bigmat
+      - manomano_pro
+      - autre
+    description: "Pour appliquer le bon format d'import"
+
+  # Fichier importé
+  - nom: fichier
+    type: file
+    libelle: Fichier catalogue
+    obligatoire: true
+    extensions:
+      - csv
+      - xlsx
+      - xls
+      - xml
+    description: "CSV, Excel ou XML exporté depuis l'espace client"
+
+  - nom: format_fichier
+    type: select
+    libelle: Format
+    options:
+      - CSV point-virgule
+      - CSV virgule
+      - CSV tabulation
+      - Excel XLSX
+      - Excel XLS
+      - XML générique
+      - XML ETIM
+    defaut: CSV point-virgule
+
+  - nom: encodage
+    type: select
+    libelle: Encodage
+    options:
+      - UTF-8
+      - ISO-8859-1
+      - Windows-1252
+    defaut: UTF-8
+
+  # Mapping colonnes
+  - nom: colonne_reference
+    type: text
+    libelle: Colonne référence
+    defaut: reference
+    description: "Nom de la colonne contenant la référence article"
+
+  - nom: colonne_designation
+    type: text
+    libelle: Colonne désignation
+    defaut: designation
+    description: "Nom de la colonne contenant le libellé"
+
+  - nom: colonne_prix_ht
+    type: text
+    libelle: Colonne prix HT
+    defaut: prix_ht
+    description: "Nom de la colonne contenant le prix"
+
+  - nom: colonne_marque
+    type: text
+    libelle: Colonne marque
+    defaut: marque
+
+  - nom: colonne_categorie
+    type: text
+    libelle: Colonne catégorie
+    defaut: categorie
+
+  # Remise client
+  - nom: remise_generale
+    type: number
+    libelle: Remise générale (%)
+    defaut: 0
+    description: "Remise négociée avec ce fournisseur"
+
+  - nom: appliquer_remise
+    type: boolean
+    libelle: Appliquer la remise à l'import
+    defaut: true
+
+  # Statut import
+  - nom: statut
+    type: select
+    libelle: Statut
+    options:
+      - En attente
+      - En cours
+      - Terminé
+      - Erreur
+    defaut: En attente
+
+  - nom: date_import
+    type: datetime
+    libelle: Date d'import
+
+  - nom: articles_importes
+    type: number
+    libelle: Articles importés
+    defaut: 0
+    lecture_seule: true
+
+  - nom: articles_mis_a_jour
+    type: number
+    libelle: Articles mis à jour
+    defaut: 0
+    lecture_seule: true
+
+  - nom: erreurs_import
+    type: number
+    libelle: Erreurs
+    defaut: 0
+    lecture_seule: true
+
+  - nom: log_import
+    type: textarea
+    libelle: Journal d'import
+    lecture_seule: true
+
+  # Validité
+  - nom: date_validite
+    type: date
+    libelle: Valide jusqu'au
+    description: "Date de fin de validité du tarif"
+
+  - nom: actif
+    type: boolean
+    libelle: Catalogue actif
+    defaut: true
+
+  - nom: notes
+    type: textarea
+    libelle: Notes
+
+# Workflow
+workflow:
+  En attente -> En cours: action lancer_import
+  En cours -> Terminé: null
+  En cours -> Erreur: null
+  Erreur -> En attente: action reinitialiser
+
+# Actions
+actions:
+  - lancer_import
+  - voir_articles
+  - telecharger_modele
+  - reinitialiser
+
+liste_colonnes:
+  - nom
+  - fournisseur_id
+  - statut
+  - articles_importes
+  - date_import
+  - date_validite
+
+tri_defaut: date_import
+tri_ordre: desc

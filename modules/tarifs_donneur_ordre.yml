@@ -1,0 +1,132 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Tarifs Donneur d'Ordre
+# =============================================================================
+# Grille tarifaire par donneur d'ordre avec 3 tranches horaires
+
+nom: "Tarifs Donneur d'Ordre"
+nom_pluriel: Tarifs Donneurs d'Ordre
+icone: receipt
+menu: Ventes
+description: "Grille tarifaire par donneur d'ordre et tranche horaire"
+suites: [AZALBTP]
+ordre_menu: 4
+
+champs:
+  # Multi-société
+  - nom: societe_id
+    type: relation
+    groupe: Relations
+    libelle: "Société"
+    libelle_en: "Company"
+    libelle_es: "Empresa"
+    libelle_de: "Unternehmen"
+    libelle_it: "Società"
+    libelle_ar: "الشركة"
+    libelle_zh: "公司"
+    relation: societes
+    description: "Société à laquelle ce tarif est rattaché (vide = toutes)"
+
+  # Relations
+  - nom: donneur_ordre_id
+    type: relation
+    groupe: Relations
+    libelle: "Donneur d'ordre"
+    libelle_en: "Principal"
+    libelle_es: "Mandante"
+    libelle_de: "Auftraggeber"
+    libelle_it: "Committente"
+    libelle_ar: "الآمر"
+    libelle_zh: "委托方"
+    obligatoire: true
+    relation: donneur_ordre
+    autocompletion: true
+
+  - nom: produit_id
+    type: relation
+    groupe: Relations
+    libelle: "Produit / Prestation"
+    obligatoire: true
+    relation: Produits
+    autocompletion: true
+
+  # Prix par tranche horaire
+  - nom: prix_pu1
+    type: number
+    groupe: Montants
+    libelle: "Prix PU1 (Lun-Ven 8h-18h)"
+    obligatoire: true
+    description: "Tarif heures ouvrables standard"
+
+  - nom: prix_pu2
+    type: number
+    groupe: Montants
+    libelle: "Prix PU2 (Lun-Ven 18h-22h / Sam 8h-22h)"
+    obligatoire: false
+    description: "Tarif soiree et samedi"
+
+  - nom: prix_pu3
+    type: number
+    groupe: Montants
+    libelle: "Prix PU3 (22h-8h / Dim & Feries)"
+    obligatoire: false
+    description: "Tarif nuit, dimanche et jours feries"
+
+  # Unite (pour les taux horaires)
+  - nom: unite_facturation
+    type: select
+    groupe: Informations
+    libelle: "Unite"
+    options:
+      - forfait
+      - heure
+      - km
+    defaut: forfait
+
+  # Statut
+  - nom: actif
+    type: boolean
+    groupe: Statut
+    libelle: "Actif"
+    defaut: true
+
+  # Dates validite
+  - nom: date_debut
+    type: date
+    groupe: Dates
+    libelle: "Date debut validite"
+    obligatoire: false
+
+  - nom: date_fin
+    type: date
+    groupe: Dates
+    libelle: "Date fin validite"
+    obligatoire: false
+
+  # Notes
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+# Recherche
+recherche:
+  - donneur_ordre_id
+  - produit_id
+
+# Colonnes affichees dans la liste
+affichage_liste:
+  - donneur_ordre_id
+  - produit_id
+  - prix_pu1
+  - prix_pu2
+  - prix_pu3
+  - actif
+
+# Champ affichage
+champ_affichage: produit_id

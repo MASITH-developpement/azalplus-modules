@@ -1,0 +1,189 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Employés
+# =============================================================================
+# Gestion des employés (techniciens, commerciaux, etc.)
+
+nom: Employés
+nom_pluriel: Employés
+icone: users
+menu: RH
+description: "Gestion des employés"
+ordre_menu: 2
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: matricule
+    type: text
+    groupe: Informations
+    libelle: "Matricule"
+    unique: true
+    auto_genere: true
+    format: "EMP-{####}"
+
+  - nom: civilite
+    type: select
+    groupe: Informations
+    libelle: "Civilité"
+    options:
+      - M.
+      - Mme
+      - Mlle
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: prenom
+    type: text
+    groupe: Informations
+    libelle: "Prénom"
+    obligatoire: true
+
+  - nom: email
+    type: email
+    groupe: Contact
+    libelle: "Email"
+
+  - nom: telephone
+    type: tel
+    groupe: Contact
+    libelle: "Téléphone"
+
+  - nom: mobile
+    type: tel
+    groupe: Contact
+    libelle: "Mobile"
+
+  # ==========================================================================
+  # POSTE
+  # ==========================================================================
+  - nom: poste
+    type: text
+    groupe: Informations
+    libelle: "Poste"
+
+  - nom: departement
+    type: text
+    groupe: Informations
+    libelle: "Département"
+
+  - nom: type_employe
+    type: select
+    groupe: Informations
+    libelle: "Type"
+    options:
+      - TECHNICIEN
+      - COMMERCIAL
+      - ADMINISTRATIF
+      - DIRECTION
+      - AUTRE
+    defaut: TECHNICIEN
+
+  - nom: responsable_id
+    type: relation
+    groupe: Relations
+    libelle: "Responsable"
+    relation: employes
+
+  # ==========================================================================
+  # COMPÉTENCES (pour techniciens)
+  # ==========================================================================
+  - nom: competences
+    type: tags
+    groupe: Metadata
+    libelle: "Compétences"
+
+  - nom: certifications
+    type: tags
+    groupe: Metadata
+    libelle: "Certifications"
+
+  - nom: zone_intervention
+    type: text
+    groupe: Informations
+    libelle: "Zone intervention"
+
+  # ==========================================================================
+  # COORDONNÉES
+  # ==========================================================================
+  - nom: adresse
+    type: text
+    groupe: Contact
+    libelle: "Adresse"
+
+  - nom: code_postal
+    type: text
+    groupe: Identification
+    libelle: "Code postal"
+
+  - nom: ville
+    type: text
+    groupe: Contact
+    libelle: "Ville"
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: date_entree
+    type: date
+    groupe: Dates
+    libelle: "Date entrée"
+
+  - nom: date_sortie
+    type: date
+    groupe: Dates
+    libelle: "Date sortie"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - ACTIF
+      - CONGE
+      - INACTIF
+    defaut: ACTIF
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+# Index
+index:
+  - matricule
+  - nom
+  - email
+  - type_employe
+  - statut
+
+# Recherche
+recherche:
+  - matricule
+  - nom
+  - prenom
+  - email
+  - poste
+
+# Affichage liste
+affichage_liste:
+  - matricule
+  - nom
+  - prenom
+  - poste
+  - type_employe
+  - telephone
+  - statut
+
+# Champ affiché dans les selects
+champ_affichage: nom

@@ -1,0 +1,258 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Contacts
+# =============================================================================
+# Gestion des contacts (personnes physiques liees aux clients)
+
+nom: Contacts
+nom_pluriel: Contacts
+icone: user
+menu: CRM
+description: "Contacts clients"
+ordre_menu: 3
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+
+  - nom: civilite
+    type: select
+    groupe: Identification
+    libelle: "Civilite"
+    options:
+      - M.
+      - Mme
+      - Dr
+      - Me
+    defaut: M.
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: prenom
+    type: text
+    groupe: Identification
+    libelle: "Prenom"
+
+  - nom: fonction
+    type: text
+    groupe: Identification
+    libelle: "Fonction"
+
+  - nom: service
+    type: text
+    groupe: Identification
+    libelle: "Service"
+
+  - nom: actif
+    type: boolean
+    groupe: Identification
+    libelle: "Actif"
+    defaut: true
+
+  - nom: client_id
+    type: relation
+    groupe: Rattachement
+    libelle: "Client"
+    relation: clients
+
+  - nom: fournisseur_id
+    type: relation
+    groupe: Rattachement
+    libelle: "Fournisseur"
+    relation: fournisseurs
+
+  - nom: type_contact
+    type: select
+    groupe: Rattachement
+    libelle: "Type"
+    options:
+      - Principal
+      - Facturation
+      - Technique
+      - Commercial
+      - Direction
+      - Autre
+    defaut: Principal
+
+  - nom: email
+    type: email
+    groupe: Coordonnees
+    libelle: "Email"
+
+  - nom: email_secondaire
+    type: email
+    groupe: Coordonnees
+    libelle: "Email secondaire"
+
+  - nom: telephone
+    type: tel
+    groupe: Coordonnees
+    libelle: "Telephone"
+
+  - nom: telephone_portable
+    type: tel
+    groupe: Coordonnees
+    libelle: "Portable"
+
+  - nom: telephone_direct
+    type: tel
+    groupe: Coordonnees
+    libelle: "Ligne directe"
+
+  - nom: fax
+    type: tel
+    groupe: Coordonnees
+    libelle: "Fax"
+
+  - nom: adresse
+    type: textarea
+    groupe: Adresse
+    libelle: "Adresse"
+
+  - nom: code_postal
+    type: text
+    groupe: Adresse
+    libelle: "Code postal"
+
+  - nom: ville
+    type: text
+    groupe: Adresse
+    libelle: "Ville"
+
+  - nom: pays
+    type: text
+    groupe: Adresse
+    libelle: "Pays"
+    defaut: France
+
+  - nom: linkedin
+    type: url
+    groupe: Reseaux
+    libelle: "LinkedIn"
+
+  - nom: twitter
+    type: text
+    groupe: Reseaux
+    libelle: "Twitter"
+
+  - nom: date_naissance
+    type: date
+    groupe: Personnel
+    libelle: "Date naissance"
+
+  - nom: preferences_contact
+    type: tags
+    groupe: Preferences
+    libelle: "Preferences contact"
+
+  - nom: meilleur_moment
+    type: text
+    groupe: Preferences
+    libelle: "Meilleur moment"
+
+  - nom: langue
+    type: select
+    groupe: Preferences
+    libelle: "Langue"
+    options:
+      - Francais
+      - Anglais
+      - Espagnol
+      - Allemand
+      - Italien
+    defaut: Francais
+
+  - nom: opt_in_email
+    type: boolean
+    groupe: RGPD
+    libelle: "Opt-in email"
+    defaut: false
+
+  - nom: opt_in_sms
+    type: boolean
+    groupe: RGPD
+    libelle: "Opt-in SMS"
+    defaut: false
+
+  - nom: opt_in_telephone
+    type: boolean
+    groupe: RGPD
+    libelle: "Opt-in telephone"
+    defaut: false
+
+  - nom: date_consentement
+    type: date
+    groupe: RGPD
+    libelle: "Date consentement"
+
+  - nom: commercial_id
+    type: relation
+    groupe: Suivi
+    libelle: "Commercial"
+    relation: employes
+
+  - nom: derniere_interaction
+    type: date
+    groupe: Suivi
+    libelle: "Derniere interaction"
+
+  - nom: nb_interactions
+    type: number
+    groupe: Suivi
+    libelle: "Nb interactions"
+
+  - nom: score_engagement
+    type: number
+    groupe: Suivi
+    libelle: "Score engagement"
+
+  - nom: tags
+    type: tags
+    groupe: Classification
+    libelle: "Tags"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Actif
+      - Inactif
+      - Parti
+    defaut: Actif
+
+affichage_liste:
+  - code
+  - nom
+  - prenom
+  - client_id
+  - fonction
+  - email
+  - telephone
+  - statut
+
+actions:
+  - envoyer_email
+  - appeler
+  - programmer_rdv
+  - ajouter_interaction
+  - exporter_vcard

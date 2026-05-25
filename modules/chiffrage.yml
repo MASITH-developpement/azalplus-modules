@@ -1,0 +1,478 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Chiffrage BTP
+# =============================================================================
+# Chiffrage détaillé pour projets BTP : métrés, postes, main d'oeuvre, matériaux
+
+nom: Chiffrage
+nom_pluriel: Chiffrages
+icone: file-text
+menu: BTP
+description: "Chiffrage BTP : métrés, postes, main d'oeuvre, matériaux, sous-traitance"
+suites: [AZALBTP]
+ordre_menu: 2
+
+liste_colonnes:
+  - reference
+  - titre
+  - client_id
+  - chantier_id
+  - date_creation
+  - montant_ht
+  - montant_ttc
+  - statut
+
+tri_defaut: date_creation
+ordre_defaut: desc
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: reference
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    format: "CH-{AAAA}{MM}-{####}"
+
+  - nom: titre
+    type: text
+    groupe: Identification
+    libelle: "Titre"
+    obligatoire: true
+    autocompletion: true
+
+  - nom: description
+    type: textarea
+    groupe: Identification
+    libelle: "Description"
+
+  - nom: version
+    type: number
+    groupe: Identification
+    libelle: "Version"
+    defaut: 1
+
+  # ==========================================================================
+  # CLIENT / CHANTIER
+  # ==========================================================================
+  - nom: client_id
+    type: relation
+    groupe: Client
+    libelle: "Client"
+    relation: clients
+    obligatoire: true
+
+  - nom: contact_id
+    type: relation
+    groupe: Client
+    libelle: "Contact"
+    relation: contacts
+
+  - nom: chantier_id
+    type: relation
+    groupe: Chantier
+    libelle: "Chantier"
+    relation: chantiers
+
+  - nom: projet_id
+    type: relation
+    groupe: Chantier
+    libelle: "Projet"
+    relation: projets
+
+  - nom: lot
+    type: text
+    groupe: Chantier
+    libelle: "Lot"
+    description: "Lot du marché (ex: Plomberie, Électricité)"
+    autocompletion: true
+
+  - nom: corps_etat
+    type: text
+    groupe: Chantier
+    libelle: "Corps d'état"
+    autocompletion: true
+
+  - nom: adresse_chantier
+    type: textarea
+    groupe: Chantier
+    libelle: "Adresse chantier"
+
+  # ==========================================================================
+  # INTERVENANTS
+  # ==========================================================================
+  - nom: maitre_ouvrage
+    type: text
+    groupe: Intervenants
+    libelle: "Maître d'ouvrage"
+    autocompletion: true
+
+  - nom: maitre_oeuvre
+    type: text
+    groupe: Intervenants
+    libelle: "Maître d'oeuvre"
+    autocompletion: true
+
+  - nom: architecte
+    type: text
+    groupe: Intervenants
+    libelle: "Architecte"
+    autocompletion: true
+
+  - nom: responsable_id
+    type: relation
+    groupe: Intervenants
+    libelle: "Responsable chiffrage"
+    relation: employes
+
+  # ==========================================================================
+  # DATES
+  # ==========================================================================
+  - nom: date_creation
+    type: date
+    groupe: Dates
+    libelle: "Date création"
+    obligatoire: true
+    defaut: now
+
+  - nom: date_validite
+    type: date
+    groupe: Dates
+    libelle: "Date de validité"
+
+  - nom: date_envoi
+    type: date
+    groupe: Dates
+    libelle: "Date envoi"
+
+  - nom: date_reponse
+    type: date
+    groupe: Dates
+    libelle: "Date réponse"
+
+  - nom: delai_execution
+    type: text
+    groupe: Dates
+    libelle: "Délai d'exécution"
+    description: "Ex: 3 semaines, 2 mois"
+    autocompletion: true
+
+  # ==========================================================================
+  # LIGNES DE CHIFFRAGE
+  # ==========================================================================
+  - nom: lignes
+    type: json
+    groupe: Lignes
+    libelle: "Lignes de chiffrage"
+    defaut: []
+    description: "[{poste, designation, unite, quantite, prix_unitaire, montant_ht}]"
+
+  - nom: lignes_main_oeuvre
+    type: json
+    groupe: Lignes
+    libelle: "Main d'oeuvre"
+    defaut: []
+    description: "[{qualification, nb_heures, taux_horaire, montant}]"
+
+  - nom: lignes_materiaux
+    type: json
+    groupe: Lignes
+    libelle: "Matériaux"
+    defaut: []
+    description: "[{designation, unite, quantite, prix_unitaire, montant}]"
+
+  - nom: lignes_sous_traitance
+    type: json
+    groupe: Lignes
+    libelle: "Sous-traitance"
+    defaut: []
+    description: "[{sous_traitant, prestation, montant}]"
+
+  # ==========================================================================
+  # MONTANTS
+  # ==========================================================================
+  - nom: montant_main_oeuvre
+    type: money
+    groupe: Montants
+    libelle: "Main d'oeuvre HT"
+
+  - nom: montant_materiaux
+    type: money
+    groupe: Montants
+    libelle: "Matériaux HT"
+
+  - nom: montant_sous_traitance
+    type: money
+    groupe: Montants
+    libelle: "Sous-traitance HT"
+
+  - nom: montant_ht
+    type: money
+    groupe: Montants
+    libelle: "Total HT"
+    obligatoire: true
+
+  - nom: remise_pct
+    type: number
+    groupe: Montants
+    libelle: "Remise (%)"
+
+  - nom: remise_montant
+    type: money
+    groupe: Montants
+    libelle: "Remise montant"
+
+  - nom: taux_tva
+    type: number
+    groupe: Montants
+    libelle: "Taux TVA (%)"
+    obligatoire: true
+    defaut: 20
+
+  - nom: montant_tva
+    type: money
+    groupe: Montants
+    libelle: "TVA"
+
+  - nom: montant_ttc
+    type: money
+    groupe: Montants
+    libelle: "Total TTC"
+
+  # ==========================================================================
+  # MARGES
+  # ==========================================================================
+  - nom: cout_revient
+    type: money
+    groupe: Marges
+    libelle: "Coût de revient"
+
+  - nom: marge_ht
+    type: money
+    groupe: Marges
+    libelle: "Marge HT"
+
+  - nom: marge_pct
+    type: number
+    groupe: Marges
+    libelle: "Marge (%)"
+
+  - nom: coefficient
+    type: number
+    groupe: Marges
+    libelle: "Coefficient"
+    description: "Coefficient multiplicateur (ex: 1.3)"
+
+  # ==========================================================================
+  # CONDITIONS
+  # ==========================================================================
+  - nom: conditions_paiement
+    type: text
+    groupe: Conditions
+    libelle: "Conditions de paiement"
+    autocompletion: true
+
+  - nom: retenue_garantie_pct
+    type: number
+    groupe: Conditions
+    libelle: "Retenue de garantie (%)"
+    defaut: 5
+
+  - nom: retenue_garantie_montant
+    type: money
+    groupe: Conditions
+    libelle: "Retenue de garantie"
+
+  - nom: penalites_retard
+    type: text
+    groupe: Conditions
+    libelle: "Pénalités de retard"
+    autocompletion: true
+
+  - nom: assurance_decennale
+    type: text
+    groupe: Conditions
+    libelle: "Assurance décennale"
+    autocompletion: true
+
+  # ==========================================================================
+  # TEXTES
+  # ==========================================================================
+  - nom: introduction
+    type: textarea
+    groupe: Textes
+    libelle: "Introduction"
+
+  - nom: notes
+    type: textarea
+    groupe: Textes
+    libelle: "Notes"
+
+  - nom: notes_internes
+    type: textarea
+    groupe: Textes
+    libelle: "Notes internes"
+
+  - nom: conditions_particulieres
+    type: textarea
+    groupe: Textes
+    libelle: "Conditions particulières"
+
+  # ==========================================================================
+  # CONVERSION
+  # ==========================================================================
+  - nom: devis_id
+    type: relation
+    groupe: Conversion
+    libelle: "Devis généré"
+    relation: devis
+
+  - nom: converti_en_devis
+    type: boolean
+    groupe: Conversion
+    libelle: "Converti en devis"
+    defaut: false
+
+  - nom: converti_le
+    type: datetime
+    groupe: Conversion
+    libelle: "Date conversion"
+
+  # ==========================================================================
+  # FICHIERS
+  # ==========================================================================
+  - nom: fichier_joint
+    type: file
+    groupe: Fichiers
+    libelle: "Fichier joint"
+
+  - nom: pdf_url
+    type: text
+    groupe: Fichiers
+    libelle: "URL PDF"
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    obligatoire: true
+    options:
+      - BROUILLON
+      - EN_COURS
+      - A_VALIDER
+      - ENVOYE
+      - ACCEPTE
+      - REFUSE
+      - ARCHIVE
+      - ANNULE
+    defaut: BROUILLON
+
+# =============================================================================
+# INDEX
+# =============================================================================
+
+index:
+  - reference
+  - client_id
+  - chantier_id
+  - projet_id
+  - statut
+  - date_creation
+  - responsable_id
+
+# =============================================================================
+# RECHERCHE
+# =============================================================================
+
+recherche:
+  - reference
+  - titre
+  - client_id
+  - chantier_id
+  - lot
+  - corps_etat
+
+# =============================================================================
+# AFFICHAGE LISTE
+# =============================================================================
+
+affichage_liste:
+  - reference
+  - titre
+  - client_id
+  - chantier_id
+  - lot
+  - montant_ht
+  - montant_ttc
+  - marge_pct
+  - statut
+
+# =============================================================================
+# WORKFLOW
+# =============================================================================
+
+workflow:
+  BROUILLON -> EN_COURS: "Commencer"
+  EN_COURS -> A_VALIDER: "Soumettre"
+  A_VALIDER -> ENVOYE: "Envoyer au client"
+  A_VALIDER -> EN_COURS: "Retour pour modification"
+  ENVOYE -> ACCEPTE: "Accepté"
+  ENVOYE -> REFUSE: "Refusé"
+  ENVOYE -> EN_COURS: "Repasser en cours"
+  ACCEPTE -> ARCHIVE: "Archiver"
+  REFUSE -> EN_COURS: "Relancer"
+  REFUSE -> ARCHIVE: "Archiver"
+  BROUILLON -> ANNULE: "Annuler"
+
+# =============================================================================
+# ACTIONS
+# =============================================================================
+
+actions:
+  - exporter_pdf
+  - envoyer_email
+  - dupliquer
+  - convertir_devis
+  - calculer_marges
+  - imprimer
+
+# =============================================================================
+# NOTIFICATIONS
+# =============================================================================
+
+notifications:
+  chiffrage_a_valider:
+    evenement: changement_statut
+    condition: statut == A_VALIDER
+    destinataires: [direction, responsable_id]
+    message: "Chiffrage {{reference}} à valider — {{montant_ht}} HT"
+
+  chiffrage_envoye:
+    evenement: changement_statut
+    condition: statut == ENVOYE
+    destinataires: [responsable_id]
+    message: "Chiffrage {{reference}} envoyé au client"
+
+  chiffrage_accepte:
+    evenement: changement_statut
+    condition: statut == ACCEPTE
+    destinataires: [responsable_id, direction]
+    message: "Chiffrage {{reference}} accepté — {{montant_ttc}} TTC"
+
+  chiffrage_refuse:
+    evenement: changement_statut
+    condition: statut == REFUSE
+    destinataires: [responsable_id]
+    message: "Chiffrage {{reference}} refusé"

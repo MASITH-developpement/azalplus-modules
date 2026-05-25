@@ -1,0 +1,139 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Reunions Vocales
+icone: users
+menu: AZALNOTES
+description: "Reunions avec identification des interlocuteurs et compte rendu automatique"
+suites: [AZALNOTES]
+
+champs:
+  - nom: titre
+    type: text
+    obligatoire: true
+    description: "Titre de la reunion"
+
+  - nom: date_reunion
+    type: datetime
+    obligatoire: true
+    defaut: now
+
+  - nom: duree_secondes
+    type: number
+    description: "Duree totale de la reunion en secondes"
+
+  - nom: langue
+    type: select
+    options: [FR, EN, ES, IT, DE, ZH]
+    defaut: FR
+    description: "Langue principale de la reunion"
+
+  - nom: fichier_audio
+    type: file
+    description: "Fichier audio complet de la reunion"
+    extensions: [mp3, wav, ogg, webm, m4a]
+
+  - nom: participants
+    type: json
+    description: "Liste des participants identifies (nom, signature vocale)"
+
+  - nom: nombre_participants
+    type: number
+    description: "Nombre de participants detectes"
+
+  - nom: transcription_complete
+    type: textarea
+    description: "Transcription avec attribution des interlocuteurs"
+
+  - nom: compte_rendu
+    type: textarea
+    description: "Compte rendu structure genere automatiquement"
+
+  - nom: points_cles
+    type: json
+    description: "Points cles extraits de la reunion"
+
+  - nom: actions_decidees
+    type: json
+    description: "Actions decidees avec responsable et echeance"
+
+  - nom: resume_ia
+    type: textarea
+    description: "Resume automatique en bullet points"
+
+  - nom: statut
+    type: select
+    options: [EN_COURS, TRANSCRIT, CR_GENERE, ARCHIVE]
+    defaut: EN_COURS
+
+  - nom: favori
+    type: boolean
+    defaut: false
+    description: "Reunion epinglee en favori"
+
+  - nom: client_id
+    type: relation
+    relation: Clients
+    description: "Client concerne par cette reunion"
+
+  - nom: projet_id
+    type: relation
+    relation: Projets
+    description: "Projet lie a cette reunion"
+
+  - nom: intervention_id
+    type: relation
+    relation: Interventions
+    description: "Intervention liee"
+
+  - nom: dossier
+    type: select
+    options: [GENERAL, TRAVAIL, PERSONNEL, REUNION, IDEES, URGENT]
+    defaut: REUNION
+    description: "Dossier de classement"
+
+  - nom: categorie
+    type: text
+    description: "Categorie libre"
+
+  - nom: tags
+    type: tags
+    description: "Mots-cles pour retrouver la reunion"
+
+  - nom: derniere_ecoute
+    type: datetime
+    description: "Date de derniere ecoute"
+
+  - nom: nombre_ecoutes
+    type: number
+    defaut: 0
+    description: "Nombre de relectures"
+
+liste_colonnes:
+  - favori
+  - titre
+  - date_reunion
+  - nombre_participants
+  - client_id
+  - duree_secondes
+  - statut
+
+workflow:
+  EN_COURS -> TRANSCRIT: action transcrire_audio
+  TRANSCRIT -> CR_GENERE: action generer_compte_rendu
+  CR_GENERE -> ARCHIVE: null
+  EN_COURS -> ARCHIVE: null
+
+actions:
+  - demarrer_enregistrement
+  - arreter_enregistrement
+  - identifier_interlocuteurs
+  - transcrire_audio
+  - generer_compte_rendu
+  - generer_resume
+  - creer_tache
+  - exporter_pdf
+  - envoyer_cr_participants

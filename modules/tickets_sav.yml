@@ -1,0 +1,269 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Tickets SAV
+# =============================================================================
+# Gestion des tickets de support et SAV
+
+nom: Tickets SAV
+nom_pluriel: Tickets SAV
+icone: message-square
+menu: Support
+description: "Tickets support et SAV"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 1
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Numero"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "TIC-"
+
+  - nom: sujet
+    type: text
+    groupe: Identification
+    libelle: "Sujet"
+    obligatoire: true
+
+  - nom: type_ticket
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - Incident
+      - Demande
+      - Reclamation
+      - Retour produit
+      - Garantie
+      - Information
+    defaut: Demande
+
+  - nom: canal
+    type: select
+    groupe: Identification
+    libelle: "Canal"
+    options:
+      - Email
+      - Telephone
+      - Chat
+      - Formulaire web
+      - Reseaux sociaux
+    defaut: Email
+
+  - nom: priorite
+    type: select
+    groupe: Identification
+    libelle: "Priorite"
+    options:
+      - Basse
+      - Normale
+      - Haute
+      - Urgente
+    defaut: Normale
+
+  - nom: client_id
+    type: relation
+    groupe: Demandeur
+    libelle: "Client"
+    relation: clients
+
+  - nom: contact_nom
+    type: text
+    groupe: Demandeur
+    libelle: "Contact"
+
+  - nom: contact_email
+    type: email
+    groupe: Demandeur
+    libelle: "Email contact"
+
+  - nom: contact_telephone
+    type: tel
+    groupe: Demandeur
+    libelle: "Tel contact"
+
+  - nom: description
+    type: textarea
+    groupe: Description
+    libelle: "Description"
+    obligatoire: true
+
+  - nom: pieces_jointes
+    type: json
+    groupe: Description
+    libelle: "Pieces jointes"
+    description: "[{nom, url, type}]"
+
+  - nom: produit_id
+    type: relation
+    groupe: Contexte
+    libelle: "Produit concerne"
+    relation: produits
+
+  - nom: commande_id
+    type: relation
+    groupe: Contexte
+    libelle: "Commande"
+    relation: commandes
+
+  - nom: facture_id
+    type: relation
+    groupe: Contexte
+    libelle: "Facture"
+    relation: factures
+
+  - nom: numero_serie
+    type: text
+    groupe: Contexte
+    libelle: "Numero serie"
+
+  - nom: date_creation
+    type: datetime
+    groupe: Dates
+    libelle: "Date creation"
+    defaut: now
+
+  - nom: date_premiere_reponse
+    type: datetime
+    groupe: Dates
+    libelle: "Premiere reponse"
+
+  - nom: date_resolution
+    type: datetime
+    groupe: Dates
+    libelle: "Date resolution"
+
+  - nom: date_cloture
+    type: datetime
+    groupe: Dates
+    libelle: "Date cloture"
+
+  - nom: delai_reponse_heures
+    type: number
+    groupe: SLA
+    libelle: "Delai reponse (h)"
+
+  - nom: delai_resolution_heures
+    type: number
+    groupe: SLA
+    libelle: "Delai resolution (h)"
+
+  - nom: sla_respecte
+    type: boolean
+    groupe: SLA
+    libelle: "SLA respecte"
+
+  - nom: assigne_a_id
+    type: relation
+    groupe: Affectation
+    libelle: "Assigne a"
+    relation: employes
+
+  - nom: equipe_id
+    type: relation
+    groupe: Affectation
+    libelle: "Equipe"
+    relation: equipes
+
+  - nom: escalade
+    type: boolean
+    groupe: Affectation
+    libelle: "Escalade"
+    defaut: false
+
+  - nom: echanges
+    type: json
+    groupe: Historique
+    libelle: "Echanges"
+    description: "[{date, auteur, message, type}]"
+
+  - nom: solution
+    type: textarea
+    groupe: Resolution
+    libelle: "Solution"
+
+  - nom: cause_racine
+    type: text
+    groupe: Resolution
+    libelle: "Cause racine"
+
+  - nom: actions_correctives
+    type: textarea
+    groupe: Resolution
+    libelle: "Actions correctives"
+
+  - nom: remboursement
+    type: money
+    groupe: Resolution
+    libelle: "Remboursement"
+
+  - nom: avoir_genere
+    type: boolean
+    groupe: Resolution
+    libelle: "Avoir genere"
+
+  - nom: satisfaction_client
+    type: number
+    groupe: Qualite
+    libelle: "Satisfaction (1-5)"
+
+  - nom: commentaire_satisfaction
+    type: textarea
+    groupe: Qualite
+    libelle: "Commentaire client"
+
+  - nom: notes_internes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes internes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Nouveau
+      - Ouvert
+      - En attente client
+      - En attente interne
+      - Resolu
+      - Cloture
+      - Annule
+    defaut: Nouveau
+
+affichage_liste:
+  - numero
+  - sujet
+  - client_id
+  - priorite
+  - assigne_a_id
+  - date_creation
+  - statut
+
+workflow:
+  Nouveau -> Ouvert: "Prendre en charge"
+  Ouvert -> En attente client: "Attendre client"
+  Ouvert -> En attente interne: "Attendre interne"
+  En attente client -> Ouvert: "Client repond"
+  En attente interne -> Ouvert: "Reponse recue"
+  Ouvert -> Resolu: "Resoudre"
+  Resolu -> Cloture: "Cloturer"
+  Resolu -> Ouvert: "Reouvrir"
+  Nouveau -> Annule: "Annuler"
+  Ouvert -> Annule: "Annuler"
+
+actions:
+  - repondre
+  - escalader
+  - affecter
+  - fusionner
+  - generer_avoir
+  - envoyer_enquete_satisfaction

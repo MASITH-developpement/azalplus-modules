@@ -1,0 +1,239 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Table de Mapping Odoo ↔ AZALPLUS
+# =============================================================================
+# Stocke la correspondance entre les IDs Odoo et AZALPLUS
+# Permet de tracker les sync et éviter les doublons
+
+nom: Correspondances Sync Odoo
+nom_pluriel: Mappings Sync Odoo
+icone: git-merge
+menu: Paramètres
+groupe_principal: systeme
+description: "Correspondance des enregistrements Odoo ↔ AZALPLUS"
+ordre_menu: 3
+visible_menu: false
+
+liste_colonnes:
+  - odoo_model
+  - odoo_id
+  - azal_module
+  - azal_id
+  - sync_direction
+  - last_sync_at
+
+champs:
+  # ==========================================================================
+  # CÔTÉ ODOO
+  # ==========================================================================
+  - nom: odoo_model
+    type: text
+    groupe: Odoo
+    libelle: "Modèle Odoo"
+    obligatoire: true
+    description: "Ex: res.partner, account.move, product.product"
+
+  - nom: odoo_id
+    type: number
+    groupe: Odoo
+    libelle: "ID Odoo"
+    obligatoire: true
+
+  - nom: odoo_external_id
+    type: text
+    groupe: Odoo
+    libelle: "External ID Odoo"
+    description: "XML ID Odoo si disponible"
+
+  - nom: odoo_write_date
+    type: datetime
+    groupe: Odoo
+    libelle: "Modifié Odoo"
+    description: "Date dernière modification côté Odoo"
+
+  - nom: odoo_checksum
+    type: text
+    groupe: Odoo
+    libelle: "Checksum Odoo"
+    description: "Hash des données Odoo pour détecter changements"
+
+  # ==========================================================================
+  # CÔTÉ AZALPLUS
+  # ==========================================================================
+  - nom: azal_module
+    type: text
+    groupe: AZALPLUS
+    libelle: "Module AZALPLUS"
+    obligatoire: true
+    description: "Ex: clients, factures, produits"
+
+  - nom: azal_id
+    type: text
+    groupe: AZALPLUS
+    libelle: "ID AZALPLUS"
+    obligatoire: true
+    description: "UUID AZALPLUS"
+
+  - nom: azal_write_date
+    type: datetime
+    groupe: AZALPLUS
+    libelle: "Modifié AZALPLUS"
+    description: "Date dernière modification côté AZALPLUS"
+
+  - nom: azal_checksum
+    type: text
+    groupe: AZALPLUS
+    libelle: "Checksum AZALPLUS"
+    description: "Hash des données AZALPLUS pour détecter changements"
+
+  # ==========================================================================
+  # SYNCHRONISATION
+  # ==========================================================================
+  - nom: sync_direction
+    type: select
+    groupe: Sync
+    libelle: "Direction sync"
+    options:
+      - ODOO_TO_AZAL
+      - AZAL_TO_ODOO
+      - BIDIRECTIONNEL
+    defaut: ODOO_TO_AZAL
+
+  - nom: sync_status
+    type: select
+    groupe: Sync
+    libelle: "État"
+    options:
+      - SYNCED
+      - PENDING_TO_ODOO
+      - PENDING_TO_AZAL
+      - CONFLICT
+      - ERROR
+      - DELETED_ODOO
+      - DELETED_AZAL
+    defaut: SYNCED
+
+  - nom: last_sync_at
+    type: datetime
+    groupe: Sync
+    libelle: "Dernière sync"
+
+  - nom: sync_count
+    type: number
+    groupe: Sync
+    libelle: "Nb syncs"
+    defaut: 0
+
+  - nom: created_from
+    type: select
+    groupe: Sync
+    libelle: "Créé depuis"
+    options:
+      - ODOO
+      - AZALPLUS
+      - IMPORT
+    defaut: ODOO
+
+  # ==========================================================================
+  # CONFLITS
+  # ==========================================================================
+  - nom: has_conflict
+    type: boolean
+    groupe: Conflits
+    libelle: "En conflit"
+    defaut: false
+
+  - nom: conflict_data
+    type: json
+    groupe: Conflits
+    libelle: "Données conflit"
+    description: "Stocke les deux versions en cas de conflit"
+
+  - nom: conflict_resolved_at
+    type: datetime
+    groupe: Conflits
+    libelle: "Résolu le"
+
+  - nom: conflict_resolution
+    type: select
+    groupe: Conflits
+    libelle: "Résolution"
+    options:
+      - AUTO_ODOO
+      - AUTO_AZAL
+      - AUTO_NEWEST
+      - MANUAL
+    description: "Comment le conflit a été résolu"
+
+  # ==========================================================================
+  # ERREURS
+  # ==========================================================================
+  - nom: last_error
+    type: text
+    groupe: Erreurs
+    libelle: "Dernière erreur"
+
+  - nom: error_count
+    type: number
+    groupe: Erreurs
+    libelle: "Nb erreurs"
+    defaut: 0
+
+  - nom: last_error_at
+    type: datetime
+    groupe: Erreurs
+    libelle: "Erreur le"
+
+  # ==========================================================================
+  # MÉTADONNÉES
+  # ==========================================================================
+  - nom: odoo_data_snapshot
+    type: json
+    groupe: Metadata
+    libelle: "Snapshot Odoo"
+    description: "Dernières données Odoo synchronisées"
+
+  - nom: azal_data_snapshot
+    type: json
+    groupe: Metadata
+    libelle: "Snapshot AZALPLUS"
+    description: "Dernières données AZALPLUS synchronisées"
+
+  - nom: field_mapping_used
+    type: json
+    groupe: Metadata
+    libelle: "Mapping champs"
+    description: "Mapping des champs utilisé pour cet enregistrement"
+
+# Index pour recherche rapide
+index:
+  - odoo_model
+  - odoo_id
+  - azal_module
+  - azal_id
+  - sync_status
+  - has_conflict
+
+# Contrainte d'unicité: un seul mapping par combinaison odoo_model + odoo_id
+unique:
+  - [odoo_model, odoo_id]
+
+# Recherche
+recherche:
+  - odoo_model
+  - azal_module
+  - odoo_id
+  - azal_id
+
+# Actions
+actions:
+  - resync
+  - resolve_conflict
+  - force_odoo
+  - force_azal
+  - delete_mapping

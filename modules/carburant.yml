@@ -1,0 +1,155 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Suivi Carburant
+# =============================================================================
+# Enregistrement des pleins de carburant par véhicule.
+
+nom: Carburant
+nom_pluriel: Pleins carburant
+icone: fuel
+menu: Flotte
+description: "Suivi des pleins de carburant"
+suites: [AZALFLOTTE]
+ordre_menu: 6
+
+liste_colonnes:
+  - date_plein
+  - vehicule_id
+  - type_carburant
+  - litres
+  - montant_ttc
+  - km_compteur
+
+tri_defaut: date_plein
+ordre_defaut: desc
+
+champs:
+  - nom: date_plein
+    type: datetime
+    groupe: Identification
+    libelle: "Date du plein"
+    obligatoire: true
+    defaut: now
+
+  - nom: vehicule_id
+    type: relation
+    groupe: Identification
+    libelle: "Véhicule"
+    relation: vehicules
+    obligatoire: true
+
+  - nom: technicien_id
+    type: relation
+    groupe: Identification
+    libelle: "Technicien"
+    relation: techniciens
+
+  # --------------------------------------------------------------------------
+  # Plein
+  # --------------------------------------------------------------------------
+  - nom: type_carburant
+    type: select
+    groupe: Plein
+    libelle: "Type carburant"
+    options:
+      - GAZOLE
+      - SP95
+      - SP98
+      - E85
+      - GPL
+      - ELECTRIQUE
+      - ADBLUE
+    defaut: GAZOLE
+
+  - nom: litres
+    type: number
+    groupe: Plein
+    libelle: "Litres"
+    obligatoire: true
+
+  - nom: prix_litre
+    type: number
+    groupe: Plein
+    libelle: "Prix / litre (EUR)"
+
+  - nom: montant_ttc
+    type: money
+    groupe: Plein
+    libelle: "Montant TTC (EUR)"
+    obligatoire: true
+
+  - nom: plein_complet
+    type: boolean
+    groupe: Plein
+    libelle: "Plein complet"
+    description: "Cocher si le réservoir a été rempli complètement (nécessaire pour calcul consommation)"
+    defaut: true
+
+  # --------------------------------------------------------------------------
+  # Compteur
+  # --------------------------------------------------------------------------
+  - nom: km_compteur
+    type: number
+    groupe: Compteur
+    libelle: "Km compteur"
+    obligatoire: true
+    description: "Kilométrage au moment du plein"
+
+  - nom: km_depuis_dernier_plein
+    type: number
+    groupe: Compteur
+    libelle: "Km depuis dernier plein"
+
+  - nom: consommation_calculee
+    type: number
+    groupe: Compteur
+    libelle: "Consommation (L/100km)"
+    description: "Calculé automatiquement si plein complet"
+
+  # --------------------------------------------------------------------------
+  # Station
+  # --------------------------------------------------------------------------
+  - nom: station
+    type: text
+    groupe: Station
+    libelle: "Station service"
+    autocompletion: true
+
+  - nom: ville_station
+    type: text
+    groupe: Station
+    libelle: "Ville"
+    autocompletion: true
+
+  - nom: moyen_paiement
+    type: select
+    groupe: Station
+    libelle: "Moyen de paiement"
+    options:
+      - CARTE_ENTREPRISE
+      - CARTE_CARBURANT
+      - CB_PERSO
+      - ESPECES
+    defaut: CARTE_ENTREPRISE
+
+  # --------------------------------------------------------------------------
+  # Justificatif
+  # --------------------------------------------------------------------------
+  - nom: photo_ticket
+    type: image
+    groupe: Justificatif
+    libelle: "Photo ticket"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+actions:
+  - calculer_consommation
+  - exporter_pdf

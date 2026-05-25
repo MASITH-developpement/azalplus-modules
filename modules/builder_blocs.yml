@@ -1,0 +1,39 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Builder Blocs
+nom_pluriel: Blocs
+icone: layout
+menu: false
+description: "Blocs de contenu des pages"
+suites: [AZALSITEWEB]
+
+champs:
+  - nom: site_id
+    type: relation
+    relation: Builder Sites
+    obligatoire: true
+
+  - nom: page_id
+    type: relation
+    relation: Builder Pages
+
+  - nom: type_bloc
+    type: select
+    obligatoire: true
+    options: [hero, trust, services, tarifs, engagements, avis, faq, contact_form, zone, galerie, blog, diagnostic, flux, compteur, about, cta, custom_html]
+
+  - nom: ordre
+    type: number
+    defaut: 10
+
+  - nom: actif
+    type: boolean
+    defaut: true
+
+  - nom: contenu
+    type: json
+    description: "Contenu du bloc (structure dépend du type)"

@@ -1,0 +1,414 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Gestion des demandes d'acces
+# =============================================================================
+# Module createur-only pour gerer les demandes d'acces a AZALPLUS.
+# Centralise les inscriptions gratuites ET les demandes de suites payantes.
+#
+# Workflow:
+#   1. Utilisateur fait une demande (via formulaire inscription ou portail)
+#   2. Le createur voit la demande dans son dashboard
+#   3. Le createur accepte, refuse ou met en attente
+#   4. Si accepte: creation du tenant automatique
+#   5. Si payant: envoi du devis/lien de paiement
+# =============================================================================
+
+nom: "Demandes d'Accès"
+nom_pluriel: Demandes d'acces
+icone: user-plus
+menu: Créateur
+description: "Gestion centralisee des demandes d'acces (gratuit et payant)"
+ordre_menu: 2
+acces: createur_only
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Numero"
+    readonly: true
+    unique: true
+    auto_genere: true
+    format: "DEM-{AAAA}-{####}"
+
+  - nom: type_demande
+    type: select
+    groupe: Identification
+    libelle: "Type de demande"
+    obligatoire: true
+    defaut: INSCRIPTION_GRATUITE
+    options:
+      - INSCRIPTION_GRATUITE
+      - SUITE_AZALBTP
+      - SUITE_AZALIMMO
+      - SUITE_AZALMED
+      - SUITE_AZALCOFFRE
+      - SUITE_AZALHOTEL
+      - SUITE_AZALRESTAU
+      - UPGRADE
+      - REACTIVATION
+
+  - nom: priorite
+    type: select
+    groupe: Identification
+    libelle: "Priorite"
+    defaut: NORMALE
+    options:
+      - BASSE
+      - NORMALE
+      - HAUTE
+      - URGENTE
+
+  # ==========================================================================
+  # DEMANDEUR
+  # ==========================================================================
+  - nom: email
+    type: email
+    groupe: Demandeur
+    libelle: "Email"
+    obligatoire: true
+
+  - nom: prenom
+    type: text
+    groupe: Demandeur
+    libelle: "Prenom"
+    obligatoire: true
+
+  - nom: nom
+    type: text
+    groupe: Demandeur
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: telephone
+    type: tel
+    groupe: Demandeur
+    libelle: "Telephone"
+
+  - nom: entreprise
+    type: text
+    groupe: Demandeur
+    libelle: "Nom de l'entreprise"
+
+  - nom: siret
+    type: text
+    groupe: Demandeur
+    libelle: "SIRET"
+
+  - nom: activite
+    type: select
+    groupe: Demandeur
+    libelle: "Secteur d'activite"
+    options:
+      - Artisan
+      - Commercant
+      - Independant / Freelance
+      - TPE (1-10 salaries)
+      - PME (10-250 salaries)
+      - Association
+      - Profession liberale
+      - BTP
+      - Immobilier
+      - Medical
+      - Restauration
+      - Hotellerie
+      - Autre
+
+  - nom: effectif
+    type: select
+    groupe: Demandeur
+    libelle: "Nombre d'utilisateurs prevus"
+    defaut: "1-5"
+    options:
+      - "1"
+      - "2-5"
+      - "6-10"
+      - "11-25"
+      - "26-50"
+      - "51+"
+
+  - nom: message
+    type: textarea
+    groupe: Demandeur
+    libelle: "Message du demandeur"
+    description: "Pourquoi souhaitez-vous utiliser AZALPLUS ?"
+
+  # ==========================================================================
+  # SOURCE
+  # ==========================================================================
+  - nom: source
+    type: select
+    groupe: Source
+    libelle: "Comment nous a-t-il connu ?"
+    options:
+      - Site web
+      - LinkedIn
+      - Facebook
+      - Instagram
+      - Bouche a oreille
+      - Parrainage
+      - Salon / Evenement
+      - Recherche Google
+      - CMA / CCI
+      - BGE / Initiative France
+      - Autre
+
+  - nom: parrain_email
+    type: email
+    groupe: Source
+    libelle: "Email du parrain"
+    description: "Si parrainage, email de la personne qui a recommande"
+
+  - nom: utm_source
+    type: text
+    groupe: Source
+    libelle: "UTM Source"
+
+  - nom: utm_campaign
+    type: text
+    groupe: Source
+    libelle: "UTM Campaign"
+
+  # ==========================================================================
+  # OFFRE COMMERCIALE (pour les demandes payantes)
+  # ==========================================================================
+  - nom: est_payant
+    type: boolean
+    groupe: Offre
+    libelle: "Demande payante ?"
+    defaut: false
+    description: "True si c'est une suite payante (BTP, Immo, Med...)"
+
+  - nom: montant_mensuel
+    type: number
+    groupe: Offre
+    libelle: "Montant mensuel (euros)"
+    description: "Tarif mensuel propose"
+
+  - nom: montant_annuel
+    type: number
+    groupe: Offre
+    libelle: "Montant annuel (euros)"
+    description: "Tarif annuel propose (avec reduction)"
+
+  - nom: periode_essai_jours
+    type: number
+    groupe: Offre
+    libelle: "Periode d'essai (jours)"
+    defaut: 30
+    description: "Nombre de jours d'essai gratuit"
+
+  - nom: code_promo
+    type: text
+    groupe: Offre
+    libelle: "Code promo applique"
+
+  - nom: reduction_pourcent
+    type: number
+    groupe: Offre
+    libelle: "Reduction (%)"
+    defaut: 0
+
+  - nom: devis_envoye
+    type: boolean
+    groupe: Offre
+    libelle: "Devis envoye ?"
+    defaut: false
+
+  - nom: lien_paiement
+    type: text
+    groupe: Offre
+    libelle: "Lien de paiement"
+    description: "Lien Stripe/autre pour le paiement"
+
+  # ==========================================================================
+  # DECISION DU CREATEUR
+  # ==========================================================================
+  - nom: statut
+    type: select
+    groupe: Decision
+    libelle: "Statut"
+    obligatoire: true
+    defaut: EN_ATTENTE
+    options:
+      - EN_ATTENTE
+      - EN_COURS_EXAMEN
+      - DEVIS_ENVOYE
+      - ACCEPTEE
+      - REFUSEE
+      - ESSAI_EN_COURS
+      - CONVERTIE
+      - ANNULEE
+      - EXPIREE
+
+  - nom: decision_date
+    type: datetime
+    groupe: Decision
+    libelle: "Date de decision"
+    readonly: true
+
+  - nom: motif_refus
+    type: textarea
+    groupe: Decision
+    libelle: "Motif de refus"
+    description: "Obligatoire si refusee"
+
+  - nom: tenant_cree
+    type: boolean
+    groupe: Decision
+    libelle: "Tenant cree ?"
+    defaut: false
+    readonly: true
+
+  - nom: tenant_id_cree
+    type: text
+    groupe: Decision
+    libelle: "ID du tenant cree"
+    readonly: true
+
+  # ==========================================================================
+  # SUIVI
+  # ==========================================================================
+  - nom: date_demande
+    type: datetime
+    groupe: Suivi
+    libelle: "Date de la demande"
+    auto: now
+    readonly: true
+
+  - nom: date_relance
+    type: datetime
+    groupe: Suivi
+    libelle: "Prochaine relance"
+
+  - nom: nombre_relances
+    type: number
+    groupe: Suivi
+    libelle: "Nombre de relances"
+    defaut: 0
+    readonly: true
+
+  - nom: derniere_activite
+    type: datetime
+    groupe: Suivi
+    libelle: "Derniere activite"
+    readonly: true
+
+  - nom: ip_demande
+    type: text
+    groupe: Suivi
+    libelle: "Adresse IP"
+    readonly: true
+
+  - nom: notes_createur
+    type: textarea
+    groupe: Notes
+    libelle: "Notes du createur"
+    description: "Notes privees sur cette demande"
+
+# =============================================================================
+# WORKFLOW
+# =============================================================================
+workflow:
+  EN_ATTENTE -> EN_COURS_EXAMEN: examiner
+  EN_COURS_EXAMEN -> ACCEPTEE: accepter
+  EN_COURS_EXAMEN -> REFUSEE: refuser
+  EN_COURS_EXAMEN -> DEVIS_ENVOYE: envoyer_devis
+  DEVIS_ENVOYE -> ACCEPTEE: accepter
+  DEVIS_ENVOYE -> REFUSEE: refuser
+  DEVIS_ENVOYE -> EXPIREE: expirer
+  ACCEPTEE -> ESSAI_EN_COURS: demarrer_essai
+  ACCEPTEE -> CONVERTIE: creer_tenant
+  ESSAI_EN_COURS -> CONVERTIE: convertir
+  ESSAI_EN_COURS -> EXPIREE: expirer
+  REFUSEE -> EN_ATTENTE: reexaminer
+  ANNULEE -> EN_ATTENTE: reexaminer
+
+actions:
+  - examiner
+  - accepter
+  - refuser
+  - envoyer_devis
+  - creer_tenant
+  - demarrer_essai
+  - convertir
+  - relancer
+  - envoyer_email
+
+# =============================================================================
+# DASHBOARD CREATEUR
+# =============================================================================
+dashboard:
+  titre: "Demandes d'acces"
+  refresh_interval: 60
+  widgets:
+    - type: kpi
+      titre: "En attente"
+      source: count
+      filtre: "statut = EN_ATTENTE"
+      icone: clock
+      couleur: warning
+
+    - type: kpi
+      titre: "Acceptees ce mois"
+      source: count
+      filtre: "statut = ACCEPTEE AND decision_date >= debut_mois"
+      icone: check-circle
+      couleur: success
+
+    - type: kpi
+      titre: "Refusees ce mois"
+      source: count
+      filtre: "statut = REFUSEE AND decision_date >= debut_mois"
+      icone: x-circle
+      couleur: danger
+
+    - type: kpi
+      titre: "Taux conversion"
+      source: "count(CONVERTIE) / count(*) * 100"
+      icone: trending-up
+      couleur: primary
+      format: pourcentage
+
+    - type: camembert
+      titre: "Par type de demande"
+      source: group_by(type_demande)
+      largeur: 6
+      hauteur: 3
+
+    - type: graphique_barres
+      titre: "Par source"
+      source: group_by(source)
+      largeur: 6
+      hauteur: 3
+
+    - type: tableau
+      titre: "Dernieres demandes en attente"
+      colonnes:
+        - numero
+        - prenom
+        - nom
+        - entreprise
+        - type_demande
+        - date_demande
+        - priorite
+        - statut
+      filtre: "statut IN (EN_ATTENTE, EN_COURS_EXAMEN)"
+      tri: date_demande desc
+      limite: 20
+      largeur: 12
+      hauteur: 4
+
+marceau:
+  alertes:
+    - si statut = EN_ATTENTE et age > 3: "Demande en attente depuis plus de 3 jours"
+    - si statut = DEVIS_ENVOYE et age > 7: "Devis sans reponse depuis plus de 7 jours — relancez"
+    - si statut = ESSAI_EN_COURS et age > 25: "Essai gratuit expire bientot"

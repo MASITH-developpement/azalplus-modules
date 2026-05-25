@@ -1,0 +1,78 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Tokens Reseaux Sociaux (systeme)
+# =============================================================================
+# Stockage securise des tokens OAuth2 pour les reseaux sociaux.
+# Utilise par le module Publications Magiques.
+# =============================================================================
+
+nom: Tokens Réseaux Sociaux
+icone: key
+menu: Créateur
+description: "Tokens OAuth2 des reseaux sociaux (usage interne)"
+suites: [AZALSITEWEB]
+acces: createur_only
+
+champs:
+  - nom: reseau
+    type: select
+    groupe: Identification
+    libelle: "Reseau social"
+    obligatoire: true
+    options:
+      - facebook
+      - linkedin
+      - twitter
+      - instagram
+      - tiktok
+
+  - nom: connecte
+    type: boolean
+    groupe: Statut
+    libelle: "Connecte"
+    defaut: false
+
+  - nom: access_token_encrypted
+    type: text
+    groupe: Securite
+    libelle: "Access token (chiffre)"
+    readonly: true
+
+  - nom: refresh_token_encrypted
+    type: text
+    groupe: Securite
+    libelle: "Refresh token (chiffre)"
+    readonly: true
+
+  - nom: expires_at
+    type: datetime
+    groupe: Statut
+    libelle: "Expiration du token"
+
+  - nom: scopes
+    type: text
+    groupe: Securite
+    libelle: "Scopes autorises"
+    readonly: true
+
+  - nom: derniere_connexion
+    type: datetime
+    groupe: Statut
+    libelle: "Derniere connexion"
+    readonly: true
+
+  - nom: page_id
+    type: text
+    groupe: Configuration
+    libelle: "ID page/compte"
+    description: "ID de la page Facebook, compte Instagram, etc."
+
+  - nom: page_name
+    type: text
+    groupe: Configuration
+    libelle: "Nom page/compte"

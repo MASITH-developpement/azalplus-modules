@@ -1,0 +1,122 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# Exemple #2 — Module "Factures" avec workflow et suites
+#
+# Démontre les fonctionnalités avancées :
+#   - Workflow (machine d'états) : BROUILLON -> ENVOYEE -> PAYEE
+#   - Suites payantes : champ visible uniquement si AZALCOFFRE activée
+#   - Validation métier (TVA française, IBAN)
+#   - Génération PDF + envoi email automatiques
+#   - Liens vers d'autres modules (client, lignes de facture)
+#
+# Le moteur AZALPLUS génère automatiquement Factur-X (profils MINIMUM à EXTENDED)
+# si la suite AZALCOFFRE est activée pour le tenant.
+
+nom: Factures
+icone: file-text
+menu: Commercial
+description: Facturation client avec génération PDF, envoi email et Factur-X (si AZALCOFFRE)
+
+champs:
+  # Numérotation (utilise config/numerotation.yml)
+  - nom: numero
+    type: text
+    obligatoire: true
+    unique: true
+    description: "Auto-généré : FAC-2026-00001"
+
+  - nom: date_emission
+    label: "Date d'émission"
+    type: date
+    obligatoire: true
+    defaut: today
+
+  - nom: date_echeance
+    label: "Date d'échéance"
+    type: date
+
+  # Lien client (relation)
+  - nom: client_id
+    label: "Client"
+    type: relation
+    relation: Clients
+    obligatoire: true
+
+  # Montants
+  - nom: montant_ht
+    label: "Montant HT"
+    type: money
+    obligatoire: true
+
+  - nom: tva_pct
+    label: "TVA (%)"
+    type: select
+    options: [0, 2.1, 5.5, 10, 20]
+    defaut: 20
+
+  - nom: montant_ttc
+    label: "Montant TTC"
+    type: money
+    description: "Calculé automatiquement : HT × (1 + TVA/100)"
+
+  # Workflow
+  - nom: statut
+    type: select
+    options: [BROUILLON, ENVOYEE, PAYEE, EN_RETARD, ANNULEE]
+    defaut: BROUILLON
+
+  - nom: date_paiement
+    type: date
+
+  # Champ Factur-X (visible UNIQUEMENT si suite AZALCOFFRE active)
+  - nom: facturx_profile
+    label: "Profil Factur-X"
+    type: select
+    options: [MINIMUM, BASIC_WL, BASIC, EN16931, EXTENDED]
+    defaut: BASIC
+    suites: [AZALCOFFRE]
+    description: "Niveau de conformité Factur-X pour cette facture"
+
+  - nom: chorus_pro_id
+    label: "ID Chorus Pro"
+    type: text
+    suites: [AZALCOFFRE]
+    description: "Identifiant après envoi sur Chorus Pro (admin publique)"
+
+# Machine d'états (workflow)
+workflow:
+  BROUILLON -> ENVOYEE: action envoyer_par_email
+  ENVOYEE -> PAYEE: action marquer_payee
+  ENVOYEE -> EN_RETARD: null   # transition automatique par cron
+  ENVOYEE -> ANNULEE: action annuler
+  EN_RETARD -> PAYEE: action marquer_payee
+  EN_RETARD -> ANNULEE: action annuler
+
+# Actions disponibles depuis l'UI
+actions:
+  - exporter_pdf
+  - envoyer_email
+  - generer_facturx        # Disponible si AZALCOFFRE
+  - dupliquer
+  - generer_avoir
+
+# Colonnes affichées dans la liste
+liste_colonnes:
+  - numero
+  - date_emission
+  - client_id
+  - montant_ttc
+  - statut
+  - date_echeance
+
+# Permissions RBAC
+permissions:
+  lire: [admin, comptable, commercial, dirigeant]
+  creer: [admin, comptable, commercial]
+  modifier: [admin, comptable]
+  supprimer: [admin]
+  envoyer: [admin, comptable, commercial]

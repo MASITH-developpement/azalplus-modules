@@ -1,0 +1,3642 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Comptabilité Complet
+# =============================================================================
+# Module unifié: écritures, plan comptable, journaux, exercices, immobilisations,
+# échéancier, déclarations TVA, liasse fiscale, DAS2, rapports financiers
+# =============================================================================
+
+nom: Comptabilité
+nom_pluriel: Comptabilité
+icone: calculator
+menu: Comptabilité
+description: "Comptabilité complète: écritures, plan comptable, journaux, exercices, immobilisations, TVA, liasse fiscale"
+ordre_menu: 1
+
+# =============================================================================
+# ENTITÉ PRINCIPALE : ÉCRITURES COMPTABLES
+# =============================================================================
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Numéro"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    format: "ECR-{AAAA}{MM}-{#####}"
+
+  - nom: type_ecriture
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - ECRITURE
+      - RAPPROCHEMENT
+      - LETTRAGE
+      - CLOTURE
+      - OD
+    defaut: ECRITURE
+
+  - nom: piece
+    type: text
+    groupe: Pièce
+    libelle: "N° pièce"
+    obligatoire: true
+
+  - nom: reference
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+
+  - nom: libelle
+    type: text
+    groupe: Identification
+    libelle: "Libellé"
+    obligatoire: true
+
+  - nom: date_piece
+    type: date
+    groupe: Dates
+    libelle: "Date pièce"
+    obligatoire: true
+
+  - nom: date_echeance
+    type: date
+    groupe: Dates
+    libelle: "Échéance"
+
+  # ==========================================================================
+  # JOURNAL ET COMPTE
+  # ==========================================================================
+  - nom: journal_id
+    type: relation
+    groupe: Journal
+    libelle: "Journal"
+    relation: comptabilite.journaux
+    obligatoire: true
+
+  - nom: journal_code
+    type: text
+    groupe: Journal
+    libelle: "Code journal"
+
+  - nom: compte_id
+    type: relation
+    groupe: Compte
+    libelle: "Compte"
+    relation: comptabilite.plan_comptable
+    obligatoire: true
+
+  - nom: compte_numero
+    type: text
+    groupe: Compte
+    libelle: "N° compte"
+    obligatoire: true
+
+  - nom: compte_libelle
+    type: text
+    groupe: Compte
+    libelle: "Libellé compte"
+
+  - nom: compte_auxiliaire
+    type: text
+    groupe: Compte
+    libelle: "Compte auxiliaire"
+
+  - nom: tiers
+    type: text
+    groupe: Compte
+    libelle: "Tiers"
+
+  # ==========================================================================
+  # MONTANTS
+  # ==========================================================================
+  - nom: debit
+    type: money
+    groupe: Montants
+    libelle: "Débit"
+    defaut: 0
+
+  - nom: credit
+    type: money
+    groupe: Montants
+    libelle: "Crédit"
+    defaut: 0
+
+  - nom: devise
+    type: text
+    groupe: Montants
+    libelle: "Devise"
+    defaut: "EUR"
+
+  - nom: montant_devise
+    type: money
+    groupe: Montants
+    libelle: "Montant devise"
+
+  - nom: taux_change
+    type: number
+    groupe: Montants
+    libelle: "Taux change"
+    defaut: 1
+
+  # ==========================================================================
+  # TVA
+  # ==========================================================================
+  - nom: tva_applicable
+    type: boolean
+    groupe: TVA
+    libelle: "TVA applicable"
+    defaut: false
+
+  - nom: taux_tva
+    type: number
+    groupe: TVA
+    libelle: "Taux TVA (%)"
+
+  - nom: montant_tva
+    type: money
+    groupe: TVA
+    libelle: "Montant TVA"
+
+  - nom: regime_tva
+    type: select
+    groupe: TVA
+    libelle: "Régime TVA"
+    options:
+      - DEBIT
+      - ENCAISSEMENT
+
+  # ==========================================================================
+  # LETTRAGE INTELLIGENT
+  # ==========================================================================
+  - nom: lettre
+    type: text
+    groupe: Lettrage
+    libelle: "Lettre"
+
+  - nom: date_lettrage
+    type: date
+    groupe: Lettrage
+    libelle: "Date lettrage"
+
+  - nom: lettrage_partiel
+    type: boolean
+    groupe: Lettrage
+    libelle: "Lettrage partiel"
+    defaut: false
+
+  - nom: solde_lettre
+    type: money
+    groupe: Lettrage
+    libelle: "Solde lettré"
+
+  - nom: lettrage_auto
+    type: boolean
+    groupe: Lettrage
+    libelle: "Lettrage auto"
+    defaut: false
+
+  - nom: lettrage_score
+    type: number
+    groupe: Lettrage
+    libelle: "Score lettrage"
+    min: 0
+    max: 100
+
+  - nom: lettrage_groupe_id
+    type: text
+    groupe: Lettrage
+    libelle: "Groupe lettrage"
+
+  - nom: lettrage_suggestions
+    type: json
+    groupe: Lettrage
+    libelle: "Suggestions"
+
+  - nom: lettrage_methode
+    type: select
+    groupe: Lettrage
+    libelle: "Méthode"
+    options:
+      - MANUEL
+      - AUTO_EXACT
+      - AUTO_APPROCHE
+      - AUTO_MULTI
+      - IA_SUGGESTION
+
+  # ==========================================================================
+  # RAPPROCHEMENT BANCAIRE IA
+  # ==========================================================================
+  - nom: rapproche
+    type: boolean
+    groupe: Rapprochement
+    libelle: "Rapproché"
+    defaut: false
+
+  - nom: date_rapprochement
+    type: date
+    groupe: Rapprochement
+    libelle: "Date rapprochement"
+
+  - nom: releve_bancaire
+    type: text
+    groupe: Rapprochement
+    libelle: "N° relevé"
+
+  - nom: rapprochement_id
+    type: text
+    groupe: Rapprochement
+    libelle: "ID Rapprochement"
+
+  - nom: mouvement_bancaire_id
+    type: relation
+    groupe: Rapprochement
+    libelle: "Mouvement bancaire"
+    relation: mouvements_bancaires
+
+  - nom: rapprochement_auto
+    type: boolean
+    groupe: Rapprochement
+    libelle: "Rapprochement auto"
+    defaut: false
+
+  - nom: rapprochement_score
+    type: number
+    groupe: Rapprochement
+    libelle: "Score"
+    min: 0
+    max: 100
+
+  - nom: rapprochement_suggestions
+    type: json
+    groupe: Rapprochement
+    libelle: "Suggestions"
+
+  - nom: rapprochement_methode
+    type: select
+    groupe: Rapprochement
+    libelle: "Méthode"
+    options:
+      - MANUEL
+      - AUTO_EXACT
+      - AUTO_TOLERANT
+      - AUTO_MULTI
+      - IA_NLP
+
+  # ==========================================================================
+  # ANALYTIQUE
+  # ==========================================================================
+  - nom: section_analytique_id
+    type: relation
+    groupe: Analytique
+    libelle: "Section analytique"
+    relation: comptabilite.sections_analytiques
+
+  - nom: axe_1
+    type: text
+    groupe: Analytique
+    libelle: "Axe 1"
+
+  - nom: axe_2
+    type: text
+    groupe: Analytique
+    libelle: "Axe 2"
+
+  - nom: axe_3
+    type: text
+    groupe: Analytique
+    libelle: "Axe 3"
+
+  - nom: ventilation_analytique
+    type: json
+    groupe: Analytique
+    libelle: "Ventilation"
+
+  # ==========================================================================
+  # EXERCICE ET PÉRIODE
+  # ==========================================================================
+  - nom: exercice_id
+    type: relation
+    groupe: Période
+    libelle: "Exercice"
+    relation: comptabilite.exercices
+
+  - nom: exercice
+    type: text
+    groupe: Période
+    libelle: "Code exercice"
+
+  - nom: periode
+    type: text
+    groupe: Période
+    libelle: "Période"
+    placeholder: "AAAA-MM"
+
+  - nom: cloture
+    type: boolean
+    groupe: Période
+    libelle: "Clôturé"
+    defaut: false
+
+  # ==========================================================================
+  # SOURCE ET DOCUMENT
+  # ==========================================================================
+  - nom: origine
+    type: select
+    groupe: Source
+    libelle: "Origine"
+    options:
+      - SAISIE
+      - FACTURE
+      - PAIEMENT
+      - BANQUE
+      - IMPORT
+      - OD
+      - CLOTURE
+      - IMMO
+
+  - nom: document_origine
+    type: text
+    groupe: Source
+    libelle: "Document origine"
+
+  - nom: document_id
+    type: text
+    groupe: Source
+    libelle: "ID document"
+
+  # ==========================================================================
+  # VALIDATION
+  # ==========================================================================
+  - nom: brouillard
+    type: boolean
+    groupe: Validation
+    libelle: "Brouillard"
+    defaut: true
+
+  - nom: valide
+    type: boolean
+    groupe: Validation
+    libelle: "Validé"
+    defaut: false
+
+  - nom: date_validation
+    type: datetime
+    groupe: Validation
+    libelle: "Date validation"
+
+  - nom: valide_par
+    type: text
+    groupe: Validation
+    libelle: "Validé par"
+
+  # ==========================================================================
+  # FEC - 18 CHAMPS OBLIGATOIRES (Article A47 A-1 CGI)
+  # ==========================================================================
+  - nom: fec_journal_code
+    type: text
+    groupe: FEC
+    libelle: "JournalCode"
+
+  - nom: fec_journal_lib
+    type: text
+    groupe: FEC
+    libelle: "JournalLib"
+
+  - nom: fec_ecriture_num
+    type: text
+    groupe: FEC
+    libelle: "EcritureNum"
+
+  - nom: fec_ecriture_date
+    type: date
+    groupe: FEC
+    libelle: "EcritureDate"
+
+  - nom: fec_compte_num
+    type: text
+    groupe: FEC
+    libelle: "CompteNum"
+
+  - nom: fec_compte_lib
+    type: text
+    groupe: FEC
+    libelle: "CompteLib"
+
+  - nom: fec_comp_aux_num
+    type: text
+    groupe: FEC
+    libelle: "CompAuxNum"
+
+  - nom: fec_comp_aux_lib
+    type: text
+    groupe: FEC
+    libelle: "CompAuxLib"
+
+  - nom: fec_piece_ref
+    type: text
+    groupe: FEC
+    libelle: "PieceRef"
+
+  - nom: fec_piece_date
+    type: date
+    groupe: FEC
+    libelle: "PieceDate"
+
+  - nom: fec_ecriture_lib
+    type: text
+    groupe: FEC
+    libelle: "EcritureLib"
+
+  - nom: fec_debit
+    type: money
+    groupe: FEC
+    libelle: "Debit"
+
+  - nom: fec_credit
+    type: money
+    groupe: FEC
+    libelle: "Credit"
+
+  - nom: fec_ecriture_let
+    type: text
+    groupe: FEC
+    libelle: "EcritureLet"
+
+  - nom: fec_date_let
+    type: date
+    groupe: FEC
+    libelle: "DateLet"
+
+  - nom: fec_valid_date
+    type: date
+    groupe: FEC
+    libelle: "ValidDate"
+
+  - nom: fec_montant_devise
+    type: money
+    groupe: FEC
+    libelle: "Montantdevise"
+
+  - nom: fec_idevise
+    type: text
+    groupe: FEC
+    libelle: "Idevise"
+
+  - nom: fec_exporte
+    type: boolean
+    groupe: FEC
+    libelle: "Exporté FEC"
+    defaut: false
+
+  - nom: fec_hash
+    type: text
+    groupe: FEC
+    libelle: "Hash FEC"
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - BROUILLON
+      - VALIDE
+      - LETTRE
+      - RAPPROCHE
+      - CLOTURE
+      - ANNULE
+    defaut: BROUILLON
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+# =============================================================================
+# INDEX ÉCRITURES
+# =============================================================================
+index:
+  - numero
+  - piece
+  - journal_code
+  - compte_numero
+  - date_piece
+  - exercice
+  - lettre
+  - rapproche
+  - fec_ecriture_num
+
+recherche:
+  - numero
+  - piece
+  - compte_numero
+  - libelle
+  - tiers
+
+affichage_liste:
+  - numero
+  - date_piece
+  - journal_code
+  - compte_numero
+  - libelle
+  - debit
+  - credit
+  - lettre
+  - statut
+
+tri_defaut: "-date_piece"
+
+workflow:
+  BROUILLON -> VALIDE: "Valider"
+  VALIDE -> LETTRE: null
+  VALIDE -> RAPPROCHE: null
+  LETTRE -> RAPPROCHE: null
+  RAPPROCHE -> CLOTURE: null
+  VALIDE -> CLOTURE: null
+  BROUILLON -> ANNULE: "Annuler"
+
+actions:
+  - valider_ecriture
+  - lettrer_manuel
+  - lettrer_auto
+  - delettrer
+  - rapprocher_manuel
+  - rapprocher_auto
+  - generer_od
+  - exporter_fec
+  - imprimer_journal
+  - balance_generale
+  - grand_livre
+
+# =============================================================================
+# ENTITÉS LIÉES AU MODULE COMPTABILITÉ
+# =============================================================================
+entites_liees:
+
+  # ===========================================================================
+  # PLAN COMPTABLE (PCG)
+  # ===========================================================================
+  plan_comptable:
+    nom: Compte
+    nom_pluriel: Plan Comptable
+    icone: list-tree
+    description: "Plan comptable général: comptes, classes 1-7"
+
+    champs:
+      - nom: numero_compte
+        type: text
+        libelle: "N° compte"
+        obligatoire: true
+        unique: true
+
+      - nom: libelle_compte
+        type: text
+        libelle: "Libellé"
+        obligatoire: true
+
+      - nom: classe
+        type: select
+        libelle: "Classe"
+        obligatoire: true
+        options:
+          - code: "1"
+            libelle: "1 - Capitaux"
+          - code: "2"
+            libelle: "2 - Immobilisations"
+          - code: "3"
+            libelle: "3 - Stocks"
+          - code: "4"
+            libelle: "4 - Tiers"
+          - code: "5"
+            libelle: "5 - Financiers"
+          - code: "6"
+            libelle: "6 - Charges"
+          - code: "7"
+            libelle: "7 - Produits"
+
+      - nom: type_compte
+        type: select
+        libelle: "Type"
+        options:
+          - ACTIF
+          - PASSIF
+          - CHARGE
+          - PRODUIT
+
+      - nom: compte_parent_id
+        type: relation
+        libelle: "Compte parent"
+        relation: comptabilite.plan_comptable
+
+      - nom: lettrable
+        type: boolean
+        libelle: "Lettrable"
+        defaut: false
+
+      - nom: pointable
+        type: boolean
+        libelle: "Pointable"
+        defaut: false
+
+      - nom: soumis_tva
+        type: boolean
+        libelle: "Soumis TVA"
+        defaut: false
+
+      - nom: taux_tva_defaut
+        type: select
+        libelle: "Taux TVA"
+        options: ["0", "2.1", "5.5", "10", "20"]
+
+      - nom: solde_debit
+        type: money
+        libelle: "Total débit"
+        defaut: 0
+
+      - nom: solde_credit
+        type: money
+        libelle: "Total crédit"
+        defaut: 0
+
+      - nom: actif
+        type: boolean
+        libelle: "Actif"
+        defaut: true
+
+    affichage_liste:
+      - numero_compte
+      - libelle_compte
+      - classe
+      - type_compte
+      - lettrable
+      - actif
+
+    actions:
+      - importer_pcg_standard
+      - exporter_pcg
+      - calculer_soldes
+
+  # ===========================================================================
+  # JOURNAUX COMPTABLES
+  # ===========================================================================
+  journaux:
+    nom: Journal
+    nom_pluriel: Journaux
+    icone: book-open
+    description: "Journaux: ventes, achats, banque, OD"
+
+    champs:
+      - nom: code
+        type: text
+        libelle: "Code"
+        obligatoire: true
+        unique: true
+        max_length: 5
+
+      - nom: libelle
+        type: text
+        libelle: "Libellé"
+        obligatoire: true
+
+      - nom: type_journal
+        type: select
+        libelle: "Type"
+        obligatoire: true
+        options:
+          - VENTE
+          - ACHAT
+          - TRESORERIE
+          - OD
+          - AN
+          - PAIE
+
+      - nom: compte_contrepartie
+        type: text
+        libelle: "Compte contrepartie"
+
+      - nom: prefixe_piece
+        type: text
+        libelle: "Préfixe pièce"
+
+      - nom: sequence_actuelle
+        type: number
+        libelle: "Séquence"
+        defaut: 0
+
+      - nom: compte_bancaire_id
+        type: relation
+        libelle: "Compte bancaire"
+        relation: comptes_bancaires
+
+      - nom: actif
+        type: boolean
+        libelle: "Actif"
+        defaut: true
+
+    affichage_liste:
+      - code
+      - libelle
+      - type_journal
+      - actif
+
+    donnees_initiales:
+      - code: VE
+        libelle: "Journal des Ventes"
+        type_journal: VENTE
+      - code: AC
+        libelle: "Journal des Achats"
+        type_journal: ACHAT
+      - code: BQ
+        libelle: "Journal de Banque"
+        type_journal: TRESORERIE
+      - code: CA
+        libelle: "Journal de Caisse"
+        type_journal: TRESORERIE
+      - code: OD
+        libelle: "Opérations Diverses"
+        type_journal: OD
+      - code: AN
+        libelle: "À-Nouveaux"
+        type_journal: AN
+
+  # ===========================================================================
+  # EXERCICES COMPTABLES
+  # ===========================================================================
+  exercices:
+    nom: Exercice
+    nom_pluriel: Exercices
+    icone: calendar-range
+    description: "Exercices comptables: périodes, clôture"
+
+    champs:
+      - nom: code
+        type: text
+        libelle: "Code"
+        obligatoire: true
+        unique: true
+
+      - nom: libelle
+        type: text
+        libelle: "Libellé"
+        obligatoire: true
+
+      - nom: date_debut
+        type: date
+        libelle: "Date début"
+        obligatoire: true
+
+      - nom: date_fin
+        type: date
+        libelle: "Date fin"
+        obligatoire: true
+
+      - nom: exercice_precedent_id
+        type: relation
+        libelle: "Exercice précédent"
+        relation: comptabilite.exercices
+
+      - nom: statut
+        type: select
+        libelle: "Statut"
+        options:
+          - OUVERT
+          - PROVISOIRE
+          - CLOTURE
+        defaut: OUVERT
+
+      - nom: an_generes
+        type: boolean
+        libelle: "À-nouveaux générés"
+        defaut: false
+
+      - nom: resultat_net
+        type: money
+        libelle: "Résultat net"
+
+      - nom: fec_genere
+        type: boolean
+        libelle: "FEC généré"
+        defaut: false
+
+    affichage_liste:
+      - code
+      - libelle
+      - date_debut
+      - date_fin
+      - statut
+      - resultat_net
+
+    workflow:
+      OUVERT -> PROVISOIRE: "Clôture provisoire"
+      PROVISOIRE -> OUVERT: "Réouvrir"
+      PROVISOIRE -> CLOTURE: "Clôture définitive"
+
+    actions:
+      - cloturer_provisoire
+      - cloturer_definitif
+      - generer_a_nouveaux
+      - generer_fec
+
+  # ===========================================================================
+  # AXES ANALYTIQUES
+  # ===========================================================================
+  axes_analytiques:
+    nom: Axe Analytique
+    nom_pluriel: Axes Analytiques
+    icone: git-branch
+    description: "Axes: centres de coûts, projets"
+
+    champs:
+      - nom: code
+        type: text
+        libelle: "Code"
+        obligatoire: true
+        unique: true
+
+      - nom: libelle
+        type: text
+        libelle: "Libellé"
+        obligatoire: true
+
+      - nom: numero_axe
+        type: number
+        libelle: "N° axe"
+        min: 1
+        max: 10
+
+      - nom: type_axe
+        type: select
+        libelle: "Type"
+        options:
+          - CENTRE_COUT
+          - CENTRE_PROFIT
+          - PROJET
+          - ACTIVITE
+
+      - nom: obligatoire
+        type: boolean
+        libelle: "Obligatoire"
+        defaut: false
+
+      - nom: actif
+        type: boolean
+        libelle: "Actif"
+        defaut: true
+
+    affichage_liste:
+      - numero_axe
+      - code
+      - libelle
+      - type_axe
+      - actif
+
+  # ===========================================================================
+  # SECTIONS ANALYTIQUES
+  # ===========================================================================
+  sections_analytiques:
+    nom: Section
+    nom_pluriel: Sections Analytiques
+    icone: folder-tree
+    description: "Sections: centres de coûts, ventilation"
+
+    champs:
+      - nom: code
+        type: text
+        libelle: "Code"
+        obligatoire: true
+
+      - nom: libelle
+        type: text
+        libelle: "Libellé"
+        obligatoire: true
+
+      - nom: axe_id
+        type: relation
+        libelle: "Axe"
+        relation: comptabilite.axes_analytiques
+        obligatoire: true
+
+      - nom: section_parent_id
+        type: relation
+        libelle: "Section parente"
+        relation: comptabilite.sections_analytiques
+
+      - nom: responsable
+        type: text
+        libelle: "Responsable"
+
+      - nom: budget_annuel
+        type: money
+        libelle: "Budget annuel"
+        defaut: 0
+
+      - nom: budget_consomme
+        type: money
+        libelle: "Consommé"
+        defaut: 0
+
+      - nom: actif
+        type: boolean
+        libelle: "Actif"
+        defaut: true
+
+    affichage_liste:
+      - code
+      - libelle
+      - axe_id
+      - budget_annuel
+      - budget_consomme
+      - actif
+
+  # ===========================================================================
+  # IMMOBILISATIONS
+  # ===========================================================================
+  immobilisations:
+    nom: Immobilisation
+    nom_pluriel: Immobilisations
+    icone: building-2
+    description: "Actifs immobilisés, amortissements"
+
+    champs:
+      - nom: code
+        type: text
+        libelle: "Code"
+        obligatoire: true
+        unique: true
+        auto_genere: true
+        format: "IMM-{AAAA}-{####}"
+
+      - nom: designation
+        type: text
+        libelle: "Désignation"
+        obligatoire: true
+
+      - nom: categorie
+        type: select
+        libelle: "Catégorie"
+        obligatoire: true
+        options:
+          - TERRAIN
+          - CONSTRUCTION
+          - MATERIEL_INDUS
+          - MATERIEL_TRANSPORT
+          - MATERIEL_BUREAU
+          - MATERIEL_INFO
+          - MOBILIER
+          - LOGICIEL
+          - BREVET
+
+      - nom: date_acquisition
+        type: date
+        libelle: "Date acquisition"
+        obligatoire: true
+
+      - nom: date_mise_service
+        type: date
+        libelle: "Mise en service"
+        obligatoire: true
+
+      - nom: valeur_acquisition
+        type: money
+        libelle: "Valeur acquisition"
+        obligatoire: true
+
+      - nom: valeur_residuelle
+        type: money
+        libelle: "Valeur résiduelle"
+        defaut: 0
+
+      - nom: methode_amortissement
+        type: select
+        libelle: "Méthode"
+        options:
+          - LINEAIRE
+          - DEGRESSIF
+          - VARIABLE
+        defaut: LINEAIRE
+
+      - nom: duree_amortissement
+        type: number
+        libelle: "Durée (années)"
+        obligatoire: true
+
+      - nom: amort_cumule
+        type: money
+        libelle: "Amort. cumulé"
+        defaut: 0
+
+      - nom: vnc
+        type: money
+        libelle: "VNC"
+
+      - nom: compte_immobilisation
+        type: text
+        libelle: "Compte immo"
+
+      - nom: compte_amortissement
+        type: text
+        libelle: "Compte amort"
+
+      - nom: date_cession
+        type: date
+        libelle: "Date cession"
+
+      - nom: prix_cession
+        type: money
+        libelle: "Prix cession"
+
+      - nom: statut
+        type: select
+        libelle: "Statut"
+        options:
+          - EN_SERVICE
+          - TOTALEMENT_AMORTI
+          - CEDE
+          - REBUTE
+        defaut: EN_SERVICE
+
+    affichage_liste:
+      - code
+      - designation
+      - categorie
+      - valeur_acquisition
+      - amort_cumule
+      - vnc
+      - statut
+
+    actions:
+      - calculer_dotation
+      - generer_ecritures_dotation
+      - ceder_immobilisation
+
+  # ===========================================================================
+  # PLANS D'AMORTISSEMENT
+  # ===========================================================================
+  plans_amortissement:
+    nom: Ligne Amortissement
+    nom_pluriel: Plans d'Amortissement
+    icone: table
+    description: "Dotations annuelles"
+
+    champs:
+      - nom: immobilisation_id
+        type: relation
+        libelle: "Immobilisation"
+        relation: comptabilite.immobilisations
+        obligatoire: true
+
+      - nom: annee
+        type: number
+        libelle: "Année"
+        obligatoire: true
+
+      - nom: base_amortissement
+        type: money
+        libelle: "Base"
+
+      - nom: dotation_lineaire
+        type: money
+        libelle: "Dotation"
+
+      - nom: cumul_amort_fin
+        type: money
+        libelle: "Cumul"
+
+      - nom: vnc_fin
+        type: money
+        libelle: "VNC fin"
+
+      - nom: comptabilise
+        type: boolean
+        libelle: "Comptabilisé"
+        defaut: false
+
+    affichage_liste:
+      - annee
+      - base_amortissement
+      - dotation_lineaire
+      - cumul_amort_fin
+      - vnc_fin
+      - comptabilise
+
+  # ===========================================================================
+  # ÉCHÉANCIER
+  # ===========================================================================
+  echeancier:
+    nom: Échéance
+    nom_pluriel: Échéancier
+    icone: calendar-clock
+    description: "Créances et dettes, relances"
+
+    champs:
+      - nom: numero
+        type: text
+        libelle: "Numéro"
+        obligatoire: true
+        auto_genere: true
+        format: "ECH-{AAAA}{MM}-{#####}"
+
+      - nom: type_echeance
+        type: select
+        libelle: "Type"
+        obligatoire: true
+        options:
+          - CLIENT
+          - FOURNISSEUR
+          - FISCAL
+          - SOCIAL
+
+      - nom: client_id
+        type: relation
+        libelle: "Client"
+        relation: clients
+
+      - nom: fournisseur_id
+        type: relation
+        libelle: "Fournisseur"
+        relation: fournisseurs
+
+      - nom: tiers_nom
+        type: text
+        libelle: "Tiers"
+
+      - nom: document_numero
+        type: text
+        libelle: "N° document"
+
+      - nom: date_piece
+        type: date
+        libelle: "Date pièce"
+        obligatoire: true
+
+      - nom: date_echeance
+        type: date
+        libelle: "Échéance"
+        obligatoire: true
+
+      - nom: montant_initial
+        type: money
+        libelle: "Montant"
+        obligatoire: true
+
+      - nom: montant_regle
+        type: money
+        libelle: "Réglé"
+        defaut: 0
+
+      - nom: montant_restant
+        type: money
+        libelle: "Reste"
+
+      - nom: jours_retard
+        type: number
+        libelle: "Jours retard"
+
+      - nom: niveau_relance
+        type: number
+        libelle: "Niveau relance"
+        defaut: 0
+
+      - nom: date_derniere_relance
+        type: date
+        libelle: "Dernière relance"
+
+      - nom: statut
+        type: select
+        libelle: "Statut"
+        options:
+          - A_ECHOIR
+          - ECHU
+          - PARTIELLEMENT_REGLE
+          - REGLE
+          - LITIGE
+          - CONTENTIEUX
+        defaut: A_ECHOIR
+
+    affichage_liste:
+      - numero
+      - type_echeance
+      - tiers_nom
+      - date_echeance
+      - montant_initial
+      - montant_restant
+      - jours_retard
+      - statut
+
+    actions:
+      - envoyer_relance
+      - generer_balance_agee
+
+  # ===========================================================================
+  # DÉCLARATIONS TVA
+  # ===========================================================================
+  declarations_tva:
+    nom: Déclaration TVA
+    nom_pluriel: Déclarations TVA
+    icone: file-text
+    description: "CA3, CA12, télétransmission"
+
+    champs:
+      - nom: numero
+        type: text
+        libelle: "Numéro"
+        obligatoire: true
+        auto_genere: true
+        format: "TVA-{AAAA}{MM}-{###}"
+
+      - nom: type_declaration
+        type: select
+        libelle: "Type"
+        obligatoire: true
+        options:
+          - CA3
+          - CA12
+          - ACOMPTE
+
+      - nom: exercice_id
+        type: relation
+        libelle: "Exercice"
+        relation: comptabilite.exercices
+
+      - nom: periode
+        type: select
+        libelle: "Période"
+        options:
+          - "01"
+          - "02"
+          - "03"
+          - "04"
+          - "05"
+          - "06"
+          - "07"
+          - "08"
+          - "09"
+          - "10"
+          - "11"
+          - "12"
+          - "T1"
+          - "T2"
+          - "T3"
+          - "T4"
+          - "AN"
+
+      - nom: date_debut
+        type: date
+        libelle: "Date début"
+
+      - nom: date_fin
+        type: date
+        libelle: "Date fin"
+
+      - nom: ca_france_ht
+        type: money
+        libelle: "CA France HT"
+        defaut: 0
+
+      - nom: total_tva_brute
+        type: money
+        libelle: "TVA brute"
+
+      - nom: total_tva_deductible
+        type: money
+        libelle: "TVA déductible"
+
+      - nom: tva_a_payer
+        type: money
+        libelle: "TVA à payer"
+
+      - nom: credit_tva
+        type: money
+        libelle: "Crédit TVA"
+
+      - nom: teletransmis
+        type: boolean
+        libelle: "Télétransmis"
+        defaut: false
+
+      - nom: date_teletransmission
+        type: datetime
+        libelle: "Date transmission"
+
+      - nom: statut
+        type: select
+        libelle: "Statut"
+        options:
+          - BROUILLON
+          - CALCULEE
+          - VALIDEE
+          - TRANSMISE
+          - PAYEE
+        defaut: BROUILLON
+
+    affichage_liste:
+      - numero
+      - type_declaration
+      - periode
+      - total_tva_brute
+      - total_tva_deductible
+      - tva_a_payer
+      - statut
+
+    actions:
+      - calculer_declaration
+      - teletransmettre
+
+  # ===========================================================================
+  # LIASSE FISCALE
+  # ===========================================================================
+  liasse_fiscale:
+    nom: Liasse Fiscale
+    nom_pluriel: Liasses Fiscales
+    icone: file-stack
+    description: "2050-2059, EDI-TDFC"
+
+    champs:
+      - nom: numero
+        type: text
+        libelle: "Numéro"
+        obligatoire: true
+        auto_genere: true
+        format: "LIASSE-{AAAA}-{###}"
+
+      - nom: exercice_id
+        type: relation
+        libelle: "Exercice"
+        relation: comptabilite.exercices
+        obligatoire: true
+
+      - nom: annee_fiscale
+        type: number
+        libelle: "Année"
+        obligatoire: true
+
+      - nom: type_liasse
+        type: select
+        libelle: "Type"
+        options:
+          - IS_NORMAL
+          - IS_SIMPLIFIE
+          - IR_BIC_NORMAL
+          - IR_BIC_SIMPLIFIE
+
+      - nom: siren
+        type: text
+        libelle: "SIREN"
+        obligatoire: true
+
+      - nom: raison_sociale
+        type: text
+        libelle: "Raison sociale"
+
+      - nom: chiffre_affaires
+        type: money
+        libelle: "CA"
+
+      - nom: resultat_exploitation
+        type: money
+        libelle: "Résultat exploitation"
+
+      - nom: resultat_net
+        type: money
+        libelle: "Résultat net"
+
+      - nom: total_actif
+        type: money
+        libelle: "Total actif"
+
+      - nom: total_passif
+        type: money
+        libelle: "Total passif"
+
+      - nom: formulaires
+        type: json
+        libelle: "Formulaires"
+
+      - nom: teletransmis
+        type: boolean
+        libelle: "Télétransmis"
+        defaut: false
+
+      - nom: statut
+        type: select
+        libelle: "Statut"
+        options:
+          - BROUILLON
+          - EN_COURS
+          - VALIDEE
+          - TRANSMISE
+          - ACCEPTEE
+        defaut: BROUILLON
+
+    affichage_liste:
+      - numero
+      - annee_fiscale
+      - raison_sociale
+      - resultat_net
+      - statut
+
+    actions:
+      - calculer_liasse
+      - generer_edi
+      - transmettre
+
+  # ===========================================================================
+  # DAS2
+  # ===========================================================================
+  das2:
+    nom: Ligne DAS2
+    nom_pluriel: DAS2
+    icone: file-badge
+    description: "Honoraires, déclaration tiers"
+
+    champs:
+      - nom: annee_declaration
+        type: number
+        libelle: "Année"
+        obligatoire: true
+
+      - nom: liasse_id
+        type: relation
+        libelle: "Liasse"
+        relation: comptabilite.liasse_fiscale
+
+      - nom: fournisseur_id
+        type: relation
+        libelle: "Fournisseur"
+        relation: fournisseurs
+
+      - nom: denomination
+        type: text
+        libelle: "Dénomination"
+        obligatoire: true
+
+      - nom: siren_siret
+        type: text
+        libelle: "SIREN/SIRET"
+
+      - nom: nature_sommes
+        type: select
+        libelle: "Nature"
+        options:
+          - H
+          - V
+          - C
+          - B
+          - R
+          - J
+          - D
+
+      - nom: montant_ht
+        type: money
+        libelle: "Montant HT"
+        obligatoire: true
+
+      - nom: tva
+        type: money
+        libelle: "TVA"
+        defaut: 0
+
+      - nom: a_declarer
+        type: boolean
+        libelle: "À déclarer"
+
+      - nom: statut
+        type: select
+        libelle: "Statut"
+        options:
+          - BROUILLON
+          - VALIDE
+          - DECLARE
+        defaut: BROUILLON
+
+    affichage_liste:
+      - denomination
+      - nature_sommes
+      - montant_ht
+      - a_declarer
+      - statut
+
+    actions:
+      - importer_factures
+      - generer_edi_das2
+
+# =============================================================================
+# CONFIGURATION LETTRAGE IA
+# =============================================================================
+lettrage_config:
+  tolerance_montant: 0.01
+  tolerance_date_jours: 5
+  score_minimum: 70
+  comptes_lettrables:
+    - "401%"
+    - "411%"
+    - "421%"
+
+# =============================================================================
+# CONFIGURATION RAPPROCHEMENT IA
+# =============================================================================
+rapprochement_config:
+  tolerance_montant: 0.50
+  tolerance_date_jours: 3
+  score_minimum: 75
+  comptes_bancaires:
+    - "512%"
+    - "514%"
+
+# =============================================================================
+# CONFIGURATION FEC
+# =============================================================================
+fec_config:
+  format: "A47_A1"
+  separateur: "|"
+  encodage: "ISO-8859-15"
+
+# =============================================================================
+# PERMISSIONS
+# =============================================================================
+permissions:
+  lire: [comptable, admin]
+  creer: [comptable, admin]
+  modifier: [comptable, admin]
+  supprimer: [admin]
+  valider: [comptable, admin]
+  cloturer: [admin]
+  exporter_fec: [comptable, admin]
+
+# =============================================================================
+# ENTITÉS AVANCÉES - BENCHMARK SAGE / SAP FI / CEGID
+# =============================================================================
+
+  # ===========================================================================
+  # BUDGETS
+  # ===========================================================================
+  budgets:
+    nom: Budget
+    nom_pluriel: Budgets
+    icone: piggy-bank
+    description: "Budgets prévisionnels et contrôle"
+
+    champs:
+      - nom: code
+        type: text
+        groupe: Identification
+        libelle: "Code"
+        obligatoire: true
+        unique: true
+        autocompletion: true
+
+      - nom: libelle
+        type: text
+        groupe: Identification
+        libelle: "Libellé"
+        obligatoire: true
+        autocompletion: true
+
+      - nom: type_budget
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options:
+          - EXPLOITATION
+          - INVESTISSEMENT
+          - TRESORERIE
+          - ANALYTIQUE
+          - PROJET
+
+      - nom: niveau
+        type: select
+        groupe: Identification
+        libelle: "Niveau"
+        options:
+          - GLOBAL
+          - SERVICE
+          - PROJET
+          - CENTRE_COUT
+
+      # --- Exercice ---
+      - nom: exercice_id
+        type: relation
+        groupe: Exercice
+        libelle: "Exercice"
+        relation: comptabilite.exercices
+        obligatoire: true
+
+      - nom: date_debut
+        type: date
+        groupe: Exercice
+        libelle: "Date début"
+        obligatoire: true
+
+      - nom: date_fin
+        type: date
+        groupe: Exercice
+        libelle: "Date fin"
+        obligatoire: true
+
+      - nom: periodicite
+        type: select
+        groupe: Exercice
+        libelle: "Périodicité"
+        options:
+          - MENSUELLE
+          - TRIMESTRIELLE
+          - SEMESTRIELLE
+          - ANNUELLE
+        defaut: MENSUELLE
+
+      # --- Rattachement ---
+      - nom: service_id
+        type: text
+        groupe: Rattachement
+        libelle: "Service"
+
+      - nom: centre_cout_id
+        type: relation
+        groupe: Rattachement
+        libelle: "Centre de coût"
+        relation: comptabilite.sections_analytiques
+
+      - nom: projet_id
+        type: relation
+        groupe: Rattachement
+        libelle: "Projet"
+        relation: projets
+
+      - nom: responsable_id
+        type: relation
+        groupe: Rattachement
+        libelle: "Responsable"
+        relation: employes
+
+      # --- Montants globaux ---
+      - nom: montant_prevu
+        type: money
+        groupe: Montants
+        libelle: "Prévu"
+        obligatoire: true
+
+      - nom: montant_engage
+        type: money
+        groupe: Montants
+        libelle: "Engagé"
+        defaut: 0
+
+      - nom: montant_realise
+        type: money
+        groupe: Montants
+        libelle: "Réalisé"
+        defaut: 0
+
+      - nom: montant_disponible
+        type: money
+        groupe: Montants
+        libelle: "Disponible"
+
+      - nom: ecart
+        type: money
+        groupe: Montants
+        libelle: "Écart"
+
+      - nom: taux_realisation
+        type: number
+        groupe: Montants
+        libelle: "Réalisation (%)"
+
+      - nom: taux_consommation
+        type: number
+        groupe: Montants
+        libelle: "Consommation (%)"
+
+      # --- Détail périodique ---
+      - nom: detail_mensuel
+        type: json
+        groupe: Detail
+        libelle: "Détail mensuel"
+        description: "Prévisions par mois"
+
+      - nom: detail_realise
+        type: json
+        groupe: Detail
+        libelle: "Réalisé par mois"
+
+      # --- Lignes budgétaires ---
+      - nom: lignes
+        type: json
+        groupe: Lignes
+        libelle: "Lignes budgétaires"
+
+      - nom: nombre_lignes
+        type: number
+        groupe: Lignes
+        libelle: "Nb lignes"
+
+      # --- Révisions ---
+      - nom: version
+        type: number
+        groupe: Revisions
+        libelle: "Version"
+        defaut: 1
+
+      - nom: historique_revisions
+        type: json
+        groupe: Revisions
+        libelle: "Historique"
+
+      - nom: date_derniere_revision
+        type: date
+        groupe: Revisions
+        libelle: "Dernière révision"
+
+      # --- Contrôle ---
+      - nom: seuil_alerte_pourcent
+        type: number
+        groupe: Controle
+        libelle: "Seuil alerte (%)"
+        defaut: 80
+
+      - nom: blocage_depassement
+        type: boolean
+        groupe: Controle
+        libelle: "Bloquer dépassement"
+        defaut: false
+
+      - nom: alerte_depassement
+        type: boolean
+        groupe: Controle
+        libelle: "Alerte dépassement"
+        defaut: true
+
+      # --- Statut ---
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - BROUILLON
+          - SOUMIS
+          - VALIDE
+          - ACTIF
+          - REVISE
+          - CLOTURE
+        defaut: BROUILLON
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - code
+      - libelle
+      - type_budget
+      - montant_prevu
+      - montant_realise
+      - taux_consommation
+      - statut
+
+    workflow:
+      BROUILLON -> SOUMIS: "Soumettre"
+      SOUMIS -> VALIDE: "Valider"
+      SOUMIS -> BROUILLON: "Rejeter"
+      VALIDE -> ACTIF: "Activer"
+      ACTIF -> REVISE: "Réviser"
+      REVISE -> ACTIF: null
+      ACTIF -> CLOTURE: "Clôturer"
+
+    actions:
+      - calculer_disponible
+      - reviser
+      - comparer_periodes
+      - exporter_suivi
+      - alerter_depassement
+
+  # ===========================================================================
+  # ENGAGEMENTS
+  # ===========================================================================
+  engagements:
+    nom: Engagement
+    nom_pluriel: Engagements
+    icone: file-lock
+    description: "Engagements de dépenses"
+
+    champs:
+      - nom: numero
+        type: text
+        groupe: Identification
+        libelle: "Numéro"
+        obligatoire: true
+        unique: true
+        auto_genere: true
+        format: "ENG-{AAAA}{MM}-{#####}"
+
+      - nom: type_engagement
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options:
+          - COMMANDE
+          - CONTRAT
+          - MARCHE
+          - PROVISION
+          - AUTRE
+
+      - nom: libelle
+        type: text
+        groupe: Identification
+        libelle: "Libellé"
+        obligatoire: true
+        autocompletion: true
+
+      # --- Document source ---
+      - nom: document_type
+        type: select
+        groupe: Document
+        libelle: "Type document"
+        options:
+          - COMMANDE_FOURNISSEUR
+          - CONTRAT
+          - BON_COMMANDE
+          - MARCHE
+          - MANUEL
+
+      - nom: document_numero
+        type: text
+        groupe: Document
+        libelle: "N° document"
+
+      - nom: document_id
+        type: text
+        groupe: Document
+        libelle: "ID document"
+
+      # --- Tiers ---
+      - nom: fournisseur_id
+        type: relation
+        groupe: Tiers
+        libelle: "Fournisseur"
+        relation: achats.fournisseurs
+
+      - nom: fournisseur_nom
+        type: text
+        groupe: Tiers
+        libelle: "Nom fournisseur"
+
+      # --- Dates ---
+      - nom: date_engagement
+        type: date
+        groupe: Dates
+        libelle: "Date engagement"
+        obligatoire: true
+
+      - nom: date_echeance
+        type: date
+        groupe: Dates
+        libelle: "Échéance prévue"
+
+      - nom: date_realisation
+        type: date
+        groupe: Dates
+        libelle: "Date réalisation"
+
+      # --- Montants ---
+      - nom: montant_engage
+        type: money
+        groupe: Montants
+        libelle: "Montant engagé"
+        obligatoire: true
+
+      - nom: montant_facture
+        type: money
+        groupe: Montants
+        libelle: "Montant facturé"
+        defaut: 0
+
+      - nom: montant_paye
+        type: money
+        groupe: Montants
+        libelle: "Montant payé"
+        defaut: 0
+
+      - nom: reste_a_engager
+        type: money
+        groupe: Montants
+        libelle: "Reste à engager"
+
+      - nom: devise
+        type: text
+        groupe: Montants
+        libelle: "Devise"
+        defaut: "EUR"
+
+      # --- Imputation ---
+      - nom: budget_id
+        type: relation
+        groupe: Imputation
+        libelle: "Budget"
+        relation: comptabilite.budgets
+
+      - nom: ligne_budget_id
+        type: text
+        groupe: Imputation
+        libelle: "Ligne budgétaire"
+
+      - nom: compte_charge
+        type: text
+        groupe: Imputation
+        libelle: "Compte charge"
+        autocompletion: true
+
+      - nom: centre_cout_id
+        type: relation
+        groupe: Imputation
+        libelle: "Centre de coût"
+        relation: comptabilite.sections_analytiques
+
+      - nom: projet_id
+        type: relation
+        groupe: Imputation
+        libelle: "Projet"
+        relation: projets
+
+      # --- Validation ---
+      - nom: demandeur_id
+        type: relation
+        groupe: Validation
+        libelle: "Demandeur"
+        relation: employes
+
+      - nom: validateur_id
+        type: relation
+        groupe: Validation
+        libelle: "Validateur"
+        relation: employes
+
+      - nom: date_validation
+        type: datetime
+        groupe: Validation
+        libelle: "Date validation"
+
+      # --- Statut ---
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - BROUILLON
+          - A_VALIDER
+          - VALIDE
+          - EN_COURS
+          - PARTIELLEMENT_REALISE
+          - REALISE
+          - ANNULE
+        defaut: BROUILLON
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - numero
+      - libelle
+      - fournisseur_nom
+      - date_engagement
+      - montant_engage
+      - montant_facture
+      - statut
+
+    workflow:
+      BROUILLON -> A_VALIDER: "Soumettre"
+      A_VALIDER -> VALIDE: "Valider"
+      A_VALIDER -> BROUILLON: "Rejeter"
+      VALIDE -> EN_COURS: null
+      EN_COURS -> PARTIELLEMENT_REALISE: null
+      PARTIELLEMENT_REALISE -> REALISE: null
+      EN_COURS -> REALISE: null
+      BROUILLON -> ANNULE: "Annuler"
+
+    actions:
+      - valider
+      - lier_facture
+      - calculer_reste
+      - cloturer
+
+  # ===========================================================================
+  # MULTI-DEVISE
+  # ===========================================================================
+  devises:
+    nom: Devise
+    nom_pluriel: Devises
+    icone: coins
+    description: "Gestion des devises et taux de change"
+
+    champs:
+      - nom: code
+        type: text
+        groupe: Identification
+        libelle: "Code ISO"
+        obligatoire: true
+        unique: true
+        max_length: 3
+
+      - nom: libelle
+        type: text
+        groupe: Identification
+        libelle: "Libellé"
+        obligatoire: true
+        autocompletion: true
+
+      - nom: symbole
+        type: text
+        groupe: Identification
+        libelle: "Symbole"
+
+      - nom: decimales
+        type: number
+        groupe: Identification
+        libelle: "Décimales"
+        defaut: 2
+
+      # --- Taux de change ---
+      - nom: taux_actuel
+        type: number
+        groupe: TauxChange
+        libelle: "Taux actuel"
+        decimales: 6
+
+      - nom: date_taux
+        type: date
+        groupe: TauxChange
+        libelle: "Date taux"
+
+      - nom: source_taux
+        type: select
+        groupe: TauxChange
+        libelle: "Source"
+        options:
+          - BCE
+          - MANUEL
+          - API
+
+      - nom: historique_taux
+        type: json
+        groupe: TauxChange
+        libelle: "Historique"
+
+      # --- Configuration ---
+      - nom: devise_reference
+        type: boolean
+        groupe: Configuration
+        libelle: "Devise de référence"
+        defaut: false
+
+      - nom: actif
+        type: boolean
+        groupe: Configuration
+        libelle: "Actif"
+        defaut: true
+
+      - nom: mise_a_jour_auto
+        type: boolean
+        groupe: Configuration
+        libelle: "MAJ automatique"
+        defaut: true
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - code
+      - libelle
+      - symbole
+      - taux_actuel
+      - date_taux
+      - actif
+
+    donnees_initiales:
+      - code: EUR
+        libelle: "Euro"
+        symbole: "€"
+        taux_actuel: 1
+        devise_reference: true
+      - code: USD
+        libelle: "Dollar US"
+        symbole: "$"
+        taux_actuel: 1.08
+      - code: GBP
+        libelle: "Livre Sterling"
+        symbole: "£"
+        taux_actuel: 0.86
+      - code: CHF
+        libelle: "Franc Suisse"
+        symbole: "CHF"
+        taux_actuel: 0.95
+
+    actions:
+      - mettre_a_jour_taux
+      - importer_taux_bce
+
+  # ===========================================================================
+  # ÉCARTS DE CONVERSION
+  # ===========================================================================
+  ecarts_conversion:
+    nom: Écart Conversion
+    nom_pluriel: Écarts Conversion
+    icone: arrows-diff
+    description: "Écarts de conversion devises"
+
+    champs:
+      - nom: numero
+        type: text
+        groupe: Identification
+        libelle: "Numéro"
+        obligatoire: true
+        unique: true
+        auto_genere: true
+
+      - nom: type_ecart
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options:
+          - ACTIF
+          - PASSIF
+          - LATENT
+          - REALISE
+
+      # --- Période ---
+      - nom: exercice_id
+        type: relation
+        groupe: Periode
+        libelle: "Exercice"
+        relation: comptabilite.exercices
+
+      - nom: periode
+        type: text
+        groupe: Periode
+        libelle: "Période"
+
+      - nom: date_calcul
+        type: date
+        groupe: Periode
+        libelle: "Date calcul"
+        obligatoire: true
+
+      # --- Devise ---
+      - nom: devise_id
+        type: relation
+        groupe: Devise
+        libelle: "Devise"
+        relation: comptabilite.devises
+        obligatoire: true
+
+      - nom: taux_historique
+        type: number
+        groupe: Devise
+        libelle: "Taux historique"
+        decimales: 6
+
+      - nom: taux_cloture
+        type: number
+        groupe: Devise
+        libelle: "Taux clôture"
+        decimales: 6
+
+      # --- Montants ---
+      - nom: montant_devise
+        type: money
+        groupe: Montants
+        libelle: "Montant devise"
+
+      - nom: valeur_historique
+        type: money
+        groupe: Montants
+        libelle: "Valeur historique"
+
+      - nom: valeur_cloture
+        type: money
+        groupe: Montants
+        libelle: "Valeur clôture"
+
+      - nom: ecart_conversion
+        type: money
+        groupe: Montants
+        libelle: "Écart"
+
+      - nom: gain_latent
+        type: money
+        groupe: Montants
+        libelle: "Gain latent"
+
+      - nom: perte_latente
+        type: money
+        groupe: Montants
+        libelle: "Perte latente"
+
+      # --- Comptabilisation ---
+      - nom: compte_ecart
+        type: text
+        groupe: Comptabilisation
+        libelle: "Compte écart"
+
+      - nom: ecriture_id
+        type: text
+        groupe: Comptabilisation
+        libelle: "Écriture"
+
+      - nom: comptabilise
+        type: boolean
+        groupe: Comptabilisation
+        libelle: "Comptabilisé"
+        defaut: false
+
+      # --- Statut ---
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - CALCULE
+          - VALIDE
+          - COMPTABILISE
+        defaut: CALCULE
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - numero
+      - devise_id
+      - date_calcul
+      - ecart_conversion
+      - type_ecart
+      - statut
+
+    actions:
+      - calculer_ecarts
+      - comptabiliser
+      - extourner
+
+  # ===========================================================================
+  # CONSOLIDATION
+  # ===========================================================================
+  consolidation:
+    nom: Consolidation
+    nom_pluriel: Consolidations
+    icone: building
+    description: "Consolidation des comptes groupe"
+
+    champs:
+      - nom: reference
+        type: text
+        groupe: Identification
+        libelle: "Référence"
+        obligatoire: true
+        unique: true
+        auto_genere: true
+
+      - nom: libelle
+        type: text
+        groupe: Identification
+        libelle: "Libellé"
+        obligatoire: true
+        autocompletion: true
+
+      - nom: type_consolidation
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options:
+          - INTEGRATION_GLOBALE
+          - INTEGRATION_PROPORTIONNELLE
+          - MISE_EQUIVALENCE
+
+      # --- Exercice ---
+      - nom: exercice_id
+        type: relation
+        groupe: Exercice
+        libelle: "Exercice"
+        relation: comptabilite.exercices
+        obligatoire: true
+
+      - nom: date_cloture
+        type: date
+        groupe: Exercice
+        libelle: "Date clôture"
+        obligatoire: true
+
+      # --- Périmètre ---
+      - nom: societe_mere_id
+        type: text
+        groupe: Perimetre
+        libelle: "Société mère"
+        obligatoire: true
+
+      - nom: filiales
+        type: json
+        groupe: Perimetre
+        libelle: "Filiales"
+        description: "Liste des filiales et % de détention"
+
+      - nom: nombre_filiales
+        type: number
+        groupe: Perimetre
+        libelle: "Nb filiales"
+
+      # --- Retraitements ---
+      - nom: retraitements
+        type: json
+        groupe: Retraitements
+        libelle: "Retraitements"
+        description: "Ajustements IFRS, uniformisation"
+
+      - nom: eliminations_interco
+        type: json
+        groupe: Retraitements
+        libelle: "Éliminations interco"
+
+      - nom: ecarts_acquisition
+        type: json
+        groupe: Retraitements
+        libelle: "Écarts acquisition"
+
+      # --- Résultats ---
+      - nom: total_actif
+        type: money
+        groupe: Resultats
+        libelle: "Total actif consolidé"
+
+      - nom: total_passif
+        type: money
+        groupe: Resultats
+        libelle: "Total passif consolidé"
+
+      - nom: capitaux_propres_groupe
+        type: money
+        groupe: Resultats
+        libelle: "CP groupe"
+
+      - nom: interets_minoritaires
+        type: money
+        groupe: Resultats
+        libelle: "Intérêts minoritaires"
+
+      - nom: resultat_net_groupe
+        type: money
+        groupe: Resultats
+        libelle: "Résultat net groupe"
+
+      - nom: chiffre_affaires_consolide
+        type: money
+        groupe: Resultats
+        libelle: "CA consolidé"
+
+      # --- Documents ---
+      - nom: bilan_consolide
+        type: json
+        groupe: Documents
+        libelle: "Bilan consolidé"
+
+      - nom: compte_resultat_consolide
+        type: json
+        groupe: Documents
+        libelle: "CR consolidé"
+
+      - nom: tableau_flux
+        type: json
+        groupe: Documents
+        libelle: "Tableau de flux"
+
+      - nom: annexes
+        type: json
+        groupe: Documents
+        libelle: "Annexes"
+
+      # --- Statut ---
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - BROUILLON
+          - EN_COURS
+          - A_VALIDER
+          - VALIDE
+          - PUBLIE
+        defaut: BROUILLON
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - reference
+      - libelle
+      - date_cloture
+      - nombre_filiales
+      - resultat_net_groupe
+      - statut
+
+    actions:
+      - collecter_donnees
+      - retraiter
+      - eliminer_interco
+      - generer_etats
+      - valider
+      - publier
+
+  # ===========================================================================
+  # INTERCOMPANY
+  # ===========================================================================
+  intercompany:
+    nom: Intercompany
+    nom_pluriel: Intercompany
+    icone: link-2
+    description: "Opérations et réconciliation intercompagnie"
+
+    champs:
+      - nom: reference
+        type: text
+        groupe: Identification
+        libelle: "Référence"
+        obligatoire: true
+        unique: true
+        auto_genere: true
+
+      - nom: type_operation
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options:
+          - VENTE
+          - ACHAT
+          - PRET
+          - EMPRUNT
+          - DIVIDENDE
+          - MANAGEMENT_FEE
+          - REFACTURATION
+          - AUTRE
+
+      # --- Entités ---
+      - nom: societe_emettrice
+        type: text
+        groupe: Entites
+        libelle: "Société émettrice"
+        obligatoire: true
+
+      - nom: societe_receptrice
+        type: text
+        groupe: Entites
+        libelle: "Société réceptrice"
+        obligatoire: true
+
+      # --- Dates ---
+      - nom: date_operation
+        type: date
+        groupe: Dates
+        libelle: "Date opération"
+        obligatoire: true
+
+      - nom: date_echeance
+        type: date
+        groupe: Dates
+        libelle: "Échéance"
+
+      - nom: exercice_id
+        type: relation
+        groupe: Dates
+        libelle: "Exercice"
+        relation: comptabilite.exercices
+
+      # --- Montants ---
+      - nom: montant_ht
+        type: money
+        groupe: Montants
+        libelle: "Montant HT"
+        obligatoire: true
+
+      - nom: montant_tva
+        type: money
+        groupe: Montants
+        libelle: "TVA"
+
+      - nom: montant_ttc
+        type: money
+        groupe: Montants
+        libelle: "Montant TTC"
+
+      - nom: devise
+        type: text
+        groupe: Montants
+        libelle: "Devise"
+        defaut: "EUR"
+
+      # --- Documents ---
+      - nom: facture_emetteur
+        type: text
+        groupe: Documents
+        libelle: "Facture émetteur"
+
+      - nom: facture_recepteur
+        type: text
+        groupe: Documents
+        libelle: "Facture récepteur"
+
+      # --- Réconciliation ---
+      - nom: reconcilie
+        type: boolean
+        groupe: Reconciliation
+        libelle: "Réconcilié"
+        defaut: false
+
+      - nom: date_reconciliation
+        type: date
+        groupe: Reconciliation
+        libelle: "Date réconciliation"
+
+      - nom: ecart
+        type: money
+        groupe: Reconciliation
+        libelle: "Écart"
+
+      - nom: motif_ecart
+        type: text
+        groupe: Reconciliation
+        libelle: "Motif écart"
+
+      # --- Élimination ---
+      - nom: a_eliminer
+        type: boolean
+        groupe: Elimination
+        libelle: "À éliminer"
+        defaut: true
+
+      - nom: elimine
+        type: boolean
+        groupe: Elimination
+        libelle: "Éliminé"
+        defaut: false
+
+      - nom: ecriture_elimination_id
+        type: text
+        groupe: Elimination
+        libelle: "Écriture élimination"
+
+      # --- Statut ---
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - BROUILLON
+          - EN_ATTENTE
+          - RECONCILIE
+          - ECART
+          - ELIMINE
+        defaut: BROUILLON
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - reference
+      - type_operation
+      - societe_emettrice
+      - societe_receptrice
+      - montant_ttc
+      - reconcilie
+      - statut
+
+    actions:
+      - reconcilier
+      - generer_elimination
+      - signaler_ecart
+
+  # ===========================================================================
+  # TABLEAUX DE BORD FINANCIERS
+  # ===========================================================================
+  tableaux_bord:
+    nom: Tableau de Bord
+    nom_pluriel: Tableaux de Bord
+    icone: layout-dashboard
+    description: "Reporting financier et KPIs"
+
+    champs:
+      - nom: reference
+        type: text
+        groupe: Identification
+        libelle: "Référence"
+        obligatoire: true
+        unique: true
+        auto_genere: true
+
+      - nom: titre
+        type: text
+        groupe: Identification
+        libelle: "Titre"
+        obligatoire: true
+        autocompletion: true
+
+      - nom: type_rapport
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options:
+          - MENSUEL
+          - TRIMESTRIEL
+          - ANNUEL
+          - FLASH
+          - BUDGET
+          - PREVISIONNEL
+
+      # --- Période ---
+      - nom: exercice_id
+        type: relation
+        groupe: Periode
+        libelle: "Exercice"
+        relation: comptabilite.exercices
+
+      - nom: periode_debut
+        type: date
+        groupe: Periode
+        libelle: "Période début"
+        obligatoire: true
+
+      - nom: periode_fin
+        type: date
+        groupe: Periode
+        libelle: "Période fin"
+        obligatoire: true
+
+      - nom: date_generation
+        type: datetime
+        groupe: Periode
+        libelle: "Date génération"
+
+      # --- KPIs ---
+      - nom: chiffre_affaires
+        type: money
+        groupe: KPIs
+        libelle: "Chiffre d'affaires"
+
+      - nom: marge_brute
+        type: money
+        groupe: KPIs
+        libelle: "Marge brute"
+
+      - nom: taux_marge_brute
+        type: number
+        groupe: KPIs
+        libelle: "Taux marge brute (%)"
+
+      - nom: ebitda
+        type: money
+        groupe: KPIs
+        libelle: "EBITDA"
+
+      - nom: taux_ebitda
+        type: number
+        groupe: KPIs
+        libelle: "Taux EBITDA (%)"
+
+      - nom: resultat_exploitation
+        type: money
+        groupe: KPIs
+        libelle: "Résultat exploitation"
+
+      - nom: resultat_net
+        type: money
+        groupe: KPIs
+        libelle: "Résultat net"
+
+      - nom: tresorerie_nette
+        type: money
+        groupe: KPIs
+        libelle: "Trésorerie nette"
+
+      - nom: bfr
+        type: money
+        groupe: KPIs
+        libelle: "BFR"
+
+      - nom: dso
+        type: number
+        groupe: KPIs
+        libelle: "DSO (jours)"
+
+      - nom: dpo
+        type: number
+        groupe: KPIs
+        libelle: "DPO (jours)"
+
+      - nom: dio
+        type: number
+        groupe: KPIs
+        libelle: "DIO (jours)"
+
+      # --- Comparaison ---
+      - nom: ca_n1
+        type: money
+        groupe: Comparaison
+        libelle: "CA N-1"
+
+      - nom: evolution_ca
+        type: number
+        groupe: Comparaison
+        libelle: "Évolution CA (%)"
+
+      - nom: resultat_n1
+        type: money
+        groupe: Comparaison
+        libelle: "Résultat N-1"
+
+      - nom: ca_budget
+        type: money
+        groupe: Comparaison
+        libelle: "CA budget"
+
+      - nom: ecart_budget
+        type: number
+        groupe: Comparaison
+        libelle: "Écart budget (%)"
+
+      # --- Graphiques ---
+      - nom: donnees_graphiques
+        type: json
+        groupe: Graphiques
+        libelle: "Données graphiques"
+
+      # --- Export ---
+      - nom: genere_par
+        type: text
+        groupe: Export
+        libelle: "Généré par"
+
+      - nom: fichier_pdf
+        type: text
+        groupe: Export
+        libelle: "PDF"
+
+      - nom: fichier_excel
+        type: text
+        groupe: Export
+        libelle: "Excel"
+
+      # --- Statut ---
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - BROUILLON
+          - GENERE
+          - VALIDE
+          - PUBLIE
+        defaut: BROUILLON
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - reference
+      - titre
+      - type_rapport
+      - periode_fin
+      - chiffre_affaires
+      - resultat_net
+      - statut
+
+    actions:
+      - generer
+      - exporter_pdf
+      - exporter_excel
+      - valider
+      - publier
+
+  # ===========================================================================
+  # TABLEAU DE FLUX DE TRÉSORERIE
+  # ===========================================================================
+  flux_tresorerie:
+    nom: Flux Trésorerie
+    nom_pluriel: Flux Trésorerie
+    icone: trending-up
+    description: "Tableau des flux de trésorerie"
+
+    champs:
+      - nom: reference
+        type: text
+        groupe: Identification
+        libelle: "Référence"
+        obligatoire: true
+        unique: true
+        auto_genere: true
+
+      - nom: exercice_id
+        type: relation
+        groupe: Identification
+        libelle: "Exercice"
+        relation: comptabilite.exercices
+        obligatoire: true
+
+      - nom: date_cloture
+        type: date
+        groupe: Identification
+        libelle: "Date clôture"
+        obligatoire: true
+
+      - nom: methode
+        type: select
+        groupe: Identification
+        libelle: "Méthode"
+        options:
+          - DIRECTE
+          - INDIRECTE
+        defaut: INDIRECTE
+
+      # --- Flux d'exploitation ---
+      - nom: resultat_net
+        type: money
+        groupe: Exploitation
+        libelle: "Résultat net"
+
+      - nom: dotations_amortissements
+        type: money
+        groupe: Exploitation
+        libelle: "Dotations amortissements"
+
+      - nom: dotations_provisions
+        type: money
+        groupe: Exploitation
+        libelle: "Dotations provisions"
+
+      - nom: plus_moins_values
+        type: money
+        groupe: Exploitation
+        libelle: "Plus/moins values"
+
+      - nom: variation_bfr
+        type: money
+        groupe: Exploitation
+        libelle: "Variation BFR"
+
+      - nom: variation_stocks
+        type: money
+        groupe: Exploitation
+        libelle: "Variation stocks"
+
+      - nom: variation_creances
+        type: money
+        groupe: Exploitation
+        libelle: "Variation créances"
+
+      - nom: variation_dettes
+        type: money
+        groupe: Exploitation
+        libelle: "Variation dettes"
+
+      - nom: flux_exploitation
+        type: money
+        groupe: Exploitation
+        libelle: "Flux exploitation"
+
+      # --- Flux d'investissement ---
+      - nom: acquisitions_immo
+        type: money
+        groupe: Investissement
+        libelle: "Acquisitions immo"
+
+      - nom: cessions_immo
+        type: money
+        groupe: Investissement
+        libelle: "Cessions immo"
+
+      - nom: acquisitions_financieres
+        type: money
+        groupe: Investissement
+        libelle: "Acquisitions financières"
+
+      - nom: cessions_financieres
+        type: money
+        groupe: Investissement
+        libelle: "Cessions financières"
+
+      - nom: flux_investissement
+        type: money
+        groupe: Investissement
+        libelle: "Flux investissement"
+
+      # --- Flux de financement ---
+      - nom: augmentation_capital
+        type: money
+        groupe: Financement
+        libelle: "Augmentation capital"
+
+      - nom: dividendes_verses
+        type: money
+        groupe: Financement
+        libelle: "Dividendes versés"
+
+      - nom: emprunts_nouveaux
+        type: money
+        groupe: Financement
+        libelle: "Emprunts nouveaux"
+
+      - nom: remboursements_emprunts
+        type: money
+        groupe: Financement
+        libelle: "Remboursements emprunts"
+
+      - nom: flux_financement
+        type: money
+        groupe: Financement
+        libelle: "Flux financement"
+
+      # --- Variation trésorerie ---
+      - nom: variation_tresorerie
+        type: money
+        groupe: Variation
+        libelle: "Variation trésorerie"
+
+      - nom: tresorerie_ouverture
+        type: money
+        groupe: Variation
+        libelle: "Trésorerie ouverture"
+
+      - nom: tresorerie_cloture
+        type: money
+        groupe: Variation
+        libelle: "Trésorerie clôture"
+
+      - nom: ecart_change
+        type: money
+        groupe: Variation
+        libelle: "Écart de change"
+
+      # --- Statut ---
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - BROUILLON
+          - CALCULE
+          - VALIDE
+        defaut: BROUILLON
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - reference
+      - exercice_id
+      - date_cloture
+      - flux_exploitation
+      - flux_investissement
+      - flux_financement
+      - variation_tresorerie
+      - statut
+
+    actions:
+      - calculer
+      - valider
+      - exporter
+
+  # ===========================================================================
+  # CLÔTURES PÉRIODIQUES
+  # ===========================================================================
+  clotures_periodiques:
+    nom: Clôture Périodique
+    nom_pluriel: Clôtures Périodiques
+    icone: calendar-check
+    description: "Clôtures mensuelles et trimestrielles"
+
+    champs:
+      - nom: reference
+        type: text
+        groupe: Identification
+        libelle: "Référence"
+        obligatoire: true
+        unique: true
+        auto_genere: true
+
+      - nom: type_cloture
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options:
+          - MENSUELLE
+          - TRIMESTRIELLE
+          - SEMESTRIELLE
+          - ANNUELLE
+        obligatoire: true
+
+      # --- Période ---
+      - nom: exercice_id
+        type: relation
+        groupe: Periode
+        libelle: "Exercice"
+        relation: comptabilite.exercices
+        obligatoire: true
+
+      - nom: periode
+        type: text
+        groupe: Periode
+        libelle: "Période"
+        obligatoire: true
+        placeholder: "AAAA-MM"
+
+      - nom: date_debut
+        type: date
+        groupe: Periode
+        libelle: "Date début"
+        obligatoire: true
+
+      - nom: date_fin
+        type: date
+        groupe: Periode
+        libelle: "Date fin"
+        obligatoire: true
+
+      # --- Checklist ---
+      - nom: checklist
+        type: json
+        groupe: Checklist
+        libelle: "Checklist"
+        description: "Étapes de clôture"
+
+      - nom: etapes_completees
+        type: number
+        groupe: Checklist
+        libelle: "Étapes complétées"
+
+      - nom: etapes_totales
+        type: number
+        groupe: Checklist
+        libelle: "Étapes totales"
+
+      - nom: taux_avancement
+        type: number
+        groupe: Checklist
+        libelle: "Avancement (%)"
+
+      # --- Contrôles ---
+      - nom: rapprochements_ok
+        type: boolean
+        groupe: Controles
+        libelle: "Rapprochements OK"
+        defaut: false
+
+      - nom: lettrages_ok
+        type: boolean
+        groupe: Controles
+        libelle: "Lettrages OK"
+        defaut: false
+
+      - nom: cut_off_ok
+        type: boolean
+        groupe: Controles
+        libelle: "Cut-off OK"
+        defaut: false
+
+      - nom: provisions_ok
+        type: boolean
+        groupe: Controles
+        libelle: "Provisions OK"
+        defaut: false
+
+      - nom: balance_equilibree
+        type: boolean
+        groupe: Controles
+        libelle: "Balance équilibrée"
+        defaut: false
+
+      # --- Écritures de clôture ---
+      - nom: ecritures_cloture
+        type: json
+        groupe: Ecritures
+        libelle: "Écritures de clôture"
+
+      - nom: nombre_ecritures
+        type: number
+        groupe: Ecritures
+        libelle: "Nb écritures"
+
+      # --- Responsable ---
+      - nom: responsable_id
+        type: relation
+        groupe: Responsable
+        libelle: "Responsable"
+        relation: employes
+
+      - nom: validateur_id
+        type: relation
+        groupe: Responsable
+        libelle: "Validateur"
+        relation: employes
+
+      - nom: date_validation
+        type: datetime
+        groupe: Responsable
+        libelle: "Date validation"
+
+      # --- Dates ---
+      - nom: date_debut_cloture
+        type: datetime
+        groupe: Dates
+        libelle: "Début clôture"
+
+      - nom: date_fin_cloture
+        type: datetime
+        groupe: Dates
+        libelle: "Fin clôture"
+
+      - nom: delai_cloture_jours
+        type: number
+        groupe: Dates
+        libelle: "Délai (jours)"
+
+      # --- Statut ---
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - PLANIFIEE
+          - EN_COURS
+          - EN_REVUE
+          - VALIDEE
+          - CLOTUREE
+        defaut: PLANIFIEE
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - reference
+      - type_cloture
+      - periode
+      - taux_avancement
+      - responsable_id
+      - statut
+
+    workflow:
+      PLANIFIEE -> EN_COURS: "Démarrer"
+      EN_COURS -> EN_REVUE: "Soumettre"
+      EN_REVUE -> VALIDEE: "Valider"
+      EN_REVUE -> EN_COURS: "Rejeter"
+      VALIDEE -> CLOTUREE: "Clôturer"
+
+    actions:
+      - demarrer
+      - generer_checklist
+      - verifier_controles
+      - generer_ecritures
+      - valider
+      - cloturer
+
+  # ===========================================================================
+  # RAPPROCHEMENT BANCAIRE (AMÉLIORÉ)
+  # ===========================================================================
+  rapprochements_bancaires:
+    nom: Rapprochement Bancaire
+    nom_pluriel: Rapprochements Bancaires
+    icone: wallet
+    description: "Sessions de rapprochement bancaire"
+
+    champs:
+      - nom: reference
+        type: text
+        groupe: Identification
+        libelle: "Référence"
+        obligatoire: true
+        unique: true
+        auto_genere: true
+        format: "RAP-{AAAA}{MM}-{###}"
+
+      - nom: compte_bancaire_id
+        type: relation
+        groupe: Identification
+        libelle: "Compte bancaire"
+        relation: comptes_bancaires
+        obligatoire: true
+
+      - nom: journal_id
+        type: relation
+        groupe: Identification
+        libelle: "Journal"
+        relation: comptabilite.journaux
+
+      # --- Période ---
+      - nom: date_debut
+        type: date
+        groupe: Periode
+        libelle: "Date début"
+        obligatoire: true
+
+      - nom: date_fin
+        type: date
+        groupe: Periode
+        libelle: "Date fin"
+        obligatoire: true
+
+      - nom: date_releve
+        type: date
+        groupe: Periode
+        libelle: "Date relevé"
+
+      # --- Soldes ---
+      - nom: solde_comptable_debut
+        type: money
+        groupe: Soldes
+        libelle: "Solde compta début"
+
+      - nom: solde_comptable_fin
+        type: money
+        groupe: Soldes
+        libelle: "Solde compta fin"
+
+      - nom: solde_banque_debut
+        type: money
+        groupe: Soldes
+        libelle: "Solde banque début"
+
+      - nom: solde_banque_fin
+        type: money
+        groupe: Soldes
+        libelle: "Solde banque fin"
+
+      - nom: ecart_initial
+        type: money
+        groupe: Soldes
+        libelle: "Écart initial"
+
+      - nom: ecart_final
+        type: money
+        groupe: Soldes
+        libelle: "Écart final"
+
+      # --- Mouvements ---
+      - nom: mouvements_banque
+        type: json
+        groupe: Mouvements
+        libelle: "Mouvements banque"
+
+      - nom: ecritures_compta
+        type: json
+        groupe: Mouvements
+        libelle: "Écritures compta"
+
+      - nom: nombre_mouvements_banque
+        type: number
+        groupe: Mouvements
+        libelle: "Nb mvts banque"
+
+      - nom: nombre_ecritures_compta
+        type: number
+        groupe: Mouvements
+        libelle: "Nb écritures compta"
+
+      # --- Rapprochements ---
+      - nom: rapprochements
+        type: json
+        groupe: Rapprochements
+        libelle: "Rapprochements"
+
+      - nom: rapprochements_auto
+        type: number
+        groupe: Rapprochements
+        libelle: "Rapprochements auto"
+
+      - nom: rapprochements_manuels
+        type: number
+        groupe: Rapprochements
+        libelle: "Rapprochements manuels"
+
+      - nom: non_rapproches_banque
+        type: json
+        groupe: Rapprochements
+        libelle: "Non rapprochés banque"
+
+      - nom: non_rapproches_compta
+        type: json
+        groupe: Rapprochements
+        libelle: "Non rapprochés compta"
+
+      # --- IA ---
+      - nom: suggestions_ia
+        type: json
+        groupe: IA
+        libelle: "Suggestions IA"
+
+      - nom: confiance_ia
+        type: number
+        groupe: IA
+        libelle: "Confiance IA (%)"
+
+      - nom: mode_ia_actif
+        type: boolean
+        groupe: IA
+        libelle: "Mode IA"
+        defaut: true
+
+      # --- Responsable ---
+      - nom: responsable_id
+        type: relation
+        groupe: Responsable
+        libelle: "Responsable"
+        relation: employes
+
+      - nom: date_realisation
+        type: datetime
+        groupe: Responsable
+        libelle: "Date réalisation"
+
+      # --- Statut ---
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - BROUILLON
+          - EN_COURS
+          - ANALYSE_IA
+          - A_VALIDER
+          - VALIDE
+          - CLOTURE
+        defaut: BROUILLON
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    affichage_liste:
+      - reference
+      - compte_bancaire_id
+      - date_fin
+      - ecart_final
+      - rapprochements_auto
+      - statut
+
+    workflow:
+      BROUILLON -> EN_COURS: "Démarrer"
+      EN_COURS -> ANALYSE_IA: null
+      ANALYSE_IA -> A_VALIDER: null
+      A_VALIDER -> VALIDE: "Valider"
+      VALIDE -> CLOTURE: "Clôturer"
+
+    actions:
+      - importer_releve
+      - lancer_rapprochement_auto
+      - lancer_analyse_ia
+      - rapprocher_manuel
+      - valider
+      - cloturer
+      - exporter_etat
+
+  # ===========================================================================
+  # NOTES AUX ÉTATS FINANCIERS
+  # ===========================================================================
+  notes_etats_financiers:
+    nom: Note États Financiers
+    nom_pluriel: Notes États Financiers
+    icone: sticky-note
+    description: "Annexes et notes aux comptes"
+
+    champs:
+      - nom: reference
+        type: text
+        groupe: Identification
+        libelle: "Référence"
+        obligatoire: true
+        unique: true
+        auto_genere: true
+
+      - nom: titre
+        type: text
+        groupe: Identification
+        libelle: "Titre"
+        obligatoire: true
+        autocompletion: true
+
+      - nom: type_note
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options:
+          - METHODES_COMPTABLES
+          - IMMOBILISATIONS
+          - STOCKS
+          - CREANCES
+          - PROVISIONS
+          - EMPRUNTS
+          - CAPITAUX_PROPRES
+          - ENGAGEMENTS
+          - EVENEMENTS_POSTERIEURS
+          - PARTIES_LIEES
+          - EFFECTIFS
+          - REMUNERATION_DIRIGEANTS
+          - AUTRE
+
+      - nom: numero_note
+        type: number
+        groupe: Identification
+        libelle: "N° note"
+
+      # --- Exercice ---
+      - nom: exercice_id
+        type: relation
+        groupe: Exercice
+        libelle: "Exercice"
+        relation: comptabilite.exercices
+        obligatoire: true
+
+      # --- Contenu ---
+      - nom: contenu
+        type: textarea
+        groupe: Contenu
+        libelle: "Contenu"
+
+      - nom: tableaux
+        type: json
+        groupe: Contenu
+        libelle: "Tableaux"
+
+      - nom: comparatif_n1
+        type: boolean
+        groupe: Contenu
+        libelle: "Comparatif N-1"
+        defaut: true
+
+      # --- Montants ---
+      - nom: montant_n
+        type: money
+        groupe: Montants
+        libelle: "Montant N"
+
+      - nom: montant_n1
+        type: money
+        groupe: Montants
+        libelle: "Montant N-1"
+
+      - nom: variation
+        type: money
+        groupe: Montants
+        libelle: "Variation"
+
+      # --- Validation ---
+      - nom: redacteur_id
+        type: relation
+        groupe: Validation
+        libelle: "Rédacteur"
+        relation: employes
+
+      - nom: validateur_id
+        type: relation
+        groupe: Validation
+        libelle: "Validateur"
+        relation: employes
+
+      - nom: date_validation
+        type: datetime
+        groupe: Validation
+        libelle: "Date validation"
+
+      # --- Statut ---
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - BROUILLON
+          - EN_REVUE
+          - VALIDE
+          - PUBLIE
+        defaut: BROUILLON
+
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes internes"
+
+    affichage_liste:
+      - numero_note
+      - titre
+      - type_note
+      - exercice_id
+      - montant_n
+      - statut
+
+    actions:
+      - valider
+      - generer_annexe_complete
+
+# =============================================================================
+# NOTIFICATIONS
+# =============================================================================
+notifications:
+  budget_seuil_atteint:
+    declencheur: "taux_consommation >= seuil_alerte_pourcent"
+    destinataires: ["responsable_id"]
+    template: "Budget {code} - Seuil d'alerte atteint ({taux_consommation}%)"
+
+  ecart_rapprochement:
+    declencheur: "ecart_final != 0 AND statut = A_VALIDER"
+    destinataires: ["responsable_id"]
+    template: "Rapprochement {reference} - Écart de {ecart_final}€"
+
+  cloture_planifiee:
+    declencheur: "date_fin - today() = 5 AND statut = PLANIFIEE"
+    destinataires: ["responsable_id"]
+    template: "Clôture {reference} - Début dans 5 jours"
+
+  declaration_tva_echeance:
+    declencheur: "date_limite - today() = 7"
+    destinataires: ["comptable"]
+    template: "Déclaration TVA {numero} - Échéance dans 7 jours"
+
+# =============================================================================
+# RAPPORTS
+# =============================================================================
+rapports:
+  - nom: "Balance générale"
+    description: "Balance des comptes par classe"
+    filtres: ["exercice_id", "date_debut", "date_fin", "classe"]
+
+  - nom: "Grand livre"
+    description: "Détail des écritures par compte"
+    filtres: ["exercice_id", "compte", "date_debut", "date_fin"]
+
+  - nom: "Balance âgée clients"
+    description: "Créances clients par ancienneté"
+    filtres: ["date_reference"]
+
+  - nom: "Balance âgée fournisseurs"
+    description: "Dettes fournisseurs par ancienneté"
+    filtres: ["date_reference"]
+
+  - nom: "Suivi budgétaire"
+    description: "Comparaison budget/réalisé"
+    filtres: ["budget_id", "periode"]
+
+  - nom: "Tableau de bord financier"
+    description: "KPIs financiers"
+    filtres: ["exercice_id", "periode"]
+
+  - nom: "État de rapprochement"
+    description: "Détail du rapprochement bancaire"
+    filtres: ["rapprochement_id"]
+
+  - nom: "Journal centralisateur"
+    description: "Synthèse des journaux"
+    filtres: ["exercice_id", "periode"]
+
+# =============================================================================
+# STATISTIQUES
+# =============================================================================
+statistiques:
+  - nom: "Résultat mensuel"
+    champ: "resultat_net"
+    agregation: "somme"
+    periode: "mois"
+
+  - nom: "Évolution CA"
+    champ: "chiffre_affaires"
+    agregation: "somme"
+    periode: "mois"
+
+  - nom: "DSO"
+    champ: "dso"
+    agregation: "derniere_valeur"
+    periode: "mois"
+
+  - nom: "Taux consommation budget"
+    champ: "taux_consommation"
+    agregation: "moyenne"
+    entite: "budgets"

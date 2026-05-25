@@ -1,0 +1,164 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Prescripteurs
+# =============================================================================
+# Gestion des prescripteurs et apporteurs d'affaires
+
+nom: Prescripteurs
+nom_pluriel: Prescripteurs
+icone: user-check
+menu: CRM
+description: "Prescripteurs et apporteurs"
+ordre_menu: 18
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+
+  - nom: type_prescripteur
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - Particulier
+      - Entreprise
+      - Association
+      - Partenaire
+    defaut: Particulier
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: prenom
+    type: text
+    groupe: Identification
+    libelle: "Prenom"
+
+  - nom: raison_sociale
+    type: text
+    groupe: Identification
+    libelle: "Raison sociale"
+
+  - nom: actif
+    type: boolean
+    groupe: Identification
+    libelle: "Actif"
+    defaut: true
+
+  - nom: email
+    type: email
+    groupe: Contact
+    libelle: "Email"
+
+  - nom: telephone
+    type: tel
+    groupe: Contact
+    libelle: "Telephone"
+
+  - nom: adresse
+    type: textarea
+    groupe: Contact
+    libelle: "Adresse"
+
+  - nom: code_postal
+    type: text
+    groupe: Contact
+    libelle: "Code postal"
+
+  - nom: ville
+    type: text
+    groupe: Contact
+    libelle: "Ville"
+
+  - nom: siret
+    type: text
+    groupe: Legal
+    libelle: "SIRET"
+
+  - nom: taux_commission
+    type: number
+    groupe: Commission
+    libelle: "Commission (%)"
+
+  - nom: commission_fixe
+    type: money
+    groupe: Commission
+    libelle: "Commission fixe"
+
+  - nom: mode_paiement
+    type: select
+    groupe: Commission
+    libelle: "Mode paiement"
+    options:
+      - Virement
+      - Cheque
+      - Avoir
+    defaut: Virement
+
+  - nom: iban
+    type: text
+    chiffre: true
+    groupe: Bancaire
+    libelle: "IBAN"
+
+  - nom: nb_affaires
+    type: number
+    groupe: Statistiques
+    libelle: "Nb affaires"
+
+  - nom: ca_apporte
+    type: money
+    groupe: Statistiques
+    libelle: "CA apporte"
+
+  - nom: commissions_versees
+    type: money
+    groupe: Statistiques
+    libelle: "Commissions versees"
+
+  - nom: commissions_dues
+    type: money
+    groupe: Statistiques
+    libelle: "Commissions dues"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Actif
+      - Inactif
+      - Suspendu
+    defaut: Actif
+
+affichage_liste:
+  - code
+  - nom
+  - type_prescripteur
+  - taux_commission
+  - ca_apporte
+  - statut
+
+actions:
+  - calculer_commissions
+  - generer_releve
+  - verser_commissions
+  - voir_affaires

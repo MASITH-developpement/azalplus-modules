@@ -1,0 +1,208 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Mouvements de Caisse
+# =============================================================================
+# Entrées et sorties d'espèces hors ventes (fond de caisse, retraits banque, etc.)
+# =============================================================================
+
+nom: Mouvements de Caisse
+nom_pluriel: Mouvements Caisse
+icone: arrow-left-right
+menu: Point de Vente
+description: Mouvements d'especes hors ventes
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 4
+
+champs:
+  # ===========================================================================
+  # IDENTIFICATION
+  # ===========================================================================
+  - nom: numero
+    type: text
+    groupe: Identification
+    obligatoire: true
+    unique: true
+    readonly: true
+    description: "Numero mouvement (MV-YYYYMMDD-XXXX)"
+
+  - nom: type
+    type: select
+    groupe: Identification
+    obligatoire: true
+    options:
+      - ENTREE
+      - SORTIE
+    description: Type de mouvement
+
+  - nom: motif
+    type: select
+    groupe: Identification
+    obligatoire: true
+    options:
+      - FOND_CAISSE
+      - RETRAIT_BANQUE
+      - APPROVISIONNEMENT
+      - DEPENSE
+      - REMBOURSEMENT
+      - ERREUR_CAISSE
+      - POURBOIRE
+      - AUTRE
+    description: Motif du mouvement
+
+  # ===========================================================================
+  # RELATIONS
+  # ===========================================================================
+  - nom: session_id
+    type: relation
+    groupe: Relations
+    obligatoire: true
+    relation: Session Caisse
+    description: Session de caisse
+
+  - nom: caisse_id
+    type: relation
+    groupe: Relations
+    obligatoire: true
+    relation: Caisse
+    description: Caisse concernee
+
+  - nom: caissier_id
+    type: relation
+    groupe: Relations
+    obligatoire: true
+    relation: Utilisateurs
+    description: Caissier responsable
+
+  - nom: valide_par
+    type: relation
+    groupe: Relations
+    obligatoire: false
+    relation: Utilisateurs
+    description: Valide par (si validation requise)
+
+  # ===========================================================================
+  # MONTANT
+  # ===========================================================================
+  - nom: montant
+    type: number
+    groupe: Montants
+    obligatoire: true
+    description: Montant du mouvement (toujours positif)
+
+  # ===========================================================================
+  # DATE/HEURE
+  # ===========================================================================
+  - nom: date
+    type: datetime
+    groupe: Dates
+    obligatoire: true
+    auto: now
+    readonly: true
+    description: Date/heure du mouvement
+
+  # ===========================================================================
+  # JUSTIFICATIF
+  # ===========================================================================
+  - nom: justificatif
+    type: file
+    groupe: Documents
+    obligatoire: false
+    description: Piece justificative (photo, scan)
+
+  - nom: reference_externe
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: Reference externe (bordereau, recu...)
+
+  # ===========================================================================
+  # NOTES
+  # ===========================================================================
+  - nom: commentaire
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Commentaire detaille
+
+  # ===========================================================================
+  # NF525
+  # ===========================================================================
+  - nom: signature_nf525
+    type: text
+    groupe: Securite
+    obligatoire: true
+    readonly: true
+    description: Signature SHA-256
+
+  # ===========================================================================
+  # STATUT
+  # ===========================================================================
+  - nom: statut
+    type: select
+    groupe: Statut
+    obligatoire: true
+    defaut: VALIDE
+    options:
+      - EN_ATTENTE
+      - VALIDE
+      - ANNULE
+    description: Statut du mouvement
+
+  - nom: annule_at
+    type: datetime
+    groupe: Dates
+    obligatoire: false
+    description: Date annulation
+
+  - nom: motif_annulation
+    type: text
+    groupe: Notes
+    obligatoire: false
+    description: Motif annulation
+
+# Actions
+actions:
+  - valider
+  - annuler
+  - imprimer
+
+# Recherche
+recherche:
+  - numero
+  - type
+  - motif
+  - caissier_id
+
+# Affichage liste
+affichage_liste:
+  - numero
+  - date
+  - type
+  - motif
+  - montant
+  - caissier_id
+  - statut
+
+# Champ affichage
+champ_affichage: numero
+
+# Tri par defaut
+tri_defaut: date
+tri_ordre: desc
+
+# Permissions
+permissions:
+  creer: [admin, manager, caissier]
+  valider: [admin, manager]
+  annuler: [admin, manager]
+  supprimer: []  # Jamais supprimable (NF525)
+
+# Alertes Marceau
+marceau:
+  alertes:
+    - si montant > 500 et statut = EN_ATTENTE: "Mouvement important en attente de validation"

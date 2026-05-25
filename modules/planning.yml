@@ -1,0 +1,40 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Planning
+nom_pluriel: Plannings
+icone: calendar
+menu: Projets
+description: "Plannings"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+
+champs:
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+  - nom: type_planning
+    type: select
+    groupe: Type
+    libelle: "Type"
+    options: [Equipe, Ressource, Projet]
+    defaut: Equipe
+  - nom: date_debut
+    type: date
+    groupe: Periode
+    libelle: "Debut"
+  - nom: date_fin
+    type: date
+    groupe: Periode
+    libelle: "Fin"
+  - nom: actif
+    type: boolean
+    groupe: Statut
+    libelle: "Actif"
+    defaut: true
+
+affichage_liste: [nom, type_planning, date_debut, date_fin, actif]

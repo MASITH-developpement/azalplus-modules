@@ -1,0 +1,325 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Fournisseurs
+# =============================================================================
+# Gestion des fournisseurs et partenaires d'approvisionnement
+
+nom: Fournisseurs
+nom_pluriel: Fournisseurs
+icone: truck
+menu: Achats
+description: "Gestion des fournisseurs"
+ordre_menu: 10
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+
+  - nom: raison_sociale
+    type: text
+    groupe: Identification
+    libelle: "Raison sociale"
+    obligatoire: true
+    autocompletion: true
+
+  - nom: nom_commercial
+    type: text
+    groupe: Identification
+    libelle: "Nom commercial"
+
+  - nom: type_fournisseur
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - Marchandises
+      - Services
+      - Sous-traitant
+      - Dropshipping
+      - Fabricant
+      - Grossiste
+    defaut: Marchandises
+
+  - nom: actif
+    type: boolean
+    groupe: Identification
+    libelle: "Actif"
+    defaut: true
+
+  # ==========================================================================
+  # COORDONNEES
+  # ==========================================================================
+  - nom: adresse
+    type: textarea
+    groupe: Coordonnees
+    libelle: "Adresse"
+
+  - nom: code_postal
+    type: text
+    groupe: Coordonnees
+    libelle: "Code postal"
+
+  - nom: ville
+    type: text
+    groupe: Coordonnees
+    libelle: "Ville"
+
+  - nom: pays
+    type: text
+    groupe: Coordonnees
+    libelle: "Pays"
+    defaut: "France"
+
+  - nom: telephone
+    type: tel
+    groupe: Coordonnees
+    libelle: "Telephone"
+
+  - nom: email
+    type: email
+    groupe: Coordonnees
+    libelle: "Email"
+
+  - nom: site_web
+    type: text
+    groupe: Coordonnees
+    libelle: "Site web"
+
+  # ==========================================================================
+  # CONTACT PRINCIPAL
+  # ==========================================================================
+  - nom: contact_nom
+    type: text
+    groupe: Contact
+    libelle: "Contact"
+
+  - nom: contact_fonction
+    type: text
+    groupe: Contact
+    libelle: "Fonction"
+
+  - nom: contact_telephone
+    type: tel
+    groupe: Contact
+    libelle: "Tel contact"
+
+  - nom: contact_email
+    type: email
+    groupe: Contact
+    libelle: "Email contact"
+
+  # ==========================================================================
+  # INFORMATIONS LEGALES
+  # ==========================================================================
+  - nom: siret
+    type: text
+    groupe: Legal
+    libelle: "SIRET"
+    autocompletion: true
+
+  - nom: siren
+    type: text
+    groupe: Legal
+    libelle: "SIREN"
+
+  - nom: tva_intra
+    type: text
+    groupe: Legal
+    libelle: "TVA Intra"
+    autocompletion: true
+
+  - nom: code_ape
+    type: text
+    groupe: Legal
+    libelle: "Code APE"
+
+  - nom: forme_juridique
+    type: text
+    groupe: Legal
+    libelle: "Forme juridique"
+
+  # ==========================================================================
+  # CONDITIONS COMMERCIALES
+  # ==========================================================================
+  - nom: conditions_paiement
+    type: select
+    groupe: Commercial
+    libelle: "Conditions paiement"
+    options:
+      - Comptant
+      - 30 jours
+      - 45 jours
+      - 60 jours
+      - Fin de mois
+    defaut: "30 jours"
+
+  - nom: mode_paiement
+    type: select
+    groupe: Commercial
+    libelle: "Mode paiement"
+    options:
+      - Virement
+      - Cheque
+      - Prelevement
+      - Carte bancaire
+    defaut: Virement
+
+  - nom: remise_accordee
+    type: number
+    groupe: Commercial
+    libelle: "Remise (%)"
+
+  - nom: franco_port
+    type: money
+    groupe: Commercial
+    libelle: "Franco de port"
+
+  - nom: delai_livraison_jours
+    type: number
+    groupe: Commercial
+    libelle: "Delai livraison (j)"
+
+  - nom: minimum_commande
+    type: money
+    groupe: Commercial
+    libelle: "Minimum commande"
+
+  # ==========================================================================
+  # COORDONNEES BANCAIRES
+  # ==========================================================================
+  - nom: iban
+    type: text
+    chiffre: true
+    groupe: Bancaire
+    libelle: "IBAN"
+    autocompletion: true
+
+  - nom: bic
+    type: text
+    groupe: Bancaire
+    libelle: "BIC"
+    autocompletion: true
+
+  - nom: banque
+    type: text
+    groupe: Bancaire
+    libelle: "Banque"
+
+  # ==========================================================================
+  # COMPTABILITE
+  # ==========================================================================
+  - nom: compte_fournisseur
+    type: text
+    groupe: Comptabilite
+    libelle: "Compte fournisseur"
+    defaut: "401000"
+
+  - nom: compte_charge
+    type: text
+    groupe: Comptabilite
+    libelle: "Compte charge"
+    defaut: "607000"
+
+  # ==========================================================================
+  # EVALUATION
+  # ==========================================================================
+  - nom: note_qualite
+    type: number
+    groupe: Evaluation
+    libelle: "Note qualite"
+    description: "Sur 5"
+
+  - nom: note_delai
+    type: number
+    groupe: Evaluation
+    libelle: "Note delai"
+    description: "Sur 5"
+
+  - nom: note_prix
+    type: number
+    groupe: Evaluation
+    libelle: "Note prix"
+    description: "Sur 5"
+
+  - nom: evaluation_globale
+    type: number
+    groupe: Evaluation
+    libelle: "Evaluation globale"
+    calcule: "(note_qualite + note_delai + note_prix) / 3"
+
+  - nom: commentaire_evaluation
+    type: textarea
+    groupe: Evaluation
+    libelle: "Commentaire"
+
+  # ==========================================================================
+  # STATISTIQUES
+  # ==========================================================================
+  - nom: ca_annuel
+    type: money
+    groupe: Statistiques
+    libelle: "CA annuel"
+
+  - nom: nb_commandes
+    type: number
+    groupe: Statistiques
+    libelle: "Nb commandes"
+
+  - nom: encours_fournisseur
+    type: money
+    groupe: Statistiques
+    libelle: "Encours"
+
+  # ==========================================================================
+  # NOTES
+  # ==========================================================================
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Actif
+      - Inactif
+      - Bloque
+      - En evaluation
+    defaut: Actif
+
+affichage_liste:
+  - code
+  - raison_sociale
+  - type_fournisseur
+  - ville
+  - telephone
+  - statut
+
+workflow:
+  Actif -> Inactif: "Desactiver"
+  Actif -> Bloque: "Bloquer"
+  Inactif -> Actif: "Reactiver"
+  Bloque -> Actif: "Debloquer"
+  En evaluation -> Actif: "Valider"
+
+actions:
+  - evaluer
+  - generer_fiche
+  - voir_commandes
+  - voir_factures
+  - exporter_donnees

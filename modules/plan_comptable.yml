@@ -1,0 +1,35 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Plan Comptable
+nom_pluriel: Plan Comptable
+icone: list
+menu: Comptabilité
+description: "Plan comptable"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Numero"
+    obligatoire: true
+    unique: true
+  - nom: libelle
+    type: text
+    groupe: Identification
+    libelle: "Libelle"
+    obligatoire: true
+  - nom: classe
+    type: text
+    groupe: Classification
+    libelle: "Classe"
+  - nom: actif
+    type: boolean
+    groupe: Statut
+    libelle: "Actif"
+    defaut: true
+
+affichage_liste: [numero, libelle, classe, actif]

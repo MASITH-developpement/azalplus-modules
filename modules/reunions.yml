@@ -1,0 +1,371 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Réunions
+# =============================================================================
+# Gestion complète des réunions: organisation, salles, participants, compte-rendu IA
+
+nom: Réunions
+nom_pluriel: Réunions
+icone: users
+menu: Projets
+description: "Gestion des réunions, salles, participants et comptes-rendus"
+ordre_menu: 15
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALHOTEL]
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Numéro"
+    unique: true
+    auto_genere: true
+    format: "REU-{AAAA}-{####}"
+
+  - nom: titre
+    type: text
+    groupe: Identification
+    libelle: "Titre de la réunion"
+    obligatoire: true
+
+  - nom: type_reunion
+    type: select
+    groupe: Informations
+    libelle: "Type"
+    obligatoire: true
+    options:
+      - EQUIPE
+      - PROJET
+      - CLIENT
+      - DIRECTION
+      - COMITE
+      - BRAINSTORMING
+      - FORMATION
+      - AUTRE
+    defaut: EQUIPE
+
+  - nom: description
+    type: textarea
+    groupe: Informations
+    libelle: "Description"
+
+  # ==========================================================================
+  # DATE ET HEURE
+  # ==========================================================================
+  - nom: date_debut
+    type: datetime
+    groupe: Dates
+    libelle: "Date et heure de début"
+    obligatoire: true
+
+  - nom: date_fin
+    type: datetime
+    groupe: Dates
+    libelle: "Date et heure de fin"
+    obligatoire: true
+
+  - nom: duree_minutes
+    type: number
+    groupe: Informations
+    libelle: "Durée (minutes)"
+
+  - nom: journee_entiere
+    type: boolean
+    groupe: Informations
+    libelle: "Journée entière"
+    defaut: false
+
+  # ==========================================================================
+  # ORGANISATEUR
+  # ==========================================================================
+  - nom: organisateur_id
+    type: relation
+    groupe: Relations
+    libelle: "Organisateur"
+    relation: employes
+    obligatoire: true
+
+  - nom: organisateur_nom
+    type: text
+    groupe: Identification
+    libelle: "Nom organisateur"
+
+  # ==========================================================================
+  # SALLE DE RÉUNION
+  # ==========================================================================
+  - nom: salle_id
+    type: relation
+    groupe: Relations
+    libelle: "Salle"
+    relation: salles_reunion
+
+  - nom: salle_nom
+    type: text
+    groupe: Informations
+    libelle: "Nom de la salle"
+
+  - nom: lieu
+    type: text
+    groupe: Informations
+    libelle: "Lieu (si externe)"
+
+  - nom: adresse
+    type: textarea
+    groupe: Contact
+    libelle: "Adresse"
+
+  # ==========================================================================
+  # VISIOCONFÉRENCE
+  # ==========================================================================
+  - nom: visioconference
+    type: boolean
+    groupe: Informations
+    libelle: "Visioconférence"
+    defaut: false
+
+  - nom: lien_visio
+    type: text
+    groupe: Informations
+    libelle: "Lien visio"
+
+  - nom: plateforme_visio
+    type: select
+    groupe: Informations
+    libelle: "Plateforme"
+    options:
+      - TEAMS
+      - ZOOM
+      - GOOGLE_MEET
+      - WEBEX
+      - LIVEKIT
+      - AUTRE
+
+  # ==========================================================================
+  # PARTICIPANTS
+  # ==========================================================================
+  - nom: participants
+    type: json
+    groupe: Metadata
+    libelle: "Participants internes"
+    description: "Liste des IDs utilisateurs"
+
+  - nom: participants_externes
+    type: json
+    groupe: Metadata
+    libelle: "Participants externes"
+    description: "Emails des externes"
+
+  - nom: nombre_participants
+    type: number
+    groupe: Quantites
+    libelle: "Nombre de participants"
+    defaut: 0
+
+  - nom: reponses
+    type: json
+    groupe: Metadata
+    libelle: "Réponses"
+    description: "Accepté/Refusé/Peut-être par participant"
+
+  # ==========================================================================
+  # PRÉPARATION
+  # ==========================================================================
+  - nom: ordre_jour
+    type: textarea
+    groupe: Notes
+    libelle: "Ordre du jour"
+
+  - nom: documents
+    type: json
+    groupe: Metadata
+    libelle: "Documents joints"
+
+  - nom: preparation_notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes de préparation"
+
+  # ==========================================================================
+  # COMPTE-RENDU (IA)
+  # ==========================================================================
+  - nom: compte_rendu
+    type: textarea
+    groupe: Notes
+    libelle: "Compte-rendu"
+
+  - nom: compte_rendu_ia
+    type: boolean
+    groupe: Informations
+    libelle: "Généré par IA"
+    defaut: false
+
+  - nom: transcription
+    type: textarea
+    groupe: Notes
+    libelle: "Transcription audio"
+
+  - nom: decisions
+    type: textarea
+    groupe: Notes
+    libelle: "Décisions prises"
+
+  - nom: actions_suivantes
+    type: json
+    groupe: Metadata
+    libelle: "Actions à suivre"
+    description: "Tâches générées"
+
+  - nom: compte_rendu_envoye
+    type: boolean
+    groupe: Informations
+    libelle: "CR envoyé"
+    defaut: false
+
+  - nom: date_envoi_cr
+    type: datetime
+    groupe: Dates
+    libelle: "Date envoi CR"
+
+  # ==========================================================================
+  # RAPPELS
+  # ==========================================================================
+  - nom: rappel_actif
+    type: boolean
+    groupe: Informations
+    libelle: "Rappel activé"
+    defaut: true
+
+  - nom: rappel_delai
+    type: number
+    groupe: Informations
+    libelle: "Rappel avant (min)"
+    defaut: 15
+
+  - nom: rappels_envoyes
+    type: json
+    groupe: Metadata
+    libelle: "Rappels envoyés"
+
+  # ==========================================================================
+  # RÉCURRENCE
+  # ==========================================================================
+  - nom: recurrent
+    type: boolean
+    groupe: Informations
+    libelle: "Réunion récurrente"
+    defaut: false
+
+  - nom: recurrence_type
+    type: select
+    groupe: Informations
+    libelle: "Fréquence"
+    options:
+      - QUOTIDIEN
+      - HEBDOMADAIRE
+      - MENSUEL
+      - ANNUEL
+
+  - nom: recurrence_fin
+    type: date
+    groupe: Dates
+    libelle: "Fin de récurrence"
+
+  - nom: reunion_parent_id
+    type: text
+    groupe: Relations
+    libelle: "Réunion parent"
+
+  # ==========================================================================
+  # CONTEXTE
+  # ==========================================================================
+  - nom: client_id
+    type: relation
+    groupe: Relations
+    libelle: "Client concerné"
+    relation: clients
+
+  - nom: projet_id
+    type: relation
+    groupe: Relations
+    libelle: "Projet concerné"
+    relation: projets
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - PLANIFIEE
+      - CONFIRMEE
+      - EN_COURS
+      - TERMINEE
+      - ANNULEE
+      - REPORTEE
+    defaut: PLANIFIEE
+
+  - nom: annulation_motif
+    type: text
+    groupe: Informations
+    libelle: "Motif annulation"
+
+  - nom: couleur
+    type: text
+    groupe: Informations
+    libelle: "Couleur calendrier"
+    defaut: "#3B82F6"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+index:
+  - organisateur_id
+  - date_debut
+  - salle_id
+  - statut
+  - client_id
+
+recherche:
+  - numero
+  - titre
+  - organisateur_nom
+  - salle_nom
+
+affichage_liste:
+  - titre
+  - type_reunion
+  - date_debut
+  - duree_minutes
+  - salle_nom
+  - statut
+
+workflow:
+  PLANIFIEE -> CONFIRMEE: "Confirmer"
+  CONFIRMEE -> EN_COURS: null
+  EN_COURS -> TERMINEE: "Terminer"
+  PLANIFIEE -> ANNULEE: "Annuler"
+  CONFIRMEE -> ANNULEE: "Annuler"
+  PLANIFIEE -> REPORTEE: "Reporter"
+  CONFIRMEE -> REPORTEE: "Reporter"
+
+actions:
+  - inviter_participants
+  - envoyer_rappel
+  - generer_lien_visio
+  - demarrer_visio
+  - enregistrer_audio
+  - generer_cr_ia
+  - envoyer_cr
+  - dupliquer
+  - reporter

@@ -1,0 +1,221 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Demandes d'Achat
+# =============================================================================
+# Gestion des demandes d'achat internes
+
+nom: "Demandes d'Achat"
+nom_pluriel: Demandes d'Achat
+genre: feminin
+icone: clipboard
+menu: Achats
+description: "Demandes d'achat internes"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 2
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Numero"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "DA-"
+
+  - nom: objet
+    type: text
+    groupe: Identification
+    libelle: "Objet"
+    obligatoire: true
+
+  - nom: type_demande
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - Achat standard
+      - Achat urgent
+      - Reapprovisionnement
+      - Investissement
+      - Service
+    defaut: Achat standard
+
+  - nom: priorite
+    type: select
+    groupe: Identification
+    libelle: "Priorite"
+    options:
+      - Basse
+      - Normale
+      - Haute
+      - Urgente
+    defaut: Normale
+
+  - nom: demandeur_id
+    type: relation
+    groupe: Demandeur
+    libelle: "Demandeur"
+    relation: employes
+    obligatoire: true
+
+  - nom: service
+    type: text
+    groupe: Demandeur
+    libelle: "Service"
+
+  - nom: etablissement_id
+    type: relation
+    groupe: Demandeur
+    libelle: "Etablissement"
+    relation: etablissements
+
+  - nom: date_demande
+    type: date
+    groupe: Dates
+    libelle: "Date demande"
+    defaut: today
+
+  - nom: date_besoin
+    type: date
+    groupe: Dates
+    libelle: "Date besoin"
+
+  - nom: lignes
+    type: json
+    groupe: Contenu
+    libelle: "Lignes"
+    description: "[{produit_id, designation, quantite, prix_estime, fournisseur_suggere}]"
+
+  - nom: description
+    type: textarea
+    groupe: Contenu
+    libelle: "Description"
+
+  - nom: justification
+    type: textarea
+    groupe: Contenu
+    libelle: "Justification"
+
+  - nom: budget
+    type: text
+    groupe: Budget
+    libelle: "Budget impute"
+
+  - nom: montant_estime
+    type: money
+    groupe: Budget
+    libelle: "Montant estime"
+
+  - nom: budget_disponible
+    type: money
+    groupe: Budget
+    libelle: "Budget disponible"
+
+  - nom: fournisseur_suggere_id
+    type: relation
+    groupe: Fournisseur
+    libelle: "Fournisseur suggere"
+    relation: fournisseurs
+
+  - nom: fournisseurs_possibles
+    type: json
+    groupe: Fournisseur
+    libelle: "Fournisseurs possibles"
+    description: "[{fournisseur_id, devis}]"
+
+  - nom: valideur_n1_id
+    type: relation
+    groupe: Validation
+    libelle: "Valideur N1"
+    relation: employes
+
+  - nom: date_validation_n1
+    type: datetime
+    groupe: Validation
+    libelle: "Validation N1"
+
+  - nom: valideur_n2_id
+    type: relation
+    groupe: Validation
+    libelle: "Valideur N2"
+    relation: employes
+
+  - nom: date_validation_n2
+    type: datetime
+    groupe: Validation
+    libelle: "Validation N2"
+
+  - nom: commentaire_validation
+    type: textarea
+    groupe: Validation
+    libelle: "Commentaire validation"
+
+  - nom: motif_refus
+    type: textarea
+    groupe: Validation
+    libelle: "Motif refus"
+
+  - nom: commande_fournisseur_id
+    type: relation
+    groupe: Suivi
+    libelle: "Commande generee"
+    relation: commandes_fournisseurs
+
+  - nom: pieces_jointes
+    type: json
+    groupe: Documents
+    libelle: "Pieces jointes"
+    description: "[{nom, url}]"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Brouillon
+      - En attente N1
+      - En attente N2
+      - Validee
+      - Refusee
+      - En commande
+      - Livree
+      - Annulee
+    defaut: Brouillon
+
+affichage_liste:
+  - numero
+  - objet
+  - demandeur_id
+  - montant_estime
+  - date_besoin
+  - statut
+
+workflow:
+  Brouillon -> En attente N1: "Soumettre"
+  En attente N1 -> En attente N2: "Valider N1"
+  En attente N1 -> Refusee: "Refuser"
+  En attente N1 -> Brouillon: "Renvoyer"
+  En attente N2 -> Validee: "Valider N2"
+  En attente N2 -> Refusee: "Refuser"
+  En attente N2 -> En attente N1: "Renvoyer N1"
+  Validee -> En commande: "Commander"
+  En commande -> Livree: "Livrer"
+  Brouillon -> Annulee: "Annuler"
+
+actions:
+  - soumettre
+  - valider
+  - refuser
+  - generer_commande
+  - imprimer

@@ -1,0 +1,260 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Vendeurs Tiers
+# =============================================================================
+# Gestion des vendeurs tiers et revendeurs
+
+nom: Vendeurs Tiers
+nom_pluriel: Vendeurs Tiers
+icone: user-plus
+menu: Ventes
+description: "Vendeurs tiers et revendeurs"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 23
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+
+  - nom: type_vendeur
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - Revendeur
+      - Distributeur
+      - Agent commercial
+      - Grossiste
+      - Franchise
+    defaut: Revendeur
+
+  - nom: raison_sociale
+    type: text
+    groupe: Identification
+    libelle: "Raison sociale"
+    obligatoire: true
+
+  - nom: enseigne
+    type: text
+    groupe: Identification
+    libelle: "Enseigne"
+
+  - nom: actif
+    type: boolean
+    groupe: Identification
+    libelle: "Actif"
+    defaut: true
+
+  - nom: siret
+    type: text
+    groupe: Legal
+    libelle: "SIRET"
+
+  - nom: tva_intracom
+    type: text
+    groupe: Legal
+    libelle: "TVA Intracom"
+
+  - nom: adresse
+    type: textarea
+    groupe: Contact
+    libelle: "Adresse"
+
+  - nom: code_postal
+    type: text
+    groupe: Contact
+    libelle: "Code postal"
+
+  - nom: ville
+    type: text
+    groupe: Contact
+    libelle: "Ville"
+
+  - nom: pays
+    type: text
+    groupe: Contact
+    libelle: "Pays"
+    defaut: France
+
+  - nom: telephone
+    type: tel
+    groupe: Contact
+    libelle: "Telephone"
+
+  - nom: email
+    type: email
+    groupe: Contact
+    libelle: "Email"
+
+  - nom: site_web
+    type: url
+    groupe: Contact
+    libelle: "Site web"
+
+  - nom: contact_principal
+    type: text
+    groupe: Contact
+    libelle: "Contact principal"
+
+  - nom: email_contact
+    type: email
+    groupe: Contact
+    libelle: "Email contact"
+
+  - nom: zone_geographique
+    type: text
+    groupe: Zone
+    libelle: "Zone geographique"
+
+  - nom: codes_postaux_exclusifs
+    type: tags
+    groupe: Zone
+    libelle: "CP exclusifs"
+
+  - nom: exclusivite
+    type: boolean
+    groupe: Zone
+    libelle: "Exclusivite"
+    defaut: false
+
+  - nom: categories_produits
+    type: tags
+    groupe: Catalogue
+    libelle: "Categories autorisees"
+
+  - nom: tarif_applique
+    type: select
+    groupe: Commercial
+    libelle: "Tarif"
+    options:
+      - Public
+      - Revendeur
+      - Distributeur
+      - Special
+    defaut: Revendeur
+
+  - nom: remise_base
+    type: number
+    groupe: Commercial
+    libelle: "Remise base (%)"
+
+  - nom: conditions_paiement
+    type: select
+    groupe: Commercial
+    libelle: "Conditions paiement"
+    options:
+      - Comptant
+      - 30 jours
+      - 30 jours fin de mois
+      - 45 jours
+      - 60 jours
+    defaut: 30 jours
+
+  - nom: encours_max
+    type: money
+    groupe: Commercial
+    libelle: "Encours max"
+
+  - nom: encours_actuel
+    type: money
+    groupe: Commercial
+    libelle: "Encours actuel"
+
+  - nom: objectif_ca_annuel
+    type: money
+    groupe: Objectifs
+    libelle: "Objectif CA annuel"
+
+  - nom: ca_realise
+    type: money
+    groupe: Performance
+    libelle: "CA realise"
+
+  - nom: nb_commandes
+    type: number
+    groupe: Performance
+    libelle: "Nb commandes"
+
+  - nom: panier_moyen
+    type: money
+    groupe: Performance
+    libelle: "Panier moyen"
+
+  - nom: date_derniere_commande
+    type: date
+    groupe: Performance
+    libelle: "Derniere commande"
+
+  - nom: commercial_id
+    type: relation
+    groupe: Suivi
+    libelle: "Commercial"
+    relation: employes
+
+  - nom: date_creation_compte
+    type: date
+    groupe: Historique
+    libelle: "Date creation"
+
+  - nom: date_contrat
+    type: date
+    groupe: Historique
+    libelle: "Date contrat"
+
+  - nom: date_fin_contrat
+    type: date
+    groupe: Historique
+    libelle: "Fin contrat"
+
+  - nom: iban
+    type: text
+    chiffre: true
+    groupe: Bancaire
+    libelle: "IBAN"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Prospect
+      - Actif
+      - Suspendu
+      - Resilie
+    defaut: Prospect
+
+affichage_liste:
+  - code
+  - raison_sociale
+  - type_vendeur
+  - ca_realise
+  - commercial_id
+  - statut
+
+workflow:
+  Prospect -> Actif: "Activer"
+  Actif -> Suspendu: "Suspendre"
+  Suspendu -> Actif: "Reactiver"
+  Actif -> Resilie: "Resilier"
+
+actions:
+  - activer
+  - voir_commandes
+  - voir_statistiques
+  - generer_contrat
+  - envoyer_catalogue

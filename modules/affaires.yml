@@ -1,0 +1,282 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Affaires
+# =============================================================================
+# Gestion des affaires commerciales (projets clients)
+# Suite: AZALBTP, AZALIMMO
+
+nom: Affaires
+nom_pluriel: Affaires
+icone: briefcase
+menu: CRM
+description: "Affaires et projets clients"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 4
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Numero"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "AFF-"
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: type_affaire
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - Vente simple
+      - Projet
+      - Chantier
+      - Prestation
+      - Contrat cadre
+    defaut: Projet
+
+  - nom: client_id
+    type: relation
+    groupe: Identification
+    libelle: "Client"
+    relation: clients
+    obligatoire: true
+
+  - nom: contact_id
+    type: relation
+    groupe: Identification
+    libelle: "Contact"
+    relation: contacts
+
+  - nom: origine
+    type: select
+    groupe: Identification
+    libelle: "Origine"
+    options:
+      - Prospection
+      - Appel entrant
+      - Site web
+      - Salon
+      - Prescription
+      - Bouche a oreille
+      - Autre
+    defaut: Prospection
+
+  - nom: prescripteur_id
+    type: relation
+    groupe: Identification
+    libelle: "Prescripteur"
+    relation: prescripteurs
+
+  - nom: date_creation
+    type: date
+    groupe: Dates
+    libelle: "Date creation"
+    defaut: today
+
+  - nom: date_debut_prevue
+    type: date
+    groupe: Dates
+    libelle: "Debut prevu"
+
+  - nom: date_fin_prevue
+    type: date
+    groupe: Dates
+    libelle: "Fin prevue"
+
+  - nom: date_debut_reelle
+    type: date
+    groupe: Dates
+    libelle: "Debut reel"
+
+  - nom: date_fin_reelle
+    type: date
+    groupe: Dates
+    libelle: "Fin reelle"
+
+  - nom: description
+    type: textarea
+    groupe: Description
+    libelle: "Description"
+
+  - nom: adresse_realisation
+    type: textarea
+    groupe: Lieu
+    libelle: "Adresse realisation"
+
+  - nom: code_postal
+    type: text
+    groupe: Lieu
+    libelle: "Code postal"
+
+  - nom: ville
+    type: text
+    groupe: Lieu
+    libelle: "Ville"
+
+  - nom: montant_estime
+    type: money
+    groupe: Financier
+    libelle: "Montant estime"
+
+  - nom: montant_devis
+    type: money
+    groupe: Financier
+    libelle: "Montant devis"
+
+  - nom: montant_commande
+    type: money
+    groupe: Financier
+    libelle: "Montant commande"
+
+  - nom: montant_facture
+    type: money
+    groupe: Financier
+    libelle: "Montant facture"
+
+  - nom: marge_prevue
+    type: money
+    groupe: Financier
+    libelle: "Marge prevue"
+
+  - nom: marge_reelle
+    type: money
+    groupe: Financier
+    libelle: "Marge reelle"
+
+  - nom: probabilite
+    type: number
+    groupe: Pipeline
+    libelle: "Probabilite (%)"
+    defaut: 50
+
+  - nom: etape_commerciale
+    type: select
+    groupe: Pipeline
+    libelle: "Etape"
+    options:
+      - Qualification
+      - Analyse besoin
+      - Proposition
+      - Negociation
+      - Commande
+      - En cours
+      - Livree
+      - Perdue
+    defaut: Qualification
+
+  - nom: commercial_id
+    type: relation
+    groupe: Equipe
+    libelle: "Commercial"
+    relation: employes
+
+  - nom: responsable_id
+    type: relation
+    groupe: Equipe
+    libelle: "Responsable"
+    relation: employes
+
+  - nom: equipe_id
+    type: relation
+    groupe: Equipe
+    libelle: "Equipe"
+    relation: equipes
+
+  - nom: devis_ids
+    type: json
+    groupe: Documents
+    libelle: "Devis lies"
+    description: "[devis_id, ...]"
+
+  - nom: commande_ids
+    type: json
+    groupe: Documents
+    libelle: "Commandes liees"
+    description: "[commande_id, ...]"
+
+  - nom: facture_ids
+    type: json
+    groupe: Documents
+    libelle: "Factures liees"
+    description: "[facture_id, ...]"
+
+  - nom: chantier_id
+    type: relation
+    groupe: BTP
+    libelle: "Chantier"
+    relation: chantiers
+    suites: [AZALBTP]
+
+  - nom: bien_id
+    type: relation
+    groupe: Immobilier
+    libelle: "Bien"
+    relation: biens
+    suites: [AZALIMMO]
+
+  - nom: taches
+    type: json
+    groupe: Suivi
+    libelle: "Taches"
+    description: "[{titre, echeance, assigne, fait}]"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: motif_perte
+    type: textarea
+    groupe: Notes
+    libelle: "Motif perte"
+
+  - nom: concurrent
+    type: text
+    groupe: Notes
+    libelle: "Concurrent"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - En cours
+      - Gagnee
+      - Perdue
+      - Abandonnee
+    defaut: En cours
+
+affichage_liste:
+  - numero
+  - nom
+  - client_id
+  - montant_estime
+  - probabilite
+  - etape_commerciale
+  - statut
+
+workflow:
+  En cours -> Gagnee: "Marquer gagnee"
+  En cours -> Perdue: "Marquer perdue"
+  En cours -> Abandonnee: "Abandonner"
+  Perdue -> En cours: "Reouvrir"
+
+actions:
+  - creer_devis
+  - creer_commande
+  - affecter_commercial
+  - voir_historique
+  - calculer_marge
+  - dupliquer

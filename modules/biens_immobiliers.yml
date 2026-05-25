@@ -1,0 +1,124 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Biens Immobiliers (alias)
+# =============================================================================
+# Alias vers le module biens pour compatibilité relations
+# Suite: AZALIMMO
+
+nom: Biens Immobiliers
+nom_pluriel: Biens Immobiliers
+icone: building
+menu: Immobilier
+description: "Biens immobiliers (alias)"
+ordre_menu: 2
+suites: [AZALIMMO]
+
+champs:
+  - nom: reference
+    type: text
+    groupe: Identification
+    libelle: "Reference"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "BIMMO-"
+
+  - nom: bien_id
+    type: relation
+    groupe: Lien
+    libelle: "Bien source"
+    relation: biens
+
+  - nom: type_bien
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - Appartement
+      - Maison
+      - Local commercial
+      - Bureau
+      - Terrain
+      - Parking
+    defaut: Appartement
+
+  - nom: adresse
+    type: textarea
+    groupe: Localisation
+    libelle: "Adresse"
+
+  - nom: code_postal
+    type: text
+    groupe: Localisation
+    libelle: "Code postal"
+
+  - nom: ville
+    type: text
+    groupe: Localisation
+    libelle: "Ville"
+
+  - nom: surface_m2
+    type: number
+    groupe: Caracteristiques
+    libelle: "Surface (m2)"
+
+  - nom: nb_pieces
+    type: number
+    groupe: Caracteristiques
+    libelle: "Nb pieces"
+
+  - nom: prix
+    type: money
+    groupe: Prix
+    libelle: "Prix"
+
+  - nom: loyer
+    type: money
+    groupe: Prix
+    libelle: "Loyer mensuel"
+
+  - nom: proprietaire_id
+    type: relation
+    groupe: Proprietaire
+    libelle: "Proprietaire"
+    relation: clients
+
+  - nom: agent_id
+    type: relation
+    groupe: Commercial
+    libelle: "Agent"
+    relation: employes
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Disponible
+      - Sous option
+      - Vendu
+      - Loue
+    defaut: Disponible
+
+affichage_liste:
+  - reference
+  - type_bien
+  - ville
+  - surface_m2
+  - prix
+  - statut
+
+actions:
+  - voir_bien_source
+  - publier
+  - retirer

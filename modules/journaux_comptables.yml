@@ -1,0 +1,37 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Journaux Comptables
+nom_pluriel: Journaux Comptables
+icone: book
+menu: Comptabilité
+description: "Journaux comptables"
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+  - nom: type_journal
+    type: select
+    groupe: Type
+    libelle: "Type"
+    options: [Achats, Ventes, Banque, Caisse, OD]
+    defaut: OD
+  - nom: actif
+    type: boolean
+    groupe: Statut
+    libelle: "Actif"
+    defaut: true
+
+affichage_liste: [code, nom, type_journal, actif]

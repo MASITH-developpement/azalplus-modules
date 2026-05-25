@@ -1,0 +1,307 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Chantiers
+# =============================================================================
+# Gestion des chantiers BTP
+# Suite: AZALBTP
+
+nom: Chantiers
+nom_pluriel: Chantiers
+icone: hard-hat
+menu: BTP
+description: "Gestion des chantiers"
+ordre_menu: 1
+suites: [AZALBTP]
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Numero"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "CHT-"
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: type_chantier
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - Construction neuve
+      - Renovation
+      - Extension
+      - Demolition
+      - Amenagement
+      - Maintenance
+    defaut: Construction neuve
+
+  - nom: nature_travaux
+    type: tags
+    groupe: Identification
+    libelle: "Nature travaux"
+
+  - nom: client_id
+    type: relation
+    groupe: Client
+    libelle: "Client"
+    relation: clients
+    obligatoire: true
+
+  - nom: maitre_ouvrage
+    type: text
+    groupe: Client
+    libelle: "Maitre d'ouvrage"
+
+  - nom: maitre_oeuvre
+    type: text
+    groupe: Client
+    libelle: "Maitre d'oeuvre"
+
+  - nom: architecte
+    type: text
+    groupe: Client
+    libelle: "Architecte"
+
+  - nom: adresse
+    type: textarea
+    groupe: Localisation
+    libelle: "Adresse"
+    obligatoire: true
+
+  - nom: code_postal
+    type: text
+    groupe: Localisation
+    libelle: "Code postal"
+
+  - nom: ville
+    type: text
+    groupe: Localisation
+    libelle: "Ville"
+
+  - nom: coordonnees_gps
+    type: text
+    groupe: Localisation
+    libelle: "Coordonnees GPS"
+
+  - nom: date_debut_prevue
+    type: date
+    groupe: Planning
+    libelle: "Debut prevu"
+    obligatoire: true
+
+  - nom: date_fin_prevue
+    type: date
+    groupe: Planning
+    libelle: "Fin prevue"
+
+  - nom: date_debut_reelle
+    type: date
+    groupe: Planning
+    libelle: "Debut reel"
+
+  - nom: date_fin_reelle
+    type: date
+    groupe: Planning
+    libelle: "Fin reelle"
+
+  - nom: duree_prevue_jours
+    type: number
+    groupe: Planning
+    libelle: "Duree prevue (j)"
+
+  - nom: avancement
+    type: number
+    groupe: Planning
+    libelle: "Avancement (%)"
+    defaut: 0
+
+  - nom: montant_marche
+    type: money
+    groupe: Financier
+    libelle: "Montant marche"
+
+  - nom: montant_avenants
+    type: money
+    groupe: Financier
+    libelle: "Avenants"
+
+  - nom: montant_total
+    type: money
+    groupe: Financier
+    libelle: "Montant total"
+
+  - nom: montant_facture
+    type: money
+    groupe: Financier
+    libelle: "Facture"
+
+  - nom: montant_encaisse
+    type: money
+    groupe: Financier
+    libelle: "Encaisse"
+
+  - nom: budget_prevu
+    type: money
+    groupe: Financier
+    libelle: "Budget prevu"
+
+  - nom: cout_reel
+    type: money
+    groupe: Financier
+    libelle: "Cout reel"
+
+  - nom: marge_prevue
+    type: money
+    groupe: Financier
+    libelle: "Marge prevue"
+
+  - nom: marge_reelle
+    type: money
+    groupe: Financier
+    libelle: "Marge reelle"
+
+  - nom: responsable_id
+    type: relation
+    groupe: Equipe
+    libelle: "Responsable"
+    relation: employes
+
+  - nom: conducteur_travaux_id
+    type: relation
+    groupe: Equipe
+    libelle: "Conducteur travaux"
+    relation: employes
+
+  - nom: chef_chantier_id
+    type: relation
+    groupe: Equipe
+    libelle: "Chef de chantier"
+    relation: employes
+
+  - nom: equipes
+    type: json
+    groupe: Equipe
+    libelle: "Equipes affectees"
+    description: "[{equipe_id, dates}]"
+
+  - nom: lots
+    type: json
+    groupe: Lots
+    libelle: "Lots"
+    description: "[{numero, designation, montant, soustraitant_id}]"
+
+  - nom: sous_traitants
+    type: json
+    groupe: Lots
+    libelle: "Sous-traitants"
+    description: "[{fournisseur_id, lot, montant}]"
+
+  - nom: situations
+    type: json
+    groupe: Facturation
+    libelle: "Situations"
+    description: "[{numero, date, montant, avancement}]"
+
+  - nom: retenue_garantie
+    type: money
+    groupe: Facturation
+    libelle: "Retenue garantie"
+
+  - nom: caution_bancaire
+    type: boolean
+    groupe: Facturation
+    libelle: "Caution bancaire"
+
+  - nom: permis_construire
+    type: text
+    groupe: Administratif
+    libelle: "Permis construire"
+
+  - nom: date_permis
+    type: date
+    groupe: Administratif
+    libelle: "Date permis"
+
+  - nom: assurance_do
+    type: text
+    groupe: Administratif
+    libelle: "Assurance DO"
+
+  - nom: decennale
+    type: text
+    groupe: Administratif
+    libelle: "Decennale"
+
+  - nom: photos
+    type: json
+    groupe: Documents
+    libelle: "Photos"
+    description: "[{date, url, description}]"
+
+  - nom: plans
+    type: json
+    groupe: Documents
+    libelle: "Plans"
+    description: "[{nom, version, url}]"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: incidents
+    type: json
+    groupe: Notes
+    libelle: "Incidents"
+    description: "[{date, description, resolution}]"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Preparation
+      - En cours
+      - Suspendu
+      - Reception
+      - Termine
+      - Annule
+    defaut: Preparation
+
+affichage_liste:
+  - numero
+  - nom
+  - client_id
+  - avancement
+  - montant_total
+  - date_fin_prevue
+  - statut
+
+workflow:
+  Preparation -> En cours: "Demarrer"
+  En cours -> Suspendu: "Suspendre"
+  Suspendu -> En cours: "Reprendre"
+  En cours -> Reception: "Lancer reception"
+  Reception -> Termine: "Cloturer"
+  Preparation -> Annule: "Annuler"
+
+actions:
+  - demarrer
+  - creer_situation
+  - ajouter_avenant
+  - voir_planning
+  - calculer_marge
+  - generer_rapport
+  - importer_photos

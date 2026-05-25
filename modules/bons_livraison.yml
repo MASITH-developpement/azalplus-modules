@@ -1,0 +1,69 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Bons de Livraison
+nom_pluriel: Bons de Livraison
+icone: truck
+menu: Ventes
+description: "Bons de livraison"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Numero"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "BL-"
+  - nom: commande_id
+    type: relation
+    groupe: Commande
+    libelle: "Commande"
+    relation: commandes
+  - nom: client_id
+    type: relation
+    groupe: Client
+    libelle: "Client"
+    relation: clients
+  - nom: numero_os
+    type: text
+    groupe: Client
+    libelle: "N° OS (Ordre de service)"
+    description: "N° d'OS apporteur/donneur. Repris depuis intervention si le BL est créé depuis une intervention."
+  - nom: date_livraison
+    type: date
+    groupe: Dates
+    libelle: "Date"
+  - nom: adresse_livraison
+    type: textarea
+    groupe: Livraison
+    libelle: "Adresse de livraison"
+  - nom: lignes
+    type: json
+    groupe: Lignes
+    libelle: "Lignes du BL"
+  - nom: montant_ht
+    type: number
+    groupe: Montants
+    libelle: "Montant HT"
+  - nom: montant_ttc
+    type: number
+    groupe: Montants
+    libelle: "Montant TTC"
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [Brouillon, Livre, Annule]
+    defaut: Brouillon
+
+affichage_liste: [numero, commande_id, client_id, date_livraison, statut]

@@ -1,0 +1,97 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Traductions
+icone: globe
+menu: AZALNOTES
+description: "Traduction vocale face-a-face temps reel"
+suites: [AZALNOTES]
+
+champs:
+  - nom: titre
+    type: text
+    description: "Titre de la session de traduction"
+
+  - nom: date_session
+    type: datetime
+    obligatoire: true
+    defaut: now
+
+  - nom: duree_secondes
+    type: number
+    description: "Duree de la session en secondes"
+
+  - nom: langue_source
+    type: select
+    options: [FR, EN, ES, IT, DE, ZH]
+    obligatoire: true
+    defaut: FR
+    description: "Votre langue"
+
+  - nom: langue_cible
+    type: select
+    options: [FR, EN, ES, IT, DE, ZH]
+    obligatoire: true
+    description: "Langue de l'interlocuteur"
+
+  - nom: fichier_audio
+    type: file
+    description: "Fichier audio de la session"
+    extensions: [mp3, wav, ogg, webm, m4a]
+
+  - nom: transcription_source
+    type: textarea
+    description: "Texte original (votre langue)"
+
+  - nom: traduction_source
+    type: textarea
+    description: "Traduction de vos propos dans la langue cible"
+
+  - nom: transcription_cible
+    type: textarea
+    description: "Texte original de l'interlocuteur"
+
+  - nom: traduction_cible
+    type: textarea
+    description: "Traduction des propos de l'interlocuteur dans votre langue"
+
+  - nom: historique_echanges
+    type: json
+    description: "Historique complet des echanges (source, traduction, timestamp)"
+
+  - nom: mode_sortie
+    type: select
+    options: [ECRIT, ORAL, ECRIT_ET_ORAL]
+    defaut: ECRIT_ET_ORAL
+    description: "Mode de restitution de la traduction"
+
+  - nom: statut
+    type: select
+    options: [EN_COURS, TERMINEE, ARCHIVE]
+    defaut: EN_COURS
+
+  - nom: tags
+    type: tags
+    description: "Mots-cles"
+
+liste_colonnes:
+  - titre
+  - date_session
+  - langue_source
+  - langue_cible
+  - duree_secondes
+  - statut
+
+workflow:
+  EN_COURS -> TERMINEE: action terminer_session
+  TERMINEE -> ARCHIVE: null
+
+actions:
+  - demarrer_enregistrement
+  - arreter_enregistrement
+  - traduire_texte
+  - lecture_vocale_traduction
+  - exporter_pdf

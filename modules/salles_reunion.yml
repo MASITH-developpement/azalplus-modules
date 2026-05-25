@@ -1,0 +1,292 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Salles de Réunion
+# =============================================================================
+# Gestion des salles de réunion: capacité, équipements, disponibilité
+
+nom: Salles de Réunion
+nom_pluriel: Salles de réunion
+icone: door-open
+menu: Projets
+description: "Gestion des salles de réunion et équipements"
+ordre_menu: 16
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALHOTEL]
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    unique: true
+    obligatoire: true
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom de la salle"
+    obligatoire: true
+
+  - nom: description
+    type: textarea
+    groupe: Informations
+    libelle: "Description"
+
+  # ==========================================================================
+  # LOCALISATION
+  # ==========================================================================
+  - nom: batiment
+    type: text
+    groupe: Informations
+    libelle: "Bâtiment"
+
+  - nom: etage
+    type: text
+    groupe: Informations
+    libelle: "Étage"
+
+  - nom: numero_salle
+    type: text
+    groupe: Informations
+    libelle: "Numéro/Porte"
+
+  - nom: adresse
+    type: textarea
+    groupe: Contact
+    libelle: "Adresse complète"
+
+  # ==========================================================================
+  # CAPACITÉ
+  # ==========================================================================
+  - nom: capacite
+    type: number
+    groupe: Quantites
+    libelle: "Capacité (personnes)"
+    obligatoire: true
+    defaut: 10
+
+  - nom: capacite_visio
+    type: number
+    groupe: Quantites
+    libelle: "Capacité visio"
+    description: "Nombre de personnes visibles à l'écran"
+
+  - nom: superficie
+    type: number
+    groupe: Quantites
+    libelle: "Superficie (m²)"
+
+  - nom: disposition
+    type: select
+    groupe: Informations
+    libelle: "Disposition"
+    options:
+      - TABLE_RONDE
+      - U
+      - THEATRE
+      - CLASSE
+      - BOARDROOM
+      - MODULABLE
+    defaut: TABLE_RONDE
+
+  # ==========================================================================
+  # ÉQUIPEMENTS
+  # ==========================================================================
+  - nom: equipements
+    type: tags
+    groupe: Metadata
+    libelle: "Équipements"
+    description: "Vidéoprojecteur, écran, tableau blanc, etc."
+
+  - nom: visioconference
+    type: boolean
+    groupe: Informations
+    libelle: "Équipée visio"
+    defaut: false
+
+  - nom: systeme_visio
+    type: select
+    groupe: Informations
+    libelle: "Système visio"
+    options:
+      - TEAMS_ROOM
+      - ZOOM_ROOM
+      - POLYCOM
+      - CISCO
+      - LIVEKIT
+      - AUTRE
+
+  - nom: ecran
+    type: boolean
+    groupe: Informations
+    libelle: "Écran/TV"
+    defaut: true
+
+  - nom: videoprojecteur
+    type: boolean
+    groupe: Informations
+    libelle: "Vidéoprojecteur"
+    defaut: false
+
+  - nom: tableau_blanc
+    type: boolean
+    groupe: Informations
+    libelle: "Tableau blanc"
+    defaut: true
+
+  - nom: paperboard
+    type: boolean
+    groupe: Informations
+    libelle: "Paperboard"
+    defaut: false
+
+  - nom: wifi
+    type: boolean
+    groupe: Informations
+    libelle: "WiFi"
+    defaut: true
+
+  - nom: prises_reseau
+    type: number
+    groupe: Quantites
+    libelle: "Prises réseau"
+
+  - nom: climatisation
+    type: boolean
+    groupe: Informations
+    libelle: "Climatisation"
+    defaut: false
+
+  # ==========================================================================
+  # RÉSERVATION
+  # ==========================================================================
+  - nom: reservable
+    type: boolean
+    groupe: Informations
+    libelle: "Réservable"
+    defaut: true
+
+  - nom: validation_requise
+    type: boolean
+    groupe: Informations
+    libelle: "Validation requise"
+    defaut: false
+
+  - nom: responsable_id
+    type: relation
+    groupe: Relations
+    libelle: "Responsable"
+    relation: utilisateurs
+
+  - nom: duree_min
+    type: number
+    groupe: Informations
+    libelle: "Durée min (min)"
+    defaut: 30
+
+  - nom: duree_max
+    type: number
+    groupe: Informations
+    libelle: "Durée max (min)"
+    defaut: 480
+
+  - nom: delai_reservation
+    type: number
+    groupe: Informations
+    libelle: "Délai réservation (h)"
+    description: "Heures avant la réunion"
+    defaut: 1
+
+  - nom: horaires_ouverture
+    type: json
+    groupe: Metadata
+    libelle: "Horaires"
+    description: "Plages horaires disponibles"
+
+  # ==========================================================================
+  # SERVICES
+  # ==========================================================================
+  - nom: cafe_disponible
+    type: boolean
+    groupe: Informations
+    libelle: "Café/Boissons"
+    defaut: false
+
+  - nom: restauration
+    type: boolean
+    groupe: Informations
+    libelle: "Restauration possible"
+    defaut: false
+
+  - nom: contact_services
+    type: text
+    groupe: Contact
+    libelle: "Contact services"
+
+  # ==========================================================================
+  # VISUEL
+  # ==========================================================================
+  - nom: photo
+    type: image
+    groupe: Informations
+    libelle: "Photo"
+
+  - nom: plan
+    type: image
+    groupe: Informations
+    libelle: "Plan d'accès"
+
+  - nom: couleur
+    type: text
+    groupe: Informations
+    libelle: "Couleur calendrier"
+    defaut: "#10B981"
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - DISPONIBLE
+      - MAINTENANCE
+      - INDISPONIBLE
+    defaut: DISPONIBLE
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+index:
+  - nom
+  - capacite
+  - statut
+  - batiment
+
+recherche:
+  - code
+  - nom
+  - batiment
+
+affichage_liste:
+  - nom
+  - capacite
+  - batiment
+  - etage
+  - visioconference
+  - statut
+
+actions:
+  - voir_planning
+  - reserver
+  - signaler_probleme

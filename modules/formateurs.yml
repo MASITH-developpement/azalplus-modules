@@ -1,0 +1,227 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Formateurs
+# =============================================================================
+# Gestion des formateurs internes et externes
+
+nom: Formateurs
+nom_pluriel: Formateurs
+icone: user-check
+menu: RH
+description: "Formateurs"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 3
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+
+  - nom: type_formateur
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - Interne
+      - Externe
+      - Consultant
+      - Partenaire
+    defaut: Externe
+
+  - nom: civilite
+    type: select
+    groupe: Identification
+    libelle: "Civilite"
+    options:
+      - M.
+      - Mme
+      - Dr
+    defaut: M.
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: prenom
+    type: text
+    groupe: Identification
+    libelle: "Prenom"
+
+  - nom: actif
+    type: boolean
+    groupe: Identification
+    libelle: "Actif"
+    defaut: true
+
+  - nom: employe_id
+    type: relation
+    groupe: Identification
+    libelle: "Employe"
+    relation: employes
+    description: "Si formateur interne"
+
+  - nom: email
+    type: email
+    groupe: Contact
+    libelle: "Email"
+
+  - nom: telephone
+    type: tel
+    groupe: Contact
+    libelle: "Telephone"
+
+  - nom: adresse
+    type: textarea
+    groupe: Contact
+    libelle: "Adresse"
+
+  - nom: code_postal
+    type: text
+    groupe: Contact
+    libelle: "Code postal"
+
+  - nom: ville
+    type: text
+    groupe: Contact
+    libelle: "Ville"
+
+  - nom: siret
+    type: text
+    groupe: Legal
+    libelle: "SIRET"
+    description: "Si formateur externe"
+
+  - nom: numero_da
+    type: text
+    groupe: Legal
+    libelle: "Numero DA"
+    description: "Declaration d'activite"
+
+  - nom: domaines_expertise
+    type: tags
+    groupe: Competences
+    libelle: "Domaines expertise"
+
+  - nom: certifications
+    type: tags
+    groupe: Competences
+    libelle: "Certifications"
+
+  - nom: niveau_expertise
+    type: select
+    groupe: Competences
+    libelle: "Niveau"
+    options:
+      - Junior
+      - Confirme
+      - Senior
+      - Expert
+    defaut: Confirme
+
+  - nom: langues
+    type: tags
+    groupe: Competences
+    libelle: "Langues"
+
+  - nom: tarif_journalier
+    type: money
+    groupe: Tarification
+    libelle: "Tarif journalier"
+
+  - nom: tarif_demi_journee
+    type: money
+    groupe: Tarification
+    libelle: "Tarif 1/2 journee"
+
+  - nom: tarif_horaire
+    type: money
+    groupe: Tarification
+    libelle: "Tarif horaire"
+
+  - nom: frais_deplacement
+    type: money
+    groupe: Tarification
+    libelle: "Frais deplacement"
+
+  - nom: disponibilites
+    type: json
+    groupe: Planning
+    libelle: "Disponibilites"
+    description: "{lundi: [], mardi: [], ...}"
+
+  - nom: zone_intervention
+    type: text
+    groupe: Planning
+    libelle: "Zone intervention"
+
+  - nom: nb_formations
+    type: number
+    groupe: Statistiques
+    libelle: "Formations dispensees"
+
+  - nom: nb_heures
+    type: number
+    groupe: Statistiques
+    libelle: "Heures dispensees"
+
+  - nom: note_moyenne
+    type: number
+    groupe: Statistiques
+    libelle: "Note moyenne"
+
+  - nom: nb_evaluations
+    type: number
+    groupe: Statistiques
+    libelle: "Nb evaluations"
+
+  - nom: cv
+    type: file
+    groupe: Documents
+    libelle: "CV"
+
+  - nom: diplomes
+    type: json
+    groupe: Documents
+    libelle: "Diplomes"
+    description: "[{titre, annee, etablissement}]"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Actif
+      - Inactif
+      - En validation
+    defaut: Actif
+
+affichage_liste:
+  - code
+  - nom
+  - prenom
+  - type_formateur
+  - domaines_expertise
+  - note_moyenne
+  - statut
+
+actions:
+  - voir_planning
+  - affecter_formation
+  - voir_evaluations
+  - generer_attestation

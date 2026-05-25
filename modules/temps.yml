@@ -1,0 +1,100 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Temps
+icone: clock
+menu: Projets
+description: "Suivi du temps passé par employé et par projet"
+
+champs:
+  - nom: date
+    type: date
+    obligatoire: true
+    defaut: today
+    label: "Date"
+
+  - nom: employe_id
+    type: relation
+    relation: Employes
+    label: "Employé"
+    obligatoire: true
+
+  - nom: projet_id
+    type: relation
+    relation: Projets
+    label: "Projet"
+
+  - nom: tache
+    type: text
+    label: "Tâche"
+
+  - nom: description
+    type: textarea
+    label: "Description"
+
+  - nom: heures
+    type: number
+    obligatoire: true
+    label: "Heures"
+
+  - nom: type_activite
+    type: select
+    options:
+      - PRODUCTION
+      - REUNION
+      - DEPLACEMENT
+      - FORMATION
+      - ADMINISTRATIF
+      - SUPPORT
+      - AUTRE
+    defaut: PRODUCTION
+    label: "Type d'activité"
+
+  - nom: facturable
+    type: boolean
+    defaut: true
+    label: "Facturable"
+
+  - nom: taux_horaire
+    type: money
+    label: "Taux horaire"
+
+  - nom: montant
+    type: money
+    label: "Montant"
+    calcule: "heures * taux_horaire"
+
+  - nom: statut
+    type: select
+    options:
+      - BROUILLON
+      - SOUMIS
+      - VALIDE
+      - REFUSE
+    defaut: BROUILLON
+    label: "Statut"
+
+  - nom: valide_par
+    type: text
+    label: "Validé par"
+
+  - nom: notes
+    type: textarea
+    label: "Notes"
+
+workflow:
+  BROUILLON -> SOUMIS: action soumettre
+  SOUMIS -> VALIDE: action valider
+  SOUMIS -> REFUSE: action refuser
+  REFUSE -> BROUILLON: action modifier
+
+liste_colonnes:
+  - date
+  - employe_id
+  - projet_id
+  - heures
+  - type_activite
+  - statut

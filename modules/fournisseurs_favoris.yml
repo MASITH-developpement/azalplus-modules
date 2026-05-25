@@ -1,0 +1,132 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Fournisseurs Favoris (par tenant)
+# =============================================================================
+# Permet à chaque client de définir ses magasins en ligne de référence
+# Ces fournisseurs sont consultés EN PRIORITÉ par Marceau pour les prix
+#
+# Exemple d'utilisation:
+# - Le plombier ajoute son grossiste préféré
+# - L'électricien ajoute son fournisseur local
+# - Marceau cherche d'abord sur ces sites avant les sources génériques
+
+nom: Fournisseurs Favoris
+nom_pluriel: Fournisseurs Favoris
+nom_affichage: "Mes fournisseurs"
+icone: star
+menu: Achats
+description: "Vos magasins en ligne préférés pour la recherche de prix"
+ordre_menu: 15
+
+champs:
+  - nom: nom
+    type: text
+    libelle: "Nom du fournisseur"
+    obligatoire: true
+    placeholder: "Ex: Mon grossiste local"
+
+  - nom: url
+    type: text
+    libelle: "Site web"
+    obligatoire: true
+    placeholder: "Ex: www.mon-grossiste.fr"
+    description: "Domaine du site (sans https://)"
+
+  - nom: categorie
+    type: select
+    libelle: "Catégorie"
+    options:
+      - Plomberie
+      - Électricité
+      - Chauffage/Clim
+      - Bricolage
+      - BTP/Matériaux
+      - E-commerce
+      - Autre
+    defaut: "Autre"
+
+  - nom: priorite
+    type: number
+    libelle: "Priorité"
+    defaut: 1
+    min: 1
+    max: 10
+    description: "1 = priorité maximale (consulté en premier)"
+
+  - nom: notes
+    type: textarea
+    libelle: "Notes"
+    placeholder: "Ex: Code client 12345, remise -15%"
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Connexion au compte fournisseur (optionnel)
+  # ─────────────────────────────────────────────────────────────────────────
+  - nom: has_account
+    type: boolean
+    libelle: "J'ai un compte client"
+    defaut: false
+    description: "Cochez si vous avez un compte sur ce site fournisseur"
+
+  - nom: login
+    type: text
+    libelle: "Identifiant / Email"
+    placeholder: "Ex: mon@email.com ou N° client"
+    condition: "has_account == true"
+
+  - nom: password
+    type: text
+    libelle: "Mot de passe"
+    chiffre: true
+    masque: true
+    placeholder: "••••••••"
+    condition: "has_account == true"
+    description: "Stocké de manière chiffrée et sécurisée"
+
+  - nom: code_client
+    type: text
+    libelle: "Code client / N° compte"
+    placeholder: "Ex: CLI-123456"
+    condition: "has_account == true"
+
+  - nom: remise_negociee
+    type: number
+    libelle: "Remise négociée (%)"
+    defaut: 0
+    min: 0
+    max: 50
+    condition: "has_account == true"
+    description: "Remise habituelle sur ce fournisseur"
+
+  - nom: actif
+    type: boolean
+    libelle: "Actif"
+    defaut: true
+
+# Recherche
+recherche:
+  - nom
+  - url
+  - categorie
+
+# Colonnes liste
+affichage_liste:
+  - nom
+  - url
+  - categorie
+  - has_account
+  - remise_negociee
+  - priorite
+  - actif
+
+# Tri par défaut
+tri_defaut: priorite
+
+# Permissions
+permissions:
+  lecture: [ADMIN, SUPERVISEUR, UTILISATEUR]
+  ecriture: [ADMIN, SUPERVISEUR]

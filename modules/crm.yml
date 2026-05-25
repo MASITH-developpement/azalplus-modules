@@ -1,0 +1,2987 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module CRM 5 ETOILES++
+# =============================================================================
+# Benchmark: Salesforce, HubSpot, Pipedrive, Microsoft Dynamics, Zoho CRM
+# Fonctionnalites: Lead Management, Sales Pipeline, Marketing Automation,
+#                  Customer Journey, Forecasting, Territory Management
+# =============================================================================
+
+nom: CRM
+nom_pluriel: CRM
+icone: users
+menu: CRM
+description: "CRM complet: leads, opportunites, pipeline, marketing automation"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 1
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION FICHE
+  # ==========================================================================
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Numero"
+    obligatoire: false
+    readonly: true
+    unique: true
+    auto_genere: true
+    format: "CRM-{AAAA}-{####}"
+
+  - nom: type_entite
+    type: select
+    groupe: Identification
+    libelle: "Type entite"
+    obligatoire: true
+    options:
+      - LEAD
+      - PROSPECT
+      - CLIENT
+      - CONTACT
+      - COMPTE
+      - PARTENAIRE
+      - FOURNISSEUR
+      - CONCURRENT
+      - INFLUENCEUR
+      - ANCIEN_CLIENT
+    defaut: LEAD
+
+  # ==========================================================================
+  # INFORMATIONS ENTREPRISE / COMPTE
+  # ==========================================================================
+  - nom: raison_sociale
+    type: text
+    groupe: Entreprise
+    libelle: "Raison sociale"
+    obligatoire: true
+    autocompletion: true
+
+  - nom: nom_commercial
+    type: text
+    groupe: Entreprise
+    libelle: "Nom commercial"
+    autocompletion: true
+
+  - nom: siret
+    type: text
+    groupe: Entreprise
+    libelle: "SIRET"
+
+  - nom: siren
+    type: text
+    groupe: Entreprise
+    libelle: "SIREN"
+
+  - nom: tva_intra
+    type: text
+    groupe: Entreprise
+    libelle: "TVA Intra"
+
+  - nom: code_ape
+    type: text
+    groupe: Entreprise
+    libelle: "Code APE/NAF"
+
+  - nom: forme_juridique
+    type: select
+    groupe: Entreprise
+    libelle: "Forme juridique"
+    options:
+      - SARL
+      - SAS
+      - SA
+      - SASU
+      - EURL
+      - EI
+      - AUTO_ENTREPRENEUR
+      - SCI
+      - SNC
+      - ASSOCIATION
+      - AUTRE
+
+  - nom: capital_social
+    type: money
+    groupe: Entreprise
+    libelle: "Capital social"
+
+  - nom: date_creation_entreprise
+    type: date
+    groupe: Entreprise
+    libelle: "Date creation"
+
+  - nom: effectif
+    type: select
+    groupe: Entreprise
+    libelle: "Effectif"
+    options:
+      - "1-10"
+      - "11-50"
+      - "51-200"
+      - "201-500"
+      - "501-1000"
+      - "1001-5000"
+      - "5001+"
+
+  - nom: effectif_exact
+    type: number
+    groupe: Entreprise
+    libelle: "Effectif exact"
+
+  - nom: ca_annuel
+    type: money
+    groupe: Entreprise
+    libelle: "CA annuel"
+
+  - nom: ca_annuel_tranche
+    type: select
+    groupe: Entreprise
+    libelle: "CA tranche"
+    options:
+      - "0-100K"
+      - "100K-500K"
+      - "500K-1M"
+      - "1M-5M"
+      - "5M-10M"
+      - "10M-50M"
+      - "50M+"
+
+  - nom: secteur_activite
+    type: select
+    groupe: Entreprise
+    libelle: "Secteur"
+    options:
+      - AGRICULTURE
+      - AGROALIMENTAIRE
+      - BANQUE_FINANCE
+      - BTP_CONSTRUCTION
+      - COMMERCE_DETAIL
+      - COMMERCE_GROS
+      - CONSEIL
+      - DISTRIBUTION
+      - EDITION_MEDIA
+      - EDUCATION
+      - ENERGIE
+      - HOTELLERIE_RESTAURATION
+      - IMMOBILIER
+      - INDUSTRIE
+      - INFORMATIQUE_TECH
+      - JURIDIQUE
+      - LOGISTIQUE_TRANSPORT
+      - LUXE
+      - PHARMACEUTIQUE_SANTE
+      - SERVICES_ENTREPRISES
+      - SERVICES_PERSONNES
+      - TELECOM
+      - TEXTILE
+      - TOURISME
+      - AUTRE
+
+  - nom: sous_secteur
+    type: text
+    groupe: Entreprise
+    libelle: "Sous-secteur"
+    autocompletion: true
+
+  - nom: description_activite
+    type: textarea
+    groupe: Entreprise
+    libelle: "Description activite"
+    autocompletion: true
+
+  - nom: site_web
+    type: text
+    groupe: Entreprise
+    libelle: "Site web"
+
+  - nom: linkedin_entreprise
+    type: text
+    groupe: Entreprise
+    libelle: "LinkedIn entreprise"
+
+  - nom: twitter
+    type: text
+    groupe: Entreprise
+    libelle: "Twitter/X"
+
+  - nom: facebook
+    type: text
+    groupe: Entreprise
+    libelle: "Facebook"
+
+  - nom: instagram
+    type: text
+    groupe: Entreprise
+    libelle: "Instagram"
+
+  # ==========================================================================
+  # ADRESSE SIEGE
+  # ==========================================================================
+  - nom: adresse
+    type: textarea
+    groupe: Adresse
+    libelle: "Adresse"
+    autocompletion: true
+
+  - nom: complement_adresse
+    type: text
+    groupe: Adresse
+    libelle: "Complement"
+
+  - nom: code_postal
+    type: text
+    groupe: Adresse
+    libelle: "Code postal"
+
+  - nom: ville
+    type: text
+    groupe: Adresse
+    libelle: "Ville"
+    autocompletion: true
+
+  - nom: region
+    type: text
+    groupe: Adresse
+    libelle: "Region"
+
+  - nom: pays
+    type: text
+    groupe: Adresse
+    libelle: "Pays"
+    defaut: "France"
+
+  - nom: coordonnees_gps
+    type: text
+    groupe: Adresse
+    libelle: "Coordonnees GPS"
+
+  - nom: timezone
+    type: text
+    groupe: Adresse
+    libelle: "Fuseau horaire"
+    defaut: "Europe/Paris"
+
+  # ==========================================================================
+  # ADRESSES SUPPLEMENTAIRES
+  # ==========================================================================
+  - nom: adresse_facturation
+    type: textarea
+    groupe: Adresses
+    libelle: "Adresse facturation"
+
+  - nom: adresse_livraison
+    type: textarea
+    groupe: Adresses
+    libelle: "Adresse livraison"
+
+  - nom: sites_secondaires
+    type: json
+    groupe: Adresses
+    libelle: "Sites secondaires"
+
+  # ==========================================================================
+  # CONTACT PRINCIPAL
+  # ==========================================================================
+  - nom: civilite
+    type: select
+    groupe: Contact_Principal
+    libelle: "Civilite"
+    options:
+      - M.
+      - Mme
+      - Dr
+      - Me
+      - Pr
+
+  - nom: contact_prenom
+    type: text
+    groupe: Contact_Principal
+    libelle: "Prenom"
+    autocompletion: true
+
+  - nom: contact_nom
+    type: text
+    groupe: Contact_Principal
+    libelle: "Nom"
+    autocompletion: true
+
+  - nom: contact_fonction
+    type: text
+    groupe: Contact_Principal
+    libelle: "Fonction"
+    autocompletion: true
+
+  - nom: contact_departement
+    type: select
+    groupe: Contact_Principal
+    libelle: "Departement"
+    options:
+      - DIRECTION_GENERALE
+      - DIRECTION_FINANCIERE
+      - DIRECTION_COMMERCIALE
+      - DIRECTION_MARKETING
+      - DIRECTION_TECHNIQUE
+      - DIRECTION_RH
+      - DIRECTION_ACHATS
+      - DIRECTION_PRODUCTION
+      - DIRECTION_QUALITE
+      - INFORMATIQUE
+      - JURIDIQUE
+      - AUTRE
+
+  - nom: contact_niveau
+    type: select
+    groupe: Contact_Principal
+    libelle: "Niveau hierarchique"
+    options:
+      - C_LEVEL
+      - VP
+      - DIRECTEUR
+      - MANAGER
+      - CHEF_EQUIPE
+      - OPERATIONNEL
+      - ASSISTANT
+      - STAGIAIRE
+
+  - nom: contact_email
+    type: email
+    groupe: Contact_Principal
+    libelle: "Email"
+
+  - nom: contact_email_perso
+    type: email
+    groupe: Contact_Principal
+    libelle: "Email perso"
+
+  - nom: contact_telephone
+    type: tel
+    groupe: Contact_Principal
+    libelle: "Telephone"
+
+  - nom: contact_mobile
+    type: tel
+    groupe: Contact_Principal
+    libelle: "Mobile"
+
+  - nom: contact_linkedin
+    type: text
+    groupe: Contact_Principal
+    libelle: "LinkedIn contact"
+
+  - nom: assistant_nom
+    type: text
+    groupe: Contact_Principal
+    libelle: "Assistant nom"
+
+  - nom: assistant_email
+    type: email
+    groupe: Contact_Principal
+    libelle: "Assistant email"
+
+  - nom: assistant_telephone
+    type: tel
+    groupe: Contact_Principal
+    libelle: "Assistant tel"
+
+  - nom: meilleur_moment_contact
+    type: select
+    groupe: Contact_Principal
+    libelle: "Meilleur moment"
+    options:
+      - MATIN
+      - APRES_MIDI
+      - SOIR
+      - WEEKEND
+      - INDIFFERENT
+
+  - nom: canal_prefere
+    type: select
+    groupe: Contact_Principal
+    libelle: "Canal prefere"
+    options:
+      - TELEPHONE
+      - EMAIL
+      - LINKEDIN
+      - SMS
+      - VISIO
+      - PRESENTIEL
+
+  # ==========================================================================
+  # CONTACTS ADDITIONNELS
+  # ==========================================================================
+  - nom: contacts
+    type: json
+    groupe: Contacts
+    libelle: "Contacts"
+    description: "Liste des contacts de l'entreprise"
+
+  - nom: organigramme
+    type: json
+    groupe: Contacts
+    libelle: "Organigramme"
+    description: "Structure hierarchique contacts"
+
+  - nom: decision_makers
+    type: json
+    groupe: Contacts
+    libelle: "Decideurs"
+    description: "Personnes impliquees dans la decision"
+
+  - nom: influenceurs
+    type: json
+    groupe: Contacts
+    libelle: "Influenceurs"
+    description: "Personnes influentes dans le processus"
+
+  - nom: champions
+    type: json
+    groupe: Contacts
+    libelle: "Champions"
+    description: "Allies internes"
+
+  # ==========================================================================
+  # SEGMENTATION
+  # ==========================================================================
+  - nom: segment
+    type: select
+    groupe: Segmentation
+    libelle: "Segment"
+    options:
+      - GRAND_COMPTE
+      - ETI
+      - PME
+      - TPE
+      - STARTUP
+      - PARTICULIER
+      - ADMINISTRATION
+      - ASSOCIATION
+
+  - nom: tier
+    type: select
+    groupe: Segmentation
+    libelle: "Tier client"
+    options:
+      - STRATEGIC
+      - KEY
+      - GROWTH
+      - STANDARD
+      - TRANSACTIONAL
+
+  - nom: categorie_abc
+    type: select
+    groupe: Segmentation
+    libelle: "Categorie ABC"
+    options:
+      - A
+      - B
+      - C
+      - D
+
+  - nom: potentiel
+    type: select
+    groupe: Segmentation
+    libelle: "Potentiel"
+    options:
+      - TRES_FORT
+      - FORT
+      - MOYEN
+      - FAIBLE
+
+  - nom: industrie_verticale
+    type: text
+    groupe: Segmentation
+    libelle: "Verticale"
+    autocompletion: true
+
+  - nom: persona
+    type: text
+    groupe: Segmentation
+    libelle: "Persona"
+    autocompletion: true
+
+  - nom: icp_score
+    type: number
+    groupe: Segmentation
+    libelle: "Score ICP"
+    description: "Ideal Customer Profile score 0-100"
+
+  - nom: tags
+    type: tags
+    groupe: Segmentation
+    libelle: "Tags"
+
+  # ==========================================================================
+  # TERRITOIRE COMMERCIAL
+  # ==========================================================================
+  - nom: commercial_id
+    type: relation
+    groupe: Territoire
+    libelle: "Commercial"
+    relation: employes
+
+  - nom: commercial_secondaire_id
+    type: relation
+    groupe: Territoire
+    libelle: "Commercial secondaire"
+    relation: employes
+
+  - nom: equipe_commerciale
+    type: text
+    groupe: Territoire
+    libelle: "Equipe"
+
+  - nom: territoire
+    type: text
+    groupe: Territoire
+    libelle: "Territoire"
+
+  - nom: region_commerciale
+    type: text
+    groupe: Territoire
+    libelle: "Region commerciale"
+
+  - nom: canal_vente
+    type: select
+    groupe: Territoire
+    libelle: "Canal vente"
+    options:
+      - DIRECT
+      - INDIRECT
+      - PARTENAIRE
+      - REVENDEUR
+      - E_COMMERCE
+      - MARKETPLACE
+      - MIXTE
+
+  - nom: partenaire_revendeur_id
+    type: relation
+    groupe: Territoire
+    libelle: "Partenaire/Revendeur"
+    relation: crm
+
+  # ==========================================================================
+  # ORIGINE ET ACQUISITION
+  # ==========================================================================
+  - nom: origine
+    type: select
+    groupe: Acquisition
+    libelle: "Origine"
+    options:
+      - SITE_WEB
+      - FORMULAIRE_CONTACT
+      - LANDING_PAGE
+      - SALON
+      - CONFERENCE
+      - WEBINAIRE
+      - RECOMMANDATION
+      - PROSPECTION_TELEPHONIQUE
+      - PROSPECTION_EMAIL
+      - PROSPECTION_LINKEDIN
+      - PUBLICITE_GOOGLE
+      - PUBLICITE_LINKEDIN
+      - PUBLICITE_FACEBOOK
+      - PUBLICITE_AUTRE
+      - SEO
+      - CONTENT_MARKETING
+      - PARTENAIRE
+      - ACHAT_BASE
+      - AUTRE
+
+  - nom: source_detail
+    type: text
+    groupe: Acquisition
+    libelle: "Source detail"
+    autocompletion: true
+
+  - nom: campagne_origine
+    type: text
+    groupe: Acquisition
+    libelle: "Campagne origine"
+
+  - nom: campagne_id
+    type: relation
+    groupe: Acquisition
+    libelle: "Campagne"
+    relation: crm_campagnes
+
+  - nom: utm_source
+    type: text
+    groupe: Acquisition
+    libelle: "UTM Source"
+
+  - nom: utm_medium
+    type: text
+    groupe: Acquisition
+    libelle: "UTM Medium"
+
+  - nom: utm_campaign
+    type: text
+    groupe: Acquisition
+    libelle: "UTM Campaign"
+
+  - nom: referrer
+    type: text
+    groupe: Acquisition
+    libelle: "Referrer URL"
+
+  - nom: landing_page
+    type: text
+    groupe: Acquisition
+    libelle: "Landing page"
+
+  - nom: mot_cle
+    type: text
+    groupe: Acquisition
+    libelle: "Mot cle"
+
+  - nom: parrain_id
+    type: relation
+    groupe: Acquisition
+    libelle: "Parrain"
+    relation: crm
+
+  - nom: cout_acquisition
+    type: money
+    groupe: Acquisition
+    libelle: "Cout acquisition"
+
+  # ==========================================================================
+  # LEAD SCORING
+  # ==========================================================================
+  - nom: lead_score
+    type: number
+    groupe: Scoring
+    libelle: "Lead score"
+    defaut: 0
+    description: "Score global 0-100"
+
+  - nom: score_fit
+    type: number
+    groupe: Scoring
+    libelle: "Score Fit"
+    description: "Adequation profil ideal"
+
+  - nom: score_engagement
+    type: number
+    groupe: Scoring
+    libelle: "Score Engagement"
+    description: "Niveau d'engagement"
+
+  - nom: score_intent
+    type: number
+    groupe: Scoring
+    libelle: "Score Intent"
+    description: "Intention d'achat"
+
+  - nom: score_timing
+    type: number
+    groupe: Scoring
+    libelle: "Score Timing"
+    description: "Moment propice"
+
+  - nom: grade_lead
+    type: select
+    groupe: Scoring
+    libelle: "Grade lead"
+    options:
+      - A1
+      - A2
+      - A3
+      - B1
+      - B2
+      - B3
+      - C1
+      - C2
+      - C3
+      - D
+
+  - nom: qualification_bant
+    type: json
+    groupe: Scoring
+    libelle: "BANT"
+    description: "Budget, Authority, Need, Timeline"
+
+  - nom: qualification_meddic
+    type: json
+    groupe: Scoring
+    libelle: "MEDDIC"
+    description: "Metrics, Economic Buyer, Decision Criteria, Decision Process, Identify Pain, Champion"
+
+  - nom: qualification_gpct
+    type: json
+    groupe: Scoring
+    libelle: "GPCT"
+    description: "Goals, Plans, Challenges, Timeline"
+
+  - nom: temperature_lead
+    type: select
+    groupe: Scoring
+    libelle: "Temperature"
+    options:
+      - FROID
+      - TIEDE
+      - CHAUD
+      - BRULANT
+
+  - nom: maturite_lead
+    type: select
+    groupe: Scoring
+    libelle: "Maturite"
+    options:
+      - MQL
+      - SAL
+      - SQL
+      - OPPORTUNITY
+      - CUSTOMER
+
+  - nom: dernier_calcul_score
+    type: datetime
+    groupe: Scoring
+    libelle: "Dernier calcul"
+
+  # ==========================================================================
+  # BESOIN ET QUALIFICATION
+  # ==========================================================================
+  - nom: besoin_exprime
+    type: textarea
+    groupe: Qualification
+    libelle: "Besoin exprime"
+    autocompletion: true
+
+  - nom: problematiques
+    type: json
+    groupe: Qualification
+    libelle: "Problematiques"
+
+  - nom: objectifs_client
+    type: json
+    groupe: Qualification
+    libelle: "Objectifs"
+
+  - nom: enjeux_business
+    type: textarea
+    groupe: Qualification
+    libelle: "Enjeux business"
+    autocompletion: true
+
+  - nom: contexte_projet
+    type: textarea
+    groupe: Qualification
+    libelle: "Contexte projet"
+    autocompletion: true
+
+  - nom: solutions_evaluees
+    type: json
+    groupe: Qualification
+    libelle: "Solutions evaluees"
+
+  - nom: concurrents_en_lice
+    type: json
+    groupe: Qualification
+    libelle: "Concurrents en lice"
+
+  - nom: solution_actuelle
+    type: text
+    groupe: Qualification
+    libelle: "Solution actuelle"
+    autocompletion: true
+
+  - nom: raison_changement
+    type: textarea
+    groupe: Qualification
+    libelle: "Raison changement"
+    autocompletion: true
+
+  - nom: criteres_decision
+    type: json
+    groupe: Qualification
+    libelle: "Criteres decision"
+
+  - nom: processus_decision
+    type: textarea
+    groupe: Qualification
+    libelle: "Processus decision"
+    autocompletion: true
+
+  - nom: budget_disponible
+    type: boolean
+    groupe: Qualification
+    libelle: "Budget disponible"
+    defaut: false
+
+  - nom: budget_estime
+    type: money
+    groupe: Qualification
+    libelle: "Budget estime"
+
+  - nom: budget_fourchette
+    type: select
+    groupe: Qualification
+    libelle: "Fourchette budget"
+    options:
+      - "0-5K"
+      - "5K-15K"
+      - "15K-50K"
+      - "50K-100K"
+      - "100K-500K"
+      - "500K+"
+
+  - nom: decision_date_prevue
+    type: date
+    groupe: Qualification
+    libelle: "Date decision prevue"
+
+  - nom: go_live_date
+    type: date
+    groupe: Qualification
+    libelle: "Date Go-Live souhaitee"
+
+  - nom: urgence
+    type: select
+    groupe: Qualification
+    libelle: "Urgence"
+    options:
+      - IMMEDIATE
+      - COURT_TERME
+      - MOYEN_TERME
+      - LONG_TERME
+      - NON_DEFINI
+
+  # ==========================================================================
+  # PIPELINE ET OPPORTUNITES
+  # ==========================================================================
+  - nom: pipeline_stage
+    type: select
+    groupe: Pipeline
+    libelle: "Etape pipeline"
+    options:
+      - NOUVEAU
+      - CONTACTE
+      - QUALIFIE
+      - DECOUVERTE
+      - DEMO
+      - PROPOSITION
+      - NEGOCIATION
+      - CLOSING
+      - GAGNE
+      - PERDU
+      - REPORTE
+
+  - nom: probabilite_closing
+    type: number
+    groupe: Pipeline
+    libelle: "Probabilite (%)"
+
+  - nom: montant_opportunite
+    type: money
+    groupe: Pipeline
+    libelle: "Montant opportunite"
+
+  - nom: montant_pondere
+    type: money
+    groupe: Pipeline
+    libelle: "Montant pondere"
+    description: "Montant x Probabilite"
+
+  - nom: date_closing_prevue
+    type: date
+    groupe: Pipeline
+    libelle: "Closing prevu"
+
+  - nom: next_step
+    type: text
+    groupe: Pipeline
+    libelle: "Prochaine etape"
+    autocompletion: true
+
+  - nom: date_next_step
+    type: datetime
+    groupe: Pipeline
+    libelle: "Date prochaine etape"
+
+  - nom: jours_dans_etape
+    type: number
+    groupe: Pipeline
+    libelle: "Jours dans etape"
+
+  - nom: jours_depuis_creation
+    type: number
+    groupe: Pipeline
+    libelle: "Age (jours)"
+
+  - nom: forecast_category
+    type: select
+    groupe: Pipeline
+    libelle: "Categorie forecast"
+    options:
+      - PIPELINE
+      - BEST_CASE
+      - COMMIT
+      - CLOSED
+
+  # ==========================================================================
+  # HISTORIQUE COMMERCIAL
+  # ==========================================================================
+  - nom: date_premier_contact
+    type: datetime
+    groupe: Historique
+    libelle: "Premier contact"
+
+  - nom: date_dernier_contact
+    type: datetime
+    groupe: Historique
+    libelle: "Dernier contact"
+
+  - nom: date_qualification
+    type: datetime
+    groupe: Historique
+    libelle: "Date qualification"
+
+  - nom: date_conversion_prospect
+    type: datetime
+    groupe: Historique
+    libelle: "Conversion prospect"
+
+  - nom: date_conversion_client
+    type: datetime
+    groupe: Historique
+    libelle: "Conversion client"
+
+  - nom: cycle_vente_jours
+    type: number
+    groupe: Historique
+    libelle: "Cycle vente (j)"
+
+  - nom: nombre_touchpoints
+    type: number
+    groupe: Historique
+    libelle: "Nb touchpoints"
+
+  - nom: nombre_reunions
+    type: number
+    groupe: Historique
+    libelle: "Nb reunions"
+
+  - nom: nombre_appels
+    type: number
+    groupe: Historique
+    libelle: "Nb appels"
+
+  - nom: nombre_emails
+    type: number
+    groupe: Historique
+    libelle: "Nb emails"
+
+  - nom: derniere_interaction
+    type: text
+    groupe: Historique
+    libelle: "Derniere interaction"
+
+  # ==========================================================================
+  # ACTIVITES ET SUIVI
+  # ==========================================================================
+  - nom: prochaine_action
+    type: text
+    groupe: Activites
+    libelle: "Prochaine action"
+    autocompletion: true
+
+  - nom: date_prochaine_action
+    type: datetime
+    groupe: Activites
+    libelle: "Date action"
+
+  - nom: rappel_actif
+    type: boolean
+    groupe: Activites
+    libelle: "Rappel actif"
+    defaut: false
+
+  - nom: date_rappel
+    type: datetime
+    groupe: Activites
+    libelle: "Date rappel"
+
+  - nom: activites
+    type: json
+    groupe: Activites
+    libelle: "Historique activites"
+
+  - nom: taches_ouvertes
+    type: number
+    groupe: Activites
+    libelle: "Taches ouvertes"
+
+  - nom: derniere_relance
+    type: datetime
+    groupe: Activites
+    libelle: "Derniere relance"
+
+  - nom: nombre_relances
+    type: number
+    groupe: Activites
+    libelle: "Nb relances"
+
+  # ==========================================================================
+  # CONDITIONS COMMERCIALES
+  # ==========================================================================
+  - nom: conditions_paiement
+    type: select
+    groupe: Commercial
+    libelle: "Conditions paiement"
+    options:
+      - COMPTANT
+      - "30_JOURS"
+      - "45_JOURS"
+      - "60_JOURS"
+      - "90_JOURS"
+      - FIN_DE_MOIS
+      - FIN_MOIS_45
+      - FIN_MOIS_60
+    defaut: "30_JOURS"
+
+  - nom: mode_paiement
+    type: select
+    groupe: Commercial
+    libelle: "Mode paiement"
+    options:
+      - VIREMENT
+      - CHEQUE
+      - CB
+      - PRELEVEMENT
+      - LCR
+      - ESPECES
+
+  - nom: remise_generale
+    type: number
+    groupe: Commercial
+    libelle: "Remise generale (%)"
+
+  - nom: tarif_special
+    type: text
+    groupe: Commercial
+    libelle: "Tarif special"
+
+  - nom: liste_prix
+    type: text
+    groupe: Commercial
+    libelle: "Liste de prix"
+
+  - nom: devise
+    type: select
+    groupe: Commercial
+    libelle: "Devise"
+    options:
+      - EUR
+      - USD
+      - GBP
+      - CHF
+    defaut: EUR
+
+  - nom: encours_autorise
+    type: money
+    groupe: Commercial
+    libelle: "Encours autorise"
+
+  - nom: limite_credit
+    type: money
+    groupe: Commercial
+    libelle: "Limite credit"
+
+  # ==========================================================================
+  # INFORMATIONS BANCAIRES
+  # ==========================================================================
+  - nom: iban
+    type: text
+    chiffre: true
+    groupe: Bancaire
+    libelle: "IBAN"
+
+  - nom: bic
+    type: text
+    groupe: Bancaire
+    libelle: "BIC"
+
+  - nom: banque
+    type: text
+    groupe: Bancaire
+    libelle: "Banque"
+
+  - nom: mandat_sepa
+    type: boolean
+    groupe: Bancaire
+    libelle: "Mandat SEPA"
+    defaut: false
+
+  - nom: rum_sepa
+    type: text
+    groupe: Bancaire
+    libelle: "RUM SEPA"
+
+  # ==========================================================================
+  # CHIFFRES ET KPIs
+  # ==========================================================================
+  - nom: ca_realise
+    type: money
+    groupe: KPIs
+    libelle: "CA realise"
+
+  - nom: ca_annee_precedente
+    type: money
+    groupe: KPIs
+    libelle: "CA N-1"
+
+  - nom: ca_annee_courante
+    type: money
+    groupe: KPIs
+    libelle: "CA annee courante"
+
+  - nom: ca_potentiel
+    type: money
+    groupe: KPIs
+    libelle: "CA potentiel"
+
+  - nom: evolution_ca
+    type: number
+    groupe: KPIs
+    libelle: "Evolution CA (%)"
+
+  - nom: encours_actuel
+    type: money
+    groupe: KPIs
+    libelle: "Encours actuel"
+
+  - nom: impaye_total
+    type: money
+    groupe: KPIs
+    libelle: "Impayes"
+
+  - nom: delai_paiement_moyen
+    type: number
+    groupe: KPIs
+    libelle: "Delai paiement moyen (j)"
+
+  - nom: nombre_commandes
+    type: number
+    groupe: KPIs
+    libelle: "Nb commandes"
+
+  - nom: panier_moyen
+    type: money
+    groupe: KPIs
+    libelle: "Panier moyen"
+
+  - nom: frequence_achat
+    type: number
+    groupe: KPIs
+    libelle: "Frequence achat (mois)"
+
+  - nom: derniere_commande
+    type: date
+    groupe: KPIs
+    libelle: "Derniere commande"
+
+  - nom: nombre_devis
+    type: number
+    groupe: KPIs
+    libelle: "Nb devis"
+
+  - nom: nombre_factures
+    type: number
+    groupe: KPIs
+    libelle: "Nb factures"
+
+  - nom: taux_transformation
+    type: number
+    groupe: KPIs
+    libelle: "Taux transformation (%)"
+
+  - nom: lifetime_value
+    type: money
+    groupe: KPIs
+    libelle: "Lifetime Value (LTV)"
+
+  - nom: cac
+    type: money
+    groupe: KPIs
+    libelle: "Cout Acquisition (CAC)"
+
+  - nom: ratio_ltv_cac
+    type: number
+    groupe: KPIs
+    libelle: "Ratio LTV/CAC"
+
+  # ==========================================================================
+  # SATISFACTION ET FIDELITE
+  # ==========================================================================
+  - nom: nps_score
+    type: number
+    groupe: Satisfaction
+    libelle: "Score NPS"
+    description: "-100 a +100"
+
+  - nom: nps_categorie
+    type: select
+    groupe: Satisfaction
+    libelle: "Categorie NPS"
+    options:
+      - PROMOTEUR
+      - PASSIF
+      - DETRACTEUR
+
+  - nom: csat_score
+    type: number
+    groupe: Satisfaction
+    libelle: "Score CSAT"
+    description: "0-100"
+
+  - nom: ces_score
+    type: number
+    groupe: Satisfaction
+    libelle: "Score CES"
+    description: "Customer Effort Score"
+
+  - nom: derniere_enquete
+    type: date
+    groupe: Satisfaction
+    libelle: "Derniere enquete"
+
+  - nom: sentiment
+    type: select
+    groupe: Satisfaction
+    libelle: "Sentiment"
+    options:
+      - TRES_POSITIF
+      - POSITIF
+      - NEUTRE
+      - NEGATIF
+      - TRES_NEGATIF
+
+  - nom: risque_churn
+    type: select
+    groupe: Satisfaction
+    libelle: "Risque churn"
+    options:
+      - FAIBLE
+      - MOYEN
+      - ELEVE
+      - CRITIQUE
+
+  - nom: score_churn
+    type: number
+    groupe: Satisfaction
+    libelle: "Score churn"
+    description: "0-100, probabilite de depart"
+
+  - nom: health_score
+    type: number
+    groupe: Satisfaction
+    libelle: "Health Score"
+    description: "Score sante client 0-100"
+
+  - nom: date_renouvellement
+    type: date
+    groupe: Satisfaction
+    libelle: "Date renouvellement"
+
+  - nom: montant_recurrent
+    type: money
+    groupe: Satisfaction
+    libelle: "ARR/MRR"
+
+  # ==========================================================================
+  # MARKETING ET ENGAGEMENT
+  # ==========================================================================
+  - nom: score_engagement_marketing
+    type: number
+    groupe: Marketing
+    libelle: "Score engagement"
+
+  - nom: emails_ouverts
+    type: number
+    groupe: Marketing
+    libelle: "Emails ouverts"
+
+  - nom: emails_cliques
+    type: number
+    groupe: Marketing
+    libelle: "Emails cliques"
+
+  - nom: taux_ouverture
+    type: number
+    groupe: Marketing
+    libelle: "Taux ouverture (%)"
+
+  - nom: taux_clic
+    type: number
+    groupe: Marketing
+    libelle: "Taux clic (%)"
+
+  - nom: pages_vues
+    type: number
+    groupe: Marketing
+    libelle: "Pages vues"
+
+  - nom: dernier_email_ouvert
+    type: datetime
+    groupe: Marketing
+    libelle: "Dernier email ouvert"
+
+  - nom: derniere_visite_web
+    type: datetime
+    groupe: Marketing
+    libelle: "Derniere visite web"
+
+  - nom: formulaires_soumis
+    type: number
+    groupe: Marketing
+    libelle: "Formulaires soumis"
+
+  - nom: contenus_telecharges
+    type: json
+    groupe: Marketing
+    libelle: "Contenus telecharges"
+
+  - nom: webinaires_inscrits
+    type: json
+    groupe: Marketing
+    libelle: "Webinaires inscrits"
+
+  - nom: evenements_participes
+    type: json
+    groupe: Marketing
+    libelle: "Evenements"
+
+  # ==========================================================================
+  # CONSENTEMENTS RGPD
+  # ==========================================================================
+  - nom: rgpd_consentement
+    type: boolean
+    groupe: RGPD
+    libelle: "Consentement RGPD"
+    defaut: false
+
+  - nom: rgpd_date
+    type: datetime
+    groupe: RGPD
+    libelle: "Date consentement"
+
+  - nom: rgpd_source
+    type: text
+    groupe: RGPD
+    libelle: "Source consentement"
+
+  - nom: rgpd_newsletter
+    type: boolean
+    groupe: RGPD
+    libelle: "Newsletter"
+    defaut: false
+
+  - nom: rgpd_prospection_email
+    type: boolean
+    groupe: RGPD
+    libelle: "Prospection email"
+    defaut: false
+
+  - nom: rgpd_prospection_tel
+    type: boolean
+    groupe: RGPD
+    libelle: "Prospection tel"
+    defaut: false
+
+  - nom: rgpd_prospection_sms
+    type: boolean
+    groupe: RGPD
+    libelle: "Prospection SMS"
+    defaut: false
+
+  - nom: rgpd_partenaires
+    type: boolean
+    groupe: RGPD
+    libelle: "Partenaires"
+    defaut: false
+
+  - nom: rgpd_profilage
+    type: boolean
+    groupe: RGPD
+    libelle: "Profilage"
+    defaut: false
+
+  - nom: rgpd_desabonnement
+    type: datetime
+    groupe: RGPD
+    libelle: "Date desabonnement"
+
+  - nom: rgpd_suppression_demandee
+    type: datetime
+    groupe: RGPD
+    libelle: "Suppression demandee"
+
+  # ==========================================================================
+  # PERTE ET RAISONS
+  # ==========================================================================
+  - nom: raison_perte
+    type: select
+    groupe: Perte
+    libelle: "Raison perte"
+    options:
+      - PRIX_ELEVE
+      - FONCTIONNALITES_MANQUANTES
+      - CONCURRENT_CHOISI
+      - PAS_DE_BUDGET
+      - PROJET_REPORTE
+      - PROJET_ANNULE
+      - MAUVAIS_TIMING
+      - QUALITE_SERVICE
+      - CHANGEMENT_EQUIPE
+      - REORGANISATION
+      - PERTE_CONTACT
+      - AUTRE
+
+  - nom: concurrent_gagnant
+    type: text
+    groupe: Perte
+    libelle: "Concurrent gagnant"
+    autocompletion: true
+
+  - nom: detail_perte
+    type: textarea
+    groupe: Perte
+    libelle: "Detail perte"
+    autocompletion: true
+
+  - nom: lecons_tirees
+    type: textarea
+    groupe: Perte
+    libelle: "Lecons tirees"
+    autocompletion: true
+
+  - nom: recontacter_dans
+    type: number
+    groupe: Perte
+    libelle: "Recontacter dans (mois)"
+
+  - nom: date_perte
+    type: datetime
+    groupe: Perte
+    libelle: "Date perte"
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: statut_commercial
+    type: select
+    groupe: Statut
+    libelle: "Statut commercial"
+    options:
+      - NOUVEAU
+      - EN_PROSPECTION
+      - EN_QUALIFICATION
+      - EN_NEGOCIATION
+      - GAGNE
+      - PERDU
+      - INACTIF
+      - SUSPENDU
+      - A_REACTIVER
+    defaut: NOUVEAU
+
+  - nom: actif
+    type: boolean
+    groupe: Statut
+    libelle: "Actif"
+    defaut: true
+
+  - nom: bloque
+    type: boolean
+    groupe: Statut
+    libelle: "Bloque"
+    defaut: false
+
+  - nom: motif_blocage
+    type: text
+    groupe: Statut
+    libelle: "Motif blocage"
+
+  - nom: date_blocage
+    type: datetime
+    groupe: Statut
+    libelle: "Date blocage"
+
+  - nom: priorite
+    type: select
+    groupe: Statut
+    libelle: "Priorite"
+    options:
+      - HAUTE
+      - MOYENNE
+      - BASSE
+    defaut: MOYENNE
+
+  - nom: date_creation
+    type: datetime
+    groupe: Statut
+    libelle: "Date creation"
+
+  - nom: cree_par
+    type: text
+    groupe: Statut
+    libelle: "Cree par"
+
+  - nom: date_modification
+    type: datetime
+    groupe: Statut
+    libelle: "Derniere modification"
+
+  - nom: modifie_par
+    type: text
+    groupe: Statut
+    libelle: "Modifie par"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+    autocompletion: true
+
+# =============================================================================
+# INDEX
+# =============================================================================
+index:
+  - numero
+  - raison_sociale
+  - siret
+  - type_entite
+  - commercial_id
+  - pipeline_stage
+  - lead_score
+  - segment
+  - statut_commercial
+  - date_creation
+  - date_closing_prevue
+
+recherche:
+  - numero
+  - raison_sociale
+  - nom_commercial
+  - contact_nom
+  - contact_prenom
+  - contact_email
+  - siret
+  - telephone
+
+affichage_liste:
+  - numero
+  - raison_sociale
+  - type_entite
+  - contact_nom
+  - commercial_id
+  - pipeline_stage
+  - montant_opportunite
+  - lead_score
+  - statut_commercial
+
+# =============================================================================
+# WORKFLOW
+# =============================================================================
+workflow:
+  NOUVEAU -> EN_PROSPECTION: "Prospecter"
+  EN_PROSPECTION -> EN_QUALIFICATION: "Qualifier"
+  EN_QUALIFICATION -> EN_NEGOCIATION: "Negocier"
+  EN_NEGOCIATION -> GAGNE: "Gagner"
+  EN_NEGOCIATION -> PERDU: "Perdre"
+  PERDU -> A_REACTIVER: "Planifier reactivation"
+  A_REACTIVER -> EN_PROSPECTION: "Reactiver"
+  GAGNE -> INACTIF: "Marquer inactif"
+  INACTIF -> EN_PROSPECTION: "Reactiver"
+
+# =============================================================================
+# ACTIONS
+# =============================================================================
+actions:
+  - qualifier_lead
+  - convertir_prospect
+  - convertir_client
+  - creer_opportunite
+  - planifier_rdv
+  - planifier_appel
+  - envoyer_email
+  - envoyer_sms
+  - ajouter_note
+  - ajouter_tache
+  - calculer_score
+  - enrichir_donnees
+  - fusionner_doublons
+  - exporter_fiche
+  - generer_devis
+  - generer_contrat
+  - assigner_commercial
+  - changer_etape_pipeline
+  - marquer_perdu
+  - planifier_relance
+  - ajouter_campagne
+  - synchroniser_linkedin
+
+# =============================================================================
+# ENTITES LIEES
+# =============================================================================
+entites_liees:
+  # ---------------------------------------------------------------------------
+  # OPPORTUNITES
+  # ---------------------------------------------------------------------------
+  opportunites:
+    nom: Opportunite
+    nom_pluriel: Opportunites
+    icone: target
+    description: "Opportunites commerciales (deals)"
+    champs:
+      - nom: numero
+        type: text
+        groupe: Identification
+        libelle: "Numero"
+        auto_genere: true
+        format: "OPP-{####}"
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+        obligatoire: true
+        autocompletion: true
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+      - nom: compte_id
+        type: relation
+        groupe: Identification
+        libelle: "Compte"
+        relation: crm
+        obligatoire: true
+      - nom: contact_principal_id
+        type: relation
+        groupe: Identification
+        libelle: "Contact principal"
+        relation: crm_contacts
+
+      # Type
+      - nom: type_opportunite
+        type: select
+        groupe: Type
+        libelle: "Type"
+        options:
+          - NOUVELLE_AFFAIRE
+          - RENOUVELLEMENT
+          - UPSELL
+          - CROSS_SELL
+          - ADD_ON
+      - nom: nature_vente
+        type: select
+        groupe: Type
+        libelle: "Nature"
+        options: [PRODUIT, SERVICE, PROJET, ABONNEMENT, MIXTE]
+
+      # Pipeline
+      - nom: etape
+        type: select
+        groupe: Pipeline
+        libelle: "Etape"
+        options:
+          - QUALIFICATION
+          - DECOUVERTE
+          - SOLUTION
+          - PROPOSITION
+          - NEGOCIATION
+          - CLOSING
+          - GAGNE
+          - PERDU
+        defaut: QUALIFICATION
+      - nom: probabilite
+        type: number
+        groupe: Pipeline
+        libelle: "Probabilite (%)"
+      - nom: montant
+        type: money
+        groupe: Pipeline
+        libelle: "Montant"
+      - nom: montant_pondere
+        type: money
+        groupe: Pipeline
+        libelle: "Montant pondere"
+      - nom: recurrence
+        type: select
+        groupe: Pipeline
+        libelle: "Recurrence"
+        options: [ONE_SHOT, MENSUEL, ANNUEL]
+      - nom: duree_contrat_mois
+        type: number
+        groupe: Pipeline
+        libelle: "Duree contrat (mois)"
+
+      # Dates
+      - nom: date_creation
+        type: datetime
+        groupe: Dates
+        libelle: "Date creation"
+      - nom: date_closing_prevue
+        type: date
+        groupe: Dates
+        libelle: "Closing prevu"
+      - nom: date_closing_reelle
+        type: date
+        groupe: Dates
+        libelle: "Closing reel"
+      - nom: next_step
+        type: text
+        groupe: Dates
+        libelle: "Prochaine etape"
+      - nom: date_next_step
+        type: datetime
+        groupe: Dates
+        libelle: "Date prochaine etape"
+
+      # Qualification
+      - nom: budget_confirme
+        type: boolean
+        groupe: Qualification
+        libelle: "Budget confirme"
+      - nom: budget_montant
+        type: money
+        groupe: Qualification
+        libelle: "Budget"
+      - nom: autorite_identifiee
+        type: boolean
+        groupe: Qualification
+        libelle: "Autorite identifiee"
+      - nom: decideurs
+        type: json
+        groupe: Qualification
+        libelle: "Decideurs"
+      - nom: besoin_valide
+        type: boolean
+        groupe: Qualification
+        libelle: "Besoin valide"
+      - nom: timing_confirme
+        type: boolean
+        groupe: Qualification
+        libelle: "Timing confirme"
+      - nom: criteres_decision
+        type: json
+        groupe: Qualification
+        libelle: "Criteres decision"
+      - nom: competition
+        type: json
+        groupe: Qualification
+        libelle: "Concurrents"
+      - nom: champion
+        type: text
+        groupe: Qualification
+        libelle: "Champion interne"
+
+      # Produits
+      - nom: lignes_produits
+        type: json
+        groupe: Produits
+        libelle: "Lignes produits"
+      - nom: remise_globale
+        type: number
+        groupe: Produits
+        libelle: "Remise globale (%)"
+
+      # Commercial
+      - nom: commercial_id
+        type: relation
+        groupe: Commercial
+        libelle: "Commercial"
+        relation: employes
+      - nom: equipe_vente
+        type: json
+        groupe: Commercial
+        libelle: "Equipe vente"
+      - nom: forecast_category
+        type: select
+        groupe: Commercial
+        libelle: "Forecast"
+        options: [PIPELINE, BEST_CASE, COMMIT, CLOSED]
+
+      # Perte
+      - nom: raison_perte
+        type: select
+        groupe: Perte
+        libelle: "Raison perte"
+        options:
+          - PRIX
+          - FONCTIONNALITES
+          - CONCURRENT
+          - PAS_BUDGET
+          - PROJET_ANNULE
+          - TIMING
+          - AUTRE
+      - nom: concurrent_gagnant
+        type: text
+        groupe: Perte
+        libelle: "Concurrent gagnant"
+      - nom: commentaire_perte
+        type: textarea
+        groupe: Perte
+        libelle: "Commentaire"
+
+      # Statut
+      - nom: actif
+        type: boolean
+        groupe: Statut
+        libelle: "Actif"
+        defaut: true
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    workflow:
+      QUALIFICATION -> DECOUVERTE: "Decouvrir"
+      DECOUVERTE -> SOLUTION: "Proposer solution"
+      SOLUTION -> PROPOSITION: "Envoyer proposition"
+      PROPOSITION -> NEGOCIATION: "Negocier"
+      NEGOCIATION -> CLOSING: "Closer"
+      CLOSING -> GAGNE: "Gagner"
+      CLOSING -> PERDU: "Perdre"
+      NEGOCIATION -> PERDU: "Perdre"
+
+  # ---------------------------------------------------------------------------
+  # CONTACTS
+  # ---------------------------------------------------------------------------
+  contacts:
+    nom: Contact
+    nom_pluriel: Contacts
+    icone: user
+    description: "Contacts individuels"
+    champs:
+      - nom: civilite
+        type: select
+        groupe: Identification
+        libelle: "Civilite"
+        options: [M., Mme, Dr, Me, Pr]
+      - nom: prenom
+        type: text
+        groupe: Identification
+        libelle: "Prenom"
+        obligatoire: true
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+        obligatoire: true
+      - nom: compte_id
+        type: relation
+        groupe: Identification
+        libelle: "Compte"
+        relation: crm
+
+      # Fonction
+      - nom: fonction
+        type: text
+        groupe: Fonction
+        libelle: "Fonction"
+        autocompletion: true
+      - nom: departement
+        type: select
+        groupe: Fonction
+        libelle: "Departement"
+        options:
+          - DIRECTION
+          - COMMERCIAL
+          - MARKETING
+          - TECHNIQUE
+          - FINANCE
+          - RH
+          - ACHATS
+          - PRODUCTION
+          - JURIDIQUE
+          - AUTRE
+      - nom: niveau_hierarchique
+        type: select
+        groupe: Fonction
+        libelle: "Niveau"
+        options: [C_LEVEL, VP, DIRECTEUR, MANAGER, OPERATIONNEL]
+
+      # Coordonnees
+      - nom: email
+        type: email
+        groupe: Coordonnees
+        libelle: "Email pro"
+        obligatoire: true
+      - nom: email_perso
+        type: email
+        groupe: Coordonnees
+        libelle: "Email perso"
+      - nom: telephone
+        type: tel
+        groupe: Coordonnees
+        libelle: "Telephone"
+      - nom: mobile
+        type: tel
+        groupe: Coordonnees
+        libelle: "Mobile"
+      - nom: linkedin
+        type: text
+        groupe: Coordonnees
+        libelle: "LinkedIn"
+      - nom: twitter
+        type: text
+        groupe: Coordonnees
+        libelle: "Twitter"
+
+      # Role decision
+      - nom: role_decision
+        type: select
+        groupe: Decision
+        libelle: "Role decision"
+        options:
+          - DECIDEUR
+          - INFLUENCEUR
+          - UTILISATEUR
+          - EVALUATEUR
+          - CHAMPION
+          - BLOQUEUR
+          - SPECTATEUR
+      - nom: influence
+        type: select
+        groupe: Decision
+        libelle: "Influence"
+        options: [FORTE, MOYENNE, FAIBLE]
+      - nom: attitude
+        type: select
+        groupe: Decision
+        libelle: "Attitude"
+        options: [FAVORABLE, NEUTRE, DEFAVORABLE]
+
+      # Marketing
+      - nom: opt_in_email
+        type: boolean
+        groupe: Marketing
+        libelle: "Opt-in email"
+        defaut: false
+      - nom: opt_in_tel
+        type: boolean
+        groupe: Marketing
+        libelle: "Opt-in tel"
+        defaut: false
+      - nom: score_engagement
+        type: number
+        groupe: Marketing
+        libelle: "Score engagement"
+
+      # Statut
+      - nom: actif
+        type: boolean
+        groupe: Statut
+        libelle: "Actif"
+        defaut: true
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+  # ---------------------------------------------------------------------------
+  # ACTIVITES
+  # ---------------------------------------------------------------------------
+  activites:
+    nom: Activite
+    nom_pluriel: Activites
+    icone: activity
+    description: "Historique des interactions"
+    champs:
+      - nom: type_activite
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options:
+          - APPEL_SORTANT
+          - APPEL_ENTRANT
+          - EMAIL_ENVOYE
+          - EMAIL_RECU
+          - REUNION_PHYSIQUE
+          - REUNION_VISIO
+          - DEMO
+          - PROPOSITION_ENVOYEE
+          - CONTRAT_ENVOYE
+          - VISITE_SITE
+          - SALON
+          - WEBINAIRE
+          - NOTE
+          - TACHE
+        obligatoire: true
+      - nom: sujet
+        type: text
+        groupe: Identification
+        libelle: "Sujet"
+        obligatoire: true
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+        autocompletion: true
+      - nom: compte_id
+        type: relation
+        groupe: Identification
+        libelle: "Compte"
+        relation: crm
+      - nom: contact_id
+        type: relation
+        groupe: Identification
+        libelle: "Contact"
+        relation: crm_contacts
+      - nom: opportunite_id
+        type: relation
+        groupe: Identification
+        libelle: "Opportunite"
+        relation: crm_opportunites
+
+      # Dates
+      - nom: date_debut
+        type: datetime
+        groupe: Dates
+        libelle: "Date debut"
+        obligatoire: true
+      - nom: date_fin
+        type: datetime
+        groupe: Dates
+        libelle: "Date fin"
+      - nom: duree_minutes
+        type: number
+        groupe: Dates
+        libelle: "Duree (min)"
+
+      # Resultat
+      - nom: resultat
+        type: select
+        groupe: Resultat
+        libelle: "Resultat"
+        options:
+          - POSITIF
+          - NEUTRE
+          - NEGATIF
+          - SANS_REPONSE
+          - A_RAPPELER
+      - nom: compte_rendu
+        type: textarea
+        groupe: Resultat
+        libelle: "Compte rendu"
+      - nom: next_action
+        type: text
+        groupe: Resultat
+        libelle: "Prochaine action"
+      - nom: date_next_action
+        type: datetime
+        groupe: Resultat
+        libelle: "Date prochaine action"
+
+      # Commercial
+      - nom: commercial_id
+        type: relation
+        groupe: Commercial
+        libelle: "Commercial"
+        relation: employes
+
+      # Statut
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options: [PLANIFIE, REALISE, ANNULE]
+        defaut: PLANIFIE
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+  # ---------------------------------------------------------------------------
+  # CAMPAGNES MARKETING
+  # ---------------------------------------------------------------------------
+  campagnes:
+    nom: Campagne
+    nom_pluriel: Campagnes
+    icone: megaphone
+    description: "Campagnes marketing"
+    champs:
+      - nom: code
+        type: text
+        groupe: Identification
+        libelle: "Code"
+        auto_genere: true
+        format: "CAMP-{####}"
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+        obligatoire: true
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+      - nom: type_campagne
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options:
+          - EMAIL
+          - SMS
+          - PUBLICITE
+          - EVENEMENT
+          - WEBINAIRE
+          - CONTENT
+          - SOCIAL
+          - SALON
+          - APPELS_SORTANTS
+          - MULTI_CANAL
+        obligatoire: true
+      - nom: objectif
+        type: select
+        groupe: Identification
+        libelle: "Objectif"
+        options:
+          - ACQUISITION
+          - NURTURING
+          - CONVERSION
+          - FIDELISATION
+          - REACTIVATION
+          - NOTORIETE
+          - ENGAGEMENT
+
+      # Planning
+      - nom: date_debut
+        type: date
+        groupe: Planning
+        libelle: "Date debut"
+      - nom: date_fin
+        type: date
+        groupe: Planning
+        libelle: "Date fin"
+      - nom: statut
+        type: select
+        groupe: Planning
+        libelle: "Statut"
+        options:
+          - BROUILLON
+          - PLANIFIEE
+          - EN_COURS
+          - EN_PAUSE
+          - TERMINEE
+          - ANNULEE
+        defaut: BROUILLON
+
+      # Cible
+      - nom: segment_cible
+        type: text
+        groupe: Cible
+        libelle: "Segment cible"
+      - nom: criteres_ciblage
+        type: json
+        groupe: Cible
+        libelle: "Criteres ciblage"
+      - nom: taille_audience
+        type: number
+        groupe: Cible
+        libelle: "Taille audience"
+
+      # Budget
+      - nom: budget_prevu
+        type: money
+        groupe: Budget
+        libelle: "Budget prevu"
+      - nom: budget_consomme
+        type: money
+        groupe: Budget
+        libelle: "Budget consomme"
+
+      # Contenu
+      - nom: message_principal
+        type: textarea
+        groupe: Contenu
+        libelle: "Message principal"
+      - nom: call_to_action
+        type: text
+        groupe: Contenu
+        libelle: "Call to Action"
+      - nom: landing_page
+        type: text
+        groupe: Contenu
+        libelle: "Landing page"
+      - nom: pieces_jointes
+        type: json
+        groupe: Contenu
+        libelle: "Pieces jointes"
+
+      # KPIs
+      - nom: nb_envoyes
+        type: number
+        groupe: KPIs
+        libelle: "Nb envoyes"
+      - nom: nb_delivres
+        type: number
+        groupe: KPIs
+        libelle: "Nb delivres"
+      - nom: nb_ouverts
+        type: number
+        groupe: KPIs
+        libelle: "Nb ouverts"
+      - nom: nb_clics
+        type: number
+        groupe: KPIs
+        libelle: "Nb clics"
+      - nom: nb_conversions
+        type: number
+        groupe: KPIs
+        libelle: "Nb conversions"
+      - nom: nb_desabonnements
+        type: number
+        groupe: KPIs
+        libelle: "Desabonnements"
+      - nom: taux_ouverture
+        type: number
+        groupe: KPIs
+        libelle: "Taux ouverture (%)"
+      - nom: taux_clic
+        type: number
+        groupe: KPIs
+        libelle: "Taux clic (%)"
+      - nom: taux_conversion
+        type: number
+        groupe: KPIs
+        libelle: "Taux conversion (%)"
+      - nom: cout_par_lead
+        type: money
+        groupe: KPIs
+        libelle: "Cout par lead"
+      - nom: roi
+        type: number
+        groupe: KPIs
+        libelle: "ROI (%)"
+      - nom: revenus_generes
+        type: money
+        groupe: KPIs
+        libelle: "Revenus generes"
+      - nom: nb_leads_generes
+        type: number
+        groupe: KPIs
+        libelle: "Leads generes"
+
+      # Responsable
+      - nom: responsable_id
+        type: relation
+        groupe: Responsable
+        libelle: "Responsable"
+        relation: employes
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    workflow:
+      BROUILLON -> PLANIFIEE: "Planifier"
+      PLANIFIEE -> EN_COURS: "Lancer"
+      EN_COURS -> EN_PAUSE: "Suspendre"
+      EN_PAUSE -> EN_COURS: "Reprendre"
+      EN_COURS -> TERMINEE: "Terminer"
+      PLANIFIEE -> ANNULEE: "Annuler"
+
+  # ---------------------------------------------------------------------------
+  # TACHES CRM
+  # ---------------------------------------------------------------------------
+  taches:
+    nom: Tache CRM
+    nom_pluriel: Taches CRM
+    icone: check-square
+    description: "Taches et rappels commerciaux"
+    champs:
+      - nom: titre
+        type: text
+        groupe: Identification
+        libelle: "Titre"
+        obligatoire: true
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+      - nom: type_tache
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options:
+          - APPEL
+          - EMAIL
+          - REUNION
+          - RELANCE
+          - DEVIS
+          - CONTRAT
+          - AUTRE
+      - nom: compte_id
+        type: relation
+        groupe: Identification
+        libelle: "Compte"
+        relation: crm
+      - nom: contact_id
+        type: relation
+        groupe: Identification
+        libelle: "Contact"
+        relation: crm_contacts
+      - nom: opportunite_id
+        type: relation
+        groupe: Identification
+        libelle: "Opportunite"
+        relation: crm_opportunites
+
+      # Planning
+      - nom: date_echeance
+        type: datetime
+        groupe: Planning
+        libelle: "Echeance"
+        obligatoire: true
+      - nom: duree_estimee
+        type: number
+        groupe: Planning
+        libelle: "Duree estimee (min)"
+      - nom: rappel
+        type: boolean
+        groupe: Planning
+        libelle: "Rappel"
+        defaut: true
+      - nom: rappel_avant
+        type: number
+        groupe: Planning
+        libelle: "Rappel avant (min)"
+        defaut: 30
+
+      # Affectation
+      - nom: assigne_a_id
+        type: relation
+        groupe: Affectation
+        libelle: "Assigne a"
+        relation: employes
+      - nom: priorite
+        type: select
+        groupe: Affectation
+        libelle: "Priorite"
+        options: [HAUTE, MOYENNE, BASSE]
+        defaut: MOYENNE
+
+      # Statut
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - A_FAIRE
+          - EN_COURS
+          - TERMINEE
+          - ANNULEE
+        defaut: A_FAIRE
+      - nom: date_realisation
+        type: datetime
+        groupe: Statut
+        libelle: "Date realisation"
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    workflow:
+      A_FAIRE -> EN_COURS: "Demarrer"
+      EN_COURS -> TERMINEE: "Terminer"
+      A_FAIRE -> ANNULEE: "Annuler"
+
+  # ---------------------------------------------------------------------------
+  # DEVIS
+  # ---------------------------------------------------------------------------
+  devis:
+    nom: Devis
+    nom_pluriel: Devis
+    icone: file-text
+    description: "Devis et propositions commerciales"
+    champs:
+      - nom: numero
+        type: text
+        groupe: Identification
+        libelle: "Numero"
+        auto_genere: true
+        format: "DEV-{AAAA}-{####}"
+      - nom: objet
+        type: text
+        groupe: Identification
+        libelle: "Objet"
+        obligatoire: true
+      - nom: compte_id
+        type: relation
+        groupe: Identification
+        libelle: "Compte"
+        relation: crm
+        obligatoire: true
+      - nom: contact_id
+        type: relation
+        groupe: Identification
+        libelle: "Contact"
+        relation: crm_contacts
+      - nom: opportunite_id
+        type: relation
+        groupe: Identification
+        libelle: "Opportunite"
+        relation: crm_opportunites
+
+      # Dates
+      - nom: date_creation
+        type: date
+        groupe: Dates
+        libelle: "Date creation"
+      - nom: date_validite
+        type: date
+        groupe: Dates
+        libelle: "Validite"
+      - nom: date_envoi
+        type: datetime
+        groupe: Dates
+        libelle: "Date envoi"
+
+      # Lignes
+      - nom: lignes
+        type: json
+        groupe: Lignes
+        libelle: "Lignes"
+
+      # Montants
+      - nom: montant_ht
+        type: money
+        groupe: Montants
+        libelle: "Montant HT"
+      - nom: remise_globale
+        type: number
+        groupe: Montants
+        libelle: "Remise (%)"
+      - nom: montant_remise
+        type: money
+        groupe: Montants
+        libelle: "Montant remise"
+      - nom: montant_ht_net
+        type: money
+        groupe: Montants
+        libelle: "HT net"
+      - nom: tva
+        type: money
+        groupe: Montants
+        libelle: "TVA"
+      - nom: montant_ttc
+        type: money
+        groupe: Montants
+        libelle: "TTC"
+
+      # Commercial
+      - nom: commercial_id
+        type: relation
+        groupe: Commercial
+        libelle: "Commercial"
+        relation: employes
+      - nom: conditions_paiement
+        type: text
+        groupe: Commercial
+        libelle: "Conditions paiement"
+      - nom: delai_livraison
+        type: text
+        groupe: Commercial
+        libelle: "Delai livraison"
+      - nom: conditions_particulieres
+        type: textarea
+        groupe: Commercial
+        libelle: "Conditions particulieres"
+
+      # Statut
+      - nom: statut
+        type: select
+        groupe: Statut
+        libelle: "Statut"
+        options:
+          - BROUILLON
+          - ENVOYE
+          - VU
+          - EN_NEGOCIATION
+          - ACCEPTE
+          - REFUSE
+          - EXPIRE
+        defaut: BROUILLON
+      - nom: raison_refus
+        type: textarea
+        groupe: Statut
+        libelle: "Raison refus"
+      - nom: notes
+        type: textarea
+        groupe: Notes
+        libelle: "Notes"
+
+    workflow:
+      BROUILLON -> ENVOYE: "Envoyer"
+      ENVOYE -> VU: "Marquer vu"
+      VU -> EN_NEGOCIATION: "Negocier"
+      EN_NEGOCIATION -> ACCEPTE: "Accepter"
+      EN_NEGOCIATION -> REFUSE: "Refuser"
+      ENVOYE -> EXPIRE: "Expirer"
+
+  # ---------------------------------------------------------------------------
+  # SCORING RULES
+  # ---------------------------------------------------------------------------
+  scoring_rules:
+    nom: Regle Scoring
+    nom_pluriel: Regles Scoring
+    icone: calculator
+    description: "Regles de lead scoring"
+    champs:
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+        obligatoire: true
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+      - nom: categorie
+        type: select
+        groupe: Identification
+        libelle: "Categorie"
+        options:
+          - DEMOGRAPHIQUE
+          - FIRMOGRAPHIQUE
+          - COMPORTEMENT
+          - ENGAGEMENT
+          - TEMPOREL
+      - nom: champ
+        type: text
+        groupe: Regle
+        libelle: "Champ"
+      - nom: operateur
+        type: select
+        groupe: Regle
+        libelle: "Operateur"
+        options:
+          - EGAL
+          - DIFFERENT
+          - CONTIENT
+          - SUPERIEUR
+          - INFERIEUR
+          - ENTRE
+          - VIDE
+          - NON_VIDE
+      - nom: valeur
+        type: text
+        groupe: Regle
+        libelle: "Valeur"
+      - nom: points
+        type: number
+        groupe: Regle
+        libelle: "Points"
+        obligatoire: true
+      - nom: actif
+        type: boolean
+        groupe: Statut
+        libelle: "Actif"
+        defaut: true
+
+  # ---------------------------------------------------------------------------
+  # TERRITORIES
+  # ---------------------------------------------------------------------------
+  territoires:
+    nom: Territoire
+    nom_pluriel: Territoires
+    icone: map
+    description: "Territoires commerciaux"
+    champs:
+      - nom: code
+        type: text
+        groupe: Identification
+        libelle: "Code"
+        obligatoire: true
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+        obligatoire: true
+      - nom: description
+        type: textarea
+        groupe: Identification
+        libelle: "Description"
+      - nom: parent_id
+        type: relation
+        groupe: Identification
+        libelle: "Territoire parent"
+        relation: crm_territoires
+
+      # Criteres
+      - nom: regions
+        type: json
+        groupe: Criteres
+        libelle: "Regions"
+      - nom: departements
+        type: json
+        groupe: Criteres
+        libelle: "Departements"
+      - nom: codes_postaux
+        type: json
+        groupe: Criteres
+        libelle: "Codes postaux"
+      - nom: segments
+        type: json
+        groupe: Criteres
+        libelle: "Segments"
+      - nom: secteurs
+        type: json
+        groupe: Criteres
+        libelle: "Secteurs"
+
+      # Affectation
+      - nom: responsable_id
+        type: relation
+        groupe: Affectation
+        libelle: "Responsable"
+        relation: employes
+      - nom: commerciaux
+        type: json
+        groupe: Affectation
+        libelle: "Commerciaux"
+
+      # Objectifs
+      - nom: objectif_ca
+        type: money
+        groupe: Objectifs
+        libelle: "Objectif CA"
+      - nom: objectif_leads
+        type: number
+        groupe: Objectifs
+        libelle: "Objectif leads"
+      - nom: objectif_rdv
+        type: number
+        groupe: Objectifs
+        libelle: "Objectif RDV"
+
+      # KPIs
+      - nom: nb_comptes
+        type: number
+        groupe: KPIs
+        libelle: "Nb comptes"
+      - nom: ca_realise
+        type: money
+        groupe: KPIs
+        libelle: "CA realise"
+      - nom: pipeline_value
+        type: money
+        groupe: KPIs
+        libelle: "Valeur pipeline"
+
+      # Statut
+      - nom: actif
+        type: boolean
+        groupe: Statut
+        libelle: "Actif"
+        defaut: true
+
+  # ---------------------------------------------------------------------------
+  # OBJECTIFS COMMERCIAUX
+  # ---------------------------------------------------------------------------
+  objectifs:
+    nom: Objectif
+    nom_pluriel: Objectifs
+    icone: target
+    description: "Objectifs commerciaux"
+    champs:
+      - nom: nom
+        type: text
+        groupe: Identification
+        libelle: "Nom"
+        obligatoire: true
+      - nom: type_objectif
+        type: select
+        groupe: Identification
+        libelle: "Type"
+        options:
+          - CA
+          - MARGE
+          - NB_CLIENTS
+          - NB_LEADS
+          - NB_RDV
+          - NB_DEVIS
+          - NB_COMMANDES
+          - TAUX_CONVERSION
+          - PANIER_MOYEN
+        obligatoire: true
+      - nom: commercial_id
+        type: relation
+        groupe: Identification
+        libelle: "Commercial"
+        relation: employes
+      - nom: territoire_id
+        type: relation
+        groupe: Identification
+        libelle: "Territoire"
+        relation: crm_territoires
+      - nom: equipe
+        type: text
+        groupe: Identification
+        libelle: "Equipe"
+
+      # Periode
+      - nom: periode
+        type: select
+        groupe: Periode
+        libelle: "Periode"
+        options: [MENSUEL, TRIMESTRIEL, ANNUEL]
+      - nom: annee
+        type: number
+        groupe: Periode
+        libelle: "Annee"
+      - nom: mois
+        type: number
+        groupe: Periode
+        libelle: "Mois"
+      - nom: trimestre
+        type: number
+        groupe: Periode
+        libelle: "Trimestre"
+
+      # Valeurs
+      - nom: objectif_valeur
+        type: money
+        groupe: Valeurs
+        libelle: "Objectif"
+      - nom: realise_valeur
+        type: money
+        groupe: Valeurs
+        libelle: "Realise"
+      - nom: ecart
+        type: money
+        groupe: Valeurs
+        libelle: "Ecart"
+      - nom: taux_atteinte
+        type: number
+        groupe: Valeurs
+        libelle: "Taux atteinte (%)"
+      - nom: tendance
+        type: select
+        groupe: Valeurs
+        libelle: "Tendance"
+        options: [EN_AVANCE, DANS_CIBLE, EN_RETARD, CRITIQUE]
+
+      # Statut
+      - nom: actif
+        type: boolean
+        groupe: Statut
+        libelle: "Actif"
+        defaut: true
+
+# =============================================================================
+# NOTIFICATIONS
+# =============================================================================
+notifications:
+  - evenement: lead_cree
+    destinataires: [commercial]
+    template: "Nouveau lead: {raison_sociale}"
+  - evenement: lead_score_eleve
+    destinataires: [commercial, manager]
+    template: "Lead chaud: {raison_sociale} - Score {lead_score}"
+    condition: "lead_score >= 80"
+  - evenement: opportunite_creee
+    destinataires: [commercial, manager]
+    template: "Nouvelle opportunite: {nom} - {montant}EUR"
+  - evenement: opportunite_etape_changed
+    destinataires: [commercial]
+    template: "Opportunite {nom} passee en {etape}"
+  - evenement: opportunite_closing_proche
+    destinataires: [commercial, manager]
+    template: "Closing proche: {nom} dans {jours} jours"
+    condition: "jours_avant_closing <= 7"
+  - evenement: opportunite_gagnee
+    destinataires: [commercial, manager, direction]
+    template: "Affaire gagnee! {nom} - {montant}EUR"
+  - evenement: opportunite_perdue
+    destinataires: [manager]
+    template: "Affaire perdue: {nom} - Raison: {raison_perte}"
+  - evenement: tache_echeance
+    destinataires: [assigne]
+    template: "Tache a faire: {titre}"
+    condition: "date_echeance = aujourd_hui"
+  - evenement: tache_retard
+    destinataires: [assigne, manager]
+    template: "Tache en retard: {titre}"
+  - evenement: devis_expire
+    destinataires: [commercial]
+    template: "Devis expire: {numero}"
+  - evenement: client_inactif
+    destinataires: [commercial]
+    template: "Client inactif depuis {jours} jours: {raison_sociale}"
+    condition: "jours_depuis_dernier_contact >= 90"
+  - evenement: risque_churn
+    destinataires: [commercial, csm]
+    template: "Risque churn eleve: {raison_sociale}"
+    condition: "score_churn >= 70"
+  - evenement: renouvellement_proche
+    destinataires: [commercial, csm]
+    template: "Renouvellement dans {jours} jours: {raison_sociale}"
+    condition: "jours_avant_renouvellement <= 30"
+  - evenement: objectif_atteint
+    destinataires: [commercial, manager]
+    template: "Objectif atteint! {nom}: {taux_atteinte}%"
+
+# =============================================================================
+# RAPPORTS
+# =============================================================================
+rapports:
+  - nom: pipeline_report
+    libelle: "Rapport Pipeline"
+    description: "Etat du pipeline par etape"
+    parametres: [commercial_id, date_debut, date_fin]
+  - nom: forecast_report
+    libelle: "Previsions de ventes"
+    description: "Forecast par categorie et commercial"
+    parametres: [periode, annee, trimestre]
+  - nom: performance_commerciale
+    libelle: "Performance commerciale"
+    description: "KPIs par commercial"
+    parametres: [commercial_id, date_debut, date_fin]
+  - nom: conversion_funnel
+    libelle: "Entonnoir de conversion"
+    description: "Taux de conversion par etape"
+    parametres: [date_debut, date_fin, segment]
+  - nom: cycle_vente
+    libelle: "Analyse cycle de vente"
+    description: "Duree moyenne par etape"
+    parametres: [date_debut, date_fin]
+  - nom: sources_leads
+    libelle: "Analyse sources leads"
+    description: "Performance par source d'acquisition"
+    parametres: [date_debut, date_fin]
+  - nom: lead_scoring_report
+    libelle: "Rapport Lead Scoring"
+    description: "Distribution des scores"
+    parametres: [date_debut, date_fin]
+  - nom: activites_report
+    libelle: "Rapport activites"
+    description: "Volume d'activites par type"
+    parametres: [commercial_id, date_debut, date_fin]
+  - nom: win_loss_analysis
+    libelle: "Analyse Win/Loss"
+    description: "Raisons de gain/perte"
+    parametres: [date_debut, date_fin]
+  - nom: territory_report
+    libelle: "Rapport territoires"
+    description: "Performance par territoire"
+    parametres: [territoire_id, date_debut, date_fin]
+  - nom: campagne_roi
+    libelle: "ROI Campagnes"
+    description: "Retour sur investissement campagnes"
+    parametres: [campagne_id, date_debut, date_fin]
+  - nom: client_health
+    libelle: "Sante clients"
+    description: "Health score et risque churn"
+    parametres: [segment]
+  - nom: objectifs_vs_realise
+    libelle: "Objectifs vs Realise"
+    description: "Comparaison objectifs/resultats"
+    parametres: [commercial_id, periode, annee]
+  - nom: top_deals
+    libelle: "Top Deals"
+    description: "Plus grosses opportunites"
+    parametres: [date_debut, date_fin, limite]
+  - nom: clients_inactifs
+    libelle: "Clients inactifs"
+    description: "Liste clients sans activite"
+    parametres: [jours_inactivite]
+
+# =============================================================================
+# STATISTIQUES
+# =============================================================================
+statistiques:
+  - nom: nb_leads_total
+    libelle: "Total leads"
+    formule: "COUNT(*) WHERE type_entite = 'LEAD'"
+  - nom: nb_leads_mois
+    libelle: "Leads ce mois"
+    formule: "COUNT(*) WHERE type_entite = 'LEAD' AND date_creation >= debut_mois"
+  - nom: nb_prospects
+    libelle: "Prospects actifs"
+    formule: "COUNT(*) WHERE type_entite = 'PROSPECT' AND actif = true"
+  - nom: nb_clients
+    libelle: "Clients actifs"
+    formule: "COUNT(*) WHERE type_entite = 'CLIENT' AND actif = true"
+  - nom: pipeline_value
+    libelle: "Valeur pipeline"
+    formule: "SUM(montant_opportunite) WHERE pipeline_stage NOT IN ('GAGNE', 'PERDU')"
+  - nom: pipeline_pondere
+    libelle: "Pipeline pondere"
+    formule: "SUM(montant_pondere)"
+  - nom: taux_conversion_lead
+    libelle: "Taux conversion lead (%)"
+    formule: "(COUNT WHERE converted) / COUNT(*) * 100"
+  - nom: taux_closing
+    libelle: "Taux closing (%)"
+    formule: "(COUNT WHERE GAGNE) / COUNT(*) * 100"
+  - nom: cycle_vente_moyen
+    libelle: "Cycle vente moyen (j)"
+    formule: "AVG(cycle_vente_jours)"
+  - nom: panier_moyen
+    libelle: "Panier moyen"
+    formule: "AVG(montant_opportunite) WHERE GAGNE"
+  - nom: lead_score_moyen
+    libelle: "Score moyen leads"
+    formule: "AVG(lead_score)"
+  - nom: nb_activites_jour
+    libelle: "Activites/jour"
+    formule: "COUNT(activites) / nb_jours"
+  - nom: ca_previsionnel
+    libelle: "CA previsionnel"
+    formule: "SUM(montant_pondere) WHERE forecast_category IN ('COMMIT', 'BEST_CASE')"
+
+# =============================================================================
+# PERMISSIONS
+# =============================================================================
+permissions:
+  creer:
+    - commercial
+    - manager_commercial
+    - direction_commerciale
+    - admin
+  lire:
+    - commercial
+    - manager_commercial
+    - direction_commerciale
+    - marketing
+    - csm
+    - admin
+  modifier:
+    - commercial
+    - manager_commercial
+    - direction_commerciale
+    - admin
+  supprimer:
+    - direction_commerciale
+    - admin
+  assigner:
+    - manager_commercial
+    - direction_commerciale
+    - admin
+  voir_tout:
+    - manager_commercial
+    - direction_commerciale
+    - admin
+  gerer_campagnes:
+    - marketing
+    - direction_commerciale
+    - admin
+  gerer_scoring:
+    - marketing
+    - direction_commerciale
+    - admin
+  gerer_territoires:
+    - direction_commerciale
+    - admin
+  export:
+    - manager_commercial
+    - direction_commerciale
+    - admin

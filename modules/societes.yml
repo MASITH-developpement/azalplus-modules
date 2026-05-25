@@ -1,0 +1,83 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Multi-société
+nom_pluriel: Multi-sociétés
+actif_par_defaut: false
+icone: building
+menu: Paramètres
+groupe_principal: systeme
+description: "Activez si votre tenant gère plusieurs entités juridiques (groupe, filiales, holding+SCI). Sinon, utilisez « Mon Entreprise »."
+
+champs:
+  - nom: nom
+    type: text
+    obligatoire: true
+    description: "Nom de la société"
+
+  - nom: raison_sociale
+    type: text
+    description: "Raison sociale complète"
+
+  - nom: siret
+    type: text
+    validation:
+      format: siret
+
+  - nom: siren
+    type: text
+
+  - nom: code_naf
+    type: text
+
+  - nom: tva_intracommunautaire
+    type: text
+
+  - nom: adresse
+    type: textarea
+
+  - nom: code_postal
+    type: text
+
+  - nom: ville
+    type: text
+
+  - nom: telephone
+    type: tel
+
+  - nom: email
+    type: email
+
+  - nom: site_web
+    type: url
+
+  - nom: logo
+    type: image
+
+  - nom: domaine_site
+    type: text
+    description: "Domaine du site web (ex: stephane-moreau.fr)"
+
+  - nom: est_principale
+    type: boolean
+    defaut: false
+    description: "Société principale du tenant"
+
+  - nom: active
+    type: boolean
+    defaut: true
+
+  - nom: config
+    type: json
+    description: "Configuration spécifique (couleurs, templates...)"
+
+liste_colonnes:
+  - nom
+  - siret
+  - ville
+  - telephone
+  - est_principale
+  - active

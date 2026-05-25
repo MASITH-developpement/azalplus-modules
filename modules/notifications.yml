@@ -1,0 +1,93 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# AZALPLUS - Module Notifications
+nom: Notifications
+icone: bell
+menu: Paramètres
+groupe_principal: systeme
+description: Notifications systeme et alertes utilisateur
+
+champs:
+  - nom: titre
+    type: text
+    groupe: Identification
+    obligatoire: true
+    description: Titre de la notification
+
+  - nom: message
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Contenu de la notification
+
+  - nom: type
+    type: select
+    groupe: Informations
+    obligatoire: true
+    defaut: INFO
+    options:
+      - INFO
+      - SUCCESS
+      - WARNING
+      - ERROR
+      - REMINDER
+    description: Type de notification
+
+  - nom: priorite
+    type: select
+    groupe: Informations
+    obligatoire: false
+    defaut: NORMALE
+    options:
+      - BASSE
+      - NORMALE
+      - HAUTE
+      - URGENTE
+    description: Priorite
+
+  - nom: destinataire_id
+    type: text
+    groupe: Relations
+    obligatoire: false
+    description: ID utilisateur destinataire
+
+  - nom: lue
+    type: boolean
+    groupe: Informations
+    obligatoire: false
+    defaut: false
+    description: Notification lue
+
+  - nom: date_lecture
+    type: datetime
+    groupe: Dates
+    obligatoire: false
+    description: Date de lecture
+
+  - nom: lien
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: Lien vers la ressource concernee
+
+  - nom: module_source
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: Module source
+
+  - nom: record_id
+    type: text
+    groupe: Relations
+    obligatoire: false
+    description: ID enregistrement concerne
+
+  - nom: is_active
+    type: boolean
+    groupe: Statut
+    obligatoire: false
+    defaut: true

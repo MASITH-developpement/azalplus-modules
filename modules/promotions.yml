@@ -1,0 +1,211 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Promotions
+# =============================================================================
+# Gestion des promotions, remises et offres speciales
+
+nom: Promotions
+nom_pluriel: Promotions
+icone: percent
+menu: Ventes
+description: "Gestion des promotions et offres"
+ordre_menu: 15
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code promo"
+    obligatoire: true
+    unique: true
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: description
+    type: textarea
+    groupe: Identification
+    libelle: "Description"
+
+  - nom: type_promo
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - Pourcentage
+      - Montant fixe
+      - Produit offert
+      - Livraison gratuite
+      - Lot
+      - Degressif
+    defaut: Pourcentage
+
+  - nom: actif
+    type: boolean
+    groupe: Identification
+    libelle: "Active"
+    defaut: true
+
+  # ==========================================================================
+  # VALIDITE
+  # ==========================================================================
+  - nom: date_debut
+    type: date
+    groupe: Validite
+    libelle: "Date debut"
+    obligatoire: true
+
+  - nom: date_fin
+    type: date
+    groupe: Validite
+    libelle: "Date fin"
+
+  - nom: nb_utilisations_max
+    type: number
+    groupe: Validite
+    libelle: "Utilisations max"
+
+  - nom: nb_utilisations
+    type: number
+    groupe: Validite
+    libelle: "Utilisations"
+    defaut: 0
+
+  - nom: usage_unique_client
+    type: boolean
+    groupe: Validite
+    libelle: "Usage unique/client"
+    defaut: false
+
+  # ==========================================================================
+  # REMISE
+  # ==========================================================================
+  - nom: valeur_remise
+    type: number
+    groupe: Remise
+    libelle: "Valeur remise"
+    obligatoire: true
+
+  - nom: remise_max
+    type: money
+    groupe: Remise
+    libelle: "Remise max"
+
+  - nom: montant_min_commande
+    type: money
+    groupe: Remise
+    libelle: "Montant min"
+
+  # ==========================================================================
+  # CIBLAGE
+  # ==========================================================================
+  - nom: tous_produits
+    type: boolean
+    groupe: Ciblage
+    libelle: "Tous produits"
+    defaut: true
+
+  - nom: produits_inclus
+    type: json
+    groupe: Ciblage
+    libelle: "Produits inclus"
+
+  - nom: categories_incluses
+    type: json
+    groupe: Ciblage
+    libelle: "Categories incluses"
+
+  - nom: clients_cibles
+    type: json
+    groupe: Ciblage
+    libelle: "Clients cibles"
+
+  - nom: segments_cibles
+    type: tags
+    groupe: Ciblage
+    libelle: "Segments"
+
+  # ==========================================================================
+  # CUMUL
+  # ==========================================================================
+  - nom: cumulable
+    type: boolean
+    groupe: Cumul
+    libelle: "Cumulable"
+    defaut: false
+
+  - nom: priorite
+    type: number
+    groupe: Cumul
+    libelle: "Priorite"
+    defaut: 1
+
+  # ==========================================================================
+  # STATISTIQUES
+  # ==========================================================================
+  - nom: ca_genere
+    type: money
+    groupe: Statistiques
+    libelle: "CA genere"
+
+  - nom: remise_totale_accordee
+    type: money
+    groupe: Statistiques
+    libelle: "Remise totale"
+
+  - nom: panier_moyen
+    type: money
+    groupe: Statistiques
+    libelle: "Panier moyen"
+
+  # ==========================================================================
+  # NOTES
+  # ==========================================================================
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Brouillon
+      - Active
+      - Suspendue
+      - Terminee
+    defaut: Brouillon
+
+affichage_liste:
+  - code
+  - nom
+  - type_promo
+  - valeur_remise
+  - date_debut
+  - date_fin
+  - statut
+
+workflow:
+  Brouillon -> Active: "Activer"
+  Active -> Suspendue: "Suspendre"
+  Suspendue -> Active: "Reactiver"
+  Active -> Terminee: "Terminer"
+
+actions:
+  - activer
+  - suspendre
+  - dupliquer
+  - voir_statistiques
+  - exporter_utilisations

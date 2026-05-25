@@ -1,0 +1,38 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Situations de Travaux
+nom_pluriel: Situations Travaux
+icone: file-text
+menu: BTP
+description: "Situations de travaux"
+suites: [AZALBTP]
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Numero"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+  - nom: chantier_id
+    type: relation
+    groupe: Chantier
+    libelle: "Chantier"
+    relation: chantiers
+  - nom: montant_ht
+    type: money
+    groupe: Montants
+    libelle: "Montant HT"
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [Brouillon, Valide, Facture]
+    defaut: Brouillon
+
+affichage_liste: [numero, chantier_id, montant_ht, statut]

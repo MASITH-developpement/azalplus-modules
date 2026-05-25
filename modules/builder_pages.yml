@@ -1,0 +1,47 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Builder Pages
+nom_pluriel: Pages
+icone: file-text
+menu: false
+description: "Pages des sites web"
+suites: [AZALSITEWEB]
+
+champs:
+  - nom: site_id
+    type: relation
+    relation: Builder Sites
+    obligatoire: true
+
+  - nom: titre
+    type: text
+    obligatoire: true
+
+  - nom: slug
+    type: text
+    obligatoire: true
+    description: "URL slug (ex: services, contact)"
+
+  - nom: ordre
+    type: number
+    defaut: 10
+
+  - nom: visible_menu
+    type: boolean
+    defaut: true
+
+  - nom: blocs
+    type: json
+    description: "Liste ordonnée des blocs et leur config"
+
+  - nom: meta_title
+    type: text
+    description: "Titre SEO (auto-généré si vide)"
+
+  - nom: meta_description
+    type: text
+    description: "Description SEO (auto-générée si vide)"

@@ -1,0 +1,180 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Prospection AZAL
+icone: phone-outgoing
+menu: CRM
+description: "CRM prospection automatique — appels, WhatsApp, conversions"
+
+champs:
+  # === Identité prospect ===
+  - nom: nom_entreprise
+    type: text
+    obligatoire: true
+    description: "Nom de l'entreprise"
+
+  - nom: siren
+    type: text
+
+  - nom: siret
+    type: text
+
+  - nom: code_naf
+    type: text
+
+  - nom: metier
+    type: text
+    description: "Activité (Electricité, Plomberie, etc.)"
+
+  - nom: telephone
+    type: tel
+
+  - nom: email
+    type: email
+
+  - nom: adresse
+    type: text
+
+  - nom: code_postal
+    type: text
+
+  - nom: ville
+    type: text
+
+  - nom: departement
+    type: text
+
+  - nom: date_creation_entreprise
+    type: date
+    description: "Date de création de l'entreprise (SIRENE)"
+
+  # === Appel téléphonique ===
+  - nom: statut_appel
+    type: select
+    options:
+      - a_appeler
+      - appele_decroche
+      - appele_non_repondu
+      - appele_occupe
+      - appele_refuse
+      - rappeler
+      - bloctel
+      - invalide
+    defaut: a_appeler
+
+  - nom: date_appel
+    type: datetime
+    description: "Date et heure de l'appel"
+
+  - nom: duree_appel
+    type: entier
+    description: "Durée de l'appel en secondes"
+
+  - nom: numero_appel
+    type: text
+    description: "Numéro appelé (formaté)"
+
+  # === WhatsApp ===
+  - nom: whatsapp_envoye
+    type: boolean
+    defaut: false
+
+  - nom: date_whatsapp
+    type: datetime
+    description: "Date et heure d'envoi du WhatsApp"
+
+  - nom: whatsapp_id
+    type: text
+    description: "ID du message WhatsApp (Green API)"
+
+  # === Email post-appel ===
+  - nom: consentement_email
+    type: boolean
+    defaut: false
+    description: "Le prospect a verbalement accepte de recevoir la demo par email"
+
+  - nom: email_envoye
+    type: boolean
+    defaut: false
+
+  - nom: date_email
+    type: datetime
+    description: "Date d'envoi de l'email post-appel"
+
+  - nom: email_message_id
+    type: text
+    description: "ID du message email envoye (tracking)"
+
+  - nom: transcription
+    type: textarea
+    description: "Transcription complete de la conversation telephonique (Vosk)"
+
+  - nom: enregistrement_url
+    type: text
+    description: "URL relative du fichier audio MP3 de l'appel (uploads/azaltel/...)"
+
+  - nom: enregistrement_duree
+    type: entier
+    description: "Duree de l'enregistrement audio en secondes"
+
+  # === Conversion ===
+  - nom: date_connexion
+    type: datetime
+    description: "Date et heure de première connexion à AZALPLUS"
+
+  - nom: date_creation_tenant
+    type: datetime
+    description: "Date et heure de création du tenant"
+
+  - nom: tenant_id_prospect
+    type: text
+    description: "ID du tenant créé par le prospect"
+
+  - nom: statut_conversion
+    type: select
+    options:
+      - prospect
+      - contacte
+      - interesse
+      - inscrit
+      - actif
+      - perdu
+    defaut: prospect
+
+  # === Suivi ===
+  - nom: source
+    type: select
+    options:
+      - sirene_auto
+      - manuel
+      - site_web
+      - parrainage
+    defaut: sirene_auto
+
+  - nom: notes
+    type: textarea
+
+  - nom: prochaine_action
+    type: text
+
+  - nom: date_prochaine_action
+    type: datetime
+
+  - nom: nb_tentatives
+    type: entier
+    defaut: 0
+    description: "Nombre de tentatives d'appel"
+
+liste_colonnes:
+  - nom_entreprise
+  - metier
+  - ville
+  - departement
+  - statut_appel
+  - date_appel
+  - whatsapp_envoye
+  - statut_conversion
+  - nb_tentatives

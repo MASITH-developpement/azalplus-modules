@@ -1,0 +1,76 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Journal de conformite legale (systeme)
+# =============================================================================
+# Trace toutes les verifications de conformite des publications.
+# Audit trail non modifiable.
+# =============================================================================
+
+nom: Journal de Conformité
+icone: shield
+menu: Créateur
+description: "Journal des verifications de conformite legale des publications"
+acces: createur_only
+
+champs:
+  - nom: publication_id
+    type: text
+    groupe: Reference
+    libelle: "Publication"
+    readonly: true
+
+  - nom: sujet
+    type: text
+    groupe: Reference
+    libelle: "Sujet"
+    readonly: true
+
+  - nom: verifie_le
+    type: datetime
+    groupe: Verification
+    libelle: "Date verification"
+    readonly: true
+
+  - nom: conforme
+    type: boolean
+    groupe: Verification
+    libelle: "Conforme"
+    readonly: true
+
+  - nom: is_createur
+    type: boolean
+    groupe: Verification
+    libelle: "Utilisateur createur"
+    readonly: true
+
+  - nom: contournement_createur
+    type: boolean
+    groupe: Verification
+    libelle: "Contournement createur"
+    readonly: true
+    description: "Le createur a publie malgre une violation bloquante"
+
+  - nom: nombre_violations
+    type: number
+    groupe: Detail
+    libelle: "Nombre violations"
+    readonly: true
+
+  - nom: violations_ids
+    type: text
+    groupe: Detail
+    libelle: "Regles enfreintes"
+    readonly: true
+    description: "IDs des regles enfreintes (COMP-001, COMP-010...)"
+
+  - nom: categories
+    type: text
+    groupe: Detail
+    libelle: "Categories"
+    readonly: true
+    description: "Categories de violations (PUBLICITE_MENSONGERE, DISCRIMINATION...)"

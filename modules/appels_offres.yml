@@ -1,0 +1,473 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Appels d'Offres
+# =============================================================================
+# Gestion complète de la veille et réponse aux appels d'offres.
+#
+# Intégration multi-plateformes: BOAMP, TED, France Marchés, H2P,
+# AWS-Achat, Achatpublic, Marchés Online, Vecteur Plus.
+#
+# Workflow: IDENTIFIE → EN_ETUDE → GO/NO_GO → EN_COURS → SOUMIS → GAGNE/PERDU
+# Critères GO/NO GO automatisés pour aide à la décision rapide (5 min).
+# =============================================================================
+nom: "Appels d'Offres"
+icone: file-contract
+menu: "Appels d'Offres"
+ordre_menu: 1
+description: "Veille, analyse et réponse aux appels d'offres publics et privés"
+suites: [AZALBTP, AZALIMMO]
+
+champs:
+  # =========================================================================
+  # IDENTIFICATION
+  # =========================================================================
+  - nom: reference
+    type: text
+    groupe: Identification
+    obligatoire: true
+    unique: true
+    description: "Référence AO (ex: BOAMP-2026-001234)"
+
+  - nom: title
+    type: text
+    groupe: Identification
+    obligatoire: true
+    description: "Intitulé du marché"
+
+  - nom: url_source
+    type: text
+    groupe: Identification
+    obligatoire: false
+    description: "URL directe vers l'annonce source"
+
+  # =========================================================================
+  # STATUT & DÉCISION
+  # =========================================================================
+  - nom: status
+    type: select
+    groupe: Statut
+    obligatoire: true
+    defaut: IDENTIFIE
+    options: [IDENTIFIE, EN_ETUDE, GO, NO_GO, EN_COURS, SOUMIS, GAGNE, PERDU, ANNULE]
+    description: "État du dossier"
+
+  - nom: decision_go_nogo
+    type: select
+    groupe: Statut
+    obligatoire: false
+    options: [EN_ATTENTE, GO, NO_GO]
+    defaut: EN_ATTENTE
+    description: "Décision GO / NO GO"
+
+  - nom: motif_decision
+    type: textarea
+    groupe: Statut
+    obligatoire: false
+    description: "Motif de la décision GO/NO GO"
+
+  # =========================================================================
+  # DONNEUR D'ORDRE
+  # =========================================================================
+  - nom: client_id
+    type: relation
+    groupe: "Donneur d'ordre"
+    obligatoire: false
+    relation: Clients
+    description: "Donneur d'ordre (si déjà en base)"
+
+  - nom: client_nom_donneur_ordre
+    type: text
+    groupe: "Donneur d'ordre"
+    obligatoire: true
+    description: "Nom du donneur d'ordre / acheteur"
+
+  - nom: client_siret
+    type: text
+    groupe: "Donneur d'ordre"
+    obligatoire: false
+    description: "SIRET du donneur d'ordre"
+
+  - nom: client_adresse
+    type: text
+    groupe: "Donneur d'ordre"
+    obligatoire: false
+    description: "Adresse du donneur d'ordre"
+
+  - nom: departement
+    type: text
+    groupe: "Donneur d'ordre"
+    obligatoire: false
+    description: "Département (code)"
+
+  # =========================================================================
+  # TYPE & SOURCE
+  # =========================================================================
+  - nom: type
+    type: select
+    groupe: Informations
+    obligatoire: false
+    options: [MARCHE_PUBLIC, PRIVE, CONSULTATION, RFQ, RFP, MAPA]
+    description: "Type de marché"
+
+  - nom: type_travaux
+    type: select
+    groupe: Informations
+    obligatoire: false
+    options: [ENTRETIEN, TRAVAUX, DEPANNAGE, MAINTENANCE, RENOVATION, CONSTRUCTION, SERVICES, FOURNITURES, MIXTE]
+    description: "Type de travaux / prestations"
+
+  - nom: procedure
+    type: select
+    groupe: Informations
+    obligatoire: false
+    options: [OUVERT, RESTREINT, NEGOCIE, DIALOGUE_COMPETITIF, MAPA, ADAPTE]
+    description: "Type de procédure"
+
+  - nom: source
+    type: select
+    groupe: Informations
+    obligatoire: false
+    options: [BOAMP, TED, FRANCE_MARCHES, H2P, AWS_ACHAT, ACHATPUBLIC, MARCHES_ONLINE, E_MARCHES_PUBLICS, VECTEUR_PLUS, PROFIL_ACHETEUR, DIRECT, PROSPECTION]
+    description: "Source / plateforme d'origine"
+
+  - nom: codes_cpv
+    type: json
+    groupe: Informations
+    obligatoire: false
+    description: "Codes CPV du marché"
+
+  # =========================================================================
+  # DATES
+  # =========================================================================
+  - nom: date_publication
+    type: date
+    groupe: Dates
+    obligatoire: false
+    description: "Date de publication"
+
+  - nom: date_limite
+    type: datetime
+    groupe: Dates
+    obligatoire: true
+    description: "Date limite de remise des offres"
+
+  - nom: date_ouverture_plis
+    type: datetime
+    groupe: Dates
+    obligatoire: false
+    description: "Date d'ouverture des plis"
+
+  - nom: delai_reponse_jours
+    type: number
+    groupe: Dates
+    obligatoire: false
+    description: "Délai de réponse restant (jours) — calculé auto"
+
+  # =========================================================================
+  # MONTANTS
+  # =========================================================================
+  - nom: montant_estime
+    type: number
+    groupe: Montants
+    obligatoire: false
+    description: "Montant estimé HT (€)"
+
+  - nom: montant_soumis
+    type: number
+    groupe: Montants
+    obligatoire: false
+    description: "Montant de notre offre HT (€)"
+
+  - nom: duree_marche
+    type: text
+    groupe: Montants
+    obligatoire: false
+    description: "Durée du marché"
+
+  # =========================================================================
+  # CRITÈRES GO / NO GO (aide à la décision en 5 min)
+  # =========================================================================
+  # --- Critères GO (idéalement 4 sur 5 pour GO) ---
+  - nom: critere_distance_ok
+    type: boolean
+    groupe: "Critères GO/NO GO"
+    obligatoire: false
+    defaut: false
+    description: "✅ Distance dépôt < 60 km du gros des sites"
+
+  - nom: critere_volume_ok
+    type: boolean
+    groupe: "Critères GO/NO GO"
+    obligatoire: false
+    defaut: false
+    description: "✅ Volume annuel ≥ 30 000 € HT"
+
+  - nom: critere_qualifications_ok
+    type: boolean
+    groupe: "Critères GO/NO GO"
+    obligatoire: false
+    defaut: false
+    description: "✅ Qualifications/habilitations exigées détenues"
+
+  - nom: critere_references_ok
+    type: boolean
+    groupe: "Critères GO/NO GO"
+    obligatoire: false
+    defaut: false
+    description: "✅ Au moins 2 références similaires"
+
+  - nom: critere_delai_ok
+    type: boolean
+    groupe: "Critères GO/NO GO"
+    obligatoire: false
+    defaut: false
+    description: "✅ Délai de réponse > 15 jours"
+
+  - nom: score_go
+    type: number
+    groupe: "Critères GO/NO GO"
+    obligatoire: false
+    description: "Score GO (nombre de critères validés sur 5)"
+
+  # --- Critères NO GO immédiat (1 seul = NO GO) ---
+  - nom: nogo_caution_hors_portee
+    type: boolean
+    groupe: "Critères GO/NO GO"
+    obligatoire: false
+    defaut: false
+    description: "❌ Caution bancaire / garantie financière hors de portée"
+
+  - nom: nogo_effectif_insuffisant
+    type: boolean
+    groupe: "Critères GO/NO GO"
+    obligatoire: false
+    defaut: false
+    description: "❌ Effectif minimum exigé > notre effectif"
+
+  - nom: nogo_ca_insuffisant
+    type: boolean
+    groupe: "Critères GO/NO GO"
+    obligatoire: false
+    defaut: false
+    description: "❌ CA minimum exigé > notre CA × 2"
+
+  - nom: nogo_certification_manquante
+    type: boolean
+    groupe: "Critères GO/NO GO"
+    obligatoire: false
+    defaut: false
+    description: "❌ Certification spécifique non détenue (MASE, ISO 9001...)"
+
+  - nom: nogo_groupement_inconnu
+    type: boolean
+    groupe: "Critères GO/NO GO"
+    obligatoire: false
+    defaut: false
+    description: "❌ Groupement obligatoire avec entreprise inconnue"
+
+  - nom: nogo_detail
+    type: textarea
+    groupe: "Critères GO/NO GO"
+    obligatoire: false
+    description: "Détail du motif NO GO"
+
+  # =========================================================================
+  # ALLOTISSEMENT
+  # =========================================================================
+  - nom: allotissement
+    type: boolean
+    groupe: Lots
+    obligatoire: false
+    defaut: false
+    description: "Marché alloti"
+
+  - nom: nombre_lots
+    type: number
+    groupe: Lots
+    obligatoire: false
+    description: "Nombre de lots"
+
+  - nom: lots_vises
+    type: json
+    groupe: Lots
+    obligatoire: false
+    description: "Lots visés (numéro, intitulé, montant)"
+
+  # =========================================================================
+  # ÉQUIPE & ORGANISATION
+  # =========================================================================
+  - nom: responsable_id
+    type: relation
+    groupe: Équipe
+    obligatoire: false
+    relation: Utilisateurs
+    description: "Responsable du dossier"
+
+  - nom: equipe
+    type: json
+    groupe: Équipe
+    obligatoire: false
+    description: "Équipe projet affectée"
+
+  - nom: probabilite_gain
+    type: number
+    groupe: Équipe
+    obligatoire: false
+    description: "Probabilité de gain (%)"
+
+  # =========================================================================
+  # ANALYSE CONCURRENTIELLE
+  # =========================================================================
+  - nom: concurrents
+    type: json
+    groupe: Concurrence
+    obligatoire: false
+    description: "Concurrents identifiés"
+
+  - nom: forces
+    type: textarea
+    groupe: Concurrence
+    obligatoire: false
+    description: "Nos forces sur ce marché"
+
+  - nom: faiblesses
+    type: textarea
+    groupe: Concurrence
+    obligatoire: false
+    description: "Nos faiblesses sur ce marché"
+
+  # =========================================================================
+  # DOCUMENTS & CHECKLIST
+  # =========================================================================
+  - nom: documents_requis
+    type: json
+    groupe: Documents
+    obligatoire: false
+    description: "Documents requis par le DCE"
+
+  - nom: checklist
+    type: json
+    groupe: Documents
+    obligatoire: false
+    description: "Checklist de réponse (pièces à fournir)"
+
+  - nom: kit_candidature_complet
+    type: boolean
+    groupe: Documents
+    obligatoire: false
+    defaut: false
+    description: "Kit de candidature complet et à jour"
+
+  # =========================================================================
+  # RÉSULTAT & DEBRIEF
+  # =========================================================================
+  - nom: resultat_detail
+    type: textarea
+    groupe: Résultat
+    obligatoire: false
+    description: "Détail du résultat"
+
+  - nom: debrief
+    type: textarea
+    groupe: Résultat
+    obligatoire: false
+    description: "Debrief win/loss (raisons gain ou perte)"
+
+  - nom: montant_attribue
+    type: number
+    groupe: Résultat
+    obligatoire: false
+    description: "Montant attribué HT (€)"
+
+  - nom: attributaire
+    type: text
+    groupe: Résultat
+    obligatoire: false
+    description: "Nom de l'attributaire (si perdu)"
+
+  # =========================================================================
+  # IMPORT & MÉTADONNÉES
+  # =========================================================================
+  # =========================================================================
+  # LIENS MODULES ASSOCIÉS
+  # =========================================================================
+  - nom: veille_ao_id
+    type: relation
+    groupe: Liens
+    obligatoire: false
+    relation: "Veille AO"
+    description: "Fiche de veille source (si importé)"
+
+  - nom: donnees_brutes_import
+    type: json
+    groupe: Metadata
+    obligatoire: false
+    description: "Données brutes importées depuis la plateforme"
+
+  - nom: commentaires
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: "Commentaires libres"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: "Notes internes"
+
+# =============================================================================
+# COLONNES DU TABLEAU DE BORD (vue liste)
+# =============================================================================
+liste_colonnes:
+  - date_publication
+  - client_nom_donneur_ordre
+  - title
+  - type_travaux
+  - montant_estime
+  - date_limite
+  - decision_go_nogo
+  - motif_decision
+  - status
+  - commentaires
+
+# =============================================================================
+# WORKFLOW
+# =============================================================================
+workflow:
+  IDENTIFIE -> EN_ETUDE: etudier
+  EN_ETUDE -> GO: go
+  EN_ETUDE -> NO_GO: no_go
+  GO -> EN_COURS: demarrer
+  EN_COURS -> SOUMIS: soumettre
+  SOUMIS -> GAGNE: gagner
+  SOUMIS -> PERDU: perdre
+  TOUS -> ANNULE: annuler
+
+# =============================================================================
+# ACTIONS
+# =============================================================================
+actions:
+  - etudier
+  - evaluer_go_nogo
+  - constituer_dossier
+  - soumettre
+  - analyser_resultat
+  - exporter_pdf
+  - importer_plateforme
+
+# =============================================================================
+# ALERTES MARCEAU
+# =============================================================================
+marceau:
+  alertes:
+    - si date_limite < aujourd'hui + 7 jours et status = EN_COURS: "AO à soumettre sous 7 jours"
+    - si date_limite < aujourd'hui + 3 jours et status in [GO, EN_COURS]: "URGENT - Délai critique AO"
+    - si status = IDENTIFIE et date_limite < aujourd'hui + 15 jours: "AO à étudier rapidement (délai < 15j)"
+    - si score_go >= 4 et decision_go_nogo = EN_ATTENTE: "AO avec bon score GO - décision en attente"
+    - si nogo_caution_hors_portee = true ou nogo_effectif_insuffisant = true ou nogo_ca_insuffisant = true ou nogo_certification_manquante = true ou nogo_groupement_inconnu = true: "Critère NO GO détecté - vérifier décision"

@@ -1,0 +1,306 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Recouvrement
+icone: alert-triangle
+menu: Finance
+description: "Suivi des impayés et envoi automatique de courriers de recouvrement via La Poste"
+
+champs:
+  # === IDENTIFICATION ===
+  - nom: numero
+    type: text
+    obligatoire: true
+    auto_genere: true
+    label: "Numéro dossier"
+    format: "REC-{AAAA}-{####}"
+
+  - nom: facture_id
+    type: relation
+    relation: Factures
+    label: "Facture impayée"
+    obligatoire: true
+
+  - nom: client_id
+    type: relation
+    relation: Clients
+    label: "Client"
+    obligatoire: true
+
+  - nom: client_nom
+    type: text
+    label: "Nom du client"
+    description: "Pré-rempli depuis la fiche client pour la recherche"
+
+  - nom: montant_du
+    type: money
+    label: "Montant dû"
+    obligatoire: true
+
+  - nom: date_echeance
+    type: date
+    label: "Date d'échéance facture"
+
+  - nom: jours_retard
+    type: number
+    label: "Jours de retard"
+
+  # === ETAPE DE RECOUVREMENT ===
+  - nom: etape
+    type: select
+    options:
+      - RELANCE_AMIABLE
+      - RELANCE_FORMELLE
+      - MISE_EN_DEMEURE
+      - PRE_CONTENTIEUX
+      - CONTENTIEUX
+      - REGLE
+      - IRRECUPERABLE
+    defaut: RELANCE_AMIABLE
+    label: "Étape"
+
+  - nom: statut
+    type: select
+    options:
+      - EN_COURS
+      - EN_ATTENTE_AR
+      - REPONSE_CLIENT
+      - PAYE
+      - PARTIELLEMENT_PAYE
+      - CONTENTIEUX
+      - CLOS
+    defaut: EN_COURS
+    label: "Statut"
+
+  - nom: priorite
+    type: select
+    options:
+      - BASSE
+      - NORMALE
+      - HAUTE
+      - CRITIQUE
+    defaut: NORMALE
+    label: "Priorité"
+
+  # === COURRIERS ENVOYES ===
+  - nom: nb_relances
+    type: number
+    defaut: 0
+    label: "Nombre de relances"
+
+  - nom: date_derniere_relance
+    type: date
+    label: "Date dernière relance"
+
+  - nom: type_derniere_relance
+    type: select
+    options:
+      - EMAIL
+      - SMS
+      - COURRIER_SIMPLE
+      - RECOMMANDE_AR
+      - RECOMMANDE_ELECTRONIQUE
+      - HUISSIER
+    label: "Type dernière relance"
+
+  - nom: date_prochaine_relance
+    type: date
+    label: "Date prochaine relance"
+
+  # === COURRIER 1 : RELANCE AMIABLE ===
+  - nom: relance1_date
+    type: date
+    label: "Relance amiable - Date"
+
+  - nom: relance1_type
+    type: select
+    options:
+      - EMAIL
+      - SMS
+      - COURRIER_SIMPLE
+    label: "Relance amiable - Type"
+
+  - nom: relance1_ref_envoi
+    type: text
+    label: "Relance amiable - Réf envoi"
+
+  # === COURRIER 2 : RELANCE FORMELLE ===
+  - nom: relance2_date
+    type: date
+    label: "Relance formelle - Date"
+
+  - nom: relance2_type
+    type: select
+    options:
+      - COURRIER_SIMPLE
+      - RECOMMANDE_AR
+    label: "Relance formelle - Type"
+
+  - nom: relance2_ref_envoi
+    type: text
+    label: "Relance formelle - Réf envoi MySendingBox"
+
+  - nom: relance2_suivi
+    type: text
+    label: "Relance formelle - N° suivi La Poste"
+
+  - nom: relance2_statut_livraison
+    type: select
+    options:
+      - EN_PREPARATION
+      - ENVOYE
+      - EN_COURS_LIVRAISON
+      - DISTRIBUE
+      - RETOURNE
+      - NON_DISTRIBUE
+    label: "Relance formelle - Statut livraison"
+
+  # === COURRIER 3 : MISE EN DEMEURE ===
+  - nom: mise_en_demeure_date
+    type: date
+    label: "Mise en demeure - Date"
+
+  - nom: mise_en_demeure_ref_envoi
+    type: text
+    label: "Mise en demeure - Réf envoi MySendingBox"
+
+  - nom: mise_en_demeure_suivi
+    type: text
+    label: "Mise en demeure - N° suivi La Poste"
+
+  - nom: mise_en_demeure_ar_recu
+    type: boolean
+    defaut: false
+    label: "AR reçu"
+
+  - nom: mise_en_demeure_date_ar
+    type: date
+    label: "Date réception AR"
+
+  - nom: mise_en_demeure_ar_document
+    type: file
+    label: "Scan AR signé"
+
+  - nom: mise_en_demeure_statut
+    type: select
+    options:
+      - EN_PREPARATION
+      - ENVOYE
+      - DISTRIBUE
+      - AR_RECU
+      - RETOURNE
+      - REFUSE
+    label: "Mise en demeure - Statut"
+
+  # === FRAIS ET PENALITES ===
+  - nom: frais_bancaires
+    type: money
+    defaut: 0
+    label: "Frais bancaires (chèque rejeté)"
+
+  - nom: indemnite_recouvrement
+    type: money
+    defaut: 40
+    label: "Indemnité forfaitaire (40€)"
+
+  - nom: penalites_retard
+    type: money
+    defaut: 0
+    label: "Pénalités de retard"
+
+  - nom: frais_courriers
+    type: money
+    defaut: 0
+    label: "Frais d'envoi courriers"
+
+  - nom: total_frais
+    type: money
+    label: "Total frais"
+
+  - nom: facture_frais_id
+    type: relation
+    relation: Factures
+    label: "Facture de frais créée"
+
+  # === PAIEMENT ===
+  - nom: montant_recu
+    type: money
+    defaut: 0
+    label: "Montant reçu"
+
+  - nom: date_paiement
+    type: date
+    label: "Date de paiement"
+
+  - nom: mode_paiement
+    type: select
+    options:
+      - VIREMENT
+      - CHEQUE
+      - CB
+      - ESPECES
+      - PRELEVEMENT
+    label: "Mode de paiement"
+
+  - nom: reste_a_payer
+    type: money
+    label: "Reste à payer"
+
+  # === COFFRE-FORT (AZALCOFFRE) ===
+  - nom: coffre_archive
+    type: boolean
+    defaut: false
+    label: "Archivé dans AZALCOFFRE"
+    suites: [AZALCOFFRE]
+
+  - nom: coffre_document_ids
+    type: text
+    label: "IDs documents AZALCOFFRE"
+    suites: [AZALCOFFRE]
+
+  # === NOTES ===
+  - nom: notes
+    type: textarea
+    label: "Notes internes"
+
+  - nom: historique
+    type: textarea
+    label: "Historique des actions"
+
+workflow:
+  EN_COURS -> EN_ATTENTE_AR: action envoyer_recommande
+  EN_COURS -> REPONSE_CLIENT: action reponse_recue
+  EN_COURS -> PAYE: action marquer_paye
+  EN_ATTENTE_AR -> EN_COURS: action ar_recu
+  EN_ATTENTE_AR -> REPONSE_CLIENT: action reponse_recue
+  REPONSE_CLIENT -> EN_COURS: action relancer
+  REPONSE_CLIENT -> PAYE: action marquer_paye
+  REPONSE_CLIENT -> PARTIELLEMENT_PAYE: action paiement_partiel
+  PARTIELLEMENT_PAYE -> PAYE: action marquer_paye
+  PARTIELLEMENT_PAYE -> CONTENTIEUX: action passer_contentieux
+  EN_COURS -> CONTENTIEUX: action passer_contentieux
+  CONTENTIEUX -> PAYE: action marquer_paye
+  CONTENTIEUX -> CLOS: action clore
+  PAYE -> CLOS: action clore
+
+actions:
+  - envoyer_relance_email
+  - envoyer_courrier_simple
+  - envoyer_recommande_ar
+  - envoyer_mise_en_demeure
+  - generer_dossier_tribunal
+  - exporter_pdf
+  - dupliquer
+  - imprimer_lettre_relance
+
+liste_colonnes:
+  - numero
+  - client_id
+  - montant_du
+  - jours_retard
+  - etape
+  - statut
+  - date_prochaine_relance

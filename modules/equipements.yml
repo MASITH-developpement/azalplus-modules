@@ -1,0 +1,86 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# AZALPLUS - Module Equipements
+nom: Équipements
+nom_pluriel: Equipements
+icone: wrench
+menu: Flotte
+description: "Gestion des equipements"
+suites: [AZALBTP, AZALMED]
+ordre_menu: 60
+
+champs:
+  - nom: reference
+    type: text
+    groupe: Identification
+    libelle: "Reference"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "EQU-"
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: type_equipement
+    type: select
+    groupe: Type
+    libelle: "Type"
+    options:
+      - Machine
+      - Vehicule
+      - Outillage
+      - Informatique
+      - Mobilier
+    defaut: Machine
+
+  - nom: numero_serie
+    type: text
+    groupe: Identification
+    libelle: "Numero serie"
+
+  - nom: date_acquisition
+    type: date
+    groupe: Dates
+    libelle: "Date acquisition"
+
+  - nom: valeur_acquisition
+    type: money
+    groupe: Valeur
+    libelle: "Valeur acquisition"
+
+  - nom: localisation
+    type: text
+    groupe: Localisation
+    libelle: "Localisation"
+
+  - nom: responsable_id
+    type: relation
+    groupe: Responsable
+    libelle: "Responsable"
+    relation: employes
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - En service
+      - En maintenance
+      - Hors service
+      - Reforme
+    defaut: En service
+
+affichage_liste:
+  - reference
+  - nom
+  - type_equipement
+  - localisation
+  - statut

@@ -1,0 +1,125 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Notes Vocales
+icone: microphone
+menu: AZALNOTES
+description: "Enregistrement audio avec transcription automatique"
+suites: [AZALNOTES]
+
+champs:
+  - nom: titre
+    type: text
+    obligatoire: true
+    description: "Titre de la note vocale"
+
+  - nom: date_enregistrement
+    type: datetime
+    obligatoire: true
+    defaut: now
+
+  - nom: duree_secondes
+    type: number
+    description: "Duree de l'enregistrement en secondes"
+
+  - nom: langue
+    type: select
+    options: [FR, EN, ES, IT, DE, ZH]
+    defaut: FR
+    description: "Langue de l'enregistrement"
+
+  - nom: fichier_audio
+    type: file
+    description: "Fichier audio enregistre"
+    extensions: [mp3, wav, ogg, webm, m4a]
+
+  - nom: transcription
+    type: textarea
+    description: "Texte transcrit automatiquement depuis l'audio"
+
+  - nom: statut
+    type: select
+    options: [EN_COURS, TRANSCRIT, ERREUR, ARCHIVE]
+    defaut: EN_COURS
+
+  - nom: confiance_transcription
+    type: number
+    description: "Score de confiance de la transcription (0-100)"
+
+  - nom: favori
+    type: boolean
+    defaut: false
+    description: "Note epinglee en favori"
+
+  - nom: client_id
+    type: relation
+    relation: Clients
+    description: "Client lie a cette note"
+
+  - nom: projet_id
+    type: relation
+    relation: Projets
+    description: "Projet lie a cette note"
+
+  - nom: intervention_id
+    type: relation
+    relation: Interventions
+    description: "Intervention liee a cette note"
+
+  - nom: dossier
+    type: select
+    options: [GENERAL, TRAVAIL, PERSONNEL, REUNION, IDEES, URGENT]
+    defaut: GENERAL
+    description: "Dossier de classement"
+
+  - nom: categorie
+    type: text
+    description: "Categorie libre (ex: Projet X, Client Y)"
+
+  - nom: tags
+    type: tags
+    description: "Mots-cles pour retrouver la note"
+
+  - nom: resume_ia
+    type: textarea
+    description: "Resume automatique genere par IA (bullet points)"
+
+  - nom: notes_manuelles
+    type: textarea
+    description: "Annotations ajoutees manuellement"
+
+  - nom: derniere_ecoute
+    type: datetime
+    description: "Date de derniere ecoute du fichier audio"
+
+  - nom: nombre_ecoutes
+    type: number
+    defaut: 0
+    description: "Nombre de fois ou l'audio a ete ecoute"
+
+liste_colonnes:
+  - favori
+  - titre
+  - date_enregistrement
+  - duree_secondes
+  - client_id
+  - dossier
+  - statut
+
+workflow:
+  EN_COURS -> TRANSCRIT: action transcrire_audio
+  EN_COURS -> ERREUR: null
+  TRANSCRIT -> ARCHIVE: null
+  ERREUR -> EN_COURS: action relancer_transcription
+
+actions:
+  - demarrer_enregistrement
+  - arreter_enregistrement
+  - transcrire_audio
+  - generer_resume
+  - creer_tache
+  - exporter_pdf
+  - partager

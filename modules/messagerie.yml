@@ -1,0 +1,230 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Messagerie
+icone: message-circle
+menu: Marketing
+description: "Messagerie interne entre utilisateurs, support et hotline créateur"
+ordre_menu: 5
+
+champs:
+  # === CONVERSATION ===
+  - nom: objet
+    type: text
+    obligatoire: true
+    label: "Objet"
+
+  - nom: type_conversation
+    type: select
+    options:
+      - INTERNE
+      - SUPPORT
+      - HOTLINE
+    defaut: INTERNE
+    label: "Type"
+    description: "INTERNE = entre utilisateurs, SUPPORT = vers le prestataire, HOTLINE = vers le créateur AZALPLUS"
+
+  - nom: statut
+    type: select
+    options:
+      - OUVERT
+      - EN_ATTENTE
+      - RESOLU
+      - FERME
+      - ARCHIVE
+    defaut: OUVERT
+    label: "Statut"
+
+  - nom: priorite
+    type: select
+    options:
+      - BASSE
+      - NORMALE
+      - HAUTE
+      - URGENTE
+    defaut: NORMALE
+    label: "Priorité"
+
+  # === PARTICIPANTS ===
+  - nom: expediteur_id
+    type: relation
+    relation: Utilisateurs
+    label: "Expéditeur"
+
+  - nom: expediteur_nom
+    type: text
+    label: "Nom expéditeur"
+
+  - nom: destinataire_id
+    type: relation
+    relation: Utilisateurs
+    label: "Destinataire"
+
+  - nom: destinataire_nom
+    type: text
+    label: "Nom destinataire"
+
+  - nom: destinataire_email
+    type: email
+    label: "Email destinataire"
+
+  # === DERNIER MESSAGE ===
+  - nom: dernier_message
+    type: textarea
+    label: "Dernier message"
+
+  - nom: date_dernier_message
+    type: datetime
+    label: "Date dernier message"
+
+  - nom: nb_messages
+    type: number
+    defaut: 0
+    label: "Nombre de messages"
+
+  - nom: nb_non_lus
+    type: number
+    defaut: 0
+    label: "Messages non lus"
+
+  # === MESSAGES (stockés en JSON) ===
+  - nom: messages
+    type: json
+    label: "Historique des messages"
+    description: "Liste des messages [{auteur, contenu, date, lu, pieces_jointes}]"
+
+  # === PIÈCES JOINTES ===
+  - nom: pieces_jointes
+    type: json
+    label: "Pièces jointes"
+    description: "Liste des fichiers attachés à la conversation"
+
+  # === HOTLINE ===
+  - nom: est_hotline
+    type: boolean
+    defaut: false
+    label: "Canal hotline créateur"
+
+  - nom: categorie_support
+    type: select
+    options:
+      - BUG
+      - QUESTION
+      - DEMANDE_FONCTIONNALITE
+      - FACTURATION
+      - AUTRE
+    label: "Catégorie (support/hotline)"
+
+  # === PROCESSUS TRANSMISSION ERREUR (HOTLINE) ===
+  - nom: page_erreur
+    type: text
+    label: "Page où l'erreur se produit"
+    description: "Ex: /ui/factures, /ui/devis/nouveau"
+
+  - nom: action_avant_erreur
+    type: textarea
+    label: "Que faisiez-vous avant l'erreur ?"
+    description: "Ex: J'ai cliqué sur Imprimer dans la commande CMD-2026-00006"
+
+  - nom: message_erreur
+    type: textarea
+    label: "Message d'erreur affiché"
+    description: "Copiez le message exact affiché par azalplus.com"
+
+  - nom: capture_ecran
+    type: file
+    label: "Capture d'écran"
+    description: "Photo ou screenshot de l'erreur"
+
+  - nom: frequence_erreur
+    type: select
+    options:
+      - PREMIERE_FOIS
+      - PARFOIS
+      - SYSTEMATIQUE
+    label: "Fréquence"
+    description: "L'erreur se produit-elle à chaque fois ?"
+
+  - nom: navigateur
+    type: text
+    label: "Navigateur"
+    description: "Ex: Chrome, Firefox, Safari, Edge"
+
+  - nom: appareil
+    type: select
+    options:
+      - ORDINATEUR
+      - TELEPHONE
+      - TABLETTE
+    label: "Type d'appareil"
+
+  # === LIEN AVEC UN DOCUMENT ===
+  - nom: module_lie
+    type: text
+    label: "Module concerné"
+
+  - nom: record_id_lie
+    type: text
+    label: "ID enregistrement concerné"
+
+  - nom: url_erreur
+    type: text
+    label: "URL de la page en erreur"
+    description: "Copiez l'adresse de la barre de navigation"
+
+  - nom: notes
+    type: textarea
+    label: "Notes internes"
+
+  - nom: resolution
+    type: textarea
+    label: "Résolution (interne)"
+    description: "Comment le bug a été corrigé (visible uniquement par le support)"
+
+  # === ARCHIVAGE ===
+  - nom: date_archivage
+    type: datetime
+    label: "Date d'archivage"
+
+  - nom: archivage_coffre
+    type: boolean
+    defaut: false
+    label: "Archivé dans AZALCOFFRE"
+    description: "Si activé, la conversation est conservée indéfiniment dans le coffre-fort numérique AZALCOFFRE. Sinon, elle sera supprimée après 30 jours."
+    suites: [AZALCOFFRE]
+
+  - nom: date_suppression_prevue
+    type: date
+    label: "Suppression prévue"
+    description: "Date de suppression automatique (30 jours après archivage). Désactivée si AZALCOFFRE est activé."
+
+exclure_liste_statuts:
+  - ARCHIVE
+
+workflow:
+  OUVERT -> EN_ATTENTE: action en_attente
+  OUVERT -> RESOLU: action resoudre
+  EN_ATTENTE -> OUVERT: action rouvrir
+  EN_ATTENTE -> RESOLU: action resoudre
+  RESOLU -> FERME: action fermer
+  RESOLU -> OUVERT: action rouvrir
+  FERME -> ARCHIVE: action archiver
+  FERME -> OUVERT: action rouvrir
+
+actions:
+  - repondre
+  - fermer
+  - rouvrir
+  - archiver
+
+liste_colonnes:
+  - objet
+  - type_conversation
+  - expediteur_nom
+  - destinataire_nom
+  - date_dernier_message
+  - nb_non_lus
+  - statut

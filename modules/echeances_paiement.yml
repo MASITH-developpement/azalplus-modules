@@ -1,0 +1,252 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Échéances de Paiement
+# =============================================================================
+# Gestion des échéances de paiement pour commandes et factures
+# Génération automatique basée sur les conditions de paiement (echelonnement)
+
+nom: Échéances de Paiement
+nom_pluriel: Echeances
+icone: calendar
+menu: Finance
+description: "Échéances de paiement pour commandes et factures"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 35
+
+champs:
+  # ==========================================================================
+  # RÉFÉRENCE DOCUMENT
+  # ==========================================================================
+  - nom: document_type
+    type: select
+    libelle: "Type de document"
+    groupe: Reference
+    obligatoire: true
+    options:
+      - COMMANDE
+      - FACTURE
+      - DEVIS
+    description: "Type de document source"
+
+  - nom: document_id
+    type: text
+    libelle: "ID Document"
+    groupe: Reference
+    obligatoire: true
+    description: "UUID du document source"
+
+  - nom: document_number
+    type: text
+    libelle: "Numéro document"
+    groupe: Reference
+    description: "Numéro du document pour affichage"
+
+  - nom: customer_id
+    type: relation
+    libelle: "Client"
+    groupe: Reference
+    relation: Clients
+    obligatoire: true
+
+  # ==========================================================================
+  # ÉCHÉANCE
+  # ==========================================================================
+  - nom: numero_echeance
+    type: number
+    libelle: "N° échéance"
+    groupe: Echeance
+    obligatoire: true
+    description: "1, 2, 3... dans l'ordre"
+
+  - nom: libelle
+    type: text
+    libelle: "Libellé"
+    groupe: Echeance
+    obligatoire: true
+    description: "Ex: Acompte commande (30%), Début travaux (50%)"
+
+  - nom: moment
+    type: text
+    libelle: "Moment"
+    groupe: Echeance
+    description: "commande, debut_travaux, fin_travaux, livraison, etc."
+
+  - nom: pourcentage
+    type: number
+    libelle: "Pourcentage"
+    groupe: Echeance
+    obligatoire: true
+    description: "Pourcentage du total"
+
+  - nom: montant
+    type: money
+    libelle: "Montant"
+    groupe: Echeance
+    obligatoire: true
+    description: "Montant de base de l'échéance (hors frais)"
+
+  # ==========================================================================
+  # FRAIS DE GESTION (0.5% - automatique, non modifiable)
+  # ==========================================================================
+  - nom: frais_gestion
+    type: money
+    libelle: "Frais de gestion"
+    groupe: Frais
+    defaut: 0
+    description: "Frais de gestion bancaire (0.5%) - automatique"
+    readonly: true
+
+  - nom: taux_frais
+    type: number
+    libelle: "Taux frais (%)"
+    groupe: Frais
+    defaut: 0.5
+    description: "Taux des frais appliqué"
+    readonly: true
+
+  - nom: montant_total
+    type: money
+    libelle: "Total à payer"
+    groupe: Frais
+    obligatoire: true
+    description: "Montant payé par le client (avec ou sans frais selon config)"
+    readonly: true
+
+  - nom: montant_tenant
+    type: money
+    libelle: "Montant tenant"
+    groupe: Frais
+    description: "Montant reçu par le tenant (après déduction frais si applicable)"
+    readonly: true
+
+  - nom: frais_a_charge
+    type: select
+    libelle: "Frais à charge"
+    groupe: Frais
+    options:
+      - CLIENT
+      - TENANT
+    defaut: CLIENT
+    description: "Qui paie les frais: CLIENT (ajoutés) ou TENANT (déduits)"
+    readonly: true
+
+  - nom: date_echeance
+    type: date
+    libelle: "Date échéance"
+    groupe: Echeance
+    description: "Date prévue de paiement"
+
+  # ==========================================================================
+  # STATUT PAIEMENT
+  # ==========================================================================
+  - nom: statut
+    type: select
+    libelle: "Statut"
+    groupe: Paiement
+    obligatoire: true
+    options:
+      - EN_ATTENTE
+      - DEMANDEE
+      - PAYEE
+      - ANNULEE
+      - EN_RETARD
+    defaut: EN_ATTENTE
+
+  - nom: date_demande
+    type: datetime
+    libelle: "Date demande"
+    groupe: Paiement
+    description: "Quand la demande de paiement a été envoyée"
+
+  - nom: date_paiement
+    type: datetime
+    libelle: "Date paiement"
+    groupe: Paiement
+    description: "Quand le paiement a été reçu"
+
+  - nom: montant_paye
+    type: money
+    libelle: "Montant payé"
+    groupe: Paiement
+    defaut: 0
+
+  - nom: mode_paiement
+    type: select
+    libelle: "Mode paiement"
+    groupe: Paiement
+    options:
+      - VIREMENT
+      - CARTE
+      - CHEQUE
+      - ESPECES
+      - STRIPE
+
+  # ==========================================================================
+  # STRIPE
+  # ==========================================================================
+  - nom: stripe_payment_intent
+    type: text
+    libelle: "Stripe Payment Intent"
+    groupe: Stripe
+    description: "ID PaymentIntent Stripe"
+
+  - nom: stripe_checkout_url
+    type: text
+    libelle: "URL Checkout"
+    groupe: Stripe
+    description: "URL de paiement Stripe"
+
+  # ==========================================================================
+  # NOTIFICATIONS
+  # ==========================================================================
+  - nom: rappel_envoye
+    type: boolean
+    libelle: "Rappel envoyé"
+    groupe: Notifications
+    defaut: false
+
+  - nom: date_rappel
+    type: datetime
+    libelle: "Date rappel"
+    groupe: Notifications
+
+  - nom: notes
+    type: textarea
+    libelle: "Notes"
+    groupe: Notes
+
+# Recherche
+recherche:
+  - document_number
+  - libelle
+
+# Colonnes liste
+affichage_liste:
+  - document_number
+  - libelle
+  - montant
+  - date_echeance
+  - statut
+
+# Champ affichage
+champ_affichage: libelle
+
+# Workflow
+workflow:
+  EN_ATTENTE -> DEMANDEE: action demander_paiement
+  DEMANDEE -> PAYEE: action marquer_payee
+  DEMANDEE -> EN_RETARD: auto si date_echeance < aujourd_hui
+  EN_ATTENTE -> ANNULEE: action annuler
+  DEMANDEE -> ANNULEE: action annuler
+
+# Actions
+actions:
+  - demander_paiement
+  - marquer_payee
+  - envoyer_rappel
+  - annuler

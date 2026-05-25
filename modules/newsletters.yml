@@ -1,0 +1,31 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: newsletters
+icone: file
+menu: Marketing
+description: "Module newsletters"
+suites: [AZALSITEWEB]
+
+champs:
+  - nom: code
+    type: text
+    obligatoire: true
+    auto_genere: true
+  - nom: titre
+    type: text
+    obligatoire: true
+  - nom: statut
+    type: select
+    options: [BROUILLON, ACTIF, ARCHIVE]
+    defaut: BROUILLON
+  - nom: notes
+    type: textarea
+
+liste_colonnes:
+  - code
+  - titre
+  - statut

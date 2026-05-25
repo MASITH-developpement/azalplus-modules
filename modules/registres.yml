@@ -1,0 +1,736 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# MODULE REGISTRES OBLIGATOIRES - AZALPLUS
+# =============================================================================
+# Gestion des registres obligatoires en entreprise
+# - Registre unique du personnel
+# - Registre des délégués du personnel / CSE
+# - Registre de sécurité
+# - Registre des alertes
+# - Autres registres légaux
+# =============================================================================
+
+nom: Registres
+nom_pluriel: Registres
+icone: book
+menu: RH
+description: "Registres obligatoires de l'entreprise"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: reference
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+
+  - nom: type_registre
+    type: select
+    groupe: Identification
+    libelle: "Type de registre"
+    options:
+      - Registre unique du personnel
+      - Registre CSE / délégués
+      - Registre de sécurité
+      - Registre des alertes (Sapin 2)
+      - Registre des accidents bénins
+      - Registre des contrôles techniques
+      - Registre des vérifications électriques
+      - Registre incendie
+      - Registre des mises en demeure
+      - Registre des observations inspection
+      - Registre du repos hebdomadaire
+      - Registre des horaires individualisés
+      - Registre des conventions de forfait
+      - Autre
+    obligatoire: true
+
+  - nom: etablissement
+    type: text
+    groupe: Identification
+    libelle: "Établissement"
+    autocompletion: true
+
+  - nom: date_ouverture
+    type: date
+    groupe: Identification
+    libelle: "Date d'ouverture"
+
+  - nom: date_cloture
+    type: date
+    groupe: Identification
+    libelle: "Date de clôture"
+
+  - nom: format_registre
+    type: select
+    groupe: Identification
+    libelle: "Format"
+    options:
+      - Papier
+      - Numérique
+      - Mixte
+
+  - nom: responsable_tenue
+    type: relation
+    groupe: Identification
+    libelle: "Responsable tenue"
+    relation: rh
+
+  - nom: lieu_conservation
+    type: text
+    groupe: Identification
+    libelle: "Lieu de conservation"
+    autocompletion: true
+
+  - nom: duree_conservation
+    type: number
+    groupe: Identification
+    libelle: "Durée conservation (ans)"
+
+  # ==========================================================================
+  # REGISTRE UNIQUE DU PERSONNEL
+  # ==========================================================================
+  - nom: employe_id
+    type: relation
+    groupe: RegistrePersonnel
+    libelle: "Employé"
+    relation: rh
+
+  - nom: nom_salarie
+    type: text
+    groupe: RegistrePersonnel
+    libelle: "Nom"
+    autocompletion: true
+
+  - nom: prenom_salarie
+    type: text
+    groupe: RegistrePersonnel
+    libelle: "Prénom"
+    autocompletion: true
+
+  - nom: nationalite
+    type: text
+    groupe: RegistrePersonnel
+    libelle: "Nationalité"
+    autocompletion: true
+
+  - nom: date_naissance
+    type: date
+    groupe: RegistrePersonnel
+    libelle: "Date de naissance"
+
+  - nom: sexe
+    type: select
+    groupe: RegistrePersonnel
+    libelle: "Sexe"
+    options:
+      - Masculin
+      - Féminin
+
+  - nom: emploi_occupe
+    type: text
+    groupe: RegistrePersonnel
+    libelle: "Emploi occupé"
+    autocompletion: true
+
+  - nom: qualification
+    type: text
+    groupe: RegistrePersonnel
+    libelle: "Qualification"
+    autocompletion: true
+
+  - nom: date_entree
+    type: date
+    groupe: RegistrePersonnel
+    libelle: "Date d'entrée"
+
+  - nom: date_sortie
+    type: date
+    groupe: RegistrePersonnel
+    libelle: "Date de sortie"
+
+  - nom: type_contrat_rup
+    type: select
+    groupe: RegistrePersonnel
+    libelle: "Type de contrat"
+    options:
+      - CDI
+      - CDD
+      - Temps partiel
+      - Apprentissage
+      - Professionnalisation
+      - Stage
+      - Intérim
+
+  - nom: autorisation_travail
+    type: text
+    groupe: RegistrePersonnel
+    libelle: "Autorisation de travail"
+    description: "Pour travailleurs étrangers"
+    autocompletion: true
+
+  - nom: mise_disposition
+    type: boolean
+    groupe: RegistrePersonnel
+    libelle: "Mise à disposition"
+    defaut: false
+
+  - nom: entreprise_utilisatrice
+    type: text
+    groupe: RegistrePersonnel
+    libelle: "Entreprise utilisatrice"
+    autocompletion: true
+
+  # ==========================================================================
+  # REGISTRE CSE
+  # ==========================================================================
+  - nom: date_reunion_cse
+    type: datetime
+    groupe: RegistreCSE
+    libelle: "Date réunion"
+
+  - nom: type_reunion_cse
+    type: select
+    groupe: RegistreCSE
+    libelle: "Type de réunion"
+    options:
+      - Réunion ordinaire
+      - Réunion extraordinaire
+      - Information
+      - Consultation
+      - Négociation
+
+  - nom: ordre_jour
+    type: textarea
+    groupe: RegistreCSE
+    libelle: "Ordre du jour"
+    autocompletion: true
+
+  - nom: participants_reunion
+    type: json
+    groupe: RegistreCSE
+    libelle: "Participants"
+
+  - nom: questions_cse
+    type: textarea
+    groupe: RegistreCSE
+    libelle: "Questions posées"
+    autocompletion: true
+
+  - nom: reponses_direction
+    type: textarea
+    groupe: RegistreCSE
+    libelle: "Réponses de la direction"
+    autocompletion: true
+
+  - nom: avis_rendu
+    type: select
+    groupe: RegistreCSE
+    libelle: "Avis rendu"
+    options:
+      - Favorable
+      - Favorable avec réserves
+      - Défavorable
+      - Abstention
+
+  - nom: pv_reunion
+    type: file
+    groupe: RegistreCSE
+    libelle: "PV de réunion"
+
+  - nom: pv_approuve
+    type: boolean
+    groupe: RegistreCSE
+    libelle: "PV approuvé"
+    defaut: false
+
+  - nom: date_approbation_pv
+    type: date
+    groupe: RegistreCSE
+    libelle: "Date approbation PV"
+
+  # ==========================================================================
+  # REGISTRE DE SÉCURITÉ
+  # ==========================================================================
+  - nom: date_evenement_securite
+    type: datetime
+    groupe: RegistreSecurite
+    libelle: "Date événement"
+
+  - nom: type_evenement_securite
+    type: select
+    groupe: RegistreSecurite
+    libelle: "Type d'événement"
+    options:
+      - Vérification périodique
+      - Contrôle technique
+      - Exercice évacuation
+      - Formation sécurité
+      - Incident
+      - Presqu'accident
+      - Visite inspection
+      - Maintenance équipement
+      - Modification installation
+      - Autre
+
+  - nom: equipement_concerne
+    type: text
+    groupe: RegistreSecurite
+    libelle: "Équipement concerné"
+    autocompletion: true
+
+  - nom: intervenant
+    type: text
+    groupe: RegistreSecurite
+    libelle: "Intervenant"
+    autocompletion: true
+
+  - nom: organisme_controle
+    type: text
+    groupe: RegistreSecurite
+    libelle: "Organisme de contrôle"
+    autocompletion: true
+
+  - nom: resultat_verification
+    type: select
+    groupe: RegistreSecurite
+    libelle: "Résultat"
+    options:
+      - Conforme
+      - Conforme avec observations
+      - Non conforme
+      - À vérifier
+
+  - nom: observations_securite
+    type: textarea
+    groupe: RegistreSecurite
+    libelle: "Observations"
+    autocompletion: true
+
+  - nom: actions_correctives
+    type: textarea
+    groupe: RegistreSecurite
+    libelle: "Actions correctives"
+    autocompletion: true
+
+  - nom: date_prochaine_verification
+    type: date
+    groupe: RegistreSecurite
+    libelle: "Prochaine vérification"
+
+  - nom: rapport_verification
+    type: file
+    groupe: RegistreSecurite
+    libelle: "Rapport de vérification"
+
+  # ==========================================================================
+  # REGISTRE DES ALERTES (SAPIN 2)
+  # ==========================================================================
+  - nom: numero_alerte
+    type: text
+    groupe: RegistreAlertes
+    libelle: "N° alerte"
+
+  - nom: date_depot_alerte
+    type: datetime
+    groupe: RegistreAlertes
+    libelle: "Date dépôt"
+
+  - nom: canal_depot
+    type: select
+    groupe: RegistreAlertes
+    libelle: "Canal de dépôt"
+    options:
+      - Plateforme interne
+      - Email dédié
+      - Courrier
+      - Entretien physique
+      - Ligne téléphonique
+      - Externe (Défenseur des droits)
+
+  - nom: categorie_alerte
+    type: select
+    groupe: RegistreAlertes
+    libelle: "Catégorie"
+    options:
+      - Crime ou délit
+      - Violation loi/règlement
+      - Menace intérêt général
+      - Harcèlement
+      - Discrimination
+      - Corruption
+      - Fraude
+      - Santé/sécurité
+      - Environnement
+      - Autre
+
+  - nom: resume_alerte
+    type: textarea
+    groupe: RegistreAlertes
+    libelle: "Résumé de l'alerte"
+    autocompletion: true
+
+  - nom: alerte_anonyme
+    type: boolean
+    groupe: RegistreAlertes
+    libelle: "Alerte anonyme"
+    defaut: false
+
+  - nom: recevabilite
+    type: select
+    groupe: RegistreAlertes
+    libelle: "Recevabilité"
+    options:
+      - En cours d'examen
+      - Recevable
+      - Non recevable
+      - Hors périmètre
+
+  - nom: referent_traitement
+    type: text
+    groupe: RegistreAlertes
+    libelle: "Référent traitement"
+    autocompletion: true
+
+  - nom: mesures_prises
+    type: textarea
+    groupe: RegistreAlertes
+    libelle: "Mesures prises"
+    autocompletion: true
+
+  - nom: date_cloture_alerte
+    type: date
+    groupe: RegistreAlertes
+    libelle: "Date clôture"
+
+  - nom: suites_donnees
+    type: textarea
+    groupe: RegistreAlertes
+    libelle: "Suites données"
+    autocompletion: true
+
+  # ==========================================================================
+  # REGISTRE ACCIDENTS BÉNINS
+  # ==========================================================================
+  - nom: date_accident_benin
+    type: datetime
+    groupe: AccidentsBenins
+    libelle: "Date accident"
+
+  - nom: victime
+    type: relation
+    groupe: AccidentsBenins
+    libelle: "Victime"
+    relation: rh
+
+  - nom: circonstances_accident
+    type: textarea
+    groupe: AccidentsBenins
+    libelle: "Circonstances"
+    autocompletion: true
+
+  - nom: lesions_constatees
+    type: text
+    groupe: AccidentsBenins
+    libelle: "Lésions constatées"
+    autocompletion: true
+
+  - nom: soins_prodigues
+    type: textarea
+    groupe: AccidentsBenins
+    libelle: "Soins prodigués"
+    autocompletion: true
+
+  - nom: nom_secouriste
+    type: text
+    groupe: AccidentsBenins
+    libelle: "Nom du secouriste"
+    autocompletion: true
+
+  - nom: signature_victime
+    type: boolean
+    groupe: AccidentsBenins
+    libelle: "Signature victime"
+    defaut: false
+
+  - nom: evolution_benin
+    type: select
+    groupe: AccidentsBenins
+    libelle: "Évolution"
+    options:
+      - Guérison
+      - Aggravation
+      - Requalifié AT
+
+  # ==========================================================================
+  # REGISTRE CONTRÔLES TECHNIQUES
+  # ==========================================================================
+  - nom: equipement_controle
+    type: text
+    groupe: ControlesTechniques
+    libelle: "Équipement contrôlé"
+    autocompletion: true
+
+  - nom: type_equipement
+    type: select
+    groupe: ControlesTechniques
+    libelle: "Type équipement"
+    options:
+      - Installation électrique
+      - Appareil de levage
+      - Ascenseur
+      - Équipement sous pression
+      - Installation gaz
+      - Système incendie
+      - Système de ventilation
+      - Machine
+      - Échafaudage
+      - Autre
+
+  - nom: numero_serie
+    type: text
+    groupe: ControlesTechniques
+    libelle: "N° série"
+
+  - nom: date_controle
+    type: date
+    groupe: ControlesTechniques
+    libelle: "Date contrôle"
+
+  - nom: organisme_controle_tech
+    type: text
+    groupe: ControlesTechniques
+    libelle: "Organisme"
+    autocompletion: true
+
+  - nom: numero_rapport
+    type: text
+    groupe: ControlesTechniques
+    libelle: "N° rapport"
+
+  - nom: conformite
+    type: select
+    groupe: ControlesTechniques
+    libelle: "Conformité"
+    options:
+      - Conforme
+      - Non conforme
+      - Avec réserves
+      - Différé
+
+  - nom: observations_controle
+    type: textarea
+    groupe: ControlesTechniques
+    libelle: "Observations"
+    autocompletion: true
+
+  - nom: date_prochain_controle
+    type: date
+    groupe: ControlesTechniques
+    libelle: "Prochain contrôle"
+
+  - nom: rapport_controle
+    type: file
+    groupe: ControlesTechniques
+    libelle: "Rapport"
+
+  # ==========================================================================
+  # REGISTRE INCENDIE
+  # ==========================================================================
+  - nom: date_evenement_incendie
+    type: datetime
+    groupe: RegistreIncendie
+    libelle: "Date événement"
+
+  - nom: type_evenement_incendie
+    type: select
+    groupe: RegistreIncendie
+    libelle: "Type"
+    options:
+      - Exercice évacuation
+      - Vérification extincteurs
+      - Vérification SSI
+      - Vérification désenfumage
+      - Formation incendie
+      - Déclenchement alarme
+      - Début incendie
+      - Intervention pompiers
+      - Autre
+
+  - nom: duree_evacuation
+    type: number
+    groupe: RegistreIncendie
+    libelle: "Durée évacuation (min)"
+
+  - nom: effectif_evacue
+    type: number
+    groupe: RegistreIncendie
+    libelle: "Effectif évacué"
+
+  - nom: observations_incendie
+    type: textarea
+    groupe: RegistreIncendie
+    libelle: "Observations"
+    autocompletion: true
+
+  - nom: anomalies_constatees
+    type: textarea
+    groupe: RegistreIncendie
+    libelle: "Anomalies constatées"
+    autocompletion: true
+
+  - nom: actions_suite
+    type: textarea
+    groupe: RegistreIncendie
+    libelle: "Actions suite"
+    autocompletion: true
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Actif
+      - Clôturé
+      - Archivé
+    defaut: Actif
+
+  - nom: notes
+    type: textarea
+    groupe: Statut
+    libelle: "Notes"
+    autocompletion: true
+
+  - nom: date_creation_fiche
+    type: datetime
+    groupe: Statut
+    libelle: "Date création"
+
+  - nom: cree_par
+    type: relation
+    groupe: Statut
+    libelle: "Créé par"
+    relation: utilisateurs
+
+# =============================================================================
+# INDEX
+# =============================================================================
+index:
+  - reference
+  - type_registre
+  - etablissement
+  - employe_id
+  - date_evenement_securite
+  - statut
+
+# =============================================================================
+# RECHERCHE
+# =============================================================================
+recherche:
+  - nom_salarie
+  - prenom_salarie
+  - equipement_concerne
+  - observations_securite
+
+# =============================================================================
+# AFFICHAGE LISTE
+# =============================================================================
+affichage_liste:
+  - reference
+  - type_registre
+  - etablissement
+  - date_ouverture
+  - statut
+
+# =============================================================================
+# GROUPES
+# =============================================================================
+groupes:
+  - Identification
+  - RegistrePersonnel
+  - RegistreCSE
+  - RegistreSecurite
+  - RegistreAlertes
+  - AccidentsBenins
+  - ControlesTechniques
+  - RegistreIncendie
+  - Statut
+
+# =============================================================================
+# WORKFLOW
+# =============================================================================
+workflow:
+  Actif -> Clôturé: "Clôturer"
+  Clôturé -> Archivé: "Archiver"
+
+# =============================================================================
+# ACTIONS
+# =============================================================================
+actions:
+  # --- Gestion registres ---
+  - creer_registre
+  - ouvrir_registre
+  - cloturer_registre
+  - archiver_registre
+
+  # --- Registre personnel ---
+  - ajouter_entree_personnel
+  - modifier_entree_personnel
+  - enregistrer_sortie
+  - generer_extrait_registre
+  - exporter_registre_personnel
+
+  # --- Registre CSE ---
+  - enregistrer_reunion
+  - saisir_pv
+  - approuver_pv
+  - enregistrer_question
+  - enregistrer_reponse
+
+  # --- Registre sécurité ---
+  - enregistrer_verification
+  - enregistrer_incident
+  - enregistrer_formation
+  - planifier_verification
+  - alerter_echeance
+
+  # --- Registre alertes ---
+  - enregistrer_alerte
+  - qualifier_alerte
+  - traiter_alerte
+  - cloturer_alerte
+  - rapport_alertes
+
+  # --- Accidents bénins ---
+  - declarer_accident_benin
+  - enregistrer_soins
+  - requalifier_at
+
+  # --- Contrôles techniques ---
+  - enregistrer_controle
+  - planifier_controle
+  - alerter_controle_du
+  - generer_planning_controles
+
+  # --- Incendie ---
+  - enregistrer_exercice_evacuation
+  - enregistrer_verification_incendie
+  - planifier_exercice
+
+  # --- Reporting ---
+  - rapport_registre
+  - bilan_annuel
+  - export_pdf
+  - statistiques_registres
+  - tableau_bord_conformite

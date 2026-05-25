@@ -1,0 +1,44 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Problèmes
+nom_pluriel: Problemes
+icone: alert-circle
+menu: Support
+description: "Gestion des problemes"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+
+champs:
+  - nom: reference
+    type: text
+    groupe: Identification
+    libelle: "Reference"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+  - nom: titre
+    type: text
+    groupe: Identification
+    libelle: "Titre"
+    obligatoire: true
+  - nom: description
+    type: textarea
+    groupe: Description
+    libelle: "Description"
+  - nom: priorite
+    type: select
+    groupe: Priorite
+    libelle: "Priorite"
+    options: [Critique, Haute, Normale, Basse]
+    defaut: Normale
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [Ouvert, En cours, Resolu, Ferme]
+    defaut: Ouvert
+
+affichage_liste: [reference, titre, priorite, statut]

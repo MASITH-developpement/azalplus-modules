@@ -1,0 +1,145 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Suivi visibilité dans les IA génératives
+# =============================================================================
+# Tracking quotidien des réponses ChatGPT/Perplexity/Gemini/Claude pour savoir
+# si le domaine du tenant est cité (et à quelle position) sur ses requêtes clés.
+# =============================================================================
+
+nom: Visibilité IA
+nom_pluriel: Visibilité IA
+icone: cpu
+menu: SEO
+description: "Suivi des citations du domaine dans ChatGPT, Perplexity, Gemini..."
+suites: [AZALSITEWEB]
+ordre_menu: 4
+
+champs:
+  - nom: requete
+    type: text
+    groupe: Cible
+    libelle: "Requête testée"
+    obligatoire: true
+    aide: "Question posée aux IA pour vérifier la visibilité"
+
+  - nom: mot_cle_id
+    type: relation
+    groupe: Cible
+    libelle: "Mot-clé associé"
+    relation: seo_keywords
+
+  - nom: ia_provider
+    type: select
+    groupe: Cible
+    libelle: "Fournisseur IA"
+    options:
+      - CHATGPT
+      - PERPLEXITY
+      - GEMINI
+      - CLAUDE
+      - COPILOT
+      - YOU
+    obligatoire: true
+
+  - nom: ia_modele
+    type: text
+    groupe: Cible
+    libelle: "Modèle précis"
+    aide: "Ex: gpt-4o, perplexity-llama-3.1-sonar, gemini-2.0-flash..."
+
+  - nom: domaine_surveille
+    type: text
+    groupe: Cible
+    libelle: "Domaine surveillé"
+    aide: "Domaine du tenant à chercher dans la réponse"
+
+  - nom: date_check
+    type: date
+    groupe: Dates
+    libelle: "Date du check"
+    obligatoire: true
+
+  - nom: domaine_cite
+    type: boolean
+    groupe: Résultat
+    libelle: "Domaine cité"
+    aide: "Le domaine du tenant apparaît-il dans la réponse / les sources ?"
+    defaut: false
+
+  - nom: position
+    type: number
+    groupe: Résultat
+    libelle: "Position dans les sources"
+    aide: "Rang d'apparition (1 = premier cité)"
+
+  - nom: url_citee
+    type: text
+    groupe: Résultat
+    libelle: "URL citée"
+
+  - nom: nb_sources_total
+    type: number
+    groupe: Résultat
+    libelle: "Nombre total de sources"
+
+  - nom: concurrents_cites
+    type: tags
+    groupe: Résultat
+    libelle: "Concurrents cités"
+    aide: "Domaines concurrents apparaissant dans la même réponse"
+
+  - nom: snippet
+    type: textarea
+    groupe: Résultat
+    libelle: "Extrait de la réponse IA"
+    aide: "Fragment de la réponse contenant le domaine (ou les concurrents)"
+
+  - nom: reponse_complete
+    type: textarea
+    groupe: Résultat
+    libelle: "Réponse IA complète"
+
+  - nom: score_visibilite
+    type: number
+    groupe: Scores
+    libelle: "Score visibilité"
+    aide: "0 = invisible, 100 = source #1. Pondéré par position + nb_sources"
+
+  - nom: variation_score
+    type: number
+    groupe: Scores
+    libelle: "Variation vs précédent"
+    aide: "Évolution depuis le dernier check (+/-)"
+
+  - nom: declenche_par
+    type: select
+    groupe: Métadonnées
+    libelle: "Déclenchement"
+    options:
+      - MANUEL
+      - PLANIFIE
+      - WEBHOOK
+    defaut: PLANIFIE
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - EN_COURS
+      - TERMINE
+      - ERREUR
+    defaut: EN_COURS
+
+affichage_liste:
+  - requete
+  - ia_provider
+  - domaine_cite
+  - position
+  - score_visibilite
+  - date_check

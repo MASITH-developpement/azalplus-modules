@@ -1,0 +1,827 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# MODULE CONTENTIEUX SOCIAL - AZALPLUS
+# =============================================================================
+# Gestion des litiges prud'homaux et contentieux sociaux
+# - Procédures prud'homales
+# - Contentieux AT/MP
+# - Transactions
+# - Suivi juridique
+# =============================================================================
+
+nom: Contentieux Sociaux
+nom_pluriel: Contentieux Sociaux
+icone: gavel
+menu: RH
+description: "Gestion des contentieux et litiges sociaux"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: reference
+    type: text
+    groupe: Identification
+    libelle: "Référence dossier"
+    obligatoire: true
+
+  - nom: type_contentieux
+    type: select
+    groupe: Identification
+    libelle: "Type de contentieux"
+    options:
+      - Prud'hommes - Licenciement
+      - Prud'hommes - Harcèlement
+      - Prud'hommes - Discrimination
+      - Prud'hommes - Heures supplémentaires
+      - Prud'hommes - Rappel de salaire
+      - Prud'hommes - Requalification contrat
+      - Prud'hommes - Autre
+      - Contentieux AT/MP
+      - Contentieux CPAM
+      - Contentieux URSSAF
+      - Contentieux pénal
+      - Contentieux administratif
+      - Médiation
+      - Transaction
+    obligatoire: true
+
+  - nom: date_ouverture
+    type: date
+    groupe: Identification
+    libelle: "Date ouverture dossier"
+    obligatoire: true
+
+  - nom: etablissement
+    type: text
+    groupe: Identification
+    libelle: "Établissement concerné"
+    autocompletion: true
+
+  - nom: priorite
+    type: select
+    groupe: Identification
+    libelle: "Priorité"
+    options:
+      - Haute
+      - Moyenne
+      - Basse
+
+  - nom: enjeu_financier
+    type: select
+    groupe: Identification
+    libelle: "Enjeu financier"
+    options:
+      - Très élevé (> 100k€)
+      - Élevé (50-100k€)
+      - Moyen (20-50k€)
+      - Faible (< 20k€)
+
+  # ==========================================================================
+  # PARTIES
+  # ==========================================================================
+  - nom: demandeur
+    type: text
+    groupe: Parties
+    libelle: "Demandeur"
+    autocompletion: true
+
+  - nom: qualite_demandeur
+    type: select
+    groupe: Parties
+    libelle: "Qualité demandeur"
+    options:
+      - Salarié
+      - Ancien salarié
+      - Syndicat
+      - CSE
+      - CPAM
+      - URSSAF
+      - Inspection du travail
+      - Autre
+
+  - nom: employe_concerne
+    type: relation
+    groupe: Parties
+    libelle: "Employé concerné"
+    relation: rh
+
+  - nom: avocat_demandeur
+    type: text
+    groupe: Parties
+    libelle: "Avocat demandeur"
+    autocompletion: true
+
+  - nom: defenseur
+    type: text
+    groupe: Parties
+    libelle: "Défenseur"
+    autocompletion: true
+
+  - nom: avocat_entreprise
+    type: text
+    groupe: Parties
+    libelle: "Avocat entreprise"
+    autocompletion: true
+
+  - nom: cabinet_avocat
+    type: text
+    groupe: Parties
+    libelle: "Cabinet d'avocats"
+    autocompletion: true
+
+  - nom: contact_avocat
+    type: text
+    groupe: Parties
+    libelle: "Contact avocat"
+    autocompletion: true
+
+  - nom: email_avocat
+    type: email
+    groupe: Parties
+    libelle: "Email avocat"
+
+  - nom: telephone_avocat
+    type: tel
+    groupe: Parties
+    libelle: "Téléphone avocat"
+
+  # ==========================================================================
+  # ORIGINE DU LITIGE
+  # ==========================================================================
+  - nom: date_faits
+    type: date
+    groupe: Origine
+    libelle: "Date des faits"
+
+  - nom: contexte_litige
+    type: textarea
+    groupe: Origine
+    libelle: "Contexte du litige"
+    autocompletion: true
+
+  - nom: faits_reprochés
+    type: textarea
+    groupe: Origine
+    libelle: "Faits reprochés par le demandeur"
+    autocompletion: true
+
+  - nom: position_entreprise
+    type: textarea
+    groupe: Origine
+    libelle: "Position de l'entreprise"
+    autocompletion: true
+
+  - nom: motif_licenciement
+    type: select
+    groupe: Origine
+    libelle: "Motif licenciement"
+    options:
+      - Faute simple
+      - Faute grave
+      - Faute lourde
+      - Insuffisance professionnelle
+      - Inaptitude
+      - Économique individuel
+      - Économique collectif
+      - Rupture période d'essai
+      - Non applicable
+
+  - nom: date_licenciement
+    type: date
+    groupe: Origine
+    libelle: "Date licenciement"
+
+  - nom: anciennete_salarie
+    type: number
+    groupe: Origine
+    libelle: "Ancienneté (années)"
+
+  - nom: salaire_reference
+    type: money
+    groupe: Origine
+    libelle: "Salaire de référence"
+
+  # ==========================================================================
+  # DEMANDES
+  # ==========================================================================
+  - nom: demandes_principales
+    type: json
+    groupe: Demandes
+    libelle: "Demandes principales"
+
+  - nom: montant_total_demande
+    type: money
+    groupe: Demandes
+    libelle: "Montant total demandé"
+
+  - nom: demande_dommages_interets
+    type: money
+    groupe: Demandes
+    libelle: "Dommages et intérêts"
+
+  - nom: demande_rappel_salaire
+    type: money
+    groupe: Demandes
+    libelle: "Rappel de salaire"
+
+  - nom: demande_indemnite_licenciement
+    type: money
+    groupe: Demandes
+    libelle: "Indemnité de licenciement"
+
+  - nom: demande_preavis
+    type: money
+    groupe: Demandes
+    libelle: "Indemnité de préavis"
+
+  - nom: demande_conges_payes
+    type: money
+    groupe: Demandes
+    libelle: "Indemnité congés payés"
+
+  - nom: demande_heures_sup
+    type: money
+    groupe: Demandes
+    libelle: "Heures supplémentaires"
+
+  - nom: demande_article_700
+    type: money
+    groupe: Demandes
+    libelle: "Article 700"
+
+  - nom: autres_demandes
+    type: textarea
+    groupe: Demandes
+    libelle: "Autres demandes"
+    autocompletion: true
+
+  # ==========================================================================
+  # PROCÉDURE
+  # ==========================================================================
+  - nom: juridiction
+    type: select
+    groupe: Procedure
+    libelle: "Juridiction"
+    options:
+      - Conseil de prud'hommes
+      - Cour d'appel
+      - Cour de cassation
+      - Tribunal judiciaire
+      - Tribunal administratif
+      - Pôle social TJ
+      - Autre
+
+  - nom: ville_juridiction
+    type: text
+    groupe: Procedure
+    libelle: "Ville juridiction"
+    autocompletion: true
+
+  - nom: section_prudhommes
+    type: select
+    groupe: Procedure
+    libelle: "Section prud'homale"
+    options:
+      - Industrie
+      - Commerce
+      - Agriculture
+      - Activités diverses
+      - Encadrement
+      - Non applicable
+
+  - nom: numero_rg
+    type: text
+    groupe: Procedure
+    libelle: "N° RG"
+
+  - nom: date_saisine
+    type: date
+    groupe: Procedure
+    libelle: "Date de saisine"
+
+  - nom: date_conciliation
+    type: date
+    groupe: Procedure
+    libelle: "Date audience conciliation"
+
+  - nom: resultat_conciliation
+    type: select
+    groupe: Procedure
+    libelle: "Résultat conciliation"
+    options:
+      - Accord total
+      - Accord partiel
+      - Échec
+      - Non comparu demandeur
+      - Non comparu défendeur
+      - Renvoi
+
+  - nom: date_jugement
+    type: date
+    groupe: Procedure
+    libelle: "Date audience jugement"
+
+  - nom: mise_en_etat
+    type: json
+    groupe: Procedure
+    libelle: "Mise en état (calendrier)"
+
+  - nom: date_delibere
+    type: date
+    groupe: Procedure
+    libelle: "Date délibéré"
+
+  - nom: date_decision
+    type: date
+    groupe: Procedure
+    libelle: "Date décision"
+
+  # ==========================================================================
+  # PIÈCES ET CONCLUSIONS
+  # ==========================================================================
+  - nom: pieces_demandeur
+    type: file
+    groupe: Pieces
+    libelle: "Pièces demandeur"
+
+  - nom: pieces_entreprise
+    type: file
+    groupe: Pieces
+    libelle: "Pièces entreprise"
+
+  - nom: conclusions_demandeur
+    type: file
+    groupe: Pieces
+    libelle: "Conclusions demandeur"
+
+  - nom: conclusions_entreprise
+    type: file
+    groupe: Pieces
+    libelle: "Conclusions entreprise"
+
+  - nom: attestations
+    type: file
+    groupe: Pieces
+    libelle: "Attestations"
+
+  - nom: documents_rh
+    type: file
+    groupe: Pieces
+    libelle: "Documents RH"
+
+  - nom: correspondances
+    type: file
+    groupe: Pieces
+    libelle: "Correspondances"
+
+  # ==========================================================================
+  # DÉCISION
+  # ==========================================================================
+  - nom: sens_decision
+    type: select
+    groupe: Decision
+    libelle: "Sens de la décision"
+    options:
+      - Favorable entreprise
+      - Partiellement favorable
+      - Défavorable entreprise
+      - Départage
+      - Désistement
+      - Radiation
+
+  - nom: jugement
+    type: file
+    groupe: Decision
+    libelle: "Jugement/Arrêt"
+
+  - nom: condamnation_totale
+    type: money
+    groupe: Decision
+    libelle: "Condamnation totale"
+
+  - nom: detail_condamnation
+    type: json
+    groupe: Decision
+    libelle: "Détail condamnation"
+
+  - nom: execution_provisoire
+    type: boolean
+    groupe: Decision
+    libelle: "Exécution provisoire"
+    defaut: false
+
+  - nom: appel_possible
+    type: boolean
+    groupe: Decision
+    libelle: "Appel possible"
+    defaut: true
+
+  - nom: delai_appel
+    type: date
+    groupe: Decision
+    libelle: "Délai appel"
+
+  # ==========================================================================
+  # RECOURS
+  # ==========================================================================
+  - nom: appel_forme
+    type: boolean
+    groupe: Recours
+    libelle: "Appel formé"
+    defaut: false
+
+  - nom: auteur_appel
+    type: select
+    groupe: Recours
+    libelle: "Auteur appel"
+    options:
+      - Entreprise
+      - Salarié
+      - Les deux
+
+  - nom: date_appel
+    type: date
+    groupe: Recours
+    libelle: "Date appel"
+
+  - nom: cour_appel
+    type: text
+    groupe: Recours
+    libelle: "Cour d'appel"
+    autocompletion: true
+
+  - nom: numero_rg_appel
+    type: text
+    groupe: Recours
+    libelle: "N° RG appel"
+
+  - nom: date_audience_appel
+    type: date
+    groupe: Recours
+    libelle: "Date audience appel"
+
+  - nom: arret_appel
+    type: file
+    groupe: Recours
+    libelle: "Arrêt d'appel"
+
+  - nom: pourvoi_cassation
+    type: boolean
+    groupe: Recours
+    libelle: "Pourvoi cassation"
+    defaut: false
+
+  - nom: date_pourvoi
+    type: date
+    groupe: Recours
+    libelle: "Date pourvoi"
+
+  # ==========================================================================
+  # TRANSACTION
+  # ==========================================================================
+  - nom: transaction_envisagee
+    type: boolean
+    groupe: Transaction
+    libelle: "Transaction envisagée"
+    defaut: false
+
+  - nom: montant_proposition_entreprise
+    type: money
+    groupe: Transaction
+    libelle: "Proposition entreprise"
+
+  - nom: montant_demande_salarie
+    type: money
+    groupe: Transaction
+    libelle: "Demande salarié"
+
+  - nom: montant_transaction
+    type: money
+    groupe: Transaction
+    libelle: "Montant transaction"
+
+  - nom: date_signature_transaction
+    type: date
+    groupe: Transaction
+    libelle: "Date signature"
+
+  - nom: protocole_transaction
+    type: file
+    groupe: Transaction
+    libelle: "Protocole transaction"
+
+  - nom: homologation_judiciaire
+    type: boolean
+    groupe: Transaction
+    libelle: "Homologation judiciaire"
+    defaut: false
+
+  - nom: date_homologation
+    type: date
+    groupe: Transaction
+    libelle: "Date homologation"
+
+  # ==========================================================================
+  # EXÉCUTION
+  # ==========================================================================
+  - nom: decision_definitive
+    type: boolean
+    groupe: Execution
+    libelle: "Décision définitive"
+    defaut: false
+
+  - nom: date_decision_definitive
+    type: date
+    groupe: Execution
+    libelle: "Date décision définitive"
+
+  - nom: montant_a_payer
+    type: money
+    groupe: Execution
+    libelle: "Montant à payer"
+
+  - nom: date_paiement
+    type: date
+    groupe: Execution
+    libelle: "Date paiement"
+
+  - nom: paiement_effectue
+    type: boolean
+    groupe: Execution
+    libelle: "Paiement effectué"
+    defaut: false
+
+  - nom: preuve_paiement
+    type: file
+    groupe: Execution
+    libelle: "Preuve paiement"
+
+  - nom: quittance
+    type: file
+    groupe: Execution
+    libelle: "Quittance"
+
+  # ==========================================================================
+  # PROVISIONS ET COÛTS
+  # ==========================================================================
+  - nom: provision_comptable
+    type: money
+    groupe: Couts
+    libelle: "Provision comptable"
+
+  - nom: risque_estime
+    type: money
+    groupe: Couts
+    libelle: "Risque estimé"
+
+  - nom: honoraires_avocat
+    type: money
+    groupe: Couts
+    libelle: "Honoraires avocat"
+
+  - nom: frais_huissier
+    type: money
+    groupe: Couts
+    libelle: "Frais huissier"
+
+  - nom: frais_expertise
+    type: money
+    groupe: Couts
+    libelle: "Frais expertise"
+
+  - nom: autres_frais
+    type: money
+    groupe: Couts
+    libelle: "Autres frais"
+
+  - nom: cout_total_affaire
+    type: money
+    groupe: Couts
+    libelle: "Coût total affaire"
+
+  - nom: assurance_protection_juridique
+    type: boolean
+    groupe: Couts
+    libelle: "Protection juridique"
+    defaut: false
+
+  - nom: montant_pris_en_charge_assurance
+    type: money
+    groupe: Couts
+    libelle: "Pris en charge assurance"
+
+  # ==========================================================================
+  # SUIVI
+  # ==========================================================================
+  - nom: prochaine_echeance
+    type: date
+    groupe: Suivi
+    libelle: "Prochaine échéance"
+
+  - nom: action_requise
+    type: text
+    groupe: Suivi
+    libelle: "Action requise"
+    autocompletion: true
+
+  - nom: responsable_suivi
+    type: relation
+    groupe: Suivi
+    libelle: "Responsable suivi"
+    relation: rh
+
+  - nom: historique_actions
+    type: json
+    groupe: Suivi
+    libelle: "Historique actions"
+
+  - nom: notes_strategie
+    type: textarea
+    groupe: Suivi
+    libelle: "Notes stratégie"
+    autocompletion: true
+
+  - nom: alerte_delai
+    type: boolean
+    groupe: Suivi
+    libelle: "Alerte délai"
+    defaut: true
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Ouvert
+      - Pré-contentieux
+      - Conciliation
+      - En cours 1ère instance
+      - Jugement rendu
+      - Appel en cours
+      - Arrêt rendu
+      - Cassation en cours
+      - Transaction en cours
+      - Exécution en cours
+      - Clôturé - Gagné
+      - Clôturé - Perdu
+      - Clôturé - Transaction
+      - Désistement
+    defaut: Ouvert
+
+  - nom: date_cloture
+    type: date
+    groupe: Statut
+    libelle: "Date clôture"
+
+  - nom: notes
+    type: textarea
+    groupe: Statut
+    libelle: "Notes"
+    autocompletion: true
+
+  - nom: date_creation
+    type: datetime
+    groupe: Statut
+    libelle: "Date création"
+
+  - nom: cree_par
+    type: relation
+    groupe: Statut
+    libelle: "Créé par"
+    relation: utilisateurs
+
+# =============================================================================
+# INDEX
+# =============================================================================
+index:
+  - reference
+  - type_contentieux
+  - employe_concerne
+  - juridiction
+  - numero_rg
+  - statut
+
+# =============================================================================
+# RECHERCHE
+# =============================================================================
+recherche:
+  - demandeur
+  - avocat_entreprise
+  - numero_rg
+  - contexte_litige
+
+# =============================================================================
+# AFFICHAGE LISTE
+# =============================================================================
+affichage_liste:
+  - reference
+  - type_contentieux
+  - employe_concerne
+  - montant_total_demande
+  - prochaine_echeance
+  - statut
+
+# =============================================================================
+# GROUPES
+# =============================================================================
+groupes:
+  - Identification
+  - Parties
+  - Origine
+  - Demandes
+  - Procedure
+  - Pieces
+  - Decision
+  - Recours
+  - Transaction
+  - Execution
+  - Couts
+  - Suivi
+  - Statut
+
+# =============================================================================
+# WORKFLOW
+# =============================================================================
+workflow:
+  Ouvert -> Pré-contentieux: "Phase pré-contentieuse"
+  Pré-contentieux -> Transaction en cours: "Négocier transaction"
+  Pré-contentieux -> Conciliation: "Saisine tribunal"
+  Conciliation -> En cours 1ère instance: "Bureau de jugement"
+  Conciliation -> Transaction en cours: "Accord conciliation"
+  Conciliation -> Clôturé - Gagné: "Désistement demandeur"
+  En cours 1ère instance -> Jugement rendu: "Jugement"
+  En cours 1ère instance -> Transaction en cours: "Négocier"
+  Jugement rendu -> Appel en cours: "Faire appel"
+  Jugement rendu -> Exécution en cours: "Exécuter"
+  Jugement rendu -> Clôturé - Gagné: "Fin favorable"
+  Jugement rendu -> Clôturé - Perdu: "Fin défavorable"
+  Appel en cours -> Arrêt rendu: "Arrêt"
+  Arrêt rendu -> Cassation en cours: "Pourvoi"
+  Arrêt rendu -> Exécution en cours: "Exécuter"
+  Cassation en cours -> Exécution en cours: "Arrêt cassation"
+  Transaction en cours -> Clôturé - Transaction: "Signature"
+  Exécution en cours -> Clôturé - Gagné: "Paiement reçu"
+  Exécution en cours -> Clôturé - Perdu: "Paiement effectué"
+
+# =============================================================================
+# ACTIONS
+# =============================================================================
+actions:
+  # --- Gestion dossier ---
+  - ouvrir_dossier
+  - qualifier_contentieux
+  - evaluer_risque
+  - provisionner
+  - cloturer_dossier
+
+  # --- Phase pré-contentieuse ---
+  - repondre_reclamation
+  - proposer_mediation
+  - negocier_amiable
+
+  # --- Procédure ---
+  - preparer_defense
+  - constituer_avocat
+  - transmettre_pieces
+  - preparer_conclusions
+  - preparer_audience
+
+  # --- Transaction ---
+  - proposer_transaction
+  - negocier_transaction
+  - rediger_protocole
+  - signer_transaction
+  - homologuer_transaction
+
+  # --- Recours ---
+  - decider_appel
+  - former_appel
+  - decider_pourvoi
+  - former_pourvoi
+
+  # --- Exécution ---
+  - payer_condamnation
+  - contester_execution
+  - obtenir_quittance
+
+  # --- Suivi ---
+  - planifier_echeance
+  - alerter_delai
+  - mettre_a_jour_suivi
+  - generer_rapport_suivi
+
+  # --- Reporting ---
+  - tableau_bord_contentieux
+  - rapport_provisions
+  - statistiques_contentieux
+  - bilan_annuel_contentieux

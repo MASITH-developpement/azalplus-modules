@@ -1,0 +1,233 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Affilieurs
+# =============================================================================
+# Gestion des affilieurs et programmes d'affiliation
+
+nom: Affilieurs
+nom_pluriel: Affilieurs
+icone: users
+menu: CRM
+description: "Affilieurs et partenaires"
+ordre_menu: 21
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: prenom
+    type: text
+    groupe: Identification
+    libelle: "Prenom"
+
+  - nom: type_affilieur
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - Particulier
+      - Entreprise
+      - Influenceur
+      - Site web
+      - Application
+    defaut: Particulier
+
+  - nom: raison_sociale
+    type: text
+    groupe: Identification
+    libelle: "Raison sociale"
+
+  - nom: actif
+    type: boolean
+    groupe: Identification
+    libelle: "Actif"
+    defaut: true
+
+  - nom: email
+    type: email
+    groupe: Contact
+    libelle: "Email"
+    obligatoire: true
+
+  - nom: telephone
+    type: tel
+    groupe: Contact
+    libelle: "Telephone"
+
+  - nom: site_web
+    type: url
+    groupe: Contact
+    libelle: "Site web"
+
+  - nom: adresse
+    type: textarea
+    groupe: Contact
+    libelle: "Adresse"
+
+  - nom: code_postal
+    type: text
+    groupe: Contact
+    libelle: "Code postal"
+
+  - nom: ville
+    type: text
+    groupe: Contact
+    libelle: "Ville"
+
+  - nom: siret
+    type: text
+    groupe: Legal
+    libelle: "SIRET"
+
+  - nom: code_affiliation
+    type: text
+    groupe: Affiliation
+    libelle: "Code affiliation"
+    unique: true
+
+  - nom: lien_affiliation
+    type: url
+    groupe: Affiliation
+    libelle: "Lien affiliation"
+
+  - nom: programme_id
+    type: relation
+    groupe: Affiliation
+    libelle: "Programme"
+    relation: programmes_affiliation
+
+  - nom: taux_commission
+    type: number
+    groupe: Commission
+    libelle: "Commission (%)"
+
+  - nom: commission_fixe
+    type: money
+    groupe: Commission
+    libelle: "Commission fixe"
+
+  - nom: palier_commission
+    type: json
+    groupe: Commission
+    libelle: "Paliers commission"
+    description: "[{seuil, taux}]"
+
+  - nom: mode_paiement
+    type: select
+    groupe: Commission
+    libelle: "Mode paiement"
+    options:
+      - Virement
+      - PayPal
+      - Cheque
+    defaut: Virement
+
+  - nom: seuil_paiement
+    type: money
+    groupe: Commission
+    libelle: "Seuil paiement"
+    defaut: 50
+
+  - nom: iban
+    type: text
+    chiffre: true
+    groupe: Bancaire
+    libelle: "IBAN"
+
+  - nom: paypal_email
+    type: email
+    groupe: Bancaire
+    libelle: "Email PayPal"
+
+  - nom: nb_clics
+    type: number
+    groupe: Statistiques
+    libelle: "Clics"
+
+  - nom: nb_ventes
+    type: number
+    groupe: Statistiques
+    libelle: "Ventes"
+
+  - nom: ca_genere
+    type: money
+    groupe: Statistiques
+    libelle: "CA genere"
+
+  - nom: commissions_dues
+    type: money
+    groupe: Statistiques
+    libelle: "Commissions dues"
+
+  - nom: commissions_versees
+    type: money
+    groupe: Statistiques
+    libelle: "Commissions versees"
+
+  - nom: taux_conversion
+    type: number
+    groupe: Statistiques
+    libelle: "Taux conversion (%)"
+
+  - nom: date_inscription
+    type: date
+    groupe: Historique
+    libelle: "Date inscription"
+
+  - nom: derniere_vente
+    type: date
+    groupe: Historique
+    libelle: "Derniere vente"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - En attente
+      - Actif
+      - Suspendu
+      - Resilie
+    defaut: En attente
+
+affichage_liste:
+  - code
+  - nom
+  - code_affiliation
+  - nb_ventes
+  - ca_genere
+  - statut
+
+workflow:
+  En attente -> Actif: "Valider"
+  Actif -> Suspendu: "Suspendre"
+  Suspendu -> Actif: "Reactiver"
+  Actif -> Resilie: "Resilier"
+
+actions:
+  - valider
+  - generer_lien
+  - calculer_commissions
+  - verser_commissions
+  - voir_statistiques

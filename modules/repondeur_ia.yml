@@ -1,0 +1,173 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Repondeur IA
+# =============================================================================
+nom: Répondeur IA
+icone: robot
+menu: Marketing
+description: Repondeur automatique intelligent
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+
+champs:
+  - nom: nom
+    type: text
+    groupe: Identification
+    obligatoire: true
+    description: Nom du repondeur
+
+  - nom: status
+    type: select
+    groupe: Statut
+    obligatoire: true
+    defaut: ACTIF
+    options: [ACTIF, PAUSE, ARCHIVE]
+    description: Statut
+
+  - nom: canal
+    type: select
+    groupe: Informations
+    obligatoire: true
+    options: [EMAIL, SMS, WHATSAPP, CHAT_WEB, TELEPHONE]
+    description: Canal de communication
+    aide: "SMS/WhatsApp/Téléphone nécessitent une configuration dans Intégrations & API"
+    liens:
+      - label: "Configurer SMS/WhatsApp"
+        url: "/ui/administrationintegrations"
+        icone: "settings"
+        primaire: true
+
+  - nom: type
+    type: select
+    groupe: Informations
+    obligatoire: true
+    defaut: SUPPORT
+    options: [SUPPORT, COMMERCIAL, RDV, GENERAL, CUSTOM]
+    description: Type repondeur
+
+  - nom: prompt_systeme
+    type: textarea
+    groupe: Notes
+    obligatoire: true
+    description: Instructions IA (prompt systeme)
+
+  - nom: contexte_entreprise
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Contexte entreprise
+
+  - nom: faq
+    type: json
+    groupe: Metadata
+    obligatoire: false
+    description: FAQ integree
+
+  - nom: horaires_actifs
+    type: json
+    groupe: Metadata
+    obligatoire: false
+    description: Horaires activation
+
+  - nom: escalade_apres
+    type: number
+    groupe: Informations
+    obligatoire: false
+    defaut: 3
+    description: Escalade apres N messages
+
+  - nom: escalade_vers
+    type: relation
+    groupe: Informations
+    obligatoire: false
+    relation: Utilisateurs
+    description: Escalade vers
+
+  - nom: actions_autorisees
+    type: json
+    groupe: Metadata
+    obligatoire: false
+    description: Actions IA autorisees
+
+  - nom: limites
+    type: json
+    groupe: Metadata
+    obligatoire: false
+    description: Limites (pas de remises, etc.)
+
+  - nom: modele_ia
+    type: select
+    groupe: Informations
+    obligatoire: false
+    defaut: CLAUDE_HAIKU
+    options: [CLAUDE_HAIKU, CLAUDE_SONNET, GPT_4O_MINI, GPT_4O]
+    description: Modele IA
+
+  - nom: temperature
+    type: number
+    groupe: Informations
+    obligatoire: false
+    defaut: 0.3
+    description: Temperature IA
+
+  - nom: nb_conversations
+    type: number
+    groupe: Quantites
+    obligatoire: false
+    readonly: true
+    defaut: 0
+    description: Nombre conversations
+
+  - nom: taux_resolution
+    type: number
+    groupe: Montants
+    obligatoire: false
+    readonly: true
+    description: Taux resolution (%)
+
+  - nom: satisfaction_moyenne
+    type: number
+    groupe: Informations
+    obligatoire: false
+    readonly: true
+    description: Satisfaction moyenne
+
+  - nom: cout_mensuel
+    type: number
+    groupe: Montants
+    obligatoire: false
+    readonly: true
+    description: Cout mensuel IA
+
+  - nom: derniere_activite
+    type: datetime
+    groupe: Dates
+    obligatoire: false
+    description: Derniere activite
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    description: Notes
+
+workflow:
+  ACTIF -> PAUSE: pause
+  PAUSE -> ACTIF: activer
+  ACTIF -> ARCHIVE: archiver
+  PAUSE -> ARCHIVE: archiver
+
+actions:
+  - tester
+  - analyser_conversations
+  - ajuster_prompt
+  - exporter_historique
+
+marceau:
+  alertes:
+    - si taux_resolution < 50: "Taux resolution faible"
+    - si cout_mensuel > 100: "Cout IA eleve"

@@ -1,0 +1,73 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# AZALPLUS - Module Sites
+nom: Site
+nom_pluriel: Sites
+icone: map-pin
+menu: Paramètres
+groupe_principal: systeme
+description: "Gestion des sites"
+ordre_menu: 85
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: adresse
+    type: textarea
+    groupe: Adresse
+    libelle: "Adresse"
+
+  - nom: code_postal
+    type: text
+    groupe: Adresse
+    libelle: "Code postal"
+
+  - nom: ville
+    type: text
+    groupe: Adresse
+    libelle: "Ville"
+
+  - nom: pays
+    type: text
+    groupe: Adresse
+    libelle: "Pays"
+    defaut: France
+
+  - nom: telephone
+    type: tel
+    groupe: Contact
+    libelle: "Telephone"
+
+  - nom: responsable_id
+    type: relation
+    groupe: Responsable
+    libelle: "Responsable"
+    relation: employes
+
+  - nom: actif
+    type: boolean
+    groupe: Statut
+    libelle: "Actif"
+    defaut: true
+
+affichage_liste:
+  - code
+  - nom
+  - ville
+  - responsable_id
+  - actif

@@ -1,0 +1,208 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Scripts de Vente
+# =============================================================================
+# Scripts et argumentaires commerciaux
+
+nom: Scripts de Vente
+nom_pluriel: Scripts Vente
+icone: file-text
+menu: Ventes
+description: "Scripts et argumentaires"
+ordre_menu: 22
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: type_script
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - Appel sortant
+      - Appel entrant
+      - Prise de RDV
+      - Presentation produit
+      - Traitement objection
+      - Closing
+      - Relance
+      - SAV
+    defaut: Appel sortant
+
+  - nom: produit_id
+    type: relation
+    groupe: Identification
+    libelle: "Produit"
+    relation: produits
+
+  - nom: campagne_id
+    type: relation
+    groupe: Identification
+    libelle: "Campagne"
+    relation: campagnes
+
+  - nom: version
+    type: text
+    groupe: Identification
+    libelle: "Version"
+    defaut: "1.0"
+
+  - nom: actif
+    type: boolean
+    groupe: Identification
+    libelle: "Actif"
+    defaut: true
+
+  - nom: introduction
+    type: textarea
+    groupe: Contenu
+    libelle: "Introduction"
+
+  - nom: accroche
+    type: textarea
+    groupe: Contenu
+    libelle: "Accroche"
+
+  - nom: questions_decouverte
+    type: json
+    groupe: Contenu
+    libelle: "Questions decouverte"
+    description: "[{question, objectif}]"
+
+  - nom: argumentaire
+    type: textarea
+    groupe: Contenu
+    libelle: "Argumentaire"
+
+  - nom: benefices_cles
+    type: tags
+    groupe: Contenu
+    libelle: "Benefices cles"
+
+  - nom: objections
+    type: json
+    groupe: Objections
+    libelle: "Objections"
+    description: "[{objection, reponse}]"
+
+  - nom: closing
+    type: textarea
+    groupe: Contenu
+    libelle: "Closing"
+
+  - nom: phrase_engagement
+    type: text
+    groupe: Contenu
+    libelle: "Phrase engagement"
+
+  - nom: prochaines_etapes
+    type: textarea
+    groupe: Contenu
+    libelle: "Prochaines etapes"
+
+  - nom: duree_estimee_min
+    type: number
+    groupe: Temps
+    libelle: "Duree estimee (min)"
+
+  - nom: mots_cles
+    type: tags
+    groupe: Recherche
+    libelle: "Mots-cles"
+
+  - nom: cible
+    type: text
+    groupe: Ciblage
+    libelle: "Cible"
+
+  - nom: niveau_difficulte
+    type: select
+    groupe: Ciblage
+    libelle: "Difficulte"
+    options:
+      - Debutant
+      - Intermediaire
+      - Avance
+    defaut: Intermediaire
+
+  - nom: auteur_id
+    type: relation
+    groupe: Gestion
+    libelle: "Auteur"
+    relation: employes
+
+  - nom: valideur_id
+    type: relation
+    groupe: Gestion
+    libelle: "Valideur"
+    relation: employes
+
+  - nom: date_creation
+    type: date
+    groupe: Gestion
+    libelle: "Date creation"
+
+  - nom: date_validation
+    type: date
+    groupe: Gestion
+    libelle: "Date validation"
+
+  - nom: nb_utilisations
+    type: number
+    groupe: Statistiques
+    libelle: "Utilisations"
+
+  - nom: taux_reussite
+    type: number
+    groupe: Statistiques
+    libelle: "Taux reussite (%)"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Brouillon
+      - En validation
+      - Actif
+      - Obsolete
+    defaut: Brouillon
+
+affichage_liste:
+  - code
+  - nom
+  - type_script
+  - taux_reussite
+  - statut
+
+workflow:
+  Brouillon -> En validation: "Soumettre"
+  En validation -> Actif: "Valider"
+  En validation -> Brouillon: "Rejeter"
+  Actif -> Obsolete: "Archiver"
+
+actions:
+  - dupliquer
+  - exporter_pdf
+  - voir_statistiques

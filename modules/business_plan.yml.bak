@@ -1,0 +1,4522 @@
+# =============================================================================
+# AZALPLUS - Module Business Plan
+# =============================================================================
+# Accompagnement création d'entreprise et business plan pour TPE.
+# Génération assistée par IA avec export PDF professionnel.
+
+nom: Business Plan
+nom_affichage: Business Plan
+icone: rocket
+menu: Création d'entreprise
+description: Créer et gérer vos business plans
+
+champs:
+  # -----------------------------------------------------
+  # Identification du projet
+  # -----------------------------------------------------
+  - nom: nom_projet
+    type: text
+    groupe: Identification
+    obligatoire: true
+    label: Nom du projet
+    description: Nom de votre future entreprise ou projet
+    autocompletion: true
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    obligatoire: true
+    defaut: Brouillon
+    options:
+      - Brouillon
+      - En cours
+      - Complété
+      - En révision
+      - Validé
+      - Soumis investisseurs
+      - Financé
+      - Abandonné
+    label: Statut
+
+  - nom: date_creation
+    type: date
+    groupe: Dates
+    obligatoire: true
+    defaut: aujourd'hui
+    label: Date de création
+
+  - nom: date_lancement_prevu
+    type: date
+    groupe: Dates
+    obligatoire: false
+    label: Date de lancement prévue
+
+  # -----------------------------------------------------
+  # Le porteur de projet
+  # -----------------------------------------------------
+  - nom: porteur_nom
+    type: text
+    groupe: Identification
+    obligatoire: true
+    label: Nom du porteur
+    autocompletion: true
+
+  - nom: porteur_prenom
+    type: text
+    groupe: Informations
+    obligatoire: true
+    label: Prénom du porteur
+    autocompletion: true
+
+  - nom: porteur_email
+    type: email
+    groupe: Contact
+    obligatoire: true
+    label: Email
+
+  - nom: porteur_telephone
+    type: tel
+    groupe: Contact
+    obligatoire: false
+    label: Téléphone
+
+  - nom: porteur_experience
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    label: Expérience et compétences
+    description: Parcours, formations, compétences clés pour ce projet
+
+  - nom: porteur_motivation
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    label: Motivation
+    description: Pourquoi ce projet ? Qu'est-ce qui vous motive ?
+
+  # -----------------------------------------------------
+  # L'idée / Le concept
+  # -----------------------------------------------------
+  - nom: pitch
+    type: textarea
+    groupe: Notes
+    obligatoire: true
+    label: Pitch (résumé en 3 lignes)
+    description: Décrivez votre projet en 3 phrases maximum
+
+  - nom: probleme
+    type: textarea
+    groupe: Notes
+    obligatoire: true
+    label: Problème identifié
+    description: Quel problème résolvez-vous ?
+
+  - nom: solution
+    type: textarea
+    groupe: Notes
+    obligatoire: true
+    label: Votre solution
+    description: Comment résolvez-vous ce problème ?
+
+  - nom: proposition_valeur
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    label: Proposition de valeur unique
+    description: Qu'est-ce qui vous différencie de la concurrence ?
+
+  - nom: secteur_activite
+    type: select
+    groupe: Informations
+    obligatoire: true
+    options:
+      - Artisanat
+      - Commerce
+      - Services aux particuliers
+      - Services aux entreprises
+      - Restauration
+      - BTP / Construction
+      - Santé / Bien-être
+      - Transport / Logistique
+      - Informatique / Digital
+      - Formation / Conseil
+      - Industrie
+      - Agriculture
+      - Immobilier
+      - Autre
+    label: Secteur d'activité
+
+  - nom: code_naf_prevu
+    type: text
+    groupe: Identification
+    obligatoire: false
+    label: Code NAF/APE prévu
+    autocompletion: true
+
+  # -----------------------------------------------------
+  # Le marché
+  # -----------------------------------------------------
+  - nom: marche_cible
+    type: textarea
+    groupe: Notes
+    obligatoire: true
+    label: Marché cible
+    description: Qui sont vos clients potentiels ?
+
+  - nom: zone_geographique
+    type: select
+    groupe: Informations
+    obligatoire: true
+    options:
+      - Local (ville)
+      - Départemental
+      - Régional
+      - National
+      - International
+    label: Zone géographique
+
+  - nom: zone_details
+    type: text
+    groupe: Informations
+    obligatoire: false
+    label: Précision zone
+    description: Ville, département, région concernée
+    autocompletion: true
+
+  - nom: taille_marche
+    type: select
+    groupe: Informations
+    obligatoire: false
+    options:
+      - "< 100 K€"
+      - "100 K€ - 500 K€"
+      - "500 K€ - 1 M€"
+      - "1 M€ - 5 M€"
+      - "5 M€ - 10 M€"
+      - "> 10 M€"
+    label: Taille du marché estimée
+
+  - nom: concurrents
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    label: Concurrents identifiés
+    description: Listez vos principaux concurrents et leurs forces/faiblesses
+
+  - nom: avantages_concurrentiels
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    label: Vos avantages concurrentiels
+    description: Pourquoi les clients vous choisiront ?
+
+  # -----------------------------------------------------
+  # Stratégie commerciale
+  # -----------------------------------------------------
+  - nom: offre_produits
+    type: textarea
+    groupe: Notes
+    obligatoire: true
+    label: Produits / Services proposés
+    description: Décrivez votre offre
+
+  - nom: politique_prix
+    type: textarea
+    groupe: Montants
+    obligatoire: false
+    label: Politique de prix
+    description: Comment fixez-vous vos prix ?
+
+  - nom: canaux_distribution
+    type: tags
+    groupe: Metadata
+    obligatoire: false
+    label: Canaux de distribution
+    description: "Boutique, e-commerce, marketplace, réseaux..."
+
+  - nom: strategie_communication
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    label: Stratégie de communication
+    description: Comment allez-vous vous faire connaître ?
+
+  # -----------------------------------------------------
+  # Structure juridique
+  # -----------------------------------------------------
+  - nom: forme_juridique
+    type: select
+    groupe: Informations
+    obligatoire: false
+    options:
+      - A définir
+      - Micro-entreprise
+      - EI (Entreprise Individuelle)
+      - EURL
+      - SARL
+      - SASU
+      - SAS
+      - SA
+      - SCI
+      - Association
+      - Autre
+    defaut: A définir
+    label: Forme juridique envisagée
+
+  - nom: capital_prevu
+    type: number
+    groupe: Informations
+    obligatoire: false
+    label: Capital social prévu (€)
+
+  - nom: associes
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    label: Associés
+    description: Noms et parts de chaque associé
+
+  - nom: siege_social
+    type: text
+    groupe: Informations
+    obligatoire: false
+    label: Siège social prévu
+    autocompletion: true
+
+  # -----------------------------------------------------
+  # Prévisionnel financier
+  # -----------------------------------------------------
+  - nom: investissement_initial
+    type: number
+    groupe: Informations
+    obligatoire: false
+    label: Investissement initial (€)
+    description: Montant total pour démarrer
+
+  - nom: apport_personnel
+    type: number
+    groupe: Informations
+    obligatoire: false
+    label: Apport personnel (€)
+
+  - nom: financement_recherche
+    type: number
+    groupe: Informations
+    obligatoire: false
+    label: Financement recherché (€)
+
+  - nom: sources_financement
+    type: tags
+    groupe: Metadata
+    obligatoire: false
+    label: Sources de financement envisagées
+    description: "Prêt bancaire, love money, crowdfunding, subventions..."
+
+  - nom: ca_annee_1
+    type: number
+    groupe: Informations
+    obligatoire: false
+    label: CA prévisionnel Année 1 (€)
+
+  - nom: ca_annee_2
+    type: number
+    groupe: Informations
+    obligatoire: false
+    label: CA prévisionnel Année 2 (€)
+
+  - nom: ca_annee_3
+    type: number
+    groupe: Informations
+    obligatoire: false
+    label: CA prévisionnel Année 3 (€)
+
+  - nom: charges_fixes_mensuelles
+    type: number
+    groupe: Informations
+    obligatoire: false
+    label: Charges fixes mensuelles (€)
+    description: Loyer, assurances, abonnements, salaires...
+
+  - nom: charges_variables_pct
+    type: number
+    groupe: Informations
+    obligatoire: false
+    label: Charges variables (% du CA)
+    description: Achats, matières premières...
+
+  - nom: seuil_rentabilite
+    type: number
+    groupe: Informations
+    obligatoire: false
+    readonly: true
+    label: Seuil de rentabilité (€)
+    calcul: "charges_fixes_mensuelles * 12 / (1 - charges_variables_pct / 100)"
+
+  - nom: resultat_annee_1
+    type: number
+    groupe: Informations
+    obligatoire: false
+    label: Résultat net Année 1 (€)
+
+  - nom: resultat_annee_2
+    type: number
+    groupe: Informations
+    obligatoire: false
+    label: Résultat net Année 2 (€)
+
+  - nom: resultat_annee_3
+    type: number
+    groupe: Informations
+    obligatoire: false
+    label: Résultat net Année 3 (€)
+
+  - nom: tresorerie_depart
+    type: number
+    groupe: Informations
+    obligatoire: false
+    label: Trésorerie de départ (€)
+
+  - nom: bfr
+    type: number
+    groupe: Informations
+    obligatoire: false
+    label: BFR estimé (€)
+    description: Besoin en Fonds de Roulement
+
+  # -----------------------------------------------------
+  # Ressources humaines
+  # -----------------------------------------------------
+  - nom: effectif_depart
+    type: number
+    groupe: Informations
+    obligatoire: false
+    defaut: 1
+    label: Effectif au démarrage
+
+  - nom: effectif_annee_3
+    type: number
+    groupe: Informations
+    obligatoire: false
+    label: Effectif prévu Année 3
+
+  - nom: postes_a_creer
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    label: Postes à créer
+    description: Quels profils allez-vous recruter ?
+
+  # -----------------------------------------------------
+  # Planning
+  # -----------------------------------------------------
+  - nom: etapes_cles
+    type: json
+    groupe: Metadata
+    obligatoire: false
+    label: Étapes clés du projet
+    description: |
+      Format: [
+        {"etape": "Étude de marché", "date": "2026-04", "fait": false},
+        {"etape": "Choix statut", "date": "2026-05", "fait": false},
+        ...
+      ]
+
+  - nom: risques_identifies
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    label: Risques identifiés
+    description: Quels sont les principaux risques et comment les atténuer ?
+
+  # -----------------------------------------------------
+  # Accompagnement
+  # -----------------------------------------------------
+  - nom: accompagnement
+    type: tags
+    groupe: Metadata
+    obligatoire: false
+    label: Accompagnement sollicité
+    description: "CMA, CCI, BGE, Initiative France, Pôle Emploi..."
+
+  - nom: contact_accompagnement
+    type: text
+    groupe: Relations
+    obligatoire: false
+    label: Contact accompagnateur
+    autocompletion: true
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    label: Notes et remarques
+
+  # -----------------------------------------------------
+  # Documents joints
+  # -----------------------------------------------------
+  - nom: cv_porteur
+    type: text
+    autocompletion: true
+    groupe: Informations
+    obligatoire: false
+    label: CV du porteur (URL)
+
+  - nom: etude_marche
+    type: text
+    autocompletion: true
+    groupe: Informations
+    obligatoire: false
+    label: Étude de marché (URL)
+
+  - nom: previsionnel_detaille
+    type: text
+    autocompletion: true
+    groupe: Informations
+    obligatoire: false
+    label: Prévisionnel détaillé (URL)
+
+  - nom: pdf_genere
+    type: text
+    autocompletion: true
+    groupe: Informations
+    obligatoire: false
+    label: Business Plan PDF (URL)
+
+  # -----------------------------------------------------
+  # IA Assistance
+  # -----------------------------------------------------
+  - nom: ia_suggestions
+    type: json
+    groupe: Metadata
+    obligatoire: false
+    label: Suggestions IA
+    description: Recommandations générées par l'IA
+
+  - nom: ia_score_completude
+    type: number
+    groupe: Informations
+    obligatoire: false
+    readonly: true
+    label: Score de complétude (%)
+    description: Calculé automatiquement
+
+  - nom: ia_points_vigilance
+    type: textarea
+    groupe: Notes
+    obligatoire: false
+    readonly: true
+    label: Points de vigilance IA
+
+  # -----------------------------------------------------
+  # Métadonnées
+  # -----------------------------------------------------
+  - nom: created_at
+    type: datetime
+    groupe: Dates
+    obligatoire: false
+
+  - nom: updated_at
+    type: datetime
+    groupe: Dates
+    obligatoire: false
+
+  - nom: created_by
+    type: relation
+    groupe: Informations
+    obligatoire: false
+    relation: Utilisateurs
+
+  # =============================================================================
+  # GROUPE 1: Executive Summary
+  # =============================================================================
+  - nom: resume_executif
+    type: textarea
+    groupe: ExecutiveSummary
+    libelle: "Résumé exécutif"
+    description: "Synthèse du projet en 1 page max"
+
+  - nom: accroche_investisseur
+    type: textarea
+    groupe: ExecutiveSummary
+    libelle: "Accroche investisseur"
+    description: "Le pitch en 30 secondes"
+
+  - nom: opportunite_marche
+    type: textarea
+    groupe: ExecutiveSummary
+    libelle: "Opportunité de marché"
+
+  - nom: solution_unique
+    type: textarea
+    groupe: ExecutiveSummary
+    libelle: "Solution unique"
+
+  - nom: modele_economique_resume
+    type: textarea
+    groupe: ExecutiveSummary
+    libelle: "Modèle économique"
+
+  - nom: equipe_cle
+    type: textarea
+    groupe: ExecutiveSummary
+    libelle: "Équipe clé"
+
+  - nom: besoins_financement_resume
+    type: money
+    groupe: ExecutiveSummary
+    libelle: "Besoin de financement"
+
+  - nom: utilisation_fonds
+    type: textarea
+    groupe: ExecutiveSummary
+    libelle: "Utilisation des fonds"
+
+  - nom: objectifs_12_mois
+    type: textarea
+    groupe: ExecutiveSummary
+    libelle: "Objectifs 12 mois"
+
+  - nom: retour_investissement_prevu
+    type: textarea
+    groupe: ExecutiveSummary
+    libelle: "ROI prévu"
+
+  # =============================================================================
+  # GROUPE 2: Business Model Canvas
+  # =============================================================================
+  - nom: bmc_segments_clients
+    type: textarea
+    groupe: BusinessModelCanvas
+    libelle: "Segments clients"
+    description: "Pour qui créez-vous de la valeur ?"
+
+  - nom: bmc_proposition_valeur
+    type: textarea
+    groupe: BusinessModelCanvas
+    libelle: "Proposition de valeur"
+    description: "Quelle valeur apportez-vous aux clients ?"
+
+  - nom: bmc_canaux
+    type: textarea
+    groupe: BusinessModelCanvas
+    libelle: "Canaux"
+    description: "Comment atteignez-vous vos clients ?"
+
+  - nom: bmc_relations_clients
+    type: textarea
+    groupe: BusinessModelCanvas
+    libelle: "Relations clients"
+    description: "Quel type de relation avec chaque segment ?"
+
+  - nom: bmc_flux_revenus
+    type: textarea
+    groupe: BusinessModelCanvas
+    libelle: "Flux de revenus"
+    description: "Comment générez-vous des revenus ?"
+
+  - nom: bmc_ressources_cles
+    type: textarea
+    groupe: BusinessModelCanvas
+    libelle: "Ressources clés"
+    description: "Quelles ressources essentielles ?"
+
+  - nom: bmc_activites_cles
+    type: textarea
+    groupe: BusinessModelCanvas
+    libelle: "Activités clés"
+    description: "Quelles activités essentielles ?"
+
+  - nom: bmc_partenaires_cles
+    type: textarea
+    groupe: BusinessModelCanvas
+    libelle: "Partenaires clés"
+    description: "Qui sont vos partenaires stratégiques ?"
+
+  - nom: bmc_structure_couts
+    type: textarea
+    groupe: BusinessModelCanvas
+    libelle: "Structure de coûts"
+    description: "Quels sont vos coûts principaux ?"
+
+  - nom: bmc_json_complet
+    type: json
+    groupe: BusinessModelCanvas
+    libelle: "Canvas complet (JSON)"
+    description: "Export structuré du BMC"
+
+  # =============================================================================
+  # GROUPE 3: Analyse SWOT
+  # =============================================================================
+  - nom: swot_forces
+    type: json
+    groupe: SWOT
+    libelle: "Forces (Strengths)"
+    description: "[{force, importance}]"
+
+  - nom: swot_faiblesses
+    type: json
+    groupe: SWOT
+    libelle: "Faiblesses (Weaknesses)"
+    description: "[{faiblesse, criticite}]"
+
+  - nom: swot_opportunites
+    type: json
+    groupe: SWOT
+    libelle: "Opportunités (Opportunities)"
+    description: "[{opportunite, potentiel}]"
+
+  - nom: swot_menaces
+    type: json
+    groupe: SWOT
+    libelle: "Menaces (Threats)"
+    description: "[{menace, probabilite}]"
+
+  - nom: swot_analyse_croisee
+    type: textarea
+    groupe: SWOT
+    libelle: "Analyse croisée"
+    description: "SO, WO, ST, WT strategies"
+
+  - nom: swot_actions_prioritaires
+    type: json
+    groupe: SWOT
+    libelle: "Actions prioritaires"
+    description: "[{action, priorite, responsable}]"
+
+  # =============================================================================
+  # GROUPE 4: Étude de marché détaillée
+  # =============================================================================
+  - nom: tam_montant
+    type: money
+    groupe: EtudeMarche
+    libelle: "TAM (Total Addressable Market)"
+
+  - nom: tam_description
+    type: textarea
+    groupe: EtudeMarche
+    libelle: "Description TAM"
+
+  - nom: sam_montant
+    type: money
+    groupe: EtudeMarche
+    libelle: "SAM (Serviceable Addressable Market)"
+
+  - nom: sam_description
+    type: textarea
+    groupe: EtudeMarche
+    libelle: "Description SAM"
+
+  - nom: som_montant
+    type: money
+    groupe: EtudeMarche
+    libelle: "SOM (Serviceable Obtainable Market)"
+
+  - nom: som_description
+    type: textarea
+    groupe: EtudeMarche
+    libelle: "Description SOM"
+
+  - nom: part_marche_visee_an1
+    type: number
+    groupe: EtudeMarche
+    libelle: "Part de marché visée An1 (%)"
+
+  - nom: part_marche_visee_an3
+    type: number
+    groupe: EtudeMarche
+    libelle: "Part de marché visée An3 (%)"
+
+  - nom: tendances_marche
+    type: json
+    groupe: EtudeMarche
+    libelle: "Tendances du marché"
+    description: "[{tendance, impact, horizon}]"
+
+  - nom: taux_croissance_marche
+    type: number
+    groupe: EtudeMarche
+    libelle: "Croissance marché (%/an)"
+
+  - nom: barriere_entree
+    type: textarea
+    groupe: EtudeMarche
+    libelle: "Barrières à l'entrée"
+
+  - nom: reglementation_marche
+    type: textarea
+    groupe: EtudeMarche
+    libelle: "Réglementation applicable"
+
+  - nom: personas
+    type: json
+    groupe: EtudeMarche
+    libelle: "Personas clients"
+    description: "[{nom, age, profession, besoins, freins}]"
+
+  - nom: parcours_client
+    type: json
+    groupe: EtudeMarche
+    libelle: "Parcours client"
+    description: "[{etape, touchpoint, action, emotion}]"
+
+  - nom: analyse_concurrentielle
+    type: json
+    groupe: EtudeMarche
+    libelle: "Analyse concurrentielle"
+    description: "[{concurrent, forces, faiblesses, prix, pdm}]"
+
+  - nom: matrice_concurrence
+    type: json
+    groupe: EtudeMarche
+    libelle: "Matrice de positionnement"
+    description: "{axe_x, axe_y, position_nous, position_concurrents}"
+
+  # =============================================================================
+  # GROUPE 5: Plan Marketing
+  # =============================================================================
+  - nom: strategie_acquisition
+    type: textarea
+    groupe: Marketing
+    libelle: "Stratégie d'acquisition"
+
+  - nom: canaux_acquisition
+    type: json
+    groupe: Marketing
+    libelle: "Canaux d'acquisition"
+    description: "[{canal, budget, cac_estime, volume_leads}]"
+
+  - nom: cac_cible
+    type: money
+    groupe: Marketing
+    libelle: "CAC cible (€)"
+
+  - nom: ltv_cible
+    type: money
+    groupe: Marketing
+    libelle: "LTV cible (€)"
+
+  - nom: ratio_ltv_cac
+    type: number
+    groupe: Marketing
+    libelle: "Ratio LTV/CAC"
+    lecture_seule: true
+
+  - nom: tunnel_conversion
+    type: json
+    groupe: Marketing
+    libelle: "Tunnel de conversion"
+    description: "[{etape, taux_conversion}]"
+
+  - nom: strategie_retention
+    type: textarea
+    groupe: Marketing
+    libelle: "Stratégie de rétention"
+
+  - nom: taux_churn_cible
+    type: number
+    groupe: Marketing
+    libelle: "Taux de churn cible (%)"
+
+  - nom: nps_cible
+    type: number
+    groupe: Marketing
+    libelle: "NPS cible"
+
+  - nom: budget_marketing_an1
+    type: money
+    groupe: Marketing
+    libelle: "Budget marketing An1"
+
+  - nom: budget_marketing_an2
+    type: money
+    groupe: Marketing
+    libelle: "Budget marketing An2"
+
+  - nom: budget_marketing_an3
+    type: money
+    groupe: Marketing
+    libelle: "Budget marketing An3"
+
+  - nom: plan_lancement
+    type: textarea
+    groupe: Marketing
+    libelle: "Plan de lancement"
+
+  - nom: partenariats_strategiques
+    type: json
+    groupe: Marketing
+    libelle: "Partenariats stratégiques"
+    description: "[{partenaire, type, apport}]"
+
+  - nom: strategie_prix
+    type: select
+    groupe: Marketing
+    libelle: "Stratégie de prix"
+    options:
+      - Pénétration (prix bas)
+      - Écrémage (prix premium)
+      - Alignement concurrence
+      - Valeur perçue
+      - Freemium
+      - Prix dynamique
+
+  - nom: grille_tarifaire
+    type: json
+    groupe: Marketing
+    libelle: "Grille tarifaire"
+    description: "[{offre, prix, caracteristiques}]"
+
+  # =============================================================================
+  # GROUPE 6: Plan Opérationnel
+  # =============================================================================
+  - nom: processus_production
+    type: textarea
+    groupe: Operationnel
+    libelle: "Processus de production"
+
+  - nom: chaine_valeur
+    type: json
+    groupe: Operationnel
+    libelle: "Chaîne de valeur"
+    description: "[{etape, description, valeur_ajoutee}]"
+
+  - nom: fournisseurs_cles
+    type: json
+    groupe: Operationnel
+    libelle: "Fournisseurs clés"
+    description: "[{fournisseur, produit, criticite, alternative}]"
+
+  - nom: dependance_fournisseurs
+    type: select
+    groupe: Operationnel
+    libelle: "Dépendance fournisseurs"
+    options:
+      - Faible
+      - Modérée
+      - Forte
+      - Critique
+
+  - nom: locaux_besoins
+    type: textarea
+    groupe: Operationnel
+    libelle: "Besoins en locaux"
+
+  - nom: surface_m2
+    type: number
+    groupe: Operationnel
+    libelle: "Surface nécessaire (m²)"
+
+  - nom: type_local
+    type: select
+    groupe: Operationnel
+    libelle: "Type de local"
+    options:
+      - Domicile
+      - Bureau
+      - Local commercial
+      - Atelier
+      - Entrepôt
+      - Usine
+      - Coworking
+      - Mixte
+
+  - nom: loyer_mensuel_prevu
+    type: money
+    groupe: Operationnel
+    libelle: "Loyer mensuel prévu"
+
+  - nom: equipements_necessaires
+    type: json
+    groupe: Operationnel
+    libelle: "Équipements nécessaires"
+    description: "[{equipement, quantite, prix_unitaire}]"
+
+  - nom: cout_equipements_total
+    type: money
+    groupe: Operationnel
+    libelle: "Coût équipements total"
+
+  - nom: outils_logiciels
+    type: json
+    groupe: Operationnel
+    libelle: "Outils et logiciels"
+    description: "[{outil, usage, cout_mensuel}]"
+
+  - nom: capacite_production
+    type: text
+    autocompletion: true
+    groupe: Operationnel
+    libelle: "Capacité de production"
+
+  - nom: delai_livraison_moyen
+    type: text
+    autocompletion: true
+    groupe: Operationnel
+    libelle: "Délai de livraison moyen"
+
+  - nom: certifications_requises
+    type: json
+    groupe: Operationnel
+    libelle: "Certifications requises"
+    description: "[{certification, organisme, cout, delai}]"
+
+  - nom: normes_qualite
+    type: textarea
+    groupe: Operationnel
+    libelle: "Normes qualité"
+
+  # =============================================================================
+  # GROUPE 7: Financier Détaillé
+  # =============================================================================
+  - nom: compte_resultat_an1
+    type: json
+    groupe: FinancierDetaille
+    libelle: "Compte de résultat An1"
+    description: "{ca, achats, charges_externes, personnel, amortissements, resultat_exploitation, resultat_financier, impots, resultat_net}"
+
+  - nom: compte_resultat_an2
+    type: json
+    groupe: FinancierDetaille
+    libelle: "Compte de résultat An2"
+
+  - nom: compte_resultat_an3
+    type: json
+    groupe: FinancierDetaille
+    libelle: "Compte de résultat An3"
+
+  - nom: bilan_previsionnel_an1
+    type: json
+    groupe: FinancierDetaille
+    libelle: "Bilan prévisionnel An1"
+    description: "{actif_immobilise, actif_circulant, tresorerie, capitaux_propres, dettes}"
+
+  - nom: bilan_previsionnel_an2
+    type: json
+    groupe: FinancierDetaille
+    libelle: "Bilan prévisionnel An2"
+
+  - nom: bilan_previsionnel_an3
+    type: json
+    groupe: FinancierDetaille
+    libelle: "Bilan prévisionnel An3"
+
+  - nom: plan_tresorerie_mensuel
+    type: json
+    groupe: FinancierDetaille
+    libelle: "Plan de trésorerie (36 mois)"
+    description: "[{mois, encaissements, decaissements, solde}]"
+
+  - nom: point_mort_date
+    type: date
+    groupe: FinancierDetaille
+    libelle: "Date point mort prévue"
+
+  - nom: marge_brute_pct
+    type: number
+    groupe: FinancierDetaille
+    libelle: "Marge brute (%)"
+
+  - nom: marge_nette_pct
+    type: number
+    groupe: FinancierDetaille
+    libelle: "Marge nette (%)"
+
+  - nom: ebitda_an1
+    type: money
+    groupe: FinancierDetaille
+    libelle: "EBITDA An1"
+
+  - nom: ebitda_an2
+    type: money
+    groupe: FinancierDetaille
+    libelle: "EBITDA An2"
+
+  - nom: ebitda_an3
+    type: money
+    groupe: FinancierDetaille
+    libelle: "EBITDA An3"
+
+  - nom: caf_an1
+    type: money
+    groupe: FinancierDetaille
+    libelle: "CAF An1"
+
+  - nom: caf_an2
+    type: money
+    groupe: FinancierDetaille
+    libelle: "CAF An2"
+
+  - nom: caf_an3
+    type: money
+    groupe: FinancierDetaille
+    libelle: "CAF An3"
+
+  - nom: ratios_financiers
+    type: json
+    groupe: FinancierDetaille
+    libelle: "Ratios financiers"
+    description: "{rentabilite_eco, rentabilite_fi, autonomie_fi, liquidite}"
+
+  - nom: hypotheses_financieres
+    type: textarea
+    groupe: FinancierDetaille
+    libelle: "Hypothèses retenues"
+
+  - nom: scenario_optimiste
+    type: json
+    groupe: FinancierDetaille
+    libelle: "Scénario optimiste"
+    description: "{ca_an1, ca_an2, ca_an3, resultat_an3}"
+
+  - nom: scenario_pessimiste
+    type: json
+    groupe: FinancierDetaille
+    libelle: "Scénario pessimiste"
+    description: "{ca_an1, ca_an2, ca_an3, resultat_an3}"
+
+  # =============================================================================
+  # GROUPE 8: Plan de Financement
+  # =============================================================================
+  - nom: tableau_financement_initial
+    type: json
+    groupe: Financement
+    libelle: "Plan de financement initial"
+    description: "{besoins: [...], ressources: [...]}"
+
+  - nom: detail_investissements
+    type: json
+    groupe: Financement
+    libelle: "Détail des investissements"
+    description: "[{poste, montant, amortissement_annees}]"
+
+  - nom: apport_nature
+    type: money
+    groupe: Financement
+    libelle: "Apport en nature"
+
+  - nom: apport_compte_courant
+    type: money
+    groupe: Financement
+    libelle: "Apport compte courant"
+
+  - nom: pret_bancaire_montant
+    type: money
+    groupe: Financement
+    libelle: "Prêt bancaire demandé"
+
+  - nom: pret_bancaire_duree
+    type: number
+    groupe: Financement
+    libelle: "Durée prêt (mois)"
+
+  - nom: pret_bancaire_taux
+    type: number
+    groupe: Financement
+    libelle: "Taux prêt (%)"
+
+  - nom: mensualite_pret
+    type: money
+    groupe: Financement
+    libelle: "Mensualité prêt"
+    lecture_seule: true
+
+  - nom: garanties_proposees
+    type: json
+    groupe: Financement
+    libelle: "Garanties proposées"
+    description: "[{type, montant, organisme}]"
+
+  - nom: pret_honneur
+    type: money
+    groupe: Financement
+    libelle: "Prêt d'honneur"
+
+  - nom: organisme_pret_honneur
+    type: text
+    autocompletion: true
+    groupe: Financement
+    libelle: "Organisme prêt honneur"
+
+  - nom: subventions_demandees
+    type: json
+    groupe: Financement
+    libelle: "Subventions demandées"
+    description: "[{nom, organisme, montant, statut}]"
+
+  - nom: aides_obtenues
+    type: json
+    groupe: Financement
+    libelle: "Aides obtenues"
+    description: "[{aide, montant, date}]"
+
+  - nom: crowdfunding_objectif
+    type: money
+    groupe: Financement
+    libelle: "Objectif crowdfunding"
+
+  - nom: crowdfunding_plateforme
+    type: select
+    groupe: Financement
+    libelle: "Plateforme crowdfunding"
+    options:
+      - Aucune
+      - KissKissBankBank
+      - Ulule
+      - Kickstarter
+      - Indiegogo
+      - Wiseed
+      - Lita.co
+      - Autre
+
+  - nom: levee_fonds_montant
+    type: money
+    groupe: Financement
+    libelle: "Levée de fonds visée"
+
+  - nom: levee_fonds_type
+    type: select
+    groupe: Financement
+    libelle: "Type de levée"
+    options:
+      - Non concerné
+      - Love money
+      - Business angels
+      - Seed
+      - Série A
+      - Série B+
+
+  - nom: valorisation_pre_money
+    type: money
+    groupe: Financement
+    libelle: "Valorisation pré-money"
+
+  - nom: dilution_acceptee
+    type: number
+    groupe: Financement
+    libelle: "Dilution acceptée (%)"
+
+  - nom: investisseurs_cibles
+    type: json
+    groupe: Financement
+    libelle: "Investisseurs ciblés"
+    description: "[{nom, type, montant_vise, statut_contact}]"
+
+  - nom: tableau_amortissement
+    type: json
+    groupe: Financement
+    libelle: "Tableau d'amortissement"
+    description: "[{mois, capital_restant, interet, principal, mensualite}]"
+
+  # =============================================================================
+  # GROUPE 9: KPIs et Objectifs
+  # =============================================================================
+  - nom: objectifs_smart
+    type: json
+    groupe: KPIs
+    libelle: "Objectifs SMART"
+    description: "[{objectif, specifique, mesurable, atteignable, realiste, temporel}]"
+
+  - nom: kpis_business
+    type: json
+    groupe: KPIs
+    libelle: "KPIs business"
+    description: "[{kpi, valeur_actuelle, cible_an1, cible_an3}]"
+
+  - nom: kpi_ca_mensuel_cible
+    type: money
+    groupe: KPIs
+    libelle: "CA mensuel cible"
+
+  - nom: kpi_nb_clients_an1
+    type: number
+    groupe: KPIs
+    libelle: "Nb clients An1"
+
+  - nom: kpi_nb_clients_an3
+    type: number
+    groupe: KPIs
+    libelle: "Nb clients An3"
+
+  - nom: kpi_panier_moyen
+    type: money
+    groupe: KPIs
+    libelle: "Panier moyen cible"
+
+  - nom: kpi_frequence_achat
+    type: number
+    groupe: KPIs
+    libelle: "Fréquence achat/an"
+
+  - nom: kpi_taux_conversion
+    type: number
+    groupe: KPIs
+    libelle: "Taux conversion cible (%)"
+
+  - nom: kpi_marge_brute_cible
+    type: number
+    groupe: KPIs
+    libelle: "Marge brute cible (%)"
+
+  - nom: milestones_12_mois
+    type: json
+    groupe: KPIs
+    libelle: "Milestones 12 mois"
+    description: "[{milestone, date, indicateur_succes}]"
+
+  - nom: tableau_bord_suivi
+    type: json
+    groupe: KPIs
+    libelle: "Tableau de bord"
+    description: "[{mois, ca_reel, ca_prevu, ecart}]"
+
+  # =============================================================================
+  # GROUPE 10: Roadmap / Scalabilité
+  # =============================================================================
+  - nom: vision_5_ans
+    type: textarea
+    groupe: Roadmap
+    libelle: "Vision à 5 ans"
+
+  - nom: roadmap_produit
+    type: json
+    groupe: Roadmap
+    libelle: "Roadmap produit"
+    description: "[{version, fonctionnalites, date_prevue}]"
+
+  - nom: phases_developpement
+    type: json
+    groupe: Roadmap
+    libelle: "Phases de développement"
+    description: "[{phase, objectifs, budget, duree}]"
+
+  - nom: strategie_scalabilite
+    type: textarea
+    groupe: Roadmap
+    libelle: "Stratégie de scalabilité"
+
+  - nom: expansion_geographique
+    type: json
+    groupe: Roadmap
+    libelle: "Expansion géographique"
+    description: "[{zone, date_prevue, investissement}]"
+
+  - nom: diversification_offre
+    type: json
+    groupe: Roadmap
+    libelle: "Diversification offre"
+    description: "[{produit_service, date_lancement, ca_prevu}]"
+
+  - nom: pivots_envisages
+    type: textarea
+    groupe: Roadmap
+    libelle: "Pivots envisagés"
+
+  - nom: plan_recrutement
+    type: json
+    groupe: Roadmap
+    libelle: "Plan de recrutement"
+    description: "[{poste, date, salaire_brut}]"
+
+  - nom: budget_rd
+    type: money
+    groupe: Roadmap
+    libelle: "Budget R&D"
+
+  - nom: innovations_prevues
+    type: textarea
+    groupe: Roadmap
+    libelle: "Innovations prévues"
+
+  # =============================================================================
+  # GROUPE 11: RSE / Impact
+  # =============================================================================
+  - nom: engagement_rse
+    type: boolean
+    groupe: RSE
+    libelle: "Engagement RSE"
+    defaut: false
+
+  - nom: mission_sociale
+    type: textarea
+    groupe: RSE
+    libelle: "Mission sociale"
+
+  - nom: impact_environnemental
+    type: textarea
+    groupe: RSE
+    libelle: "Impact environnemental"
+
+  - nom: objectifs_dd
+    type: json
+    groupe: RSE
+    libelle: "Objectifs développement durable"
+    description: "[{odd, action, indicateur}]"
+
+  - nom: bilan_carbone_prevu
+    type: number
+    groupe: RSE
+    libelle: "Bilan carbone prévu (tCO2)"
+
+  - nom: actions_reduction_carbone
+    type: json
+    groupe: RSE
+    libelle: "Actions réduction carbone"
+    description: "[{action, impact_estime}]"
+
+  - nom: economie_circulaire
+    type: textarea
+    groupe: RSE
+    libelle: "Économie circulaire"
+
+  - nom: emplois_crees
+    type: number
+    groupe: RSE
+    libelle: "Emplois créés An3"
+
+  - nom: emplois_insertion
+    type: number
+    groupe: RSE
+    libelle: "Emplois insertion"
+
+  - nom: ancrage_territorial
+    type: textarea
+    groupe: RSE
+    libelle: "Ancrage territorial"
+
+  - nom: labels_vises
+    type: json
+    groupe: RSE
+    libelle: "Labels visés"
+    description: "[{label, date_obtention_prevue}]"
+
+  - nom: entreprise_mission
+    type: boolean
+    groupe: RSE
+    libelle: "Entreprise à mission"
+    defaut: false
+
+  - nom: raison_etre
+    type: textarea
+    groupe: RSE
+    libelle: "Raison d'être"
+
+  # =============================================================================
+  # GROUPE 12: Propriété Intellectuelle
+  # =============================================================================
+  - nom: brevets_existants
+    type: json
+    groupe: ProprieteIntellectuelle
+    libelle: "Brevets existants"
+    description: "[{titre, numero, date_depot, territoires}]"
+
+  - nom: brevets_en_cours
+    type: json
+    groupe: ProprieteIntellectuelle
+    libelle: "Brevets en cours"
+    description: "[{titre, date_depot_prevue, cout_estime}]"
+
+  - nom: marques_deposees
+    type: json
+    groupe: ProprieteIntellectuelle
+    libelle: "Marques déposées"
+    description: "[{nom, numero, classes, territoires}]"
+
+  - nom: marques_a_deposer
+    type: json
+    groupe: ProprieteIntellectuelle
+    libelle: "Marques à déposer"
+    description: "[{nom, classes, budget}]"
+
+  - nom: droits_auteur
+    type: textarea
+    groupe: ProprieteIntellectuelle
+    libelle: "Droits d'auteur"
+
+  - nom: secrets_commerciaux
+    type: textarea
+    groupe: ProprieteIntellectuelle
+    libelle: "Secrets commerciaux"
+
+  - nom: licences_detenues
+    type: json
+    groupe: ProprieteIntellectuelle
+    libelle: "Licences détenues"
+    description: "[{licence, concedant, duree, redevance}]"
+
+  - nom: licences_a_obtenir
+    type: json
+    groupe: ProprieteIntellectuelle
+    libelle: "Licences à obtenir"
+    description: "[{licence, cout_estime}]"
+
+  - nom: budget_pi
+    type: money
+    groupe: ProprieteIntellectuelle
+    libelle: "Budget PI"
+
+  - nom: strategie_pi
+    type: textarea
+    groupe: ProprieteIntellectuelle
+    libelle: "Stratégie PI"
+
+  # =============================================================================
+  # GROUPE 13: Gouvernance
+  # =============================================================================
+  - nom: organigramme
+    type: json
+    groupe: Gouvernance
+    libelle: "Organigramme"
+    description: "[{poste, personne, rattachement}]"
+
+  - nom: equipe_dirigeante
+    type: json
+    groupe: Gouvernance
+    libelle: "Équipe dirigeante"
+    description: "[{nom, poste, experience, participation}]"
+
+  - nom: conseil_administration
+    type: boolean
+    groupe: Gouvernance
+    libelle: "Conseil d'administration"
+    defaut: false
+
+  - nom: membres_ca
+    type: json
+    groupe: Gouvernance
+    libelle: "Membres CA"
+    description: "[{nom, role, expertise}]"
+
+  - nom: comite_strategie
+    type: boolean
+    groupe: Gouvernance
+    libelle: "Comité stratégie"
+    defaut: false
+
+  - nom: advisors
+    type: json
+    groupe: Gouvernance
+    libelle: "Advisors / Mentors"
+    description: "[{nom, expertise, apport}]"
+
+  - nom: pacte_associes
+    type: boolean
+    groupe: Gouvernance
+    libelle: "Pacte d'associés"
+    defaut: false
+
+  - nom: clauses_pacte
+    type: json
+    groupe: Gouvernance
+    libelle: "Clauses principales"
+    description: "[{clause, description}]"
+
+  - nom: repartition_capital
+    type: json
+    groupe: Gouvernance
+    libelle: "Répartition capital"
+    description: "[{associe, parts_pct, montant}]"
+
+  - nom: droits_vote
+    type: json
+    groupe: Gouvernance
+    libelle: "Droits de vote"
+    description: "[{associe, droits_vote_pct}]"
+
+  - nom: politique_dividendes
+    type: textarea
+    groupe: Gouvernance
+    libelle: "Politique de dividendes"
+
+  # =============================================================================
+  # GROUPE 14: Exit Strategy
+  # =============================================================================
+  - nom: exit_strategy_prevu
+    type: boolean
+    groupe: Exit
+    libelle: "Exit strategy prévue"
+    defaut: false
+
+  - nom: type_exit
+    type: select
+    groupe: Exit
+    libelle: "Type de sortie envisagé"
+    options:
+      - Non défini
+      - Transmission familiale
+      - Revente management (MBO)
+      - Revente industriel
+      - Revente fonds
+      - Introduction en bourse
+      - Fusion
+      - Liquidation
+
+  - nom: horizon_exit
+    type: select
+    groupe: Exit
+    libelle: "Horizon de sortie"
+    options:
+      - Non défini
+      - 3-5 ans
+      - 5-7 ans
+      - 7-10 ans
+      - 10+ ans
+
+  - nom: valorisation_cible_exit
+    type: money
+    groupe: Exit
+    libelle: "Valorisation cible"
+
+  - nom: multiple_valorisation
+    type: number
+    groupe: Exit
+    libelle: "Multiple valorisation (x CA)"
+
+  - nom: acquereurs_potentiels
+    type: json
+    groupe: Exit
+    libelle: "Acquéreurs potentiels"
+    description: "[{nom, type, interet}]"
+
+  - nom: conditions_exit
+    type: textarea
+    groupe: Exit
+    libelle: "Conditions de sortie"
+
+  - nom: clause_liquidite
+    type: boolean
+    groupe: Exit
+    libelle: "Clause de liquidité"
+    defaut: false
+
+  - nom: tag_along
+    type: boolean
+    groupe: Exit
+    libelle: "Tag along"
+    defaut: false
+
+  - nom: drag_along
+    type: boolean
+    groupe: Exit
+    libelle: "Drag along"
+    defaut: false
+
+  - nom: roi_investisseur_cible
+    type: number
+    groupe: Exit
+    libelle: "ROI investisseur cible (x)"
+
+  - nom: tri_cible
+    type: number
+    groupe: Exit
+    libelle: "TRI cible (%)"
+
+  # =============================================================================
+  # GROUPE 15: Analyse des Risques
+  # =============================================================================
+  - nom: matrice_risques
+    type: json
+    groupe: AnalyseRisques
+    libelle: "Matrice des risques"
+    description: "[{risque, probabilite, impact, score, mitigation}]"
+
+  - nom: risques_strategiques
+    type: json
+    groupe: AnalyseRisques
+    libelle: "Risques stratégiques"
+    description: "[{risque, description, probabilite, impact}]"
+
+  - nom: risques_financiers
+    type: json
+    groupe: AnalyseRisques
+    libelle: "Risques financiers"
+    description: "[{risque, montant_potentiel, couverture}]"
+
+  - nom: risques_operationnels
+    type: json
+    groupe: AnalyseRisques
+    libelle: "Risques opérationnels"
+    description: "[{risque, processus_impacte, plan_continuite}]"
+
+  - nom: risques_marche
+    type: json
+    groupe: AnalyseRisques
+    libelle: "Risques marché"
+    description: "[{risque, scenario, probabilite}]"
+
+  - nom: risques_juridiques
+    type: json
+    groupe: AnalyseRisques
+    libelle: "Risques juridiques"
+    description: "[{risque, reglementation, action_preventive}]"
+
+  - nom: risques_rh
+    type: json
+    groupe: AnalyseRisques
+    libelle: "Risques RH"
+    description: "[{risque, poste_cle, plan_succession}]"
+
+  - nom: plan_mitigation
+    type: json
+    groupe: AnalyseRisques
+    libelle: "Plan de mitigation"
+    description: "[{risque, action, responsable, budget, delai}]"
+
+  - nom: assurances_prevues
+    type: json
+    groupe: AnalyseRisques
+    libelle: "Assurances prévues"
+    description: "[{type, assureur, montant_couvert, prime_annuelle}]"
+
+  - nom: plan_continuite_activite
+    type: textarea
+    groupe: AnalyseRisques
+    libelle: "Plan de continuité"
+
+  - nom: scenario_crise
+    type: json
+    groupe: AnalyseRisques
+    libelle: "Scénarios de crise"
+    description: "[{scenario, impact, reponse, delai_reprise}]"
+
+  # =============================================================================
+  # GROUPE 16: Plan d'Action 90 jours
+  # =============================================================================
+  - nom: actions_semaine_1
+    type: json
+    groupe: PlanAction
+    libelle: "Actions Semaine 1"
+    description: "[{action, responsable, livrable}]"
+
+  - nom: actions_j30
+    type: json
+    groupe: PlanAction
+    libelle: "Actions J+30"
+    description: "[{action, responsable, livrable, statut}]"
+
+  - nom: actions_j60
+    type: json
+    groupe: PlanAction
+    libelle: "Actions J+60"
+    description: "[{action, responsable, livrable, statut}]"
+
+  - nom: actions_j90
+    type: json
+    groupe: PlanAction
+    libelle: "Actions J+90"
+    description: "[{action, responsable, livrable, statut}]"
+
+  - nom: jalons_critiques
+    type: json
+    groupe: PlanAction
+    libelle: "Jalons critiques"
+    description: "[{jalon, date, critere_succes, dependances}]"
+
+  - nom: dependances_actions
+    type: json
+    groupe: PlanAction
+    libelle: "Dépendances"
+    description: "[{action, depend_de, bloque}]"
+
+  - nom: ressources_necessaires
+    type: json
+    groupe: PlanAction
+    libelle: "Ressources nécessaires"
+    description: "[{ressource, type, disponibilite, cout}]"
+
+  - nom: quick_wins
+    type: json
+    groupe: PlanAction
+    libelle: "Quick wins identifiés"
+    description: "[{action, impact, effort, priorite}]"
+
+  - nom: indicateurs_suivi_90j
+    type: json
+    groupe: PlanAction
+    libelle: "Indicateurs de suivi"
+    description: "[{indicateur, cible_j30, cible_j60, cible_j90}]"
+
+  - nom: retrospective_90j
+    type: textarea
+    groupe: PlanAction
+    libelle: "Rétrospective 90 jours"
+
+  # =============================================================================
+  # GROUPE 17: Aspects Juridiques
+  # =============================================================================
+  - nom: statuts_rediges
+    type: boolean
+    groupe: Juridique
+    libelle: "Statuts rédigés"
+    defaut: false
+
+  - nom: statuts_url
+    type: text
+    autocompletion: true
+    groupe: Juridique
+    libelle: "Statuts (URL)"
+
+  - nom: cgv_redigees
+    type: boolean
+    groupe: Juridique
+    libelle: "CGV rédigées"
+    defaut: false
+
+  - nom: cgv_url
+    type: text
+    autocompletion: true
+    groupe: Juridique
+    libelle: "CGV (URL)"
+
+  - nom: cgu_redigees
+    type: boolean
+    groupe: Juridique
+    libelle: "CGU rédigées"
+    defaut: false
+
+  - nom: cgu_url
+    type: text
+    autocompletion: true
+    groupe: Juridique
+    libelle: "CGU (URL)"
+
+  - nom: rgpd_conformite
+    type: select
+    groupe: Juridique
+    libelle: "Conformité RGPD"
+    options:
+      - Non concerné
+      - À faire
+      - En cours
+      - Conforme
+
+  - nom: rgpd_registre
+    type: boolean
+    groupe: Juridique
+    libelle: "Registre traitements"
+    defaut: false
+
+  - nom: rgpd_dpo
+    type: text
+    autocompletion: true
+    groupe: Juridique
+    libelle: "DPO désigné"
+
+  - nom: politique_confidentialite
+    type: boolean
+    groupe: Juridique
+    libelle: "Politique confidentialité"
+    defaut: false
+
+  - nom: contrats_types
+    type: json
+    groupe: Juridique
+    libelle: "Contrats types nécessaires"
+    description: "[{type_contrat, redige, avocat}]"
+
+  - nom: assurances_obligatoires
+    type: json
+    groupe: Juridique
+    libelle: "Assurances obligatoires"
+    description: "[{assurance, obligatoire, souscrite, montant}]"
+
+  - nom: reglementation_metier
+    type: json
+    groupe: Juridique
+    libelle: "Réglementation métier"
+    description: "[{reglementation, applicable, conforme, actions}]"
+
+  - nom: autorisations_licences
+    type: json
+    groupe: Juridique
+    libelle: "Autorisations et licences"
+    description: "[{autorisation, organisme, obtenue, date}]"
+
+  - nom: avocat_conseil
+    type: text
+    groupe: Juridique
+    libelle: "Avocat conseil"
+    autocompletion: true
+
+  - nom: expert_comptable
+    type: text
+    groupe: Juridique
+    libelle: "Expert-comptable"
+    autocompletion: true
+
+  # =============================================================================
+  # GROUPE 18: Benchmark International
+  # =============================================================================
+  - nom: modeles_etrangers
+    type: json
+    groupe: BenchmarkInternational
+    libelle: "Modèles similaires à l'étranger"
+    description: "[{entreprise, pays, ca, particularite, succes}]"
+
+  - nom: best_practices_internationales
+    type: json
+    groupe: BenchmarkInternational
+    libelle: "Best practices"
+    description: "[{pratique, origine, applicable, adaptation}]"
+
+  - nom: echecs_etrangers
+    type: json
+    groupe: BenchmarkInternational
+    libelle: "Échecs à analyser"
+    description: "[{entreprise, pays, cause_echec, lecon}]"
+
+  - nom: adaptation_marche_francais
+    type: textarea
+    groupe: BenchmarkInternational
+    libelle: "Adaptation marché français"
+
+  - nom: potentiel_export
+    type: select
+    groupe: BenchmarkInternational
+    libelle: "Potentiel export"
+    options:
+      - Non concerné
+      - Faible
+      - Moyen
+      - Fort
+      - Prioritaire
+
+  - nom: pays_cibles_export
+    type: json
+    groupe: BenchmarkInternational
+    libelle: "Pays cibles export"
+    description: "[{pays, potentiel, barriere_entree, timing}]"
+
+  - nom: partenaires_internationaux
+    type: json
+    groupe: BenchmarkInternational
+    libelle: "Partenaires internationaux"
+    description: "[{partenaire, pays, type, statut}]"
+
+  - nom: veille_internationale
+    type: json
+    groupe: BenchmarkInternational
+    libelle: "Sources veille internationale"
+    description: "[{source, type, frequence}]"
+
+  # =============================================================================
+  # GROUPE 19: Plan de Communication
+  # =============================================================================
+  - nom: strategie_communication
+    type: textarea
+    groupe: PlanCommunication
+    libelle: "Stratégie de communication"
+
+  - nom: messages_cles
+    type: json
+    groupe: PlanCommunication
+    libelle: "Messages clés"
+    description: "[{cible, message, ton}]"
+
+  - nom: charte_graphique
+    type: boolean
+    groupe: PlanCommunication
+    libelle: "Charte graphique"
+    defaut: false
+
+  - nom: charte_graphique_url
+    type: text
+    autocompletion: true
+    groupe: PlanCommunication
+    libelle: "Charte graphique (URL)"
+
+  - nom: strategie_rp
+    type: textarea
+    groupe: PlanCommunication
+    libelle: "Stratégie relations presse"
+
+  - nom: liste_medias_cibles
+    type: json
+    groupe: PlanCommunication
+    libelle: "Médias cibles"
+    description: "[{media, type, contact, priorite}]"
+
+  - nom: communiques_presse
+    type: json
+    groupe: PlanCommunication
+    libelle: "Communiqués de presse"
+    description: "[{titre, date, statut, retombees}]"
+
+  - nom: evenements_prevus
+    type: json
+    groupe: PlanCommunication
+    libelle: "Événements prévus"
+    description: "[{evenement, date, lieu, objectif, budget}]"
+
+  - nom: salons_participer
+    type: json
+    groupe: PlanCommunication
+    libelle: "Salons à participer"
+    description: "[{salon, date, lieu, cout_stand, objectif_leads}]"
+
+  - nom: influenceurs_cibles
+    type: json
+    groupe: PlanCommunication
+    libelle: "Influenceurs cibles"
+    description: "[{nom, plateforme, audience, contact, budget}]"
+
+  - nom: ambassadeurs_marque
+    type: json
+    groupe: PlanCommunication
+    libelle: "Ambassadeurs de marque"
+    description: "[{nom, profil, contrepartie}]"
+
+  - nom: budget_communication_detail
+    type: json
+    groupe: PlanCommunication
+    libelle: "Budget communication détaillé"
+    description: "[{poste, montant_an1, montant_an2}]"
+
+  - nom: calendrier_editorial
+    type: json
+    groupe: PlanCommunication
+    libelle: "Calendrier éditorial"
+    description: "[{date, sujet, canal, responsable}]"
+
+  # =============================================================================
+  # GROUPE 20: Stratégie Digitale
+  # =============================================================================
+  - nom: strategie_digitale
+    type: textarea
+    groupe: Digital
+    libelle: "Stratégie digitale"
+
+  - nom: site_web_statut
+    type: select
+    groupe: Digital
+    libelle: "Site web"
+    options:
+      - À créer
+      - En cours
+      - En ligne
+      - À refaire
+
+  - nom: site_web_url
+    type: text
+    autocompletion: true
+    groupe: Digital
+    libelle: "URL site web"
+
+  - nom: site_web_budget
+    type: money
+    groupe: Digital
+    libelle: "Budget site web"
+
+  - nom: site_web_prestataire
+    type: text
+    autocompletion: true
+    groupe: Digital
+    libelle: "Prestataire web"
+
+  - nom: app_mobile_prevue
+    type: boolean
+    groupe: Digital
+    libelle: "App mobile prévue"
+    defaut: false
+
+  - nom: app_mobile_budget
+    type: money
+    groupe: Digital
+    libelle: "Budget app mobile"
+
+  - nom: reseaux_sociaux_strategie
+    type: json
+    groupe: Digital
+    libelle: "Stratégie réseaux sociaux"
+    description: "[{reseau, objectif, frequence_publication, cible}]"
+
+  - nom: reseaux_sociaux_comptes
+    type: json
+    groupe: Digital
+    libelle: "Comptes réseaux sociaux"
+    description: "[{reseau, url, abonnes}]"
+
+  - nom: strategie_seo
+    type: textarea
+    groupe: Digital
+    libelle: "Stratégie SEO"
+
+  - nom: mots_cles_seo
+    type: json
+    groupe: Digital
+    libelle: "Mots-clés SEO"
+    description: "[{mot_cle, volume, difficulte, priorite}]"
+
+  - nom: budget_sea
+    type: money
+    groupe: Digital
+    libelle: "Budget SEA mensuel"
+
+  - nom: campagnes_ads
+    type: json
+    groupe: Digital
+    libelle: "Campagnes publicitaires"
+    description: "[{plateforme, objectif, budget, cpa_cible}]"
+
+  - nom: stack_technique
+    type: json
+    groupe: Digital
+    libelle: "Stack technique"
+    description: "[{outil, usage, cout_mensuel}]"
+
+  - nom: crm_choisi
+    type: text
+    autocompletion: true
+    groupe: Digital
+    libelle: "CRM choisi"
+
+  - nom: outils_marketing_automation
+    type: json
+    groupe: Digital
+    libelle: "Marketing automation"
+    description: "[{outil, usage, cout}]"
+
+  - nom: analytics_kpis
+    type: json
+    groupe: Digital
+    libelle: "KPIs digitaux"
+    description: "[{kpi, cible, outil_mesure}]"
+
+  # =============================================================================
+  # GROUPE 21: Besoins Immobiliers (AZALIMMO)
+  # =============================================================================
+  - nom: type_implantation
+    type: select
+    groupe: Immobilier
+    libelle: "Type d'implantation"
+    options:
+      - Domicile
+      - Coworking
+      - Bureau
+      - Local commercial
+      - Atelier
+      - Entrepôt
+      - Usine
+      - Mixte
+    suites: [AZALIMMO]
+
+  - nom: recherche_local_statut
+    type: select
+    groupe: Immobilier
+    libelle: "Statut recherche local"
+    options:
+      - Non concerné
+      - À rechercher
+      - En recherche
+      - Visites en cours
+      - Trouvé
+      - Signé
+    suites: [AZALIMMO]
+
+  - nom: criteres_local
+    type: json
+    groupe: Immobilier
+    libelle: "Critères de recherche"
+    description: "[{critere, importance, negociable}]"
+    suites: [AZALIMMO]
+
+  - nom: zone_recherche
+    type: text
+    autocompletion: true
+    groupe: Immobilier
+    libelle: "Zone de recherche"
+    suites: [AZALIMMO]
+
+  - nom: surface_min
+    type: number
+    groupe: Immobilier
+    libelle: "Surface minimum (m²)"
+    suites: [AZALIMMO]
+
+  - nom: surface_max
+    type: number
+    groupe: Immobilier
+    libelle: "Surface maximum (m²)"
+    suites: [AZALIMMO]
+
+  - nom: budget_loyer_max
+    type: money
+    groupe: Immobilier
+    libelle: "Budget loyer max"
+    suites: [AZALIMMO]
+
+  - nom: bail_commercial_type
+    type: select
+    groupe: Immobilier
+    libelle: "Type de bail"
+    options:
+      - Bail 3/6/9
+      - Bail précaire
+      - Bail dérogatoire
+      - Convention occupation
+      - Sous-location
+    suites: [AZALIMMO]
+
+  - nom: travaux_amenagement
+    type: json
+    groupe: Immobilier
+    libelle: "Travaux d'aménagement"
+    description: "[{travaux, budget, delai}]"
+    suites: [AZALIMMO]
+
+  - nom: budget_amenagement
+    type: money
+    groupe: Immobilier
+    libelle: "Budget aménagement"
+    suites: [AZALIMMO]
+
+  - nom: depot_garantie_prevu
+    type: money
+    groupe: Immobilier
+    libelle: "Dépôt de garantie prévu"
+    suites: [AZALIMMO]
+
+  - nom: frais_agence
+    type: money
+    groupe: Immobilier
+    libelle: "Frais d'agence"
+    suites: [AZALIMMO]
+
+  - nom: agent_immobilier
+    type: text
+    autocompletion: true
+    groupe: Immobilier
+    libelle: "Agent immobilier"
+    suites: [AZALIMMO]
+
+  # =============================================================================
+  # GROUPE 22: Plan RH Détaillé
+  # =============================================================================
+  - nom: politique_rh
+    type: textarea
+    groupe: RH
+    libelle: "Politique RH"
+
+  - nom: fiches_poste
+    type: json
+    groupe: RH
+    libelle: "Fiches de poste"
+    description: "[{poste, missions, competences, salaire_min, salaire_max}]"
+
+  - nom: grille_salaires
+    type: json
+    groupe: RH
+    libelle: "Grille des salaires"
+    description: "[{poste, salaire_brut, charges, cout_total}]"
+
+  - nom: masse_salariale_an1
+    type: money
+    groupe: RH
+    libelle: "Masse salariale An1"
+
+  - nom: masse_salariale_an2
+    type: money
+    groupe: RH
+    libelle: "Masse salariale An2"
+
+  - nom: masse_salariale_an3
+    type: money
+    groupe: RH
+    libelle: "Masse salariale An3"
+
+  - nom: plan_formation
+    type: json
+    groupe: RH
+    libelle: "Plan de formation"
+    description: "[{formation, beneficiaires, cout, date}]"
+
+  - nom: budget_formation
+    type: money
+    groupe: RH
+    libelle: "Budget formation"
+
+  - nom: culture_entreprise
+    type: textarea
+    groupe: RH
+    libelle: "Culture d'entreprise"
+
+  - nom: valeurs_entreprise
+    type: json
+    groupe: RH
+    libelle: "Valeurs de l'entreprise"
+    description: "[{valeur, description}]"
+
+  - nom: avantages_sociaux
+    type: json
+    groupe: RH
+    libelle: "Avantages sociaux"
+    description: "[{avantage, cout_annuel}]"
+
+  - nom: mutuelle_prevoyance
+    type: json
+    groupe: RH
+    libelle: "Mutuelle et prévoyance"
+    description: "{mutuelle, prevoyance, cout_mensuel_employeur}"
+
+  - nom: teletravail_politique
+    type: select
+    groupe: RH
+    libelle: "Politique télétravail"
+    options:
+      - Pas de télétravail
+      - Occasionnel
+      - 1-2 jours/semaine
+      - Hybride
+      - Full remote
+
+  - nom: processus_recrutement
+    type: textarea
+    groupe: RH
+    libelle: "Processus de recrutement"
+
+  - nom: canaux_recrutement
+    type: json
+    groupe: RH
+    libelle: "Canaux de recrutement"
+    description: "[{canal, budget, efficacite}]"
+
+  # =============================================================================
+  # GROUPE 23: Preuves de Traction
+  # =============================================================================
+  - nom: traction_existante
+    type: boolean
+    groupe: Traction
+    libelle: "Traction existante"
+    defaut: false
+
+  - nom: premiers_clients
+    type: json
+    groupe: Traction
+    libelle: "Premiers clients"
+    description: "[{client, date, ca, temoignage}]"
+
+  - nom: nb_clients_actifs
+    type: number
+    groupe: Traction
+    libelle: "Nombre de clients actifs"
+
+  - nom: ca_realise
+    type: money
+    groupe: Traction
+    libelle: "CA déjà réalisé"
+
+  - nom: mrr_actuel
+    type: money
+    groupe: Traction
+    libelle: "MRR actuel"
+
+  - nom: lettres_intention
+    type: json
+    groupe: Traction
+    libelle: "Lettres d'intention"
+    description: "[{entreprise, montant_potentiel, date, url}]"
+
+  - nom: partenariats_signes
+    type: json
+    groupe: Traction
+    libelle: "Partenariats signés"
+    description: "[{partenaire, type, valeur, date}]"
+
+  - nom: pilotes_en_cours
+    type: json
+    groupe: Traction
+    libelle: "Pilotes en cours"
+    description: "[{client, debut, fin, objectifs, resultats}]"
+
+  - nom: liste_attente
+    type: number
+    groupe: Traction
+    libelle: "Inscrits liste d'attente"
+
+  - nom: precommandes
+    type: json
+    groupe: Traction
+    libelle: "Précommandes"
+    description: "[{client, montant, date}]"
+
+  - nom: montant_precommandes
+    type: money
+    groupe: Traction
+    libelle: "Montant précommandes"
+
+  - nom: couverture_presse
+    type: json
+    groupe: Traction
+    libelle: "Couverture presse"
+    description: "[{media, date, titre, url}]"
+
+  - nom: prix_concours
+    type: json
+    groupe: Traction
+    libelle: "Prix et concours"
+    description: "[{concours, prix, date, dotation}]"
+
+  - nom: metriques_traction
+    type: json
+    groupe: Traction
+    libelle: "Métriques de traction"
+    description: "[{metrique, valeur, evolution_pct}]"
+
+  - nom: temoignages_clients
+    type: json
+    groupe: Traction
+    libelle: "Témoignages clients"
+    description: "[{client, temoignage, note}]"
+
+  # =============================================================================
+  # GROUPE 24: Pitch Deck
+  # =============================================================================
+  - nom: pitch_deck_version
+    type: number
+    groupe: PitchDeck
+    libelle: "Version pitch deck"
+    defaut: 1
+
+  - nom: pitch_deck_url
+    type: text
+    autocompletion: true
+    groupe: PitchDeck
+    libelle: "Pitch deck (URL)"
+
+  - nom: slides_structure
+    type: json
+    groupe: PitchDeck
+    libelle: "Structure du pitch"
+    description: "[{slide, titre, contenu_cle, duree_secondes}]"
+
+  - nom: version_courte_url
+    type: text
+    autocompletion: true
+    groupe: PitchDeck
+    libelle: "Version courte (5 slides)"
+
+  - nom: version_longue_url
+    type: text
+    autocompletion: true
+    groupe: PitchDeck
+    libelle: "Version longue (15+ slides)"
+
+  - nom: teaser_video_url
+    type: text
+    autocompletion: true
+    groupe: PitchDeck
+    libelle: "Vidéo teaser (URL)"
+
+  - nom: teaser_video_duree
+    type: number
+    groupe: PitchDeck
+    libelle: "Durée vidéo (secondes)"
+
+  - nom: demo_produit_url
+    type: text
+    autocompletion: true
+    groupe: PitchDeck
+    libelle: "Démo produit (URL)"
+
+  - nom: annexes_investisseurs
+    type: json
+    groupe: PitchDeck
+    libelle: "Annexes investisseurs"
+    description: "[{document, url}]"
+
+  - nom: one_pager_url
+    type: text
+    autocompletion: true
+    groupe: PitchDeck
+    libelle: "One-pager (URL)"
+
+  - nom: executive_summary_pdf
+    type: text
+    autocompletion: true
+    groupe: PitchDeck
+    libelle: "Executive summary PDF"
+
+  - nom: data_room_url
+    type: text
+    autocompletion: true
+    groupe: PitchDeck
+    libelle: "Data room (URL)"
+
+  - nom: data_room_documents
+    type: json
+    groupe: PitchDeck
+    libelle: "Documents data room"
+    description: "[{categorie, documents}]"
+
+  - nom: nda_signe
+    type: boolean
+    groupe: PitchDeck
+    libelle: "NDA signé requis"
+    defaut: false
+
+  - nom: historique_pitchs
+    type: json
+    groupe: PitchDeck
+    libelle: "Historique des pitchs"
+    description: "[{date, investisseur, feedback, suite}]"
+
+  # =============================================================================
+  # GROUPE 25: Validation Marché
+  # =============================================================================
+  - nom: phase_validation
+    type: select
+    groupe: ValidationMarche
+    libelle: "Phase de validation"
+    options:
+      - Idée
+      - Problem-Solution Fit
+      - MVP
+      - Product-Market Fit
+      - Scale
+
+  - nom: interviews_clients_nb
+    type: number
+    groupe: ValidationMarche
+    libelle: "Nombre d'interviews clients"
+
+  - nom: interviews_clients_synthese
+    type: json
+    groupe: ValidationMarche
+    libelle: "Synthèse interviews"
+    description: "[{date, profil, insights_cles, citations}]"
+
+  - nom: probleme_valide
+    type: boolean
+    groupe: ValidationMarche
+    libelle: "Problème validé"
+    defaut: false
+
+  - nom: solution_validee
+    type: boolean
+    groupe: ValidationMarche
+    libelle: "Solution validée"
+    defaut: false
+
+  - nom: mvp_description
+    type: textarea
+    groupe: ValidationMarche
+    libelle: "Description MVP"
+
+  - nom: mvp_cout
+    type: money
+    groupe: ValidationMarche
+    libelle: "Coût du MVP"
+
+  - nom: mvp_delai
+    type: text
+    autocompletion: true
+    groupe: ValidationMarche
+    libelle: "Délai MVP"
+
+  - nom: landing_page_url
+    type: text
+    autocompletion: true
+    groupe: ValidationMarche
+    libelle: "Landing page test"
+
+  - nom: landing_page_visiteurs
+    type: number
+    groupe: ValidationMarche
+    libelle: "Visiteurs landing page"
+
+  - nom: landing_page_conversions
+    type: number
+    groupe: ValidationMarche
+    libelle: "Conversions landing page"
+
+  - nom: taux_conversion_test
+    type: number
+    groupe: ValidationMarche
+    libelle: "Taux conversion test (%)"
+
+  - nom: ab_tests
+    type: json
+    groupe: ValidationMarche
+    libelle: "A/B tests réalisés"
+    description: "[{test, variante_a, variante_b, gagnant, uplift}]"
+
+  - nom: feedback_utilisateurs
+    type: json
+    groupe: ValidationMarche
+    libelle: "Feedback utilisateurs"
+    description: "[{utilisateur, date, feedback, action}]"
+
+  - nom: nps_test
+    type: number
+    groupe: ValidationMarche
+    libelle: "NPS test"
+
+  - nom: product_market_fit_score
+    type: number
+    groupe: ValidationMarche
+    libelle: "Score PMF (%)"
+    description: "% utilisateurs très déçus sans le produit"
+
+  # =============================================================================
+  # GROUPE 26: Mentoring et Accompagnement
+  # =============================================================================
+  - nom: accompagnement_statut
+    type: select
+    groupe: Mentoring
+    libelle: "Statut accompagnement"
+    options:
+      - Non accompagné
+      - En recherche
+      - Candidature en cours
+      - Accompagné
+
+  - nom: mentors
+    type: json
+    groupe: Mentoring
+    libelle: "Mentors"
+    description: "[{nom, expertise, frequence_rdv, contact}]"
+
+  - nom: incubateur
+    type: text
+    autocompletion: true
+    groupe: Mentoring
+    libelle: "Incubateur"
+
+  - nom: incubateur_date_entree
+    type: date
+    groupe: Mentoring
+    libelle: "Date entrée incubateur"
+
+  - nom: incubateur_date_sortie
+    type: date
+    groupe: Mentoring
+    libelle: "Date sortie prévue"
+
+  - nom: incubateur_services
+    type: json
+    groupe: Mentoring
+    libelle: "Services incubateur"
+    description: "[{service, utilise}]"
+
+  - nom: accelerateur
+    type: text
+    autocompletion: true
+    groupe: Mentoring
+    libelle: "Accélérateur"
+
+  - nom: accelerateur_promotion
+    type: text
+    autocompletion: true
+    groupe: Mentoring
+    libelle: "Promotion accélérateur"
+
+  - nom: formations_suivies
+    type: json
+    groupe: Mentoring
+    libelle: "Formations suivies"
+    description: "[{formation, organisme, date, certificat}]"
+
+  - nom: formations_prevues
+    type: json
+    groupe: Mentoring
+    libelle: "Formations prévues"
+    description: "[{formation, organisme, date, cout}]"
+
+  - nom: reseau_entrepreneurs
+    type: json
+    groupe: Mentoring
+    libelle: "Réseaux d'entrepreneurs"
+    description: "[{reseau, membre_depuis, apport}]"
+
+  - nom: clubs_business
+    type: json
+    groupe: Mentoring
+    libelle: "Clubs business"
+    description: "[{club, cotisation, frequence}]"
+
+  - nom: parrains_entreprise
+    type: json
+    groupe: Mentoring
+    libelle: "Parrains entreprise"
+    description: "[{parrain, entreprise, apport}]"
+
+  # =============================================================================
+  # GROUPE 27: Concours et Appels à Projets
+  # =============================================================================
+  - nom: concours_strategie
+    type: textarea
+    groupe: Concours
+    libelle: "Stratégie concours"
+
+  - nom: concours_cibles
+    type: json
+    groupe: Concours
+    libelle: "Concours ciblés"
+    description: "[{concours, date_limite, dotation, eligibilite}]"
+
+  - nom: dossiers_candidature
+    type: json
+    groupe: Concours
+    libelle: "Dossiers en cours"
+    description: "[{concours, statut, date_depot, documents}]"
+
+  - nom: concours_gagnes
+    type: json
+    groupe: Concours
+    libelle: "Concours gagnés"
+    description: "[{concours, date, prix, dotation, retombees}]"
+
+  - nom: concours_finaliste
+    type: json
+    groupe: Concours
+    libelle: "Finaliste"
+    description: "[{concours, date, classement}]"
+
+  - nom: appels_projets_publics
+    type: json
+    groupe: Concours
+    libelle: "Appels à projets publics"
+    description: "[{aap, organisme, date_limite, montant, statut}]"
+
+  - nom: bpifrance_programmes
+    type: json
+    groupe: Concours
+    libelle: "Programmes BPI France"
+    description: "[{programme, statut, montant}]"
+
+  - nom: calendrier_concours
+    type: json
+    groupe: Concours
+    libelle: "Calendrier concours"
+    description: "[{mois, concours, action}]"
+
+  - nom: total_dotations_obtenues
+    type: money
+    groupe: Concours
+    libelle: "Total dotations obtenues"
+
+  # =============================================================================
+  # GROUPE 28: Fiscalité et Optimisation
+  # =============================================================================
+  - nom: regime_fiscal_prevu
+    type: select
+    groupe: Fiscalite
+    libelle: "Régime fiscal prévu"
+    options:
+      - Micro-entreprise
+      - Réel simplifié
+      - Réel normal
+      - IS
+
+  - nom: regime_tva
+    type: select
+    groupe: Fiscalite
+    libelle: "Régime TVA"
+    options:
+      - Franchise en base
+      - Réel simplifié
+      - Réel normal
+      - Mini-réel
+
+  - nom: cir_eligible
+    type: boolean
+    groupe: Fiscalite
+    libelle: "Éligible CIR"
+    defaut: false
+
+  - nom: cir_montant_estime
+    type: money
+    groupe: Fiscalite
+    libelle: "CIR estimé"
+
+  - nom: cii_eligible
+    type: boolean
+    groupe: Fiscalite
+    libelle: "Éligible CII"
+    defaut: false
+
+  - nom: cii_montant_estime
+    type: money
+    groupe: Fiscalite
+    libelle: "CII estimé"
+
+  - nom: jei_eligible
+    type: boolean
+    groupe: Fiscalite
+    libelle: "Éligible JEI"
+    defaut: false
+
+  - nom: jei_economies
+    type: money
+    groupe: Fiscalite
+    libelle: "Économies JEI estimées"
+
+  - nom: zone_franche
+    type: boolean
+    groupe: Fiscalite
+    libelle: "Zone franche"
+    defaut: false
+
+  - nom: zone_franche_type
+    type: select
+    groupe: Fiscalite
+    libelle: "Type zone"
+    options:
+      - Non concerné
+      - ZFU
+      - ZRR
+      - BER
+      - QPV
+
+  - nom: aides_fiscales
+    type: json
+    groupe: Fiscalite
+    libelle: "Aides fiscales"
+    description: "[{aide, montant, conditions, duree}]"
+
+  - nom: simulation_is_an1
+    type: money
+    groupe: Fiscalite
+    libelle: "IS estimé An1"
+
+  - nom: simulation_is_an2
+    type: money
+    groupe: Fiscalite
+    libelle: "IS estimé An2"
+
+  - nom: simulation_is_an3
+    type: money
+    groupe: Fiscalite
+    libelle: "IS estimé An3"
+
+  - nom: optimisation_fiscale_notes
+    type: textarea
+    groupe: Fiscalite
+    libelle: "Notes optimisation fiscale"
+
+  # =============================================================================
+  # GROUPE 29: Gestion Fournisseurs
+  # =============================================================================
+  - nom: strategie_achats
+    type: textarea
+    groupe: Fournisseurs
+    libelle: "Stratégie achats"
+
+  - nom: shortlist_fournisseurs
+    type: json
+    groupe: Fournisseurs
+    libelle: "Shortlist fournisseurs"
+    description: "[{categorie, fournisseur, contact, note}]"
+
+  - nom: fournisseurs_retenus
+    type: json
+    groupe: Fournisseurs
+    libelle: "Fournisseurs retenus"
+    description: "[{fournisseur, produit, prix, delai, conditions}]"
+
+  - nom: negociations_en_cours
+    type: json
+    groupe: Fournisseurs
+    libelle: "Négociations en cours"
+    description: "[{fournisseur, objet, statut, enjeu}]"
+
+  - nom: contrats_cadre
+    type: json
+    groupe: Fournisseurs
+    libelle: "Contrats cadre"
+    description: "[{fournisseur, duree, volume, remise}]"
+
+  - nom: conditions_paiement_negociees
+    type: json
+    groupe: Fournisseurs
+    libelle: "Conditions paiement"
+    description: "[{fournisseur, delai_paiement, escompte}]"
+
+  - nom: fournisseurs_alternatifs
+    type: json
+    groupe: Fournisseurs
+    libelle: "Fournisseurs alternatifs"
+    description: "[{categorie, fournisseur_principal, alternative}]"
+
+  - nom: risque_dependance
+    type: json
+    groupe: Fournisseurs
+    libelle: "Risque de dépendance"
+    description: "[{fournisseur, part_achats_pct, criticite}]"
+
+  - nom: imports_prevus
+    type: boolean
+    groupe: Fournisseurs
+    libelle: "Imports prévus"
+    defaut: false
+
+  - nom: fournisseurs_etrangers
+    type: json
+    groupe: Fournisseurs
+    libelle: "Fournisseurs étrangers"
+    description: "[{fournisseur, pays, incoterm, devise}]"
+
+  - nom: budget_achats_an1
+    type: money
+    groupe: Fournisseurs
+    libelle: "Budget achats An1"
+
+  # =============================================================================
+  # GROUPE 30: Logistique et Supply Chain
+  # =============================================================================
+  - nom: modele_logistique
+    type: select
+    groupe: Logistique
+    libelle: "Modèle logistique"
+    options:
+      - Stock propre
+      - Dropshipping
+      - Cross-docking
+      - Fulfillment externe
+      - Mixte
+
+  - nom: chaine_approvisionnement
+    type: json
+    groupe: Logistique
+    libelle: "Chaîne d'approvisionnement"
+    description: "[{etape, acteur, delai, cout}]"
+
+  - nom: besoin_stockage
+    type: boolean
+    groupe: Logistique
+    libelle: "Besoin stockage"
+    defaut: false
+
+  - nom: surface_stockage_m2
+    type: number
+    groupe: Logistique
+    libelle: "Surface stockage (m²)"
+
+  - nom: solution_stockage
+    type: select
+    groupe: Logistique
+    libelle: "Solution stockage"
+    options:
+      - Local propre
+      - Entrepôt partagé
+      - Logisticien externe
+      - Amazon FBA
+      - Autre
+
+  - nom: cout_stockage_mensuel
+    type: money
+    groupe: Logistique
+    libelle: "Coût stockage mensuel"
+
+  - nom: transporteurs
+    type: json
+    groupe: Logistique
+    libelle: "Transporteurs"
+    description: "[{transporteur, zone, tarif, delai}]"
+
+  - nom: delai_livraison_client
+    type: text
+    autocompletion: true
+    groupe: Logistique
+    libelle: "Délai livraison client"
+
+  - nom: frais_port_politique
+    type: select
+    groupe: Logistique
+    libelle: "Politique frais de port"
+    options:
+      - Offerts
+      - Offerts dès seuil
+      - Facturés au réel
+      - Forfait
+
+  - nom: seuil_franco
+    type: money
+    groupe: Logistique
+    libelle: "Seuil franco de port"
+
+  - nom: couts_logistiques_an1
+    type: money
+    groupe: Logistique
+    libelle: "Coûts logistiques An1"
+
+  - nom: logistique_retours
+    type: textarea
+    groupe: Logistique
+    libelle: "Gestion des retours"
+
+  - nom: taux_retour_estime
+    type: number
+    groupe: Logistique
+    libelle: "Taux de retour estimé (%)"
+
+  # =============================================================================
+  # GROUPE 31: Qualité et Processus
+  # =============================================================================
+  - nom: demarche_qualite
+    type: boolean
+    groupe: QualiteProcess
+    libelle: "Démarche qualité"
+    defaut: false
+
+  - nom: normes_iso_visees
+    type: json
+    groupe: QualiteProcess
+    libelle: "Normes ISO visées"
+    description: "[{norme, date_certification_prevue, budget}]"
+
+  - nom: certifications_qualite
+    type: json
+    groupe: QualiteProcess
+    libelle: "Certifications qualité"
+    description: "[{certification, organisme, obtenue, date}]"
+
+  - nom: procedures_documentees
+    type: json
+    groupe: QualiteProcess
+    libelle: "Procédures documentées"
+    description: "[{procedure, version, responsable}]"
+
+  - nom: controle_qualite_process
+    type: textarea
+    groupe: QualiteProcess
+    libelle: "Processus contrôle qualité"
+
+  - nom: indicateurs_qualite
+    type: json
+    groupe: QualiteProcess
+    libelle: "Indicateurs qualité"
+    description: "[{indicateur, cible, frequence_mesure}]"
+
+  - nom: taux_defaut_cible
+    type: number
+    groupe: QualiteProcess
+    libelle: "Taux de défaut cible (%)"
+
+  - nom: amelioration_continue
+    type: textarea
+    groupe: QualiteProcess
+    libelle: "Amélioration continue"
+
+  - nom: audits_qualite_prevus
+    type: json
+    groupe: QualiteProcess
+    libelle: "Audits prévus"
+    description: "[{type_audit, date, auditeur}]"
+
+  - nom: budget_qualite
+    type: money
+    groupe: QualiteProcess
+    libelle: "Budget qualité"
+
+  # =============================================================================
+  # GROUPE 32: Développement International
+  # =============================================================================
+  - nom: strategie_internationale
+    type: textarea
+    groupe: International
+    libelle: "Stratégie internationale"
+
+  - nom: pays_prioritaires
+    type: json
+    groupe: International
+    libelle: "Pays prioritaires"
+    description: "[{pays, potentiel, timing, mode_entree}]"
+
+  - nom: mode_entree_international
+    type: select
+    groupe: International
+    libelle: "Mode d'entrée"
+    options:
+      - Export direct
+      - Distributeur
+      - Agent commercial
+      - Filiale
+      - Joint-venture
+      - Licence
+      - Franchise
+
+  - nom: filiales_prevues
+    type: json
+    groupe: International
+    libelle: "Filiales prévues"
+    description: "[{pays, date_creation, forme_juridique, capital}]"
+
+  - nom: implantations_internationales
+    type: json
+    groupe: International
+    libelle: "Implantations"
+    description: "[{pays, ville, type, effectif}]"
+
+  - nom: reglementation_pays
+    type: json
+    groupe: International
+    libelle: "Réglementation par pays"
+    description: "[{pays, contraintes, certifications_requises}]"
+
+  - nom: partenaires_locaux
+    type: json
+    groupe: International
+    libelle: "Partenaires locaux"
+    description: "[{pays, partenaire, type, statut}]"
+
+  - nom: devises_gestion
+    type: json
+    groupe: International
+    libelle: "Gestion des devises"
+    description: "[{devise, exposition, couverture}]"
+
+  - nom: ca_export_an1
+    type: money
+    groupe: International
+    libelle: "CA export An1"
+
+  - nom: ca_export_an3
+    type: money
+    groupe: International
+    libelle: "CA export An3"
+
+  - nom: part_export_cible
+    type: number
+    groupe: International
+    libelle: "Part export cible (%)"
+
+  - nom: aides_export
+    type: json
+    groupe: International
+    libelle: "Aides à l'export"
+    description: "[{aide, organisme, montant}]"
+
+  # =============================================================================
+  # GROUPE 33: Stratégie Événementielle
+  # =============================================================================
+  - nom: strategie_evenementielle
+    type: textarea
+    groupe: Evenementiel
+    libelle: "Stratégie événementielle"
+
+  - nom: salons_annuels
+    type: json
+    groupe: Evenementiel
+    libelle: "Salons annuels"
+    description: "[{salon, lieu, date, objectif, budget}]"
+
+  - nom: conferences_speaker
+    type: json
+    groupe: Evenementiel
+    libelle: "Conférences (speaker)"
+    description: "[{conference, date, sujet, audience}]"
+
+  - nom: workshops_animes
+    type: json
+    groupe: Evenementiel
+    libelle: "Workshops animés"
+    description: "[{titre, date, participants, objectif}]"
+
+  - nom: webinaires_prevus
+    type: json
+    groupe: Evenementiel
+    libelle: "Webinaires prévus"
+    description: "[{titre, date, cible, inscrits}]"
+
+  - nom: evenements_propres
+    type: json
+    groupe: Evenementiel
+    libelle: "Événements propres"
+    description: "[{evenement, date, lieu, budget, participants}]"
+
+  - nom: networking_events
+    type: json
+    groupe: Evenementiel
+    libelle: "Événements networking"
+    description: "[{evenement, frequence, objectif}]"
+
+  - nom: budget_evenementiel_an1
+    type: money
+    groupe: Evenementiel
+    libelle: "Budget événementiel An1"
+
+  - nom: roi_evenements
+    type: json
+    groupe: Evenementiel
+    libelle: "ROI événements"
+    description: "[{evenement, cout, leads, ca_genere}]"
+
+  - nom: calendrier_evenements
+    type: json
+    groupe: Evenementiel
+    libelle: "Calendrier événements"
+    description: "[{mois, evenement, type, budget}]"
+
+  # =============================================================================
+  # GROUPE 34: Veille Stratégique
+  # =============================================================================
+  - nom: strategie_veille
+    type: textarea
+    groupe: Veille
+    libelle: "Stratégie de veille"
+
+  - nom: sources_veille
+    type: json
+    groupe: Veille
+    libelle: "Sources de veille"
+    description: "[{source, type, frequence, responsable}]"
+
+  - nom: outils_veille
+    type: json
+    groupe: Veille
+    libelle: "Outils de veille"
+    description: "[{outil, usage, cout_mensuel}]"
+
+  - nom: alertes_configurees
+    type: json
+    groupe: Veille
+    libelle: "Alertes configurées"
+    description: "[{mot_cle, source, frequence}]"
+
+  - nom: concurrents_surveilles
+    type: json
+    groupe: Veille
+    libelle: "Concurrents surveillés"
+    description: "[{concurrent, elements_surveilles, frequence}]"
+
+  - nom: tendances_detectees
+    type: json
+    groupe: Veille
+    libelle: "Tendances détectées"
+    description: "[{tendance, date_detection, impact, action}]"
+
+  - nom: innovations_secteur
+    type: json
+    groupe: Veille
+    libelle: "Innovations secteur"
+    description: "[{innovation, source, potentiel}]"
+
+  - nom: rapports_veille
+    type: json
+    groupe: Veille
+    libelle: "Rapports de veille"
+    description: "[{titre, date, synthese, url}]"
+
+  - nom: brevets_surveilles
+    type: json
+    groupe: Veille
+    libelle: "Brevets surveillés"
+    description: "[{domaine, mot_cle, nouveaux_brevets}]"
+
+  - nom: reglementation_veille
+    type: json
+    groupe: Veille
+    libelle: "Veille réglementaire"
+    description: "[{texte, date, impact, action_requise}]"
+
+  - nom: budget_veille
+    type: money
+    groupe: Veille
+    libelle: "Budget veille"
+
+  # =============================================================================
+  # GROUPE 35: Prototypage et Développement Produit
+  # =============================================================================
+  - nom: phase_developpement
+    type: select
+    groupe: Prototypage
+    libelle: "Phase de développement"
+    options:
+      - Concept
+      - Maquette
+      - Prototype
+      - MVP
+      - Beta
+      - V1
+      - Production
+
+  - nom: specs_techniques
+    type: textarea
+    groupe: Prototypage
+    libelle: "Spécifications techniques"
+
+  - nom: cahier_charges_url
+    type: text
+    autocompletion: true
+    groupe: Prototypage
+    libelle: "Cahier des charges (URL)"
+
+  - nom: maquettes_url
+    type: text
+    autocompletion: true
+    groupe: Prototypage
+    libelle: "Maquettes (URL)"
+
+  - nom: outil_maquettage
+    type: text
+    groupe: Prototypage
+    libelle: "Outil de maquettage"
+    autocompletion: true
+
+  - nom: prototype_version
+    type: text
+    autocompletion: true
+    groupe: Prototypage
+    libelle: "Version prototype"
+
+  - nom: prototype_url
+    type: text
+    autocompletion: true
+    groupe: Prototypage
+    libelle: "Prototype (URL)"
+
+  - nom: technologies_utilisees
+    type: json
+    groupe: Prototypage
+    libelle: "Technologies utilisées"
+    description: "[{technologie, usage, justification}]"
+
+  - nom: prestataire_dev
+    type: text
+    groupe: Prototypage
+    libelle: "Prestataire développement"
+    autocompletion: true
+
+  - nom: budget_developpement
+    type: money
+    groupe: Prototypage
+    libelle: "Budget développement"
+
+  - nom: tests_utilisateurs
+    type: json
+    groupe: Prototypage
+    libelle: "Tests utilisateurs"
+    description: "[{date, participants, scenario, resultats}]"
+
+  - nom: bugs_identifies
+    type: json
+    groupe: Prototypage
+    libelle: "Bugs identifiés"
+    description: "[{bug, criticite, statut, resolution}]"
+
+  - nom: iterations
+    type: json
+    groupe: Prototypage
+    libelle: "Itérations"
+    description: "[{version, date, changements, feedback}]"
+
+  - nom: roadmap_technique
+    type: json
+    groupe: Prototypage
+    libelle: "Roadmap technique"
+    description: "[{feature, priorite, sprint, statut}]"
+
+  - nom: dette_technique
+    type: textarea
+    groupe: Prototypage
+    libelle: "Dette technique identifiée"
+
+  # =============================================================================
+  # GROUPE 36: Partenariats Stratégiques
+  # =============================================================================
+  - nom: strategie_partenariats
+    type: textarea
+    groupe: Partenariats
+    libelle: "Stratégie partenariats"
+
+  - nom: partenaires_strategiques
+    type: json
+    groupe: Partenariats
+    libelle: "Partenaires stratégiques"
+    description: "[{partenaire, type, apport_mutuel, statut}]"
+
+  - nom: accords_distribution
+    type: json
+    groupe: Partenariats
+    libelle: "Accords de distribution"
+    description: "[{distributeur, territoire, exclusivite, commission}]"
+
+  - nom: co_developpement
+    type: json
+    groupe: Partenariats
+    libelle: "Co-développements"
+    description: "[{partenaire, projet, partage_pi, budget_commun}]"
+
+  - nom: accords_commerciaux
+    type: json
+    groupe: Partenariats
+    libelle: "Accords commerciaux"
+    description: "[{partenaire, type, conditions, duree}]"
+
+  - nom: licences_accordees
+    type: json
+    groupe: Partenariats
+    libelle: "Licences accordées"
+    description: "[{licencie, objet, territoire, royalties}]"
+
+  - nom: licences_recues
+    type: json
+    groupe: Partenariats
+    libelle: "Licences reçues"
+    description: "[{concedant, objet, cout, duree}]"
+
+  - nom: royalties_prevues
+    type: money
+    groupe: Partenariats
+    libelle: "Royalties prévues An1"
+
+  - nom: apporteurs_affaires
+    type: json
+    groupe: Partenariats
+    libelle: "Apporteurs d'affaires"
+    description: "[{apporteur, commission_pct, ca_apporte}]"
+
+  - nom: white_label
+    type: boolean
+    groupe: Partenariats
+    libelle: "Offre white label"
+    defaut: false
+
+  - nom: white_label_clients
+    type: json
+    groupe: Partenariats
+    libelle: "Clients white label"
+    description: "[{client, produit, ca_annuel}]"
+
+  - nom: joint_ventures
+    type: json
+    groupe: Partenariats
+    libelle: "Joint-ventures"
+    description: "[{partenaire, objet, repartition, gouvernance}]"
+
+  # =============================================================================
+  # GROUPE 37: Plan B et Contingence
+  # =============================================================================
+  - nom: plan_b_existe
+    type: boolean
+    groupe: PlanB
+    libelle: "Plan B défini"
+    defaut: false
+
+  - nom: scenarios_alternatifs
+    type: json
+    groupe: PlanB
+    libelle: "Scénarios alternatifs"
+    description: "[{scenario, declencheur, actions, impact}]"
+
+  - nom: pivot_envisage
+    type: boolean
+    groupe: PlanB
+    libelle: "Pivot envisagé"
+    defaut: false
+
+  - nom: pivot_description
+    type: textarea
+    groupe: PlanB
+    libelle: "Description du pivot"
+
+  - nom: pivot_conditions
+    type: json
+    groupe: PlanB
+    libelle: "Conditions de pivot"
+    description: "[{indicateur, seuil, action}]"
+
+  - nom: plan_repli
+    type: textarea
+    groupe: PlanB
+    libelle: "Plan de repli"
+
+  - nom: seuils_declenchement
+    type: json
+    groupe: PlanB
+    libelle: "Seuils de déclenchement"
+    description: "[{indicateur, seuil_alerte, seuil_critique, action}]"
+
+  - nom: options_sortie_anticipee
+    type: json
+    groupe: PlanB
+    libelle: "Options sortie anticipée"
+    description: "[{option, conditions, valorisation_min}]"
+
+  - nom: liquidation_scenario
+    type: textarea
+    groupe: PlanB
+    libelle: "Scénario de liquidation"
+
+  - nom: actifs_recuperables
+    type: json
+    groupe: PlanB
+    libelle: "Actifs récupérables"
+    description: "[{actif, valeur_estimee}]"
+
+  - nom: engagements_irreversibles
+    type: json
+    groupe: PlanB
+    libelle: "Engagements irréversibles"
+    description: "[{engagement, montant, echeance}]"
+
+  # =============================================================================
+  # GROUPE 38: Gestion Trésorerie Fine
+  # =============================================================================
+  - nom: politique_tresorerie
+    type: textarea
+    groupe: Tresorerie
+    libelle: "Politique de trésorerie"
+
+  - nom: tresorerie_actuelle
+    type: money
+    groupe: Tresorerie
+    libelle: "Trésorerie actuelle"
+
+  - nom: previsions_hebdo
+    type: json
+    groupe: Tresorerie
+    libelle: "Prévisions hebdomadaires"
+    description: "[{semaine, encaissements, decaissements, solde}]"
+
+  - nom: encaissements_prevus
+    type: json
+    groupe: Tresorerie
+    libelle: "Encaissements prévus"
+    description: "[{client, montant, date_prevue, probabilite}]"
+
+  - nom: decaissements_prevus
+    type: json
+    groupe: Tresorerie
+    libelle: "Décaissements prévus"
+    description: "[{fournisseur, montant, echeance, priorite}]"
+
+  - nom: delai_paiement_clients
+    type: number
+    groupe: Tresorerie
+    libelle: "Délai paiement clients (jours)"
+
+  - nom: delai_paiement_fournisseurs
+    type: number
+    groupe: Tresorerie
+    libelle: "Délai paiement fournisseurs (jours)"
+
+  - nom: ligne_credit
+    type: boolean
+    groupe: Tresorerie
+    libelle: "Ligne de crédit"
+    defaut: false
+
+  - nom: ligne_credit_montant
+    type: money
+    groupe: Tresorerie
+    libelle: "Montant ligne crédit"
+
+  - nom: ligne_credit_banque
+    type: text
+    groupe: Tresorerie
+    libelle: "Banque ligne crédit"
+    autocompletion: true
+
+  - nom: affacturage
+    type: boolean
+    groupe: Tresorerie
+    libelle: "Affacturage"
+    defaut: false
+
+  - nom: affacturage_factor
+    type: text
+    groupe: Tresorerie
+    libelle: "Factor"
+    autocompletion: true
+
+  - nom: affacturage_plafond
+    type: money
+    groupe: Tresorerie
+    libelle: "Plafond affacturage"
+
+  - nom: dailly
+    type: boolean
+    groupe: Tresorerie
+    libelle: "Cession Dailly"
+    defaut: false
+
+  - nom: placements_tresorerie
+    type: json
+    groupe: Tresorerie
+    libelle: "Placements trésorerie"
+    description: "[{type, montant, rendement, liquidite}]"
+
+  - nom: seuil_tresorerie_mini
+    type: money
+    groupe: Tresorerie
+    libelle: "Seuil trésorerie minimum"
+
+  # =============================================================================
+  # GROUPE 39: Assurances et Couverture Risques
+  # =============================================================================
+  - nom: courtier_assurance
+    type: text
+    groupe: AssurancesRisques
+    libelle: "Courtier assurance"
+    autocompletion: true
+
+  - nom: rc_pro
+    type: boolean
+    groupe: AssurancesRisques
+    libelle: "RC Professionnelle"
+    defaut: false
+
+  - nom: rc_pro_assureur
+    type: text
+    groupe: AssurancesRisques
+    libelle: "Assureur RC Pro"
+    autocompletion: true
+
+  - nom: rc_pro_plafond
+    type: money
+    groupe: AssurancesRisques
+    libelle: "Plafond RC Pro"
+
+  - nom: rc_pro_prime
+    type: money
+    groupe: AssurancesRisques
+    libelle: "Prime RC Pro"
+
+  - nom: multirisque_pro
+    type: boolean
+    groupe: AssurancesRisques
+    libelle: "Multirisque Pro"
+    defaut: false
+
+  - nom: multirisque_assureur
+    type: text
+    groupe: AssurancesRisques
+    libelle: "Assureur Multirisque"
+    autocompletion: true
+
+  - nom: multirisque_prime
+    type: money
+    groupe: AssurancesRisques
+    libelle: "Prime Multirisque"
+
+  - nom: homme_cle
+    type: boolean
+    groupe: AssurancesRisques
+    libelle: "Assurance homme clé"
+    defaut: false
+
+  - nom: homme_cle_personnes
+    type: json
+    groupe: AssurancesRisques
+    libelle: "Personnes clés assurées"
+    description: "[{personne, capital, prime}]"
+
+  - nom: perte_exploitation
+    type: boolean
+    groupe: AssurancesRisques
+    libelle: "Perte d'exploitation"
+    defaut: false
+
+  - nom: perte_exploitation_plafond
+    type: money
+    groupe: AssurancesRisques
+    libelle: "Plafond perte exploitation"
+
+  - nom: cyber_assurance
+    type: boolean
+    groupe: AssurancesRisques
+    libelle: "Cyber-assurance"
+    defaut: false
+
+  - nom: cyber_assurance_plafond
+    type: money
+    groupe: AssurancesRisques
+    libelle: "Plafond cyber"
+
+  - nom: assurance_credit
+    type: boolean
+    groupe: AssurancesRisques
+    libelle: "Assurance crédit"
+    defaut: false
+
+  - nom: budget_assurances_annuel
+    type: money
+    groupe: AssurancesRisques
+    libelle: "Budget assurances annuel"
+
+  - nom: revue_assurances_date
+    type: date
+    groupe: AssurancesRisques
+    libelle: "Prochaine revue assurances"
+
+  # =============================================================================
+  # GROUPE 40: Relations Investisseurs
+  # =============================================================================
+  - nom: strategie_levee
+    type: textarea
+    groupe: RelationsInvestisseurs
+    libelle: "Stratégie de levée"
+
+  - nom: pipeline_investisseurs
+    type: json
+    groupe: RelationsInvestisseurs
+    libelle: "Pipeline investisseurs"
+    description: "[{investisseur, type, montant_vise, stade, proba}]"
+
+  - nom: investisseurs_contactes
+    type: number
+    groupe: RelationsInvestisseurs
+    libelle: "Investisseurs contactés"
+
+  - nom: meetings_investisseurs
+    type: json
+    groupe: RelationsInvestisseurs
+    libelle: "Meetings investisseurs"
+    description: "[{date, investisseur, participants, feedback, next_step}]"
+
+  - nom: intro_demandees
+    type: json
+    groupe: RelationsInvestisseurs
+    libelle: "Intros demandées"
+    description: "[{cible, introducteur, statut}]"
+
+  - nom: due_diligence_en_cours
+    type: boolean
+    groupe: RelationsInvestisseurs
+    libelle: "Due diligence en cours"
+    defaut: false
+
+  - nom: due_diligence_investisseur
+    type: text
+    groupe: RelationsInvestisseurs
+    libelle: "Investisseur en DD"
+    autocompletion: true
+
+  - nom: questions_dd
+    type: json
+    groupe: RelationsInvestisseurs
+    libelle: "Questions due diligence"
+    description: "[{question, reponse, document}]"
+
+  - nom: term_sheets_recues
+    type: json
+    groupe: RelationsInvestisseurs
+    libelle: "Term sheets reçues"
+    description: "[{investisseur, date, valorisation, montant, conditions}]"
+
+  - nom: term_sheet_selectionnee
+    type: text
+    groupe: RelationsInvestisseurs
+    libelle: "Term sheet sélectionnée"
+    autocompletion: true
+
+  - nom: avocat_levee
+    type: text
+    groupe: RelationsInvestisseurs
+    libelle: "Avocat levée de fonds"
+    autocompletion: true
+
+  - nom: closing_date_prevue
+    type: date
+    groupe: RelationsInvestisseurs
+    libelle: "Date closing prévue"
+
+  - nom: conditions_precedentes
+    type: json
+    groupe: RelationsInvestisseurs
+    libelle: "Conditions précédentes"
+    description: "[{condition, responsable, statut}]"
+
+  - nom: fonds_recus
+    type: money
+    groupe: RelationsInvestisseurs
+    libelle: "Fonds reçus"
+
+  - nom: cap_table
+    type: json
+    groupe: RelationsInvestisseurs
+    libelle: "Cap table"
+    description: "[{actionnaire, actions, pct, type}]"
+
+  # =============================================================================
+  # GROUPE 41: Reporting et Tableaux de Bord
+  # =============================================================================
+  - nom: frequence_reporting
+    type: select
+    groupe: Reporting
+    libelle: "Fréquence reporting"
+    options:
+      - Hebdomadaire
+      - Bimensuel
+      - Mensuel
+      - Trimestriel
+
+  - nom: kpis_mensuels
+    type: json
+    groupe: Reporting
+    libelle: "KPIs mensuels"
+    description: "[{mois, ca, clients, mrr, burn_rate, runway}]"
+
+  - nom: reporting_investisseurs
+    type: json
+    groupe: Reporting
+    libelle: "Reporting investisseurs"
+    description: "[{date, destinataires, url_rapport}]"
+
+  - nom: template_reporting
+    type: text
+    autocompletion: true
+    groupe: Reporting
+    libelle: "Template reporting"
+
+  - nom: dashboard_ca
+    type: json
+    groupe: Reporting
+    libelle: "Dashboard CA"
+    description: "{ca_mtd, ca_ytd, objectif, ecart_pct}"
+
+  - nom: dashboard_clients
+    type: json
+    groupe: Reporting
+    libelle: "Dashboard clients"
+    description: "{nouveaux, churnes, actifs, ltv, cac}"
+
+  - nom: dashboard_tresorerie
+    type: json
+    groupe: Reporting
+    libelle: "Dashboard trésorerie"
+    description: "{solde, burn_rate, runway_mois}"
+
+  - nom: alertes_seuils
+    type: json
+    groupe: Reporting
+    libelle: "Alertes seuils"
+    description: "[{indicateur, seuil, alerte_email}]"
+
+  - nom: burn_rate_mensuel
+    type: money
+    groupe: Reporting
+    libelle: "Burn rate mensuel"
+
+  - nom: runway_mois
+    type: number
+    groupe: Reporting
+    libelle: "Runway (mois)"
+
+  - nom: mrr
+    type: money
+    groupe: Reporting
+    libelle: "MRR"
+
+  - nom: arr
+    type: money
+    groupe: Reporting
+    libelle: "ARR"
+
+  - nom: croissance_mrr_pct
+    type: number
+    groupe: Reporting
+    libelle: "Croissance MRR (%)"
+
+  - nom: churn_rate
+    type: number
+    groupe: Reporting
+    libelle: "Churn rate (%)"
+
+  # =============================================================================
+  # GROUPE 42: Culture Innovation et R&D
+  # =============================================================================
+  - nom: strategie_innovation
+    type: textarea
+    groupe: CultureInnovation
+    libelle: "Stratégie innovation"
+
+  - nom: projets_rd
+    type: json
+    groupe: CultureInnovation
+    libelle: "Projets R&D"
+    description: "[{projet, objectif, budget, echeance, responsable}]"
+
+  - nom: budget_innovation_an1
+    type: money
+    groupe: CultureInnovation
+    libelle: "Budget innovation An1"
+
+  - nom: budget_innovation_pct_ca
+    type: number
+    groupe: CultureInnovation
+    libelle: "Budget innovation (% CA)"
+
+  - nom: partenariats_recherche
+    type: json
+    groupe: CultureInnovation
+    libelle: "Partenariats recherche"
+    description: "[{partenaire, type, projet, financement}]"
+
+  - nom: laboratoires_partenaires
+    type: json
+    groupe: CultureInnovation
+    libelle: "Laboratoires partenaires"
+    description: "[{labo, universite, domaine}]"
+
+  - nom: theses_cifre
+    type: json
+    groupe: CultureInnovation
+    libelle: "Thèses CIFRE"
+    description: "[{sujet, doctorant, directeur, debut, fin}]"
+
+  - nom: publications
+    type: json
+    groupe: CultureInnovation
+    libelle: "Publications"
+    description: "[{titre, auteurs, revue, date}]"
+
+  - nom: conferences_recherche
+    type: json
+    groupe: CultureInnovation
+    libelle: "Conférences recherche"
+    description: "[{conference, date, contribution}]"
+
+  - nom: veille_techno
+    type: json
+    groupe: CultureInnovation
+    libelle: "Veille technologique"
+    description: "[{technologie, maturite, potentiel, action}]"
+
+  - nom: poc_en_cours
+    type: json
+    groupe: CultureInnovation
+    libelle: "POC en cours"
+    description: "[{sujet, partenaire, budget, resultat}]"
+
+  - nom: time_to_market
+    type: text
+    autocompletion: true
+    groupe: CultureInnovation
+    libelle: "Time to market moyen"
+
+  # =============================================================================
+  # GROUPE 43: Durabilité Étendue
+  # =============================================================================
+  - nom: strategie_durabilite
+    type: textarea
+    groupe: Durabilite
+    libelle: "Stratégie durabilité"
+
+  - nom: economie_circulaire_actions
+    type: json
+    groupe: Durabilite
+    libelle: "Actions économie circulaire"
+    description: "[{action, impact, statut}]"
+
+  - nom: recyclage_taux
+    type: number
+    groupe: Durabilite
+    libelle: "Taux recyclage (%)"
+
+  - nom: matieres_recyclees_pct
+    type: number
+    groupe: Durabilite
+    libelle: "Matières recyclées (%)"
+
+  - nom: biodiversite_actions
+    type: json
+    groupe: Durabilite
+    libelle: "Actions biodiversité"
+    description: "[{action, localisation, impact}]"
+
+  - nom: achats_responsables
+    type: json
+    groupe: Durabilite
+    libelle: "Achats responsables"
+    description: "[{categorie, criteres, fournisseurs_certifies}]"
+
+  - nom: fournisseurs_locaux_pct
+    type: number
+    groupe: Durabilite
+    libelle: "Fournisseurs locaux (%)"
+
+  - nom: energie_renouvelable_pct
+    type: number
+    groupe: Durabilite
+    libelle: "Énergie renouvelable (%)"
+
+  - nom: consommation_eau
+    type: number
+    groupe: Durabilite
+    libelle: "Consommation eau (m³/an)"
+
+  - nom: dechets_annuels
+    type: number
+    groupe: Durabilite
+    libelle: "Déchets (tonnes/an)"
+
+  - nom: reporting_extra_financier
+    type: boolean
+    groupe: Durabilite
+    libelle: "Reporting extra-financier"
+    defaut: false
+
+  - nom: dpef
+    type: boolean
+    groupe: Durabilite
+    libelle: "DPEF requis"
+    defaut: false
+
+  - nom: taxonomie_europeenne
+    type: json
+    groupe: Durabilite
+    libelle: "Taxonomie européenne"
+    description: "{eligible_pct, aligne_pct}"
+
+  - nom: score_bcorp
+    type: number
+    groupe: Durabilite
+    libelle: "Score B Corp"
+
+  - nom: engagements_climat
+    type: json
+    groupe: Durabilite
+    libelle: "Engagements climat"
+    description: "[{engagement, echeance, indicateur}]"
+
+  # =============================================================================
+  # GROUPE 44: Préparation Exit Détaillée
+  # =============================================================================
+  - nom: exit_timeline
+    type: json
+    groupe: ExitPreparation
+    libelle: "Timeline exit"
+    description: "[{etape, date, responsable}]"
+
+  - nom: vendor_due_diligence
+    type: boolean
+    groupe: ExitPreparation
+    libelle: "Vendor due diligence"
+    defaut: false
+
+  - nom: vdd_cabinet
+    type: text
+    groupe: ExitPreparation
+    libelle: "Cabinet VDD"
+    autocompletion: true
+
+  - nom: vdd_rapport_url
+    type: text
+    autocompletion: true
+    groupe: ExitPreparation
+    libelle: "Rapport VDD (URL)"
+
+  - nom: clean_up_juridique
+    type: json
+    groupe: ExitPreparation
+    libelle: "Clean-up juridique"
+    description: "[{sujet, action, statut}]"
+
+  - nom: clean_up_comptable
+    type: json
+    groupe: ExitPreparation
+    libelle: "Clean-up comptable"
+    description: "[{sujet, action, statut}]"
+
+  - nom: clean_up_social
+    type: json
+    groupe: ExitPreparation
+    libelle: "Clean-up social"
+    description: "[{sujet, action, statut}]"
+
+  - nom: valorisation_actifs
+    type: json
+    groupe: ExitPreparation
+    libelle: "Valorisation actifs"
+    description: "[{actif, methode, valeur}]"
+
+  - nom: goodwill_estime
+    type: money
+    groupe: ExitPreparation
+    libelle: "Goodwill estimé"
+
+  - nom: multiples_secteur
+    type: json
+    groupe: ExitPreparation
+    libelle: "Multiples secteur"
+    description: "{multiple_ca, multiple_ebitda, source}"
+
+  - nom: banque_affaires
+    type: text
+    groupe: ExitPreparation
+    libelle: "Banque d'affaires"
+    autocompletion: true
+
+  - nom: mandat_vente
+    type: boolean
+    groupe: ExitPreparation
+    libelle: "Mandat de vente"
+    defaut: false
+
+  - nom: teaser_ma
+    type: text
+    autocompletion: true
+    groupe: ExitPreparation
+    libelle: "Teaser M&A (URL)"
+
+  - nom: info_memo
+    type: text
+    autocompletion: true
+    groupe: ExitPreparation
+    libelle: "Info memo (URL)"
+
+  - nom: acquereurs_contactes
+    type: json
+    groupe: ExitPreparation
+    libelle: "Acquéreurs contactés"
+    description: "[{acquereur, type, interet, offre}]"
+
+  - nom: loi_offres
+    type: json
+    groupe: ExitPreparation
+    libelle: "Lettres d'intention"
+    description: "[{acquereur, date, valorisation, conditions}]"
+
+  - nom: negociation_spa
+    type: boolean
+    groupe: ExitPreparation
+    libelle: "Négociation SPA"
+    defaut: false
+
+  - nom: avocat_ma
+    type: text
+    groupe: ExitPreparation
+    libelle: "Avocat M&A"
+    autocompletion: true
+
+  - nom: garanties_actif_passif
+    type: json
+    groupe: ExitPreparation
+    libelle: "Garanties actif-passif"
+    description: "[{garantie, plafond, duree}]"
+
+  - nom: earn_out
+    type: json
+    groupe: ExitPreparation
+    libelle: "Earn-out"
+    description: "{montant_max, criteres, duree}"
+
+  - nom: closing_checklist
+    type: json
+    groupe: ExitPreparation
+    libelle: "Checklist closing"
+    description: "[{item, responsable, statut}]"
+
+# =============================================================================
+# Workflow
+# =============================================================================
+workflow:
+  Brouillon -> En cours: "Démarrer"
+  En cours -> Complété: "Terminer"
+  Complété -> En révision: "Réviser"
+  En révision -> Complété: "Finaliser"
+  Complété -> Validé: "Valider"
+  Validé -> Soumis investisseurs: "Soumettre"
+  Soumis investisseurs -> Financé: "Financement obtenu"
+  En cours -> Abandonné: "Abandonner"
+  Complété -> Abandonné: "Abandonner"
+
+# =============================================================================
+# Actions
+# =============================================================================
+actions:
+  # Actions de base
+  - generer_pdf
+  - analyser_ia
+  - simuler_statut
+  - calculer_seuil_rentabilite
+  - exporter_previsionnel
+  - dupliquer
+  - partager
+  - valider
+  - marquer_finance
+
+  # Executive Summary
+  - generer_pitch
+  - optimiser_accroche_ia
+  - exporter_executive_summary
+  - preparer_presentation
+
+  # Business Model Canvas
+  - valider_bmc
+  - generer_canvas_pdf
+  - analyser_coherence_bmc_ia
+  - importer_bmc_template
+
+  # Analyse SWOT
+  - generer_swot_ia
+  - analyser_croisee_swot
+  - prioriser_actions_swot
+  - exporter_matrice_swot
+
+  # Étude de marché
+  - rechercher_tam_sam_som_ia
+  - analyser_concurrence_ia
+  - generer_personas_ia
+  - cartographier_parcours_client
+  - importer_donnees_insee
+  - generer_matrice_concurrence
+
+  # Plan Marketing
+  - calculer_ratio_ltv_cac
+  - optimiser_tunnel_conversion
+  - simuler_acquisition
+  - planifier_lancement
+  - generer_budget_marketing
+  - analyser_canaux_ia
+
+  # Plan Opérationnel
+  - evaluer_fournisseurs
+  - calculer_couts_operations
+  - generer_liste_equipements
+  - estimer_capacite_production
+  - planifier_certifications
+
+  # Financier Détaillé
+  - generer_compte_resultat
+  - generer_bilan_previsionnel
+  - generer_plan_tresorerie
+  - calculer_ratios_financiers
+  - calculer_point_mort
+  - simuler_scenario_optimiste
+  - simuler_scenario_pessimiste
+  - exporter_liasse_financiere
+  - calculer_ebitda
+  - calculer_caf
+
+  # Plan de Financement
+  - simuler_emprunt
+  - calculer_mensualites
+  - generer_tableau_amortissement
+  - preparer_dossier_banque
+  - rechercher_subventions
+  - preparer_pitch_investisseur
+  - calculer_dilution
+  - generer_term_sheet
+  - simuler_levee_fonds
+
+  # KPIs et Objectifs
+  - definir_objectifs_smart
+  - generer_tableau_bord
+  - suivre_milestones
+  - calculer_ecarts
+  - alerter_depassements
+  - exporter_dashboard
+
+  # Roadmap / Scalabilité
+  - generer_roadmap_visuelle
+  - planifier_phases
+  - calculer_budget_rd
+  - simuler_expansion
+  - planifier_recrutement
+  - exporter_gantt
+
+  # RSE / Impact
+  - calculer_bilan_carbone
+  - generer_rapport_rse
+  - evaluer_impact_social
+  - definir_odd
+  - preparer_label_bcorp
+  - rediger_raison_etre
+
+  # Propriété Intellectuelle
+  - rechercher_anteriorite_marque
+  - rechercher_anteriorite_brevet
+  - estimer_budget_pi
+  - planifier_depots
+  - generer_strategie_pi
+
+  # Gouvernance
+  - generer_organigramme
+  - simuler_repartition_capital
+  - rediger_pacte_associes
+  - planifier_conseil_administration
+  - definir_politique_dividendes
+
+  # Exit Strategy
+  - calculer_valorisation
+  - simuler_exit
+  - generer_pitch_investisseur
+  - identifier_acquereurs
+  - calculer_roi_investisseur
+  - calculer_tri
+  - preparer_data_room
+
+  # Analyse des Risques
+  - generer_matrice_risques
+  - evaluer_risques_ia
+  - prioriser_risques
+  - generer_plan_mitigation
+  - simuler_scenario_crise
+  - calculer_cout_risques
+  - exporter_cartographie_risques
+
+  # Plan d'Action 90 jours
+  - generer_plan_90j
+  - creer_jalons_critiques
+  - identifier_quick_wins
+  - suivre_avancement_90j
+  - generer_retrospective
+  - exporter_plan_action
+  - alerter_retards
+
+  # Aspects Juridiques
+  - generer_checklist_juridique
+  - verifier_conformite_rgpd
+  - lister_autorisations_requises
+  - estimer_budget_juridique
+  - rechercher_avocat
+  - rechercher_expert_comptable
+  - generer_statuts_ia
+
+  # Benchmark International
+  - rechercher_modeles_etrangers
+  - analyser_best_practices
+  - evaluer_potentiel_export
+  - identifier_partenaires_internationaux
+  - generer_rapport_benchmark
+
+  # Plan de Communication
+  - generer_plan_communication
+  - creer_calendrier_editorial
+  - lister_medias_cibles
+  - planifier_evenements
+  - identifier_influenceurs
+  - calculer_budget_communication
+  - generer_communique_presse
+
+  # Stratégie Digitale
+  - auditer_presence_digitale
+  - definir_strategie_seo
+  - planifier_campagnes_ads
+  - choisir_stack_technique
+  - calculer_budget_digital
+  - generer_plan_reseaux_sociaux
+  - analyser_kpis_digitaux
+
+  # Besoins Immobiliers
+  - rechercher_local
+  - comparer_offres_immobilieres
+  - simuler_bail
+  - estimer_travaux_amenagement
+  - calculer_budget_immobilier
+  - generer_cahier_charges_local
+
+  # Plan RH Détaillé
+  - generer_fiches_poste
+  - calculer_masse_salariale
+  - planifier_recrutements
+  - definir_grille_salaires
+  - creer_plan_formation
+  - rediger_politique_rh
+  - simuler_cout_rh
+
+  # Preuves de Traction
+  - compiler_metriques_traction
+  - generer_rapport_traction
+  - collecter_temoignages
+  - calculer_mrr_arr
+  - exporter_preuves_investisseurs
+  - creer_page_presse
+
+  # Pitch Deck
+  - generer_pitch_deck_ia
+  - creer_one_pager
+  - preparer_data_room_complete
+  - generer_executive_summary
+  - exporter_annexes_investisseurs
+  - creer_teaser_video_script
+  - simuler_pitch
+
+  # Validation Marché
+  - planifier_interviews_clients
+  - analyser_feedback_ia
+  - calculer_score_pmf
+  - generer_synthese_interviews
+  - creer_mvp_spec
+  - lancer_ab_test
+  - mesurer_taux_conversion
+
+  # Mentoring et Accompagnement
+  - rechercher_incubateur
+  - postuler_accelerateur
+  - trouver_mentor
+  - planifier_formations
+  - rejoindre_reseau
+  - exporter_parcours_accompagnement
+
+  # Concours et Appels à Projets
+  - rechercher_concours
+  - generer_dossier_candidature
+  - suivre_candidatures
+  - calculer_dotations
+  - alerter_deadlines_concours
+  - exporter_palmares
+
+  # Fiscalité et Optimisation
+  - simuler_regime_fiscal
+  - evaluer_eligibilite_cir
+  - evaluer_eligibilite_jei
+  - calculer_economies_fiscales
+  - rechercher_zones_franches
+  - generer_simulation_is
+  - optimiser_fiscalite_ia
+
+  # Gestion Fournisseurs
+  - rechercher_fournisseurs
+  - comparer_fournisseurs
+  - generer_grille_evaluation
+  - simuler_negociation
+  - analyser_dependance_fournisseurs
+  - exporter_liste_fournisseurs
+
+  # Logistique et Supply Chain
+  - cartographier_supply_chain
+  - comparer_transporteurs
+  - calculer_couts_logistiques
+  - optimiser_stock
+  - simuler_delais_livraison
+  - generer_politique_retours
+
+  # Qualité et Processus
+  - definir_politique_qualite
+  - creer_procedures
+  - planifier_certifications_qualite
+  - definir_indicateurs_qualite
+  - planifier_audits
+  - generer_manuel_qualite
+
+  # Développement International
+  - analyser_marches_internationaux
+  - evaluer_modes_entree
+  - rechercher_partenaires_locaux
+  - simuler_ca_export
+  - identifier_aides_export
+  - generer_plan_international
+
+  # Stratégie Événementielle
+  - planifier_salons
+  - calculer_roi_evenements
+  - generer_calendrier_evenements
+  - preparer_kit_salon
+  - planifier_webinaires
+  - exporter_bilan_evenementiel
+
+  # Veille Stratégique
+  - configurer_alertes_veille
+  - analyser_tendances_ia
+  - surveiller_concurrents
+  - generer_rapport_veille
+  - detecter_innovations
+  - exporter_synthese_veille
+
+  # Prototypage et Développement
+  - generer_specs_techniques
+  - planifier_sprints
+  - suivre_developpement
+  - organiser_tests_utilisateurs
+  - analyser_bugs
+  - generer_roadmap_technique
+  - calculer_dette_technique
+
+  # Partenariats Stratégiques
+  - rechercher_partenaires
+  - evaluer_partenariat
+  - generer_accord_partenariat
+  - suivre_royalties
+  - analyser_apporteurs_affaires
+  - simuler_joint_venture
+
+  # Plan B et Contingence
+  - definir_scenarios_alternatifs
+  - evaluer_pivot
+  - generer_plan_repli
+  - calculer_actifs_recuperables
+  - alerter_seuils_critiques
+  - simuler_liquidation
+
+  # Gestion Trésorerie Fine
+  - generer_previsions_tresorerie
+  - suivre_encaissements
+  - planifier_decaissements
+  - optimiser_bfr
+  - simuler_affacturage
+  - alerter_tresorerie_basse
+  - calculer_runway
+
+  # Assurances et Couverture
+  - auditer_couverture_assurance
+  - comparer_assureurs
+  - calculer_budget_assurances
+  - planifier_revue_assurances
+  - generer_synthese_garanties
+
+  # Relations Investisseurs
+  - gerer_pipeline_investisseurs
+  - preparer_meeting_investisseur
+  - suivre_due_diligence
+  - comparer_term_sheets
+  - generer_cap_table
+  - preparer_closing
+  - alerter_conditions_precedentes
+
+  # Reporting et Tableaux de Bord
+  - generer_reporting_mensuel
+  - generer_reporting_investisseurs
+  - calculer_burn_rate
+  - calculer_runway_dynamique
+  - alerter_kpis
+  - exporter_dashboard
+  - analyser_mrr_arr
+
+  # Culture Innovation et R&D
+  - planifier_projets_rd
+  - suivre_partenariats_recherche
+  - gerer_theses_cifre
+  - organiser_veille_techno
+  - evaluer_poc
+  - calculer_budget_innovation
+
+  # Durabilité Étendue
+  - calculer_empreinte_carbone
+  - auditer_achats_responsables
+  - generer_reporting_esg
+  - evaluer_taxonomie_ue
+  - preparer_certification_bcorp
+  - suivre_engagements_climat
+
+  # Préparation Exit
+  - lancer_vendor_due_diligence
+  - coordonner_clean_up
+  - valoriser_actifs
+  - preparer_teaser_ma
+  - gerer_process_ma
+  - negocier_spa
+  - suivre_closing_exit
+  - calculer_earn_out
+
+# =============================================================================
+# Marceau (Assistant IA)
+# =============================================================================
+marceau:
+  alertes:
+    - si statut = BROUILLON et updated_at < aujourd'hui - 30j: "Business plan en attente depuis plus d'un mois"
+    - si ca_annee_1 > 0 et resultat_annee_1 < 0: "Résultat négatif prévu - vérifier la viabilité"
+    - si financement_recherche > apport_personnel * 4: "Ratio apport/financement faible - risque refus bancaire"
+    - si effectif_depart > 3 et ca_annee_1 < 150000: "CA faible pour l'effectif prévu"
+
+  suggestions:
+    - "Compléter l'étude de marché"
+    - "Ajouter les concurrents identifiés"
+    - "Préciser les canaux de distribution"
+    - "Contacter un accompagnateur CMA/CCI/BGE"
+
+  kpis:
+    - nom: "Business plans en cours"
+      calcul: "compte(statut = EN_COURS)"
+      format: nombre
+
+    - nom: "Taux de complétion moyen"
+      calcul: "moyenne(ia_score_completude)"
+      format: pourcentage
+
+    - nom: "Financements obtenus"
+      calcul: "somme(financement_recherche) WHERE statut = FINANCE"
+      format: monnaie

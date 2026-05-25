@@ -1,0 +1,84 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# AZALPLUS - Module Opportunites
+nom: Opportunités
+nom_pluriel: Opportunites
+icone: target
+menu: CRM
+description: "Gestion des opportunites commerciales"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 15
+
+champs:
+  - nom: reference
+    type: text
+    groupe: Identification
+    libelle: "Reference"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "OPP-"
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: client_id
+    type: relation
+    groupe: Client
+    libelle: "Client"
+    relation: clients
+
+  - nom: commercial_id
+    type: relation
+    groupe: Commercial
+    libelle: "Commercial"
+    relation: employes
+
+  - nom: montant_estime
+    type: money
+    groupe: Montant
+    libelle: "Montant estime"
+
+  - nom: probabilite
+    type: number
+    groupe: Probabilite
+    libelle: "Probabilite (%)"
+    defaut: 50
+
+  - nom: date_cloture_prevue
+    type: date
+    groupe: Dates
+    libelle: "Date cloture prevue"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Prospection
+      - Qualification
+      - Proposition
+      - Negociation
+      - Gagnee
+      - Perdue
+    defaut: Prospection
+
+affichage_liste:
+  - reference
+  - nom
+  - client_id
+  - montant_estime
+  - probabilite
+  - statut
+
+actions:
+  - avancer_etape
+  - cloturer_gagnee
+  - cloturer_perdue

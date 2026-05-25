@@ -1,0 +1,130 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Commissions Paiement (Tracking)
+# =============================================================================
+# Table de suivi des commissions pour les providers SANS split payment natif
+# (SumUp, Stripe sans Connect, virements manuels)
+#
+# Les commissions sont trackées ici puis incluses dans la facturation mensuelle
+# =============================================================================
+
+nom: Commissions de Paiement
+icone: receipt
+menu: Paramètres
+groupe_principal: systeme
+description: "Suivi des commissions à facturer mensuellement"
+cache: false
+
+# Cette table est utilisée en interne par le système de paiement
+visible_menu: false
+lecture_seule: true
+
+champs:
+  # Référence facture source
+  - nom: facture_id
+    type: text
+    label: "ID Facture"
+    obligatoire: true
+    index: true
+
+  # Provider de paiement
+  - nom: provider
+    type: select
+    label: "Provider"
+    obligatoire: true
+    options:
+      - sumup      # SumUp (pas de split)
+      - stripe     # Stripe (si pas de Connect configuré)
+      - virement   # Virement manuel
+      - autre
+
+  # Référence provider (checkout_id, payment_intent_id, etc.)
+  - nom: provider_reference
+    type: text
+    label: "Référence Provider"
+    obligatoire: true
+    index: true
+
+  # Montant de la facture source
+  - nom: montant_facture
+    type: money
+    label: "Montant Facture"
+    obligatoire: true
+    devise: EUR
+
+  # Montant de la commission calculée
+  - nom: montant_commission
+    type: money
+    label: "Commission"
+    obligatoire: true
+    devise: EUR
+
+  # Taux de commission appliqué
+  - nom: taux_commission
+    type: number
+    label: "Taux (%)"
+    defaut: 0.5
+    precision: 2
+
+  # Statut de la commission
+  - nom: statut
+    type: select
+    label: "Statut"
+    obligatoire: true
+    options:
+      - EN_ATTENTE    # Paiement en cours
+      - CONFIRME      # Paiement confirmé, à facturer mensuellement
+      - COLLECTE      # Collecté via split (Stripe Connect avec compte connecté)
+      - FACTURE       # Inclus dans une facture mensuelle
+      - ANNULE        # Paiement annulé/remboursé
+
+  # Mode de collecte
+  - nom: mode
+    type: select
+    label: "Mode collecte"
+    obligatoire: true
+    options:
+      - split     # Collecté automatiquement via split payment
+      - facture   # Facturé mensuellement
+
+  # Dates
+  - nom: confirmed_at
+    type: datetime
+    label: "Date confirmation"
+
+  - nom: factured_at
+    type: datetime
+    label: "Date facturation"
+
+  - nom: facture_commission_id
+    type: text
+    label: "ID Facture Commission"
+    description: "Référence à la facture mensuelle de commission"
+
+# Workflow simplifié
+workflow:
+  EN_ATTENTE -> CONFIRME: "Paiement reçu"
+  EN_ATTENTE -> ANNULE: "Paiement annulé"
+  CONFIRME -> FACTURE: "Inclus en facturation mensuelle"
+  CONFIRME -> COLLECTE: "Collecté via split"
+
+# Index pour performance
+indexes:
+  - champs: [tenant_id, statut]
+    nom: idx_commission_tenant_statut
+  - champs: [provider_reference]
+    nom: idx_commission_provider_ref
+  - champs: [statut, confirmed_at]
+    nom: idx_commission_a_facturer
+
+# Permissions
+permissions:
+  lire: [admin, createur]
+  creer: [systeme]
+  modifier: [systeme]
+  supprimer: []  # Jamais supprimer - audit

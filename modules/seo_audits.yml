@@ -1,0 +1,165 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Audits SEO/GEO de sites web
+# =============================================================================
+# Audit technique + sémantique d'une URL. Score global multi-critères, liste de
+# problèmes priorisés et corrections automatiquement applicables.
+# =============================================================================
+
+nom: Audits SEO
+nom_pluriel: Audits SEO
+icone: shield-check
+menu: SEO
+description: "Audits SEO + GEO (performance, accessibilité, citabilité IA)"
+suites: [AZALSITEWEB]
+ordre_menu: 2
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Numéro audit"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "AUDIT-"
+
+  - nom: url_auditee
+    type: text
+    groupe: Cible
+    libelle: "URL auditée"
+    obligatoire: true
+    aide: "URL complète (https://...) de la page ou du site à analyser"
+
+  - nom: type_audit
+    type: select
+    groupe: Cible
+    libelle: "Type d'audit"
+    options:
+      - PAGE_UNIQUE
+      - SITE_COMPLET
+      - SECTION
+    defaut: PAGE_UNIQUE
+
+  - nom: site_web_id
+    type: relation
+    groupe: Cible
+    libelle: "Site web"
+    relation: sites_web
+
+  - nom: date_audit
+    type: date
+    groupe: Dates
+    libelle: "Date de l'audit"
+    obligatoire: true
+
+  - nom: date_prochain_audit
+    type: date
+    groupe: Dates
+    libelle: "Prochain audit recommandé"
+
+  - nom: score_global
+    type: number
+    groupe: Scores
+    libelle: "Score global"
+    aide: "Moyenne pondérée des 4 sous-scores (0-100)"
+
+  - nom: score_performance
+    type: number
+    groupe: Scores
+    libelle: "Performance"
+    aide: "Vitesse, Core Web Vitals (LCP, FID, CLS)"
+
+  - nom: score_seo
+    type: number
+    groupe: Scores
+    libelle: "SEO"
+    aide: "Balises meta, structure Hn, sitemap, robots.txt, schema.org"
+
+  - nom: score_accessibilite
+    type: number
+    groupe: Scores
+    libelle: "Accessibilité"
+    aide: "WCAG, contraste, alt images, navigation clavier"
+
+  - nom: score_geo
+    type: number
+    groupe: Scores
+    libelle: "GEO (IA-friendly)"
+    aide: "Citabilité par les LLM (structure, sources, données factuelles)"
+
+  - nom: problemes
+    type: json
+    groupe: Diagnostic
+    libelle: "Problèmes détectés"
+    aide: "[{severity: CRITICAL|HIGH|MEDIUM|LOW, title, description, recommendation}]"
+
+  - nom: corrigeable_auto
+    type: json
+    groupe: Diagnostic
+    libelle: "Corrections automatiques disponibles"
+    aide: "[{type, target, action, params}] — corrections applicables sans intervention"
+
+  - nom: nb_problemes_critiques
+    type: number
+    groupe: Diagnostic
+    libelle: "Problèmes critiques"
+
+  - nom: nb_problemes_total
+    type: number
+    groupe: Diagnostic
+    libelle: "Total problèmes"
+
+  - nom: rapport_url
+    type: text
+    groupe: Rapport
+    libelle: "URL rapport PDF"
+
+  - nom: duree_audit_secondes
+    type: number
+    groupe: Métadonnées
+    libelle: "Durée audit (s)"
+
+  - nom: declenche_par
+    type: select
+    groupe: Métadonnées
+    libelle: "Déclenchement"
+    options:
+      - MANUEL
+      - PLANIFIE
+      - WEBHOOK
+      - POST_PUBLICATION
+    defaut: MANUEL
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - EN_COURS
+      - TERMINE
+      - ERREUR
+    defaut: EN_COURS
+
+  - nom: message_erreur
+    type: textarea
+    groupe: Statut
+    libelle: "Message erreur"
+
+workflow:
+  EN_COURS -> TERMINE: "Audit terminé avec succès"
+  EN_COURS -> ERREUR: "Échec audit"
+  ERREUR -> EN_COURS: "Relancer audit"
+
+affichage_liste:
+  - numero
+  - url_auditee
+  - score_global
+  - nb_problemes_critiques
+  - statut
+  - date_audit

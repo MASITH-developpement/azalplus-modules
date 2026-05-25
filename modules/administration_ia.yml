@@ -1,0 +1,429 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Administration IA (Configuration Centrale)
+# =============================================================================
+# Configuration centralisée de TOUS les fournisseurs IA
+# Utilisé par: Marceau, Autocompletion, Analyse emails, etc.
+#
+# SYSTÈME FREEMIUM:
+# ┌─────────────────────────────────────────────────────────────────────────┐
+# │  CHAQUE TENANT A ACCÈS À L'IA GRATUITEMENT                             │
+# │                                                                         │
+# │  Par défaut : Clé partagée AZALPLUS (Groq ou Mistral)                  │
+# │  Quota     : 50 requêtes/jour, 1000/mois                               │
+# │                                                                         │
+# │  Pour un accès illimité : configurer sa propre clé API ci-dessous      │
+# └─────────────────────────────────────────────────────────────────────────┘
+#
+# VARIABLES D'ENVIRONNEMENT (clés partagées - admin AZALPLUS uniquement):
+#   AZALPLUS_SHARED_GROQ_KEY=gsk_xxx...     # Clé Groq partagée
+#   AZALPLUS_SHARED_MISTRAL_KEY=xxx...      # Clé Mistral partagée
+#
+# Note: Ce module remplace/étend autocompletion_ia.yml pour la gestion des clés
+# =============================================================================
+
+nom: Administration IA
+nom_affichage: "Configuration IA"
+icone: cpu
+menu: Paramètres
+groupe_principal: systeme
+description: "Configuration centrale des fournisseurs d'intelligence artificielle"
+ordre_menu: 10
+
+# -----------------------------------------------------------------------------
+# Fournisseurs disponibles avec liens d'inscription
+# -----------------------------------------------------------------------------
+fournisseurs:
+  # MISTRAL - Français, RGPD, Souverain (RECOMMANDÉ)
+  - nom: mistral
+    nom_affichage: "Mistral AI"
+    description: "IA française, RGPD compliant, souveraine"
+    pays: "France"
+    souverain: true
+    rgpd: true
+    cloud_act: false
+    gratuit: false
+    lien_inscription: "https://console.mistral.ai"
+    lien_doc: "https://docs.mistral.ai"
+    prix: "~0.002€/requête"
+    modeles:
+      - id: mistral-small-latest
+        nom: Mistral Small
+        recommande: true
+        description: "Rapide et économique"
+      - id: mistral-large-latest
+        nom: Mistral Large
+        description: "Plus puissant, raisonnement complexe"
+
+  # GROQ - Gratuit, Ultra-rapide (pour tests)
+  - nom: groq
+    nom_affichage: "Groq"
+    description: "Gratuit et ultra-rapide (USA - Cloud Act)"
+    pays: "USA"
+    souverain: false
+    rgpd: false
+    cloud_act: true
+    gratuit: true
+    lien_inscription: "https://console.groq.com"
+    lien_doc: "https://console.groq.com/docs"
+    prix: "GRATUIT"
+    modeles:
+      - id: llama-3.1-8b-instant
+        nom: Llama 3.1 8B
+        recommande: true
+        description: "Rapide, bon pour conversations"
+      - id: mixtral-8x7b-32768
+        nom: Mixtral 8x7B
+        description: "Plus puissant, meilleur raisonnement"
+
+  # ANTHROPIC - Claude (Haute qualité)
+  - nom: anthropic
+    nom_affichage: "Anthropic (Claude)"
+    description: "IA Claude, très haute qualité (USA)"
+    pays: "USA"
+    souverain: false
+    rgpd: false
+    cloud_act: true
+    gratuit: false
+    lien_inscription: "https://console.anthropic.com"
+    lien_doc: "https://docs.anthropic.com"
+    prix: "~0.003€/requête"
+    modeles:
+      - id: claude-sonnet-4-20250514
+        nom: Claude Sonnet 4
+        recommande: true
+        description: "Équilibre performance/coût"
+      - id: claude-3-5-haiku-20241022
+        nom: Claude 3.5 Haiku
+        description: "Rapide et économique"
+
+  # OPENAI - ChatGPT
+  - nom: openai
+    nom_affichage: "OpenAI (ChatGPT)"
+    description: "GPT-4, le plus connu (USA)"
+    pays: "USA"
+    souverain: false
+    rgpd: false
+    cloud_act: true
+    gratuit: false
+    lien_inscription: "https://platform.openai.com"
+    lien_doc: "https://platform.openai.com/docs"
+    prix: "~0.005€/requête"
+    modeles:
+      - id: gpt-4o
+        nom: GPT-4o
+        recommande: true
+        description: "Multimodal, rapide"
+      - id: gpt-4o-mini
+        nom: GPT-4o Mini
+        description: "Économique"
+
+# -----------------------------------------------------------------------------
+# Sections pour affichage organisé (comme administration_mail)
+# -----------------------------------------------------------------------------
+sections:
+  - nom: general
+    label: "Configuration générale"
+    icone: settings
+    colonnes: 1
+
+  - nom: cles_api
+    label: "Clés API"
+    icone: key
+    colonnes: 2
+
+  - nom: avance
+    label: "Paramètres avancés"
+    icone: sliders
+    colonnes: 1
+
+  - nom: statistiques
+    label: "Statistiques"
+    icone: bar-chart-2
+    colonnes: 1
+
+# -----------------------------------------------------------------------------
+# Champs de configuration
+# -----------------------------------------------------------------------------
+champs:
+  # === CONFIGURATION GÉNÉRALE ===
+  - nom: marceau_actif
+    label: "Activer Marceau"
+    type: boolean
+    section: general
+    obligatoire: false
+    defaut: true
+    description: "Activer l'assistant IA Marceau"
+
+  - nom: marceau_provider
+    label: "Fournisseur IA"
+    type: select
+    section: general
+    obligatoire: false
+    defaut: "auto"
+    options:
+      - auto
+      - mistral
+      - groq
+      - anthropic
+      - openai
+      - ollama
+    description: "Fournisseur pour Marceau (auto = premier disponible)"
+    aide: |
+      Priorité automatique:
+      1. Mistral (souverain, RGPD)
+      2. Groq (gratuit, rapide)
+      3. Ollama (local, lent)
+
+  # === CLÉS API - Colonne 1 ===
+
+  # MISTRAL (Recommandé - Souverain)
+  - nom: mistral_api_key
+    label: "Clé Mistral AI"
+    type: text
+    section: cles_api
+    obligatoire: false
+    chiffre: true
+    masque: true
+    placeholder: "sk-..."
+    description: "🇫🇷 Souverain, RGPD"
+    aide: "RECOMMANDÉ - Français, pas de Cloud Act. Crédits gratuits offerts à l'inscription."
+    liens:
+      - label: "Obtenir clé gratuite"
+        url: "https://console.mistral.ai/api-keys"
+        icone: "external-link"
+        primaire: true
+      - label: "Voir les tarifs"
+        url: "https://mistral.ai/fr/technology/#pricing"
+        icone: "credit-card"
+
+  # GROQ (Gratuit)
+  - nom: groq_api_key
+    label: "Clé Groq"
+    type: text
+    section: cles_api
+    obligatoire: false
+    chiffre: true
+    masque: true
+    placeholder: "gsk_..."
+    description: "🆓 100% GRATUIT (USA - Cloud Act)"
+    aide: "Gratuit et illimité. Idéal pour les tests. Ultra-rapide."
+    liens:
+      - label: "Obtenir clé GRATUITE"
+        url: "https://console.groq.com/keys"
+        icone: "gift"
+        primaire: true
+        gratuit: true
+
+  # === CLÉS API - Colonne 2 ===
+
+  # ANTHROPIC (Claude)
+  - nom: anthropic_api_key
+    label: "Clé Anthropic (Claude)"
+    type: text
+    section: cles_api
+    obligatoire: false
+    chiffre: true
+    masque: true
+    placeholder: "sk-ant-..."
+    description: "⭐ Haute qualité (USA)"
+    aide: "IA Claude - Très haute qualité. 5$ de crédits offerts."
+    liens:
+      - label: "Obtenir clé (5$ offerts)"
+        url: "https://console.anthropic.com/settings/keys"
+        icone: "external-link"
+        primaire: true
+      - label: "Voir les tarifs"
+        url: "https://www.anthropic.com/pricing"
+        icone: "credit-card"
+
+  # OPENAI (ChatGPT)
+  - nom: openai_api_key
+    label: "Clé OpenAI (ChatGPT)"
+    type: text
+    section: cles_api
+    obligatoire: false
+    chiffre: true
+    masque: true
+    placeholder: "sk-..."
+    description: "🤖 ChatGPT (USA)"
+    aide: "GPT-4 - Le plus connu. Crédits offerts à l'inscription."
+    liens:
+      - label: "Obtenir clé"
+        url: "https://platform.openai.com/api-keys"
+        icone: "external-link"
+        primaire: true
+      - label: "Voir les tarifs"
+        url: "https://openai.com/api/pricing/"
+        icone: "credit-card"
+
+  # === CONFIGURATION AVANCÉE ===
+  - nom: temperature
+    label: "Température"
+    type: number
+    section: avance
+    obligatoire: false
+    defaut: 0.7
+    min: 0
+    max: 1
+    description: "0=précis, 1=créatif"
+
+  - nom: max_tokens
+    label: "Tokens max"
+    type: number
+    section: avance
+    obligatoire: false
+    defaut: 500
+    min: 100
+    max: 4000
+    description: "Tokens maximum par réponse"
+
+  - nom: ollama_actif
+    label: "Ollama (local)"
+    type: boolean
+    section: avance
+    obligatoire: false
+    defaut: true
+    description: "Utiliser Ollama en fallback"
+
+  - nom: ollama_model
+    label: "Modèle Ollama"
+    type: text
+    section: avance
+    obligatoire: false
+    defaut: "phi3:mini"
+    description: "Modèle local à utiliser"
+    autocompletion:
+      suggestions:
+        - "phi3:mini"
+        - "llama3.2:1b"
+        - "qwen2:0.5b"
+
+  # === STATISTIQUES (lecture seule) ===
+  - nom: total_requetes
+    label: "Requêtes totales"
+    type: number
+    section: statistiques
+    lecture_seule: true
+    defaut: 0
+
+  - nom: total_tokens
+    label: "Tokens utilisés"
+    type: number
+    section: statistiques
+    lecture_seule: true
+    defaut: 0
+
+  - nom: cout_estime
+    label: "Coût estimé"
+    type: money
+    section: statistiques
+    lecture_seule: true
+    defaut: 0
+
+  - nom: dernier_test
+    label: "Dernier test"
+    type: datetime
+    section: statistiques
+    lecture_seule: true
+
+  - nom: dernier_statut
+    label: "Statut"
+    type: text
+    section: statistiques
+    lecture_seule: true
+
+# -----------------------------------------------------------------------------
+# Actions disponibles
+# -----------------------------------------------------------------------------
+actions:
+  - nom: tester_mistral
+    label: "Tester Mistral"
+    icone: zap
+    couleur: primary
+    description: "Vérifier la connexion Mistral AI"
+
+  - nom: tester_groq
+    label: "Tester Groq"
+    icone: zap
+    couleur: secondary
+    description: "Vérifier la connexion Groq"
+
+  - nom: tester_anthropic
+    label: "Tester Anthropic"
+    icone: zap
+    couleur: secondary
+    description: "Vérifier la connexion Claude"
+
+  - nom: tester_openai
+    label: "Tester OpenAI"
+    icone: zap
+    couleur: secondary
+    description: "Vérifier la connexion ChatGPT"
+
+  - nom: tester_ollama
+    label: "Tester Ollama"
+    icone: server
+    couleur: secondary
+    description: "Vérifier Ollama local"
+
+  - nom: voir_statistiques
+    label: "Statistiques détaillées"
+    icone: bar-chart-2
+    couleur: ghost
+    description: "Voir les statistiques d'utilisation"
+
+# -----------------------------------------------------------------------------
+# Layout colonnes (comme administration_mail)
+# -----------------------------------------------------------------------------
+layout:
+  type: columns
+  columns:
+    - sections: [general]
+      width: 100%
+  body:
+    - sections: [cles_api]
+      width: 100%
+  footer:
+    - sections: [avance, statistiques]
+
+# -----------------------------------------------------------------------------
+# Marceau alertes
+# -----------------------------------------------------------------------------
+marceau:
+  alertes:
+    - si: "mistral_api_key vide et groq_api_key vide et anthropic_api_key vide et openai_api_key vide"
+      message: "Aucune clé API configurée - Marceau fonctionne en mode basique"
+      niveau: warning
+    - si: "marceau_provider == 'mistral' et mistral_api_key vide"
+      message: "Mistral sélectionné mais clé non configurée"
+      niveau: error
+    - si: "marceau_provider == 'groq' et groq_api_key vide"
+      message: "Groq sélectionné mais clé non configurée"
+      niveau: error
+
+  suggestions:
+    - "Commencez par Groq (gratuit) pour tester"
+    - "Passez à Mistral pour la production (souverain, RGPD)"
+    - "Configurez plusieurs fournisseurs pour les fallbacks"
+
+# -----------------------------------------------------------------------------
+# Permissions
+# -----------------------------------------------------------------------------
+permissions:
+  lecture: [ADMIN, SUPERVISEUR]
+  ecriture: [ADMIN]
+
+# -----------------------------------------------------------------------------
+# Sécurité
+# -----------------------------------------------------------------------------
+securite:
+  chiffrement_cles: obligatoire
+  audit_trail: true
+  rgpd:
+    note: "Les clés API sont chiffrées. Aucune donnée personnelle n'est stockée chez les fournisseurs."

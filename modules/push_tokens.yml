@@ -1,0 +1,57 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Push Tokens
+# =============================================================================
+# Stockage des tokens push (FCM) pour les notifications mobiles et web.
+# =============================================================================
+
+nom: Tokens Push
+icone: smartphone
+menu: Paramètres
+groupe_principal: systeme
+description: "Tokens de notifications push (FCM)"
+acces: createur_only
+
+champs:
+  - nom: user_id
+    type: text
+    groupe: Identification
+    libelle: "Utilisateur"
+    obligatoire: true
+
+  - nom: token
+    type: text
+    groupe: Identification
+    libelle: "Token FCM"
+    obligatoire: true
+
+  - nom: platform
+    type: select
+    groupe: Informations
+    libelle: "Plateforme"
+    defaut: web
+    options:
+      - web
+      - android
+      - ios
+
+  - nom: device_info
+    type: json
+    groupe: Informations
+    libelle: "Infos device"
+
+  - nom: is_valid
+    type: boolean
+    groupe: Statut
+    libelle: "Token valide"
+    defaut: true
+
+  - nom: last_active_at
+    type: datetime
+    groupe: Statut
+    libelle: "Derniere activite"

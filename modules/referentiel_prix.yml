@@ -1,0 +1,213 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Référentiel Prix (alimenté par les achats réels)
+# =============================================================================
+# AZAP-NC-001 : Base de prix construite depuis les factures fournisseurs
+#
+# Principe : Chaque achat enrichit automatiquement le référentiel
+# Source : Factures fournisseurs, bons de commande, bons de réception
+
+nom: Référentiel Prix
+nom_pluriel: Référentiel Prix
+icone: database
+menu: Achats
+description: "Base de prix de référence alimentée par vos achats réels"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 25
+
+champs:
+  # Identification produit
+  - nom: designation
+    type: text
+    libelle: Désignation
+    obligatoire: true
+    recherche: true
+    description: "Nom du produit/article"
+
+  - nom: reference_fournisseur
+    type: text
+    libelle: Référence fournisseur
+    recherche: true
+    description: "Code article chez le fournisseur"
+
+  - nom: code_interne
+    type: text
+    libelle: Code interne
+    recherche: true
+    description: "Votre code article (si existant)"
+
+  # Fournisseur
+  - nom: fournisseur_id
+    type: relation
+    relation: Fournisseurs
+    libelle: Fournisseur
+    obligatoire: true
+
+  - nom: fournisseur_nom
+    type: text
+    libelle: Nom fournisseur
+    lecture_seule: true
+    description: "Dénormalisé pour recherche rapide"
+
+  # Prix
+  - nom: prix_unitaire_ht
+    type: money
+    libelle: Prix unitaire HT
+    obligatoire: true
+    description: "Dernier prix d'achat HT"
+
+  - nom: prix_unitaire_ttc
+    type: money
+    libelle: Prix unitaire TTC
+    lecture_seule: true
+
+  - nom: tva
+    type: select
+    libelle: TVA
+    options:
+      - "20"
+      - "10"
+      - "5.5"
+      - "2.1"
+      - "0"
+    defaut: "20"
+
+  - nom: unite
+    type: select
+    libelle: Unité
+    options:
+      - Pièce
+      - Mètre
+      - M²
+      - M³
+      - Kg
+      - Litre
+      - Lot
+      - Forfait
+    defaut: Pièce
+
+  # Historique
+  - nom: date_dernier_achat
+    type: date
+    libelle: Date dernier achat
+    obligatoire: true
+
+  - nom: prix_precedent_ht
+    type: money
+    libelle: Prix précédent HT
+    description: "Pour suivre l'évolution"
+
+  - nom: evolution_pourcent
+    type: number
+    libelle: Évolution (%)
+    lecture_seule: true
+    description: "Variation par rapport au prix précédent"
+
+  - nom: nombre_achats
+    type: number
+    libelle: Nb achats
+    defaut: 1
+    description: "Nombre de fois acheté"
+
+  - nom: prix_moyen_ht
+    type: money
+    libelle: Prix moyen HT
+    lecture_seule: true
+    description: "Moyenne des achats"
+
+  - nom: prix_min_ht
+    type: money
+    libelle: Prix min HT
+    description: "Prix le plus bas constaté"
+
+  - nom: prix_max_ht
+    type: money
+    libelle: Prix max HT
+    description: "Prix le plus haut constaté"
+
+  # Catégorisation
+  - nom: categorie
+    type: select
+    libelle: Catégorie
+    options:
+      - Plomberie
+      - Électricité
+      - Chauffage
+      - Climatisation
+      - Sanitaire
+      - Outillage
+      - Quincaillerie
+      - Matériaux
+      - Peinture
+      - Menuiserie
+      - Autre
+    defaut: Autre
+
+  - nom: marque
+    type: text
+    libelle: Marque
+    recherche: true
+
+  # Source de la donnée
+  - nom: source_type
+    type: select
+    libelle: Source
+    options:
+      - Facture fournisseur
+      - Bon de commande
+      - Bon de réception
+      - Saisie manuelle
+      - Import catalogue
+    defaut: Facture fournisseur
+
+  - nom: source_id
+    type: text
+    libelle: ID source
+    description: "Référence du document source"
+
+  - nom: source_numero
+    type: text
+    libelle: N° document source
+
+  # Métadonnées
+  - nom: actif
+    type: boolean
+    libelle: Actif
+    defaut: true
+    description: "Prix encore valide"
+
+  - nom: notes
+    type: textarea
+    libelle: Notes
+
+# Colonnes affichées dans la liste
+liste_colonnes:
+  - designation
+  - fournisseur_nom
+  - prix_unitaire_ht
+  - date_dernier_achat
+  - evolution_pourcent
+  - categorie
+
+# Recherche rapide
+recherche_champs:
+  - designation
+  - reference_fournisseur
+  - code_interne
+  - marque
+  - fournisseur_nom
+
+# Tri par défaut
+tri_defaut: date_dernier_achat
+tri_ordre: desc
+
+# Actions disponibles
+actions:
+  - voir_historique
+  - comparer_fournisseurs
+  - exporter_csv

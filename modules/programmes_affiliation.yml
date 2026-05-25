@@ -1,0 +1,244 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Programmes d'Affiliation
+# =============================================================================
+# Gestion des programmes d'affiliation
+
+nom: "Programmes d'Affiliation"
+nom_pluriel: Programmes Affiliation
+icone: share-2
+menu: Marketing
+description: "Programmes d'affiliation"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 8
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: description
+    type: textarea
+    groupe: Identification
+    libelle: "Description"
+
+  - nom: type_programme
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - Commission vente
+      - Pay per click
+      - Pay per lead
+      - Hybride
+    defaut: Commission vente
+
+  - nom: actif
+    type: boolean
+    groupe: Identification
+    libelle: "Actif"
+    defaut: true
+
+  - nom: date_debut
+    type: date
+    groupe: Periode
+    libelle: "Date debut"
+
+  - nom: date_fin
+    type: date
+    groupe: Periode
+    libelle: "Date fin"
+
+  - nom: duree_cookie_jours
+    type: number
+    groupe: Tracking
+    libelle: "Duree cookie (j)"
+    defaut: 30
+
+  - nom: attribution
+    type: select
+    groupe: Tracking
+    libelle: "Attribution"
+    options:
+      - Premier clic
+      - Dernier clic
+      - Lineaire
+    defaut: Dernier clic
+
+  - nom: taux_commission
+    type: number
+    groupe: Commission
+    libelle: "Commission (%)"
+
+  - nom: commission_fixe
+    type: money
+    groupe: Commission
+    libelle: "Commission fixe"
+
+  - nom: commission_par_clic
+    type: money
+    groupe: Commission
+    libelle: "Commission/clic"
+
+  - nom: commission_par_lead
+    type: money
+    groupe: Commission
+    libelle: "Commission/lead"
+
+  - nom: paliers
+    type: json
+    groupe: Commission
+    libelle: "Paliers"
+    description: "[{seuil_ca, taux}]"
+
+  - nom: bonus_inscription
+    type: money
+    groupe: Commission
+    libelle: "Bonus inscription"
+
+  - nom: seuil_paiement
+    type: money
+    groupe: Paiement
+    libelle: "Seuil paiement"
+    defaut: 50
+
+  - nom: frequence_paiement
+    type: select
+    groupe: Paiement
+    libelle: "Frequence paiement"
+    options:
+      - Hebdomadaire
+      - Mensuel
+      - Bimensuel
+    defaut: Mensuel
+
+  - nom: modes_paiement
+    type: tags
+    groupe: Paiement
+    libelle: "Modes paiement"
+
+  - nom: produits_eligibles
+    type: json
+    groupe: Produits
+    libelle: "Produits eligibles"
+    description: "[{produit_id, commission_specifique}]"
+
+  - nom: categories_eligibles
+    type: tags
+    groupe: Produits
+    libelle: "Categories eligibles"
+
+  - nom: produits_exclus
+    type: json
+    groupe: Produits
+    libelle: "Produits exclus"
+
+  - nom: conditions_adhesion
+    type: textarea
+    groupe: Conditions
+    libelle: "Conditions adhesion"
+
+  - nom: validation_requise
+    type: boolean
+    groupe: Conditions
+    libelle: "Validation requise"
+    defaut: true
+
+  - nom: nb_affilies
+    type: number
+    groupe: Statistiques
+    libelle: "Nb affilies"
+
+  - nom: nb_clics_total
+    type: number
+    groupe: Statistiques
+    libelle: "Clics total"
+
+  - nom: nb_ventes_total
+    type: number
+    groupe: Statistiques
+    libelle: "Ventes total"
+
+  - nom: ca_genere
+    type: money
+    groupe: Statistiques
+    libelle: "CA genere"
+
+  - nom: commissions_versees
+    type: money
+    groupe: Statistiques
+    libelle: "Commissions versees"
+
+  - nom: taux_conversion_moyen
+    type: number
+    groupe: Statistiques
+    libelle: "Taux conversion (%)"
+
+  - nom: roi
+    type: number
+    groupe: Statistiques
+    libelle: "ROI (%)"
+
+  - nom: materiel_promo
+    type: json
+    groupe: Marketing
+    libelle: "Materiel promo"
+    description: "[{type, nom, url}]"
+
+  - nom: responsable_id
+    type: relation
+    groupe: Gestion
+    libelle: "Responsable"
+    relation: employes
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Brouillon
+      - Actif
+      - En pause
+      - Termine
+    defaut: Brouillon
+
+affichage_liste:
+  - code
+  - nom
+  - type_programme
+  - taux_commission
+  - nb_affilies
+  - ca_genere
+  - statut
+
+workflow:
+  Brouillon -> Actif: "Lancer"
+  Actif -> En pause: "Mettre en pause"
+  En pause -> Actif: "Reprendre"
+  Actif -> Termine: "Terminer"
+
+actions:
+  - lancer
+  - voir_affilies
+  - calculer_commissions
+  - generer_rapport
+  - dupliquer

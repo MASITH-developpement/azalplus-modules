@@ -1,0 +1,35 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Dossier GED
+nom_pluriel: Dossiers GED
+icone: folder
+menu: GED
+description: "Dossiers de la GED"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+
+champs:
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+  - nom: parent_id
+    type: relation
+    groupe: Hierarchie
+    libelle: "Dossier parent"
+    relation: ged_dossiers
+  - nom: chemin
+    type: text
+    groupe: Chemin
+    libelle: "Chemin"
+  - nom: actif
+    type: boolean
+    groupe: Statut
+    libelle: "Actif"
+    defaut: true
+
+affichage_liste: [nom, chemin, actif]

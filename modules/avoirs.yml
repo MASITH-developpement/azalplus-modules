@@ -1,0 +1,106 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+nom: Avoirs
+icone: undo
+menu: Finance
+description: "Gestion des avoirs clients et fournisseurs"
+
+champs:
+  - nom: numero
+    type: text
+    obligatoire: true
+    auto_genere: true
+    label: "Numéro"
+
+  - nom: date_avoir
+    type: date
+    obligatoire: true
+    defaut: today
+    label: "Date"
+
+  - nom: type_avoir
+    type: select
+    options:
+      - COMMERCIAL
+      - RETOUR_MARCHANDISE
+      - ERREUR_FACTURATION
+      - GESTE_COMMERCIAL
+    defaut: COMMERCIAL
+    label: "Type"
+
+  - nom: client_id
+    type: relation
+    relation: Clients
+    label: "Client"
+
+  - nom: facture_id
+    type: relation
+    relation: Factures
+    label: "Facture d'origine"
+
+  - nom: motif
+    type: textarea
+    label: "Motif"
+
+  - nom: montant_ht
+    type: money
+    obligatoire: true
+    label: "Montant HT"
+
+  - nom: taux_tva
+    type: number
+    defaut: 20
+    label: "Taux TVA (%)"
+
+  - nom: montant_ttc
+    type: money
+    label: "Montant TTC"
+    calcule: "montant_ht * (1 + taux_tva / 100)"
+
+  - nom: statut
+    type: select
+    options:
+      - BROUILLON
+      - VALIDE
+      - REMBOURSE
+      - ANNULE
+    defaut: BROUILLON
+    label: "Statut"
+
+  - nom: date_remboursement
+    type: date
+    label: "Date de remboursement"
+
+  - nom: mode_remboursement
+    type: select
+    options:
+      - VIREMENT
+      - CHEQUE
+      - ESPECES
+      - AVOIR_COMPTE
+    label: "Mode de remboursement"
+
+  - nom: notes
+    type: textarea
+    label: "Notes"
+
+workflow:
+  BROUILLON -> VALIDE: action valider
+  VALIDE -> REMBOURSE: action rembourser
+  BROUILLON -> ANNULE: action annuler
+  VALIDE -> ANNULE: action annuler
+
+actions:
+  - exporter_pdf
+  - envoyer_email
+
+liste_colonnes:
+  - numero
+  - date_avoir
+  - client_id
+  - montant_ttc
+  - statut

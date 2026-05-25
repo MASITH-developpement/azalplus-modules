@@ -1,0 +1,191 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Groupes d'Achat
+# =============================================================================
+# Gestion des groupements d'achat et centrales
+
+nom: Groupe d'Achat
+nom_pluriel: Groupes d'Achat
+icone: shopping-cart
+menu: Achats
+description: "Groupements et centrales d'achat"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 5
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: type_groupe
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - Centrale achat
+      - Groupement
+      - Cooperative
+      - Reseau franchise
+    defaut: Groupement
+
+  - nom: description
+    type: textarea
+    groupe: Identification
+    libelle: "Description"
+
+  - nom: actif
+    type: boolean
+    groupe: Identification
+    libelle: "Actif"
+    defaut: true
+
+  - nom: raison_sociale
+    type: text
+    groupe: Legal
+    libelle: "Raison sociale"
+
+  - nom: siret
+    type: text
+    groupe: Legal
+    libelle: "SIRET"
+
+  - nom: adresse
+    type: textarea
+    groupe: Contact
+    libelle: "Adresse"
+
+  - nom: code_postal
+    type: text
+    groupe: Contact
+    libelle: "Code postal"
+
+  - nom: ville
+    type: text
+    groupe: Contact
+    libelle: "Ville"
+
+  - nom: telephone
+    type: tel
+    groupe: Contact
+    libelle: "Telephone"
+
+  - nom: email
+    type: email
+    groupe: Contact
+    libelle: "Email"
+
+  - nom: site_web
+    type: url
+    groupe: Contact
+    libelle: "Site web"
+
+  - nom: contact_nom
+    type: text
+    groupe: Contact
+    libelle: "Contact"
+
+  - nom: fournisseurs_agrees
+    type: json
+    groupe: Fournisseurs
+    libelle: "Fournisseurs agrees"
+    description: "[{fournisseur_id, conditions, remise}]"
+
+  - nom: nb_fournisseurs
+    type: number
+    groupe: Fournisseurs
+    libelle: "Nb fournisseurs"
+
+  - nom: membres
+    type: json
+    groupe: Membres
+    libelle: "Membres"
+    description: "[{client_id, date_adhesion, statut}]"
+
+  - nom: nb_membres
+    type: number
+    groupe: Membres
+    libelle: "Nb membres"
+
+  - nom: cotisation_annuelle
+    type: money
+    groupe: Conditions
+    libelle: "Cotisation annuelle"
+
+  - nom: conditions_adhesion
+    type: textarea
+    groupe: Conditions
+    libelle: "Conditions adhesion"
+
+  - nom: avantages
+    type: textarea
+    groupe: Conditions
+    libelle: "Avantages"
+
+  - nom: remise_moyenne
+    type: number
+    groupe: Conditions
+    libelle: "Remise moyenne (%)"
+
+  - nom: volume_achat_annuel
+    type: money
+    groupe: Statistiques
+    libelle: "Volume achat annuel"
+
+  - nom: economies_realisees
+    type: money
+    groupe: Statistiques
+    libelle: "Economies realisees"
+
+  - nom: date_creation
+    type: date
+    groupe: Historique
+    libelle: "Date creation"
+
+  - nom: date_adhesion
+    type: date
+    groupe: Historique
+    libelle: "Notre adhesion"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Actif
+      - En negociation
+      - Suspendu
+      - Resilie
+    defaut: Actif
+
+affichage_liste:
+  - code
+  - nom
+  - type_groupe
+  - nb_membres
+  - remise_moyenne
+  - statut
+
+actions:
+  - voir_fournisseurs
+  - voir_membres
+  - calculer_economies
+  - generer_rapport

@@ -1,0 +1,864 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Congés & Soldes
+# =============================================================================
+# Gestion des demandes de congés ET des soldes par employé/année
+# Type d'enregistrement : DEMANDE ou SOLDE
+
+nom: Congés
+nom_pluriel: Congés
+icone: calendar-off
+menu: RH
+description: "Congés, absences et soldes"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 3
+
+champs:
+  # ==========================================================================
+  # DISCRIMINATEUR
+  # ==========================================================================
+  - nom: type_enregistrement
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    obligatoire: true
+    options:
+      - DEMANDE              # Demande de congé
+      - SOLDE                # Solde annuel employé
+    defaut: DEMANDE
+
+  # ==========================================================================
+  # RÉFÉRENCE
+  # ==========================================================================
+  - nom: reference
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    format: "CNG-{YYYY}-{####}"
+
+  # ==========================================================================
+  # EMPLOYÉ
+  # ==========================================================================
+  - nom: employe_id
+    type: relation
+    groupe: Relations
+    libelle: "Employé"
+    relation: employes
+    obligatoire: true
+
+  - nom: employe_nom
+    type: text
+    groupe: Informations
+    libelle: "Nom employé"
+    lecture_seule: true
+
+  - nom: employe_service
+    type: text
+    groupe: Informations
+    libelle: "Service"
+    lecture_seule: true
+
+  - nom: employe_manager_id
+    type: relation
+    groupe: Relations
+    libelle: "Manager"
+    relation: employes
+
+  # ============================================================================
+  # ███████╗ ██████╗ ██╗     ██████╗ ███████╗███████╗
+  # ██╔════╝██╔═══██╗██║     ██╔══██╗██╔════╝██╔════╝
+  # ███████╗██║   ██║██║     ██║  ██║█████╗  ███████╗
+  # ╚════██║██║   ██║██║     ██║  ██║██╔══╝  ╚════██║
+  # ███████║╚██████╔╝███████╗██████╔╝███████╗███████║
+  # ╚══════╝ ╚═════╝ ╚══════╝╚═════╝ ╚══════╝╚══════╝
+  # Champs utilisés quand type_enregistrement = SOLDE
+  # ============================================================================
+
+  # ==========================================================================
+  # PÉRIODE DE RÉFÉRENCE (SOLDE)
+  # ==========================================================================
+  - nom: annee
+    type: number
+    groupe: Période
+    libelle: "Année"
+    condition: "type_enregistrement == 'SOLDE'"
+
+  - nom: periode_debut
+    type: date
+    groupe: Période
+    libelle: "Début période"
+    condition: "type_enregistrement == 'SOLDE'"
+
+  - nom: periode_fin
+    type: date
+    groupe: Période
+    libelle: "Fin période"
+    condition: "type_enregistrement == 'SOLDE'"
+
+  # ==========================================================================
+  # CONGÉS PAYÉS (SOLDE)
+  # ==========================================================================
+  - nom: cp_acquis_n1
+    type: number
+    groupe: "CP N-1"
+    libelle: "CP acquis N-1"
+    decimales: 2
+    defaut: 0
+    condition: "type_enregistrement == 'SOLDE'"
+
+  - nom: cp_pris_n1
+    type: number
+    groupe: "CP N-1"
+    libelle: "CP pris N-1"
+    decimales: 2
+    defaut: 0
+    condition: "type_enregistrement == 'SOLDE'"
+
+  - nom: cp_solde_n1
+    type: number
+    groupe: "CP N-1"
+    libelle: "Solde CP N-1"
+    decimales: 2
+    calcule: "cp_acquis_n1 - cp_pris_n1"
+    lecture_seule: true
+    condition: "type_enregistrement == 'SOLDE'"
+
+  - nom: cp_acquis_n
+    type: number
+    groupe: "CP N"
+    libelle: "CP acquis N"
+    decimales: 2
+    defaut: 0
+    condition: "type_enregistrement == 'SOLDE'"
+
+  - nom: cp_pris_n
+    type: number
+    groupe: "CP N"
+    libelle: "CP pris N"
+    decimales: 2
+    defaut: 0
+    condition: "type_enregistrement == 'SOLDE'"
+
+  - nom: cp_solde_n
+    type: number
+    groupe: "CP N"
+    libelle: "Solde CP N"
+    decimales: 2
+    calcule: "cp_acquis_n - cp_pris_n"
+    lecture_seule: true
+    condition: "type_enregistrement == 'SOLDE'"
+
+  - nom: cp_total_disponible
+    type: number
+    groupe: "Totaux"
+    libelle: "CP total disponible"
+    decimales: 2
+    calcule: "cp_solde_n1 + cp_solde_n"
+    lecture_seule: true
+    condition: "type_enregistrement == 'SOLDE'"
+
+  # ==========================================================================
+  # RTT (SOLDE)
+  # ==========================================================================
+  - nom: rtt_acquis
+    type: number
+    groupe: RTT
+    libelle: "RTT acquis"
+    decimales: 2
+    defaut: 0
+    condition: "type_enregistrement == 'SOLDE'"
+
+  - nom: rtt_pris
+    type: number
+    groupe: RTT
+    libelle: "RTT pris"
+    decimales: 2
+    defaut: 0
+    condition: "type_enregistrement == 'SOLDE'"
+
+  - nom: rtt_solde
+    type: number
+    groupe: RTT
+    libelle: "Solde RTT"
+    decimales: 2
+    calcule: "rtt_acquis - rtt_pris"
+    lecture_seule: true
+    condition: "type_enregistrement == 'SOLDE'"
+
+  - nom: rtt_employeur
+    type: number
+    groupe: RTT
+    libelle: "RTT employeur"
+    decimales: 2
+    defaut: 0
+    condition: "type_enregistrement == 'SOLDE'"
+
+  - nom: rtt_salarie
+    type: number
+    groupe: RTT
+    libelle: "RTT salarié"
+    decimales: 2
+    defaut: 0
+    condition: "type_enregistrement == 'SOLDE'"
+
+  # ==========================================================================
+  # RÉCUPÉRATION (SOLDE)
+  # ==========================================================================
+  - nom: recup_acquis
+    type: number
+    groupe: Récupération
+    libelle: "Récup acquises (h)"
+    decimales: 2
+    defaut: 0
+    condition: "type_enregistrement == 'SOLDE'"
+
+  - nom: recup_pris
+    type: number
+    groupe: Récupération
+    libelle: "Récup prises (h)"
+    decimales: 2
+    defaut: 0
+    condition: "type_enregistrement == 'SOLDE'"
+
+  - nom: recup_solde
+    type: number
+    groupe: Récupération
+    libelle: "Solde récup (h)"
+    decimales: 2
+    calcule: "recup_acquis - recup_pris"
+    lecture_seule: true
+    condition: "type_enregistrement == 'SOLDE'"
+
+  # ==========================================================================
+  # ANCIENNETÉ (SOLDE)
+  # ==========================================================================
+  - nom: anciennete_acquis
+    type: number
+    groupe: Ancienneté
+    libelle: "Congés ancienneté"
+    decimales: 1
+    defaut: 0
+    condition: "type_enregistrement == 'SOLDE'"
+
+  - nom: anciennete_pris
+    type: number
+    groupe: Ancienneté
+    libelle: "Ancienneté pris"
+    decimales: 1
+    defaut: 0
+    condition: "type_enregistrement == 'SOLDE'"
+
+  - nom: anciennete_solde
+    type: number
+    groupe: Ancienneté
+    libelle: "Solde ancienneté"
+    decimales: 1
+    calcule: "anciennete_acquis - anciennete_pris"
+    lecture_seule: true
+    condition: "type_enregistrement == 'SOLDE'"
+
+  # ==========================================================================
+  # FRACTIONNEMENT (SOLDE)
+  # ==========================================================================
+  - nom: fractionnement_acquis
+    type: number
+    groupe: Fractionnement
+    libelle: "Jours fractionnement"
+    decimales: 1
+    defaut: 0
+    condition: "type_enregistrement == 'SOLDE'"
+
+  - nom: fractionnement_pris
+    type: number
+    groupe: Fractionnement
+    libelle: "Fractionnement pris"
+    decimales: 1
+    defaut: 0
+    condition: "type_enregistrement == 'SOLDE'"
+
+  # ==========================================================================
+  # COMPTEUR MALADIE (SOLDE)
+  # ==========================================================================
+  - nom: maladie_jours_annee
+    type: number
+    groupe: Maladie
+    libelle: "Jours maladie année"
+    decimales: 1
+    defaut: 0
+    condition: "type_enregistrement == 'SOLDE'"
+
+  - nom: maladie_jours_carriere
+    type: number
+    groupe: Maladie
+    libelle: "Jours maladie carrière"
+    decimales: 1
+    defaut: 0
+    lecture_seule: true
+    condition: "type_enregistrement == 'SOLDE'"
+
+  # ==========================================================================
+  # CET - Compte Épargne Temps (SOLDE)
+  # ==========================================================================
+  - nom: cet_solde
+    type: number
+    groupe: CET
+    libelle: "Solde CET"
+    decimales: 1
+    defaut: 0
+    condition: "type_enregistrement == 'SOLDE'"
+
+  - nom: cet_plafond
+    type: number
+    groupe: CET
+    libelle: "Plafond CET"
+    decimales: 1
+    defaut: 60
+    condition: "type_enregistrement == 'SOLDE'"
+
+  # ==========================================================================
+  # ACQUISITION MENSUELLE (SOLDE)
+  # ==========================================================================
+  - nom: cp_acquisition_mensuelle
+    type: number
+    groupe: Acquisition
+    libelle: "Acquisition CP/mois"
+    decimales: 2
+    defaut: 2.08
+    condition: "type_enregistrement == 'SOLDE'"
+
+  - nom: rtt_acquisition_mensuelle
+    type: number
+    groupe: Acquisition
+    libelle: "Acquisition RTT/mois"
+    decimales: 2
+    defaut: 0.83
+    condition: "type_enregistrement == 'SOLDE'"
+
+  - nom: date_derniere_acquisition
+    type: date
+    groupe: Acquisition
+    libelle: "Dernière acquisition"
+    condition: "type_enregistrement == 'SOLDE'"
+
+  # ============================================================================
+  # ██████╗ ███████╗███╗   ███╗ █████╗ ███╗   ██╗██████╗ ███████╗
+  # ██╔══██╗██╔════╝████╗ ████║██╔══██╗████╗  ██║██╔══██╗██╔════╝
+  # ██║  ██║█████╗  ██╔████╔██║███████║██╔██╗ ██║██║  ██║█████╗
+  # ██║  ██║██╔══╝  ██║╚██╔╝██║██╔══██║██║╚██╗██║██║  ██║██╔══╝
+  # ██████╔╝███████╗██║ ╚═╝ ██║██║  ██║██║ ╚████║██████╔╝███████╗
+  # ╚═════╝ ╚══════╝╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝╚═════╝ ╚══════╝
+  # Champs utilisés quand type_enregistrement = DEMANDE
+  # ============================================================================
+
+  # ==========================================================================
+  # TYPE DE CONGÉ (DEMANDE)
+  # ==========================================================================
+  - nom: type_conge
+    type: select
+    groupe: Demande
+    libelle: "Type de congé"
+    condition: "type_enregistrement == 'DEMANDE'"
+    options:
+      - CP                    # Congés payés
+      - RTT                   # Réduction temps travail
+      - SANS_SOLDE            # Congé sans solde
+      - MALADIE               # Arrêt maladie
+      - MATERNITE             # Congé maternité
+      - PATERNITE             # Congé paternité
+      - PARENTAL              # Congé parental
+      - MARIAGE               # Mariage/PACS
+      - NAISSANCE             # Naissance enfant
+      - DECES                 # Décès proche
+      - DEMENAGEMENT          # Déménagement
+      - ENFANT_MALADE         # Enfant malade
+      - FORMATION             # Congé formation
+      - ANCIENNETE            # Congé ancienneté
+      - FRACTIONNEMENT        # Jours fractionnement
+      - RECUPERATION          # Récupération heures sup
+      - CET                   # Compte épargne temps
+      - AUTRE                 # Autre motif
+    defaut: CP
+
+  - nom: motif
+    type: textarea
+    groupe: Demande
+    libelle: "Motif / Commentaire"
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  # ==========================================================================
+  # PÉRIODE DEMANDE
+  # ==========================================================================
+  - nom: date_debut
+    type: date
+    groupe: Dates
+    libelle: "Date début"
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  - nom: matin_debut
+    type: boolean
+    groupe: Demande
+    libelle: "Matin inclus"
+    defaut: true
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  - nom: date_fin
+    type: date
+    groupe: Dates
+    libelle: "Date fin"
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  - nom: apres_midi_fin
+    type: boolean
+    groupe: Demande
+    libelle: "Après-midi inclus"
+    defaut: true
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  - nom: nombre_jours
+    type: number
+    groupe: Demande
+    libelle: "Nombre de jours"
+    decimales: 1
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  - nom: nombre_heures
+    type: number
+    groupe: Demande
+    libelle: "Nombre d'heures"
+    decimales: 2
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  # ==========================================================================
+  # SOLDES AVANT DEMANDE (snapshot)
+  # ==========================================================================
+  - nom: solde_cp_avant
+    type: number
+    groupe: "Soldes avant"
+    libelle: "Solde CP avant"
+    decimales: 1
+    lecture_seule: true
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  - nom: solde_rtt_avant
+    type: number
+    groupe: "Soldes avant"
+    libelle: "Solde RTT avant"
+    decimales: 1
+    lecture_seule: true
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  - nom: solde_recup_avant
+    type: number
+    groupe: "Soldes avant"
+    libelle: "Solde récup avant"
+    decimales: 2
+    lecture_seule: true
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  # ==========================================================================
+  # WORKFLOW VALIDATION (DEMANDE)
+  # ==========================================================================
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - BROUILLON             # En cours de saisie
+      - SOUMIS                # Soumis pour validation
+      - VALIDE_N1             # Validé par manager direct
+      - VALIDE                # Validé définitivement
+      - REFUSE                # Refusé
+      - ANNULE                # Annulé par l'employé
+      - ACTIF                 # Pour les soldes actifs
+    defaut: BROUILLON
+
+  - nom: date_soumission
+    type: datetime
+    groupe: Dates
+    libelle: "Date soumission"
+    lecture_seule: true
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  # ==========================================================================
+  # VALIDATION N1 (Manager direct)
+  # ==========================================================================
+  - nom: valideur_n1_id
+    type: relation
+    groupe: Validation
+    libelle: "Valideur N1"
+    relation: employes
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  - nom: date_validation_n1
+    type: datetime
+    groupe: Dates
+    libelle: "Date validation N1"
+    lecture_seule: true
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  - nom: commentaire_n1
+    type: textarea
+    groupe: Validation
+    libelle: "Commentaire N1"
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  # ==========================================================================
+  # VALIDATION N2 (RH ou Direction)
+  # ==========================================================================
+  - nom: valideur_n2_id
+    type: relation
+    groupe: Validation
+    libelle: "Valideur N2"
+    relation: employes
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  - nom: date_validation_n2
+    type: datetime
+    groupe: Dates
+    libelle: "Date validation N2"
+    lecture_seule: true
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  - nom: commentaire_n2
+    type: textarea
+    groupe: Validation
+    libelle: "Commentaire N2"
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  # ==========================================================================
+  # REFUS (DEMANDE)
+  # ==========================================================================
+  - nom: date_refus
+    type: datetime
+    groupe: Dates
+    libelle: "Date refus"
+    lecture_seule: true
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  - nom: motif_refus
+    type: textarea
+    groupe: Validation
+    libelle: "Motif du refus"
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  - nom: refuse_par_id
+    type: relation
+    groupe: Validation
+    libelle: "Refusé par"
+    relation: employes
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  # ==========================================================================
+  # ANNULATION (DEMANDE)
+  # ==========================================================================
+  - nom: date_annulation
+    type: datetime
+    groupe: Dates
+    libelle: "Date annulation"
+    lecture_seule: true
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  - nom: motif_annulation
+    type: textarea
+    groupe: Validation
+    libelle: "Motif annulation"
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  # ==========================================================================
+  # JUSTIFICATIFS (DEMANDE)
+  # ==========================================================================
+  - nom: justificatif_requis
+    type: boolean
+    groupe: Justificatif
+    libelle: "Justificatif requis"
+    defaut: false
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  - nom: justificatif_fourni
+    type: boolean
+    groupe: Justificatif
+    libelle: "Justificatif fourni"
+    defaut: false
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  - nom: justificatif_fichier
+    type: file
+    groupe: Fichiers
+    libelle: "Justificatif"
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  # ==========================================================================
+  # IMPACT PAIE (DEMANDE)
+  # ==========================================================================
+  - nom: impacte_paie
+    type: boolean
+    groupe: Paie
+    libelle: "Impacte la paie"
+    defaut: true
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  - nom: traite_paie
+    type: boolean
+    groupe: Paie
+    libelle: "Traité en paie"
+    defaut: false
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  - nom: periode_paie
+    type: text
+    groupe: Paie
+    libelle: "Période paie"
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  # ==========================================================================
+  # CHAMPS COMMUNS
+  # ==========================================================================
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes internes"
+
+  - nom: tags
+    type: tags
+    groupe: Metadata
+    libelle: "Tags"
+
+# =============================================================================
+# WORKFLOW
+# =============================================================================
+workflow:
+  BROUILLON -> SOUMIS: action soumettre
+  SOUMIS -> VALIDE_N1: action valider_n1
+  SOUMIS -> REFUSE: action refuser
+  SOUMIS -> ANNULE: action annuler
+  VALIDE_N1 -> VALIDE: action valider_n2
+  VALIDE_N1 -> REFUSE: action refuser
+  VALIDE_N1 -> ANNULE: action annuler
+  VALIDE -> ANNULE: action annuler
+
+# =============================================================================
+# INDEX
+# =============================================================================
+index:
+  - reference
+  - type_enregistrement
+  - employe_id
+  - annee
+  - type_conge
+  - date_debut
+  - date_fin
+  - statut
+
+# =============================================================================
+# RECHERCHE
+# =============================================================================
+recherche:
+  - reference
+  - employe_nom
+  - type_conge
+  - motif
+  - annee
+
+# =============================================================================
+# AFFICHAGE LISTE
+# =============================================================================
+affichage_liste:
+  - reference
+  - type_enregistrement
+  - employe_nom
+  - type_conge
+  - date_debut
+  - date_fin
+  - nombre_jours
+  - statut
+
+# =============================================================================
+# TRI PAR DÉFAUT
+# =============================================================================
+tri_defaut: date_debut
+tri_ordre: desc
+
+# =============================================================================
+# FILTRES RAPIDES
+# =============================================================================
+filtres_rapides:
+  - nom: demandes
+    libelle: "Demandes"
+    filtre:
+      type_enregistrement: DEMANDE
+
+  - nom: soldes
+    libelle: "Soldes"
+    filtre:
+      type_enregistrement: SOLDE
+
+  - nom: en_attente
+    libelle: "En attente"
+    filtre:
+      type_enregistrement: DEMANDE
+      statut: [SOUMIS, VALIDE_N1]
+
+  - nom: valides
+    libelle: "Validés"
+    filtre:
+      type_enregistrement: DEMANDE
+      statut: VALIDE
+
+  - nom: refuses
+    libelle: "Refusés"
+    filtre:
+      type_enregistrement: DEMANDE
+      statut: REFUSE
+
+  - nom: ce_mois
+    libelle: "Ce mois"
+    filtre:
+      type_enregistrement: DEMANDE
+      date_debut: "{mois_courant}"
+
+  - nom: annee_courante
+    libelle: "Soldes année"
+    filtre:
+      type_enregistrement: SOLDE
+      annee: "{annee_courante}"
+
+# =============================================================================
+# ACTIONS
+# =============================================================================
+actions:
+  # Actions demandes
+  - soumettre
+  - valider_n1
+  - valider_n2
+  - refuser
+  - annuler
+  - dupliquer
+  - exporter_pdf
+  - envoyer_notification
+  # Actions soldes
+  - initialiser_soldes
+  - report_n1
+  - acquisition_mensuelle
+  - recalculer_soldes
+  - transfert_cet
+  - exporter_soldes
+
+# =============================================================================
+# PERMISSIONS
+# =============================================================================
+permissions:
+  lecture:
+    - EMPLOYE        # Ses propres demandes/soldes
+    - MANAGER        # Demandes/soldes de son équipe
+    - RH             # Toutes les demandes/soldes
+    - ADMIN          # Toutes les demandes/soldes
+
+  creation:
+    - EMPLOYE        # Demandes uniquement
+    - MANAGER        # Demandes équipe
+    - RH             # Demandes + Soldes
+    - ADMIN          # Tout
+
+  modification:
+    - EMPLOYE        # Ses brouillons uniquement
+    - RH             # Demandes + Soldes
+    - ADMIN          # Tout
+
+  validation_n1:
+    - MANAGER
+    - RH
+    - ADMIN
+
+  validation_n2:
+    - RH
+    - ADMIN
+
+  gestion_soldes:
+    - RH
+    - ADMIN
+
+  suppression:
+    - ADMIN
+
+# =============================================================================
+# NOTIFICATIONS
+# =============================================================================
+notifications:
+  - evenement: soumission
+    destinataires: [manager, rh]
+    template: conge_soumis
+
+  - evenement: validation_n1
+    destinataires: [employe, rh]
+    template: conge_valide_n1
+
+  - evenement: validation_finale
+    destinataires: [employe]
+    template: conge_valide
+
+  - evenement: refus
+    destinataires: [employe]
+    template: conge_refuse
+
+  - evenement: solde_faible
+    destinataires: [employe]
+    template: solde_conge_faible
+    condition: "cp_total_disponible < 5"
+
+# =============================================================================
+# RÈGLES MÉTIER
+# =============================================================================
+regles:
+  # Règles demandes
+  - nom: date_fin_apres_debut
+    condition: "type_enregistrement != 'DEMANDE' OR date_fin >= date_debut"
+    message: "La date de fin doit être après la date de début"
+
+  - nom: solde_suffisant_cp
+    condition: "type_conge != 'CP' OR nombre_jours <= solde_cp_avant"
+    message: "Solde CP insuffisant"
+
+  - nom: solde_suffisant_rtt
+    condition: "type_conge != 'RTT' OR nombre_jours <= solde_rtt_avant"
+    message: "Solde RTT insuffisant"
+
+  - nom: justificatif_maladie
+    condition: "type_conge != 'MALADIE' OR nombre_jours <= 3 OR justificatif_fourni"
+    message: "Justificatif obligatoire pour arrêt maladie > 3 jours"
+
+  # Règles soldes
+  - nom: solde_unique_employe_annee
+    condition: "type_enregistrement != 'SOLDE' OR unique(employe_id, annee)"
+    message: "Un seul enregistrement de solde par employé et par année"
+
+  - nom: cet_plafond
+    condition: "cet_solde <= cet_plafond"
+    message: "Le plafond CET est dépassé"
+
+# =============================================================================
+# CALCULS AUTOMATIQUES
+# =============================================================================
+calculs:
+  # Calcul jours ouvrés entre 2 dates
+  - nom: calcul_nombre_jours
+    declencheur: [date_debut, date_fin, matin_debut, apres_midi_fin]
+    formule: "jours_ouvres(date_debut, date_fin) - (0.5 if not matin_debut else 0) - (0.5 if not apres_midi_fin else 0)"
+    cible: nombre_jours
+    condition: "type_enregistrement == 'DEMANDE'"
+
+  # Snapshot soldes à la soumission
+  - nom: snapshot_soldes
+    declencheur: [statut]
+    condition: "statut == 'SOUMIS'"
+    actions:
+      - copier: solde_cp -> solde_cp_avant
+      - copier: solde_rtt -> solde_rtt_avant
+      - copier: solde_recup -> solde_recup_avant

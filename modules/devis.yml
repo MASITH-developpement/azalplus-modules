@@ -1,0 +1,532 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Devis
+# =============================================================================
+# Gestion des devis : création, envoi, signature, conversion en facture
+
+nom: Devis
+nom_pluriel: Devis
+icone: file-text
+menu: Ventes
+description: "Devis clients : création, envoi, suivi, signature électronique"
+ordre_menu: 2
+
+liste_colonnes:
+  - number
+  - client_nom
+  - reference_client
+  - date
+  - validity_date
+  - total
+  - status
+
+tri_defaut: date
+ordre_defaut: desc
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: number
+    type: text
+    groupe: Identification
+    libelle: "Numéro"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    format: "DEV-{AAAA}{MM}-{####}"
+
+  - nom: reference
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    description: "Référence interne ou client"
+    autocompletion: true
+
+  - nom: title
+    type: text
+    groupe: Identification
+    libelle: "Titre"
+    obligatoire: false
+    autocompletion: true
+
+  # ==========================================================================
+  # CLIENT
+  # ==========================================================================
+  - nom: customer_id
+    type: relation
+    groupe: Client
+    libelle: "Client"
+    relation: clients
+    obligatoire: true
+
+  - nom: donneur_ordre_id
+    type: relation
+    groupe: Client
+    libelle: "Donneur d'ordre"
+    description: "Si renseigné, paie à la place du client (ex: AXA, assureur, mandant)"
+    relation: donneur_ordre
+
+  - nom: client_nom
+    type: text
+    groupe: Client
+    libelle: "Nom client (facturation)"
+    description: "Nom/raison sociale pour facturation"
+
+  - nom: reference_client
+    type: text
+    groupe: Client
+    libelle: "Référence client"
+    description: "N° commande, OS, référence client"
+
+  - nom: numero_os
+    type: text
+    groupe: Client
+    libelle: "N° OS (Ordre de service)"
+    description: "Numéro d'OS apporteur/donneur (Depanneo, AXA, etc.). Repris depuis intervention."
+
+  - nom: contact_id
+    type: relation
+    groupe: Client
+    libelle: "Contact"
+    relation: contacts
+
+  - nom: billing_address
+    type: textarea
+    groupe: Client
+    libelle: "Adresse facturation"
+
+  - nom: delivery_address
+    type: textarea
+    groupe: Client
+    libelle: "Adresse livraison"
+
+  # ==========================================================================
+  # LIENS
+  # ==========================================================================
+  - nom: opportunity_id
+    type: relation
+    groupe: Relations
+    libelle: "Opportunité"
+    relation: crm
+
+  - nom: project_id
+    type: relation
+    groupe: Relations
+    libelle: "Projet"
+    relation: projets
+
+  - nom: assigned_to
+    type: relation
+    groupe: Relations
+    libelle: "Commercial"
+    relation: employes
+
+  # ==========================================================================
+  # DATES
+  # ==========================================================================
+  - nom: date
+    type: date
+    groupe: Dates
+    libelle: "Date"
+    obligatoire: true
+    defaut: now
+
+  - nom: validity_date
+    type: date
+    groupe: Dates
+    libelle: "Date de validité"
+
+  - nom: validity_days
+    type: number
+    groupe: Dates
+    libelle: "Validité (jours)"
+    defaut: 30
+
+  - nom: sent_date
+    type: date
+    groupe: Dates
+    libelle: "Date envoi"
+
+  - nom: accepted_date
+    type: date
+    groupe: Dates
+    libelle: "Date acceptation"
+
+  - nom: refused_date
+    type: date
+    groupe: Dates
+    libelle: "Date refus"
+
+  # ==========================================================================
+  # LIGNES ET MONTANTS
+  # ==========================================================================
+  - nom: lignes
+    type: json
+    groupe: Lignes
+    libelle: "Lignes du devis"
+    defaut: []
+
+  - nom: subtotal
+    type: money
+    groupe: Montants
+    libelle: "Sous-total HT"
+
+  - nom: discount_percent
+    type: number
+    groupe: Montants
+    libelle: "Remise (%)"
+
+  - nom: discount_amount
+    type: money
+    groupe: Montants
+    libelle: "Remise montant"
+
+  - nom: tax_amount
+    type: money
+    groupe: Montants
+    libelle: "TVA"
+
+  - nom: total
+    type: money
+    groupe: Montants
+    libelle: "Total TTC"
+
+  - nom: currency
+    type: text
+    groupe: Montants
+    libelle: "Devise"
+    defaut: "EUR"
+
+  # ==========================================================================
+  # CONDITIONS
+  # ==========================================================================
+  - nom: payment_terms
+    type: select
+    groupe: Conditions
+    libelle: "Conditions de paiement"
+    options: [COMPTANT, 30_DAYS, 45_DAYS, 60_DAYS, END_OF_MONTH, 50_50, 30_70]
+    defaut: COMPTANT
+
+  - nom: payment_terms_text
+    type: text
+    groupe: Conditions
+    libelle: "Texte conditions paiement"
+    autocompletion: true
+
+  - nom: delivery_terms
+    type: text
+    groupe: Conditions
+    libelle: "Conditions de livraison"
+    autocompletion: true
+
+  - nom: warranty_terms
+    type: text
+    groupe: Conditions
+    libelle: "Conditions de garantie"
+    autocompletion: true
+
+  # ==========================================================================
+  # TEXTES
+  # ==========================================================================
+  - nom: introduction
+    type: textarea
+    groupe: Textes
+    libelle: "Introduction"
+
+  - nom: notes
+    type: textarea
+    groupe: Textes
+    libelle: "Notes client"
+
+  - nom: internal_notes
+    type: textarea
+    groupe: Textes
+    libelle: "Notes internes"
+
+  - nom: terms
+    type: textarea
+    groupe: Textes
+    libelle: "CGV / Conditions"
+
+  - nom: conclusion
+    type: textarea
+    groupe: Textes
+    libelle: "Conclusion"
+
+  # ==========================================================================
+  # SIGNATURE CLIENT
+  # ==========================================================================
+  - nom: signature_client
+    type: text
+    groupe: Signature
+    libelle: "Signature"
+
+  - nom: signature_date
+    type: datetime
+    groupe: Signature
+    libelle: "Date signature"
+
+  - nom: signature_ip
+    type: text
+    groupe: Signature
+    libelle: "IP signature"
+
+  - nom: signature_name
+    type: text
+    groupe: Signature
+    libelle: "Nom signataire"
+
+  - nom: cgv_acceptees
+    type: boolean
+    groupe: Signature
+    libelle: "CGV acceptées"
+    defaut: false
+
+  - nom: cgv_acceptees_le
+    type: datetime
+    groupe: Signature
+    libelle: "CGV acceptées le"
+
+  - nom: cgv_acceptees_ip
+    type: text
+    groupe: Signature
+    libelle: "IP acceptation CGV"
+
+  # ==========================================================================
+  # CONVERSION FACTURE
+  # ==========================================================================
+  - nom: converted_to_invoice
+    type: boolean
+    groupe: Conversion
+    libelle: "Converti en facture"
+    defaut: false
+
+  - nom: invoice_id
+    type: relation
+    groupe: Conversion
+    libelle: "Facture"
+    relation: factures
+
+  - nom: converted_at
+    type: datetime
+    groupe: Conversion
+    libelle: "Date conversion"
+
+  - nom: validated_by
+    type: relation
+    groupe: Conversion
+    libelle: "Validé par"
+    relation: employes
+
+  - nom: validated_at
+    type: datetime
+    groupe: Conversion
+    libelle: "Date validation"
+
+  # ==========================================================================
+  # REFUS
+  # ==========================================================================
+  - nom: refusal_reason
+    type: textarea
+    groupe: Suivi
+    libelle: "Motif de refus"
+
+  # ==========================================================================
+  # PORTAIL CLIENT
+  # ==========================================================================
+  - nom: access_token
+    type: text
+    groupe: Portail
+    libelle: "Token accès"
+
+  - nom: viewed_at
+    type: datetime
+    groupe: Portail
+    libelle: "Vu le"
+
+  - nom: view_count
+    type: number
+    groupe: Portail
+    libelle: "Nombre de vues"
+    defaut: 0
+
+  - nom: pdf_url
+    type: text
+    groupe: Portail
+    libelle: "URL PDF"
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: status
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - BROUILLON
+      - VALIDE
+      - ENVOYE
+      - VU
+      - ACCEPTE
+      - REFUSE
+      - FACTURE
+      - ARCHIVE
+      - ANNULE
+    defaut: BROUILLON
+
+  # ==========================================================================
+  # CHAMPS SPÉCIFIQUES BTP (suites: [AZALBTP])
+  # ==========================================================================
+  - nom: chantier_id
+    type: relation
+    groupe: BTP
+    libelle: "Chantier"
+    relation: chantiers
+    suites: [AZALBTP]
+
+  - nom: lot_btp
+    type: text
+    groupe: BTP
+    libelle: "Lot"
+    description: "Lot du marché (ex: Plomberie, Électricité)"
+    autocompletion: true
+    suites: [AZALBTP]
+
+  - nom: corps_etat
+    type: text
+    groupe: BTP
+    libelle: "Corps d'état"
+    autocompletion: true
+    suites: [AZALBTP]
+
+  - nom: maitre_ouvrage
+    type: text
+    groupe: BTP
+    libelle: "Maître d'ouvrage"
+    autocompletion: true
+    suites: [AZALBTP]
+
+  - nom: maitre_oeuvre
+    type: text
+    groupe: BTP
+    libelle: "Maître d'œuvre"
+    autocompletion: true
+    suites: [AZALBTP]
+
+  - nom: retenue_garantie_pct
+    type: number
+    groupe: BTP
+    libelle: "Retenue de garantie (%)"
+    defaut: 5
+    suites: [AZALBTP]
+
+  - nom: retenue_garantie_montant
+    type: money
+    groupe: BTP
+    libelle: "Retenue de garantie"
+    suites: [AZALBTP]
+
+# =============================================================================
+# INDEX
+# =============================================================================
+
+index:
+  - number
+  - customer_id
+  - status
+  - date
+  - assigned_to
+  - project_id
+
+# =============================================================================
+# RECHERCHE
+# =============================================================================
+
+recherche:
+  - number
+  - reference
+  - title
+  - customer_id
+
+# =============================================================================
+# AFFICHAGE LISTE
+# =============================================================================
+
+affichage_liste:
+  - number
+  - title
+  - client_nom
+  - date
+  - validity_date
+  - total
+  - total_ttc
+  - status
+
+# =============================================================================
+# WORKFLOW
+# =============================================================================
+
+workflow:
+  BROUILLON -> VALIDE: "Valider"
+  VALIDE -> ENVOYE: "Envoyer au client"
+  VALIDE -> BROUILLON: "Repasser en brouillon"
+  ENVOYE -> VU: "Vu par client"
+  ENVOYE -> ACCEPTE: "Accepté par client"
+  ENVOYE -> REFUSE: "Refusé par client"
+  ENVOYE -> BROUILLON: "Modifier (nouvelle version)"
+  VU -> ACCEPTE: "Accepté par client"
+  VU -> REFUSE: "Refusé par client"
+  VU -> BROUILLON: "Modifier (nouvelle version)"
+  ACCEPTE -> FACTURE: "Convertir en facture"
+  ACCEPTE -> ARCHIVE: "Archiver"
+  REFUSE -> BROUILLON: "Relancer (nouvelle version)"
+  REFUSE -> ARCHIVE: "Archiver"
+  FACTURE -> ARCHIVE: "Archiver"
+  BROUILLON -> ANNULE: "Annuler"
+
+# =============================================================================
+# ACTIONS
+# =============================================================================
+
+actions:
+  - envoyer_devis
+  - envoyer_signature
+  - exporter_pdf
+  - dupliquer
+  - convertir_facture
+  - relancer_client
+
+# =============================================================================
+# NOTIFICATIONS
+# =============================================================================
+
+notifications:
+  devis_envoye:
+    evenement: changement_statut
+    condition: status == ENVOYE
+    destinataires: [customer_email]
+    message: "Votre devis {{number}} est disponible"
+
+  devis_accepte:
+    evenement: changement_statut
+    condition: status == ACCEPTE
+    destinataires: [assigned_to, facturation]
+    message: "Devis {{number}} accepté — prêt à facturer"
+
+  devis_refuse:
+    evenement: changement_statut
+    condition: status == REFUSE
+    destinataires: [assigned_to]
+    message: "Devis {{number}} refusé : {{refusal_reason}}"
+
+  devis_expire:
+    evenement: date_depassee
+    condition: validity_date < now AND status == ENVOYE
+    destinataires: [assigned_to]
+    message: "Devis {{number}} expiré — relancer le client ?"

@@ -1,0 +1,1713 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# MODULE FORMATION - AZALPLUS
+# =============================================================================
+# Gestion complète de la formation professionnelle française
+# - Plan de développement des compétences (PDC)
+# - CPF, CPF de transition, Pro-A
+# - VAE, Bilan de compétences
+# - Formations obligatoires et réglementaires
+# - Certifications RNCP/RS
+# - OPCO et financements
+# =============================================================================
+
+nom: Formations
+nom_pluriel: Formations
+icone: graduation-cap
+menu: RH
+description: "Gestion complète de la formation professionnelle"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION FORMATION
+  # ==========================================================================
+  - nom: reference
+    type: text
+    groupe: Identification
+    libelle: "Référence formation"
+    obligatoire: true
+
+  - nom: intitule
+    type: text
+    groupe: Identification
+    libelle: "Intitulé formation"
+    obligatoire: true
+    autocompletion: true
+
+  - nom: type_formation
+    type: select
+    groupe: Identification
+    libelle: "Type de formation"
+    options:
+      - Plan de développement des compétences
+      - CPF (temps de travail)
+      - CPF (hors temps de travail)
+      - CPF de transition professionnelle
+      - Pro-A
+      - Contrat de professionnalisation
+      - Contrat d'apprentissage
+      - VAE
+      - Bilan de compétences
+      - Formation obligatoire sécurité
+      - Formation obligatoire réglementaire
+      - Tutorat interne
+      - Coaching
+      - E-learning
+      - AFEST (Action Formation En Situation de Travail)
+    obligatoire: true
+
+  - nom: categorie_formation
+    type: select
+    groupe: Identification
+    libelle: "Catégorie"
+    options:
+      - Adaptation au poste
+      - Développement des compétences
+      - Maintien dans l'emploi
+      - Reconversion
+      - Promotion
+      - Prévention
+      - Sécurité
+      - Obligatoire réglementaire
+      - Management
+      - Technique métier
+      - Bureautique
+      - Langues
+      - Soft skills
+      - Certification
+
+  - nom: domaine_formation
+    type: text
+    groupe: Identification
+    libelle: "Domaine"
+    autocompletion: true
+
+  - nom: sous_domaine
+    type: text
+    groupe: Identification
+    libelle: "Sous-domaine"
+    autocompletion: true
+
+  - nom: code_formacode
+    type: text
+    groupe: Identification
+    libelle: "Code FORMACODE"
+
+  - nom: code_nsf
+    type: text
+    groupe: Identification
+    libelle: "Code NSF"
+
+  - nom: description_formation
+    type: textarea
+    groupe: Identification
+    libelle: "Description"
+    autocompletion: true
+
+  - nom: objectifs_pedagogiques
+    type: textarea
+    groupe: Identification
+    libelle: "Objectifs pédagogiques"
+    autocompletion: true
+
+  - nom: prerequis
+    type: textarea
+    groupe: Identification
+    libelle: "Prérequis"
+    autocompletion: true
+
+  - nom: public_cible
+    type: text
+    groupe: Identification
+    libelle: "Public cible"
+    autocompletion: true
+
+  - nom: competences_visees
+    type: tags
+    groupe: Identification
+    libelle: "Compétences visées"
+
+  # ==========================================================================
+  # ORGANISME DE FORMATION
+  # ==========================================================================
+  - nom: organisme_formation
+    type: text
+    groupe: Organisme
+    libelle: "Organisme de formation"
+    autocompletion: true
+
+  - nom: siret_organisme
+    type: text
+    groupe: Organisme
+    libelle: "SIRET organisme"
+
+  - nom: numero_declaration_activite
+    type: text
+    groupe: Organisme
+    libelle: "N° déclaration activité"
+    description: "Numéro préfectoral"
+
+  - nom: certification_qualiopi
+    type: boolean
+    groupe: Organisme
+    libelle: "Certification Qualiopi"
+    defaut: false
+
+  - nom: date_certification_qualiopi
+    type: date
+    groupe: Organisme
+    libelle: "Date certification Qualiopi"
+
+  - nom: categories_qualiopi
+    type: tags
+    groupe: Organisme
+    libelle: "Catégories Qualiopi"
+    options:
+      - Actions de formation
+      - Bilans de compétences
+      - VAE
+      - Apprentissage
+
+  - nom: contact_organisme
+    type: text
+    groupe: Organisme
+    libelle: "Contact organisme"
+    autocompletion: true
+
+  - nom: email_organisme
+    type: email
+    groupe: Organisme
+    libelle: "Email organisme"
+
+  - nom: telephone_organisme
+    type: tel
+    groupe: Organisme
+    libelle: "Téléphone organisme"
+
+  - nom: adresse_organisme
+    type: text
+    groupe: Organisme
+    libelle: "Adresse organisme"
+    autocompletion: true
+
+  - nom: formateur_principal
+    type: text
+    groupe: Organisme
+    libelle: "Formateur principal"
+    autocompletion: true
+
+  - nom: cv_formateur
+    type: file
+    groupe: Organisme
+    libelle: "CV formateur"
+
+  - nom: evaluation_organisme
+    type: select
+    groupe: Organisme
+    libelle: "Évaluation organisme"
+    options:
+      - Excellent
+      - Bon
+      - Satisfaisant
+      - À améliorer
+      - Non recommandé
+
+  - nom: commentaire_organisme
+    type: textarea
+    groupe: Organisme
+    libelle: "Commentaire organisme"
+    autocompletion: true
+
+  # ==========================================================================
+  # MODALITÉS PÉDAGOGIQUES
+  # ==========================================================================
+  - nom: modalite_formation
+    type: select
+    groupe: Modalites
+    libelle: "Modalité"
+    options:
+      - Présentiel
+      - Distanciel synchrone
+      - Distanciel asynchrone (e-learning)
+      - Blended (mixte)
+      - AFEST
+      - Tutorat
+      - Coaching individuel
+      - Classe virtuelle
+
+  - nom: lieu_formation
+    type: select
+    groupe: Modalites
+    libelle: "Lieu"
+    options:
+      - Intra (dans l'entreprise)
+      - Inter (chez l'organisme)
+      - À distance
+      - Mixte
+
+  - nom: adresse_formation
+    type: text
+    groupe: Modalites
+    libelle: "Adresse de formation"
+    autocompletion: true
+
+  - nom: duree_heures
+    type: number
+    groupe: Modalites
+    libelle: "Durée (heures)"
+    obligatoire: true
+
+  - nom: duree_jours
+    type: number
+    groupe: Modalites
+    libelle: "Durée (jours)"
+
+  - nom: rythme_formation
+    type: select
+    groupe: Modalites
+    libelle: "Rythme"
+    options:
+      - Temps plein
+      - Temps partiel
+      - Discontinu
+      - À la carte
+
+  - nom: horaires_formation
+    type: text
+    groupe: Modalites
+    libelle: "Horaires"
+    autocompletion: true
+
+  - nom: effectif_minimum
+    type: number
+    groupe: Modalites
+    libelle: "Effectif minimum"
+
+  - nom: effectif_maximum
+    type: number
+    groupe: Modalites
+    libelle: "Effectif maximum"
+
+  - nom: nombre_participants
+    type: number
+    groupe: Modalites
+    libelle: "Nombre participants"
+
+  - nom: supports_pedagogiques
+    type: tags
+    groupe: Modalites
+    libelle: "Supports pédagogiques"
+    options:
+      - Supports papier
+      - Supports numériques
+      - Vidéos
+      - Exercices pratiques
+      - Études de cas
+      - Simulations
+      - Jeux de rôle
+      - Quiz
+      - Plateforme LMS
+
+  - nom: materiels_requis
+    type: text
+    groupe: Modalites
+    libelle: "Matériels requis"
+    autocompletion: true
+
+  - nom: accessibilite_handicap
+    type: boolean
+    groupe: Modalites
+    libelle: "Accessible handicap"
+    defaut: false
+
+  - nom: amenagements_handicap
+    type: text
+    groupe: Modalites
+    libelle: "Aménagements handicap"
+    autocompletion: true
+
+  # ==========================================================================
+  # PLANIFICATION
+  # ==========================================================================
+  - nom: date_debut
+    type: date
+    groupe: Planification
+    libelle: "Date début"
+    obligatoire: true
+
+  - nom: date_fin
+    type: date
+    groupe: Planification
+    libelle: "Date fin"
+
+  - nom: dates_sessions
+    type: json
+    groupe: Planification
+    libelle: "Dates des sessions"
+
+  - nom: annee_plan
+    type: number
+    groupe: Planification
+    libelle: "Année plan formation"
+
+  - nom: priorite
+    type: select
+    groupe: Planification
+    libelle: "Priorité"
+    options:
+      - Obligatoire
+      - Haute
+      - Moyenne
+      - Basse
+
+  - nom: delai_inscription
+    type: date
+    groupe: Planification
+    libelle: "Date limite inscription"
+
+  - nom: rappel_inscription
+    type: boolean
+    groupe: Planification
+    libelle: "Rappel inscription"
+    defaut: true
+
+  - nom: convocation_envoyee
+    type: boolean
+    groupe: Planification
+    libelle: "Convocation envoyée"
+    defaut: false
+
+  - nom: date_convocation
+    type: date
+    groupe: Planification
+    libelle: "Date envoi convocation"
+
+  # ==========================================================================
+  # PARTICIPANTS
+  # ==========================================================================
+  - nom: stagiaire_id
+    type: relation
+    groupe: Participants
+    libelle: "Stagiaire"
+    relation: rh
+
+  - nom: stagiaires
+    type: json
+    groupe: Participants
+    libelle: "Liste stagiaires"
+
+  - nom: nombre_inscrits
+    type: number
+    groupe: Participants
+    libelle: "Nombre d'inscrits"
+
+  - nom: nombre_presents
+    type: number
+    groupe: Participants
+    libelle: "Nombre de présents"
+
+  - nom: taux_presence
+    type: number
+    groupe: Participants
+    libelle: "Taux de présence (%)"
+
+  - nom: service_demandeur
+    type: text
+    groupe: Participants
+    libelle: "Service demandeur"
+    autocompletion: true
+
+  - nom: manager_valideur
+    type: relation
+    groupe: Participants
+    libelle: "Manager valideur"
+    relation: rh
+
+  - nom: responsable_formation
+    type: relation
+    groupe: Participants
+    libelle: "Responsable formation"
+    relation: rh
+
+  - nom: liste_presence
+    type: file
+    groupe: Participants
+    libelle: "Feuille de présence"
+
+  - nom: emargement_digital
+    type: boolean
+    groupe: Participants
+    libelle: "Émargement digital"
+    defaut: false
+
+  # ==========================================================================
+  # FINANCEMENT
+  # ==========================================================================
+  - nom: cout_pedagogique_ht
+    type: money
+    groupe: Financement
+    libelle: "Coût pédagogique HT"
+
+  - nom: cout_pedagogique_ttc
+    type: money
+    groupe: Financement
+    libelle: "Coût pédagogique TTC"
+
+  - nom: cout_par_stagiaire
+    type: money
+    groupe: Financement
+    libelle: "Coût par stagiaire"
+
+  - nom: frais_annexes
+    type: money
+    groupe: Financement
+    libelle: "Frais annexes"
+    description: "Déplacement, hébergement, repas"
+
+  - nom: detail_frais_annexes
+    type: json
+    groupe: Financement
+    libelle: "Détail frais annexes"
+
+  - nom: cout_total
+    type: money
+    groupe: Financement
+    libelle: "Coût total formation"
+
+  - nom: mode_financement
+    type: select
+    groupe: Financement
+    libelle: "Mode de financement"
+    options:
+      - Plan de développement des compétences
+      - OPCO
+      - CPF
+      - CPF co-construit
+      - CPF de transition
+      - Pro-A
+      - FNE-Formation
+      - Pôle Emploi
+      - Région
+      - Mixte
+      - Auto-financement entreprise
+
+  - nom: opco
+    type: select
+    groupe: Financement
+    libelle: "OPCO"
+    options:
+      - OPCO EP (Entreprises de Proximité)
+      - OPCO Atlas (Services financiers)
+      - OPCO Santé
+      - OPCO Commerce
+      - OPCO Mobilités
+      - OPCO Constructys (BTP)
+      - OPCO AKTO
+      - OPCO 2i (Interindustriel)
+      - OPCO AFDAS (Culture, Médias)
+      - OCAPIAT (Agriculture)
+      - Uniformation (Économie sociale)
+      - Autre
+
+  - nom: numero_dossier_opco
+    type: text
+    groupe: Financement
+    libelle: "N° dossier OPCO"
+
+  - nom: date_demande_opco
+    type: date
+    groupe: Financement
+    libelle: "Date demande OPCO"
+
+  - nom: accord_opco
+    type: select
+    groupe: Financement
+    libelle: "Accord OPCO"
+    options:
+      - En attente
+      - Accordé total
+      - Accordé partiel
+      - Refusé
+
+  - nom: montant_accorde_opco
+    type: money
+    groupe: Financement
+    libelle: "Montant accordé OPCO"
+
+  - nom: date_accord_opco
+    type: date
+    groupe: Financement
+    libelle: "Date accord OPCO"
+
+  - nom: prise_en_charge_cpf
+    type: money
+    groupe: Financement
+    libelle: "Prise en charge CPF"
+
+  - nom: abondement_employeur_cpf
+    type: money
+    groupe: Financement
+    libelle: "Abondement employeur CPF"
+
+  - nom: reste_a_charge_entreprise
+    type: money
+    groupe: Financement
+    libelle: "Reste à charge entreprise"
+
+  - nom: reste_a_charge_salarie
+    type: money
+    groupe: Financement
+    libelle: "Reste à charge salarié"
+
+  - nom: subvention_region
+    type: money
+    groupe: Financement
+    libelle: "Subvention région"
+
+  - nom: aide_pole_emploi
+    type: money
+    groupe: Financement
+    libelle: "Aide Pôle Emploi"
+
+  - nom: fne_formation
+    type: boolean
+    groupe: Financement
+    libelle: "FNE-Formation"
+    defaut: false
+
+  - nom: montant_fne
+    type: money
+    groupe: Financement
+    libelle: "Montant FNE"
+
+  - nom: convention_formation
+    type: file
+    groupe: Financement
+    libelle: "Convention de formation"
+
+  - nom: bon_commande
+    type: file
+    groupe: Financement
+    libelle: "Bon de commande"
+
+  - nom: devis_signe
+    type: file
+    groupe: Financement
+    libelle: "Devis signé"
+
+  - nom: facture_formation
+    type: file
+    groupe: Financement
+    libelle: "Facture formation"
+
+  - nom: statut_paiement
+    type: select
+    groupe: Financement
+    libelle: "Statut paiement"
+    options:
+      - Non facturé
+      - Facturé
+      - Payé partiellement
+      - Payé intégralement
+
+  # ==========================================================================
+  # CPF (Compte Personnel de Formation)
+  # ==========================================================================
+  - nom: eligible_cpf
+    type: boolean
+    groupe: CPF
+    libelle: "Éligible CPF"
+    defaut: false
+
+  - nom: code_cpf
+    type: text
+    groupe: CPF
+    libelle: "Code CPF"
+
+  - nom: formation_sur_temps_travail
+    type: boolean
+    groupe: CPF
+    libelle: "Sur temps de travail"
+    defaut: true
+
+  - nom: accord_employeur_cpf
+    type: boolean
+    groupe: CPF
+    libelle: "Accord employeur"
+    defaut: false
+
+  - nom: date_accord_employeur
+    type: date
+    groupe: CPF
+    libelle: "Date accord employeur"
+
+  - nom: cpf_co_construit
+    type: boolean
+    groupe: CPF
+    libelle: "CPF co-construit"
+    defaut: false
+
+  - nom: montant_mobilise_cpf
+    type: money
+    groupe: CPF
+    libelle: "Montant mobilisé CPF"
+
+  - nom: cpf_transition
+    type: boolean
+    groupe: CPF
+    libelle: "CPF de transition (ex-CIF)"
+    defaut: false
+
+  - nom: commission_cpf_transition
+    type: text
+    groupe: CPF
+    libelle: "Commission paritaire"
+    autocompletion: true
+
+  - nom: dossier_cpf_transition
+    type: file
+    groupe: CPF
+    libelle: "Dossier CPF transition"
+
+  - nom: maintien_remuneration_cpf
+    type: boolean
+    groupe: CPF
+    libelle: "Maintien rémunération"
+    defaut: true
+
+  # ==========================================================================
+  # CERTIFICATION
+  # ==========================================================================
+  - nom: formation_certifiante
+    type: boolean
+    groupe: Certification
+    libelle: "Formation certifiante"
+    defaut: false
+
+  - nom: type_certification
+    type: select
+    groupe: Certification
+    libelle: "Type certification"
+    options:
+      - Diplôme d'État
+      - Titre professionnel
+      - Certificat de qualification professionnelle (CQP)
+      - Certification RNCP
+      - Certification RS
+      - Habilitation
+      - Attestation de compétences
+      - Certificat de réalisation
+
+  - nom: code_rncp
+    type: text
+    groupe: Certification
+    libelle: "Code RNCP"
+
+  - nom: code_rs
+    type: text
+    groupe: Certification
+    libelle: "Code RS"
+
+  - nom: niveau_certification
+    type: select
+    groupe: Certification
+    libelle: "Niveau certification"
+    options:
+      - Niveau 8 (Bac+8)
+      - Niveau 7 (Bac+5)
+      - Niveau 6 (Bac+3/4)
+      - Niveau 5 (Bac+2)
+      - Niveau 4 (Bac)
+      - Niveau 3 (CAP/BEP)
+      - Sans niveau
+
+  - nom: intitule_certification
+    type: text
+    groupe: Certification
+    libelle: "Intitulé certification"
+    autocompletion: true
+
+  - nom: organisme_certificateur
+    type: text
+    groupe: Certification
+    libelle: "Organisme certificateur"
+    autocompletion: true
+
+  - nom: date_examen
+    type: date
+    groupe: Certification
+    libelle: "Date examen"
+
+  - nom: resultat_certification
+    type: select
+    groupe: Certification
+    libelle: "Résultat"
+    options:
+      - En attente
+      - Réussi
+      - Réussi avec mention
+      - Validation partielle
+      - Échec
+      - Absent
+
+  - nom: date_obtention_certification
+    type: date
+    groupe: Certification
+    libelle: "Date obtention"
+
+  - nom: certificat_diplome
+    type: file
+    groupe: Certification
+    libelle: "Certificat / Diplôme"
+
+  - nom: validite_certification
+    type: date
+    groupe: Certification
+    libelle: "Date validité certification"
+
+  - nom: renouvellement_requis
+    type: boolean
+    groupe: Certification
+    libelle: "Renouvellement requis"
+    defaut: false
+
+  - nom: blocs_competences_valides
+    type: json
+    groupe: Certification
+    libelle: "Blocs de compétences validés"
+
+  # ==========================================================================
+  # VAE (Validation des Acquis de l'Expérience)
+  # ==========================================================================
+  - nom: parcours_vae
+    type: boolean
+    groupe: VAE
+    libelle: "Parcours VAE"
+    defaut: false
+
+  - nom: certification_visee_vae
+    type: text
+    groupe: VAE
+    libelle: "Certification visée"
+    autocompletion: true
+
+  - nom: organisme_certificateur_vae
+    type: text
+    groupe: VAE
+    libelle: "Organisme certificateur"
+    autocompletion: true
+
+  - nom: accompagnateur_vae
+    type: text
+    groupe: VAE
+    libelle: "Accompagnateur VAE"
+    autocompletion: true
+
+  - nom: heures_accompagnement_vae
+    type: number
+    groupe: VAE
+    libelle: "Heures accompagnement"
+
+  - nom: livret_1_depose
+    type: boolean
+    groupe: VAE
+    libelle: "Livret 1 déposé"
+    defaut: false
+
+  - nom: date_depot_livret_1
+    type: date
+    groupe: VAE
+    libelle: "Date dépôt livret 1"
+
+  - nom: recevabilite_livret_1
+    type: select
+    groupe: VAE
+    libelle: "Recevabilité livret 1"
+    options:
+      - En attente
+      - Recevable
+      - Non recevable
+
+  - nom: livret_2_depose
+    type: boolean
+    groupe: VAE
+    libelle: "Livret 2 déposé"
+    defaut: false
+
+  - nom: date_depot_livret_2
+    type: date
+    groupe: VAE
+    libelle: "Date dépôt livret 2"
+
+  - nom: date_jury_vae
+    type: date
+    groupe: VAE
+    libelle: "Date jury VAE"
+
+  - nom: resultat_vae
+    type: select
+    groupe: VAE
+    libelle: "Résultat VAE"
+    options:
+      - En attente
+      - Validation totale
+      - Validation partielle
+      - Refus de validation
+
+  - nom: blocs_valides_vae
+    type: json
+    groupe: VAE
+    libelle: "Blocs validés"
+
+  - nom: experience_complementaire_requise
+    type: text
+    groupe: VAE
+    libelle: "Expérience complémentaire"
+    autocompletion: true
+
+  - nom: conge_vae_utilise
+    type: number
+    groupe: VAE
+    libelle: "Congé VAE utilisé (h)"
+
+  # ==========================================================================
+  # BILAN DE COMPÉTENCES
+  # ==========================================================================
+  - nom: bilan_competences
+    type: boolean
+    groupe: BilanCompetences
+    libelle: "Bilan de compétences"
+    defaut: false
+
+  - nom: objectif_bilan
+    type: select
+    groupe: BilanCompetences
+    libelle: "Objectif bilan"
+    options:
+      - Faire le point
+      - Préparer une reconversion
+      - Évoluer en interne
+      - Valider un projet professionnel
+      - Préparer une création d'entreprise
+
+  - nom: centre_bilan
+    type: text
+    groupe: BilanCompetences
+    libelle: "Centre de bilan"
+    autocompletion: true
+
+  - nom: conseiller_bilan
+    type: text
+    groupe: BilanCompetences
+    libelle: "Conseiller bilan"
+    autocompletion: true
+
+  - nom: date_debut_bilan
+    type: date
+    groupe: BilanCompetences
+    libelle: "Date début bilan"
+
+  - nom: date_fin_bilan
+    type: date
+    groupe: BilanCompetences
+    libelle: "Date fin bilan"
+
+  - nom: heures_bilan
+    type: number
+    groupe: BilanCompetences
+    libelle: "Nombre d'heures"
+
+  - nom: phase_bilan
+    type: select
+    groupe: BilanCompetences
+    libelle: "Phase en cours"
+    options:
+      - Phase préliminaire
+      - Phase d'investigation
+      - Phase de conclusion
+
+  - nom: synthese_bilan
+    type: file
+    groupe: BilanCompetences
+    libelle: "Synthèse bilan"
+
+  - nom: projet_professionnel_defini
+    type: text
+    groupe: BilanCompetences
+    libelle: "Projet professionnel défini"
+    autocompletion: true
+
+  - nom: plan_action_bilan
+    type: json
+    groupe: BilanCompetences
+    libelle: "Plan d'action"
+
+  - nom: suivi_6_mois
+    type: boolean
+    groupe: BilanCompetences
+    libelle: "Suivi 6 mois réalisé"
+    defaut: false
+
+  # ==========================================================================
+  # FORMATIONS OBLIGATOIRES
+  # ==========================================================================
+  - nom: formation_obligatoire
+    type: boolean
+    groupe: Obligatoire
+    libelle: "Formation obligatoire"
+    defaut: false
+
+  - nom: type_obligation
+    type: select
+    groupe: Obligatoire
+    libelle: "Type d'obligation"
+    options:
+      - Sécurité au travail
+      - Habilitation électrique
+      - CACES
+      - Amiante SS3/SS4
+      - Travail en hauteur
+      - Espaces confinés
+      - AIPR
+      - SST
+      - Incendie
+      - HACCP
+      - Hygiène alimentaire
+      - Transport matières dangereuses
+      - Radioprotection
+      - Premiers secours
+      - Gestes et postures
+      - Conduite engins
+      - Autre réglementaire
+
+  - nom: base_reglementaire
+    type: text
+    groupe: Obligatoire
+    libelle: "Base réglementaire"
+    description: "Texte de loi, décret"
+    autocompletion: true
+
+  - nom: periodicite_recyclage
+    type: select
+    groupe: Obligatoire
+    libelle: "Périodicité recyclage"
+    options:
+      - Annuel
+      - Tous les 2 ans
+      - Tous les 3 ans
+      - Tous les 5 ans
+      - Tous les 10 ans
+      - Unique
+
+  - nom: date_prochain_recyclage
+    type: date
+    groupe: Obligatoire
+    libelle: "Prochain recyclage"
+
+  - nom: alerte_recyclage
+    type: boolean
+    groupe: Obligatoire
+    libelle: "Alerte recyclage"
+    defaut: true
+
+  - nom: delai_alerte_jours
+    type: number
+    groupe: Obligatoire
+    libelle: "Délai alerte (jours)"
+    defaut: 60
+
+  - nom: habilitation_delivree
+    type: boolean
+    groupe: Obligatoire
+    libelle: "Habilitation délivrée"
+    defaut: false
+
+  - nom: niveau_habilitation
+    type: text
+    groupe: Obligatoire
+    libelle: "Niveau habilitation"
+    autocompletion: true
+
+  - nom: titre_habilitation
+    type: file
+    groupe: Obligatoire
+    libelle: "Titre d'habilitation"
+
+  - nom: date_validite_habilitation
+    type: date
+    groupe: Obligatoire
+    libelle: "Date validité habilitation"
+
+  # ==========================================================================
+  # ÉVALUATION FORMATION
+  # ==========================================================================
+  - nom: evaluation_a_chaud_realisee
+    type: boolean
+    groupe: Evaluation
+    libelle: "Évaluation à chaud réalisée"
+    defaut: false
+
+  - nom: date_evaluation_chaud
+    type: date
+    groupe: Evaluation
+    libelle: "Date évaluation à chaud"
+
+  - nom: note_satisfaction_globale
+    type: number
+    groupe: Evaluation
+    libelle: "Note satisfaction (1-10)"
+
+  - nom: note_contenu
+    type: number
+    groupe: Evaluation
+    libelle: "Note contenu (1-10)"
+
+  - nom: note_formateur
+    type: number
+    groupe: Evaluation
+    libelle: "Note formateur (1-10)"
+
+  - nom: note_organisation
+    type: number
+    groupe: Evaluation
+    libelle: "Note organisation (1-10)"
+
+  - nom: note_supports
+    type: number
+    groupe: Evaluation
+    libelle: "Note supports (1-10)"
+
+  - nom: recommandation_formation
+    type: select
+    groupe: Evaluation
+    libelle: "Recommanderait cette formation"
+    options:
+      - Oui absolument
+      - Oui probablement
+      - Non probablement pas
+      - Non absolument pas
+
+  - nom: commentaire_stagiaire
+    type: textarea
+    groupe: Evaluation
+    libelle: "Commentaire stagiaire"
+    autocompletion: true
+
+  - nom: questionnaire_satisfaction
+    type: file
+    groupe: Evaluation
+    libelle: "Questionnaire satisfaction"
+
+  - nom: evaluation_a_froid_realisee
+    type: boolean
+    groupe: Evaluation
+    libelle: "Évaluation à froid réalisée"
+    defaut: false
+
+  - nom: date_evaluation_froid
+    type: date
+    groupe: Evaluation
+    libelle: "Date évaluation à froid"
+    description: "3 à 6 mois après la formation"
+
+  - nom: competences_acquises_evaluees
+    type: select
+    groupe: Evaluation
+    libelle: "Compétences acquises"
+    options:
+      - Totalement
+      - Partiellement
+      - Insuffisamment
+      - Non évaluable
+
+  - nom: application_terrain
+    type: select
+    groupe: Evaluation
+    libelle: "Application sur le terrain"
+    options:
+      - Immédiate et régulière
+      - Progressive
+      - Occasionnelle
+      - Non applicable actuellement
+
+  - nom: impact_performance
+    type: select
+    groupe: Evaluation
+    libelle: "Impact sur la performance"
+    options:
+      - Fort positif
+      - Positif
+      - Neutre
+      - Non mesurable
+
+  - nom: roi_formation
+    type: number
+    groupe: Evaluation
+    libelle: "ROI estimé (%)"
+
+  - nom: evaluation_manager
+    type: textarea
+    groupe: Evaluation
+    libelle: "Évaluation manager"
+    autocompletion: true
+
+  - nom: plan_renforcement
+    type: text
+    groupe: Evaluation
+    libelle: "Plan de renforcement"
+    autocompletion: true
+
+  # ==========================================================================
+  # ENTRETIEN PROFESSIONNEL
+  # ==========================================================================
+  - nom: lie_entretien_professionnel
+    type: boolean
+    groupe: EntretienPro
+    libelle: "Lié à entretien professionnel"
+    defaut: false
+
+  - nom: date_entretien_pro
+    type: date
+    groupe: EntretienPro
+    libelle: "Date entretien professionnel"
+
+  - nom: besoin_identifie_entretien
+    type: boolean
+    groupe: EntretienPro
+    libelle: "Besoin identifié en entretien"
+    defaut: false
+
+  - nom: commentaire_entretien
+    type: text
+    groupe: EntretienPro
+    libelle: "Commentaire entretien"
+    autocompletion: true
+
+  - nom: engagement_formation_2_ans
+    type: boolean
+    groupe: EntretienPro
+    libelle: "Engagement formation 2 ans"
+    defaut: false
+
+  - nom: bilan_6_ans_realise
+    type: boolean
+    groupe: EntretienPro
+    libelle: "Bilan 6 ans réalisé"
+    defaut: false
+
+  - nom: date_bilan_6_ans
+    type: date
+    groupe: EntretienPro
+    libelle: "Date bilan 6 ans"
+
+  - nom: abondement_correctif_cpf
+    type: boolean
+    groupe: EntretienPro
+    libelle: "Abondement correctif CPF"
+    description: "Si obligations non respectées"
+    defaut: false
+
+  - nom: montant_abondement_correctif
+    type: money
+    groupe: EntretienPro
+    libelle: "Montant abondement correctif"
+
+  # ==========================================================================
+  # E-LEARNING
+  # ==========================================================================
+  - nom: plateforme_elearning
+    type: text
+    groupe: ELearning
+    libelle: "Plateforme e-learning"
+    autocompletion: true
+
+  - nom: url_formation
+    type: text
+    groupe: ELearning
+    libelle: "URL formation"
+
+  - nom: identifiant_stagiaire
+    type: text
+    groupe: ELearning
+    libelle: "Identifiant stagiaire"
+
+  - nom: progression_elearning
+    type: number
+    groupe: ELearning
+    libelle: "Progression (%)"
+
+  - nom: temps_connexion_total
+    type: number
+    groupe: ELearning
+    libelle: "Temps connexion (min)"
+
+  - nom: modules_completes
+    type: json
+    groupe: ELearning
+    libelle: "Modules complétés"
+
+  - nom: score_quiz
+    type: number
+    groupe: ELearning
+    libelle: "Score quiz (%)"
+
+  - nom: date_derniere_connexion
+    type: datetime
+    groupe: ELearning
+    libelle: "Dernière connexion"
+
+  - nom: certificat_completion
+    type: file
+    groupe: ELearning
+    libelle: "Certificat de complétion"
+
+  - nom: badge_obtenu
+    type: text
+    groupe: ELearning
+    libelle: "Badge obtenu"
+    autocompletion: true
+
+  # ==========================================================================
+  # AFEST (Action de Formation En Situation de Travail)
+  # ==========================================================================
+  - nom: formation_afest
+    type: boolean
+    groupe: AFEST
+    libelle: "Formation AFEST"
+    defaut: false
+
+  - nom: tuteur_afest
+    type: relation
+    groupe: AFEST
+    libelle: "Tuteur/formateur AFEST"
+    relation: rh
+
+  - nom: objectifs_operationnels_afest
+    type: textarea
+    groupe: AFEST
+    libelle: "Objectifs opérationnels"
+    autocompletion: true
+
+  - nom: situations_travail_formatives
+    type: json
+    groupe: AFEST
+    libelle: "Situations de travail formatives"
+
+  - nom: sequences_reflexives
+    type: json
+    groupe: AFEST
+    libelle: "Séquences réflexives"
+
+  - nom: criteres_evaluation_afest
+    type: json
+    groupe: AFEST
+    libelle: "Critères d'évaluation"
+
+  - nom: protocole_afest
+    type: file
+    groupe: AFEST
+    libelle: "Protocole AFEST"
+
+  - nom: preuve_afest
+    type: file
+    groupe: AFEST
+    libelle: "Preuves de réalisation"
+
+  # ==========================================================================
+  # TUTORAT
+  # ==========================================================================
+  - nom: formation_tutorat
+    type: boolean
+    groupe: Tutorat
+    libelle: "Formation par tutorat"
+    defaut: false
+
+  - nom: tuteur
+    type: relation
+    groupe: Tutorat
+    libelle: "Tuteur"
+    relation: rh
+
+  - nom: tuteur_forme
+    type: boolean
+    groupe: Tutorat
+    libelle: "Tuteur formé"
+    defaut: false
+
+  - nom: date_formation_tuteur
+    type: date
+    groupe: Tutorat
+    libelle: "Date formation tuteur"
+
+  - nom: objectifs_tutorat
+    type: textarea
+    groupe: Tutorat
+    libelle: "Objectifs tutorat"
+    autocompletion: true
+
+  - nom: plan_tutorat
+    type: json
+    groupe: Tutorat
+    libelle: "Plan de tutorat"
+
+  - nom: points_etape_tutorat
+    type: json
+    groupe: Tutorat
+    libelle: "Points d'étape"
+
+  - nom: evaluation_fin_tutorat
+    type: textarea
+    groupe: Tutorat
+    libelle: "Évaluation fin tutorat"
+    autocompletion: true
+
+  - nom: prime_tuteur
+    type: money
+    groupe: Tutorat
+    libelle: "Prime tuteur"
+
+  # ==========================================================================
+  # DOCUMENTS
+  # ==========================================================================
+  - nom: programme_formation
+    type: file
+    groupe: Documents
+    libelle: "Programme formation"
+
+  - nom: reglement_interieur_of
+    type: file
+    groupe: Documents
+    libelle: "Règlement intérieur OF"
+
+  - nom: attestation_entree
+    type: file
+    groupe: Documents
+    libelle: "Attestation d'entrée"
+
+  - nom: attestation_assiduite
+    type: file
+    groupe: Documents
+    libelle: "Attestation d'assiduité"
+
+  - nom: certificat_realisation
+    type: file
+    groupe: Documents
+    libelle: "Certificat de réalisation"
+
+  - nom: attestation_competences
+    type: file
+    groupe: Documents
+    libelle: "Attestation de compétences"
+
+  - nom: supports_remis
+    type: file
+    groupe: Documents
+    libelle: "Supports remis"
+
+  - nom: pv_evaluation
+    type: file
+    groupe: Documents
+    libelle: "PV d'évaluation"
+
+  # ==========================================================================
+  # STATUT
+  # ==========================================================================
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Identifiée (besoin)
+      - Demandée
+      - Validée manager
+      - Validée RH
+      - En attente financement
+      - Financement accordé
+      - Inscrit
+      - Convoqué
+      - En cours
+      - Terminée
+      - Évaluée
+      - Annulée
+      - Reportée
+    defaut: Identifiée (besoin)
+
+  - nom: date_changement_statut
+    type: datetime
+    groupe: Statut
+    libelle: "Date changement statut"
+
+  - nom: motif_annulation
+    type: text
+    groupe: Statut
+    libelle: "Motif annulation/report"
+    autocompletion: true
+
+  - nom: notes
+    type: textarea
+    groupe: Statut
+    libelle: "Notes"
+    autocompletion: true
+
+  - nom: date_creation
+    type: datetime
+    groupe: Statut
+    libelle: "Date de création"
+
+  - nom: cree_par
+    type: relation
+    groupe: Statut
+    libelle: "Créé par"
+    relation: utilisateurs
+
+  - nom: date_modification
+    type: datetime
+    groupe: Statut
+    libelle: "Dernière modification"
+
+  - nom: modifie_par
+    type: relation
+    groupe: Statut
+    libelle: "Modifié par"
+    relation: utilisateurs
+
+# =============================================================================
+# INDEX
+# =============================================================================
+index:
+  - reference
+  - intitule
+  - type_formation
+  - organisme_formation
+  - stagiaire_id
+  - date_debut
+  - date_fin
+  - statut
+  - formation_obligatoire
+  - formation_certifiante
+  - eligible_cpf
+  - opco
+  - annee_plan
+
+# =============================================================================
+# RECHERCHE
+# =============================================================================
+recherche:
+  - intitule
+  - organisme_formation
+  - domaine_formation
+  - formateur_principal
+  - code_rncp
+
+# =============================================================================
+# AFFICHAGE LISTE
+# =============================================================================
+affichage_liste:
+  - reference
+  - intitule
+  - type_formation
+  - stagiaire_id
+  - date_debut
+  - duree_heures
+  - organisme_formation
+  - cout_total
+  - statut
+
+# =============================================================================
+# GROUPES
+# =============================================================================
+groupes:
+  - Identification
+  - Organisme
+  - Modalites
+  - Planification
+  - Participants
+  - Financement
+  - CPF
+  - Certification
+  - VAE
+  - BilanCompetences
+  - Obligatoire
+  - Evaluation
+  - EntretienPro
+  - ELearning
+  - AFEST
+  - Tutorat
+  - Documents
+  - Statut
+
+# =============================================================================
+# WORKFLOW
+# =============================================================================
+workflow:
+  Identifiée (besoin) -> Demandée: "Soumettre demande"
+  Demandée -> Validée manager: "Valider (manager)"
+  Demandée -> Annulée: "Refuser"
+  Validée manager -> Validée RH: "Valider (RH)"
+  Validée manager -> Annulée: "Refuser"
+  Validée RH -> En attente financement: "Rechercher financement"
+  Validée RH -> Inscrit: "Inscrire directement"
+  En attente financement -> Financement accordé: "Confirmer financement"
+  En attente financement -> Annulée: "Financement refusé"
+  Financement accordé -> Inscrit: "Inscrire"
+  Inscrit -> Convoqué: "Envoyer convocation"
+  Inscrit -> Reportée: "Reporter"
+  Inscrit -> Annulée: "Annuler"
+  Convoqué -> En cours: "Démarrer formation"
+  Convoqué -> Reportée: "Reporter"
+  Convoqué -> Annulée: "Annuler"
+  En cours -> Terminée: "Terminer formation"
+  En cours -> Annulée: "Interrompre"
+  Terminée -> Évaluée: "Finaliser évaluation"
+  Reportée -> Inscrit: "Reprogrammer"
+  Reportée -> Annulée: "Annuler définitivement"
+
+# =============================================================================
+# ACTIONS
+# =============================================================================
+actions:
+  # --- Gestion formations ---
+  - creer_formation
+  - modifier_formation
+  - dupliquer_formation
+  - archiver_formation
+  - supprimer_formation
+
+  # --- Demandes et validations ---
+  - soumettre_demande
+  - valider_demande_manager
+  - refuser_demande
+  - valider_demande_rh
+  - demander_complement
+
+  # --- Planification ---
+  - planifier_session
+  - modifier_dates
+  - reporter_formation
+  - annuler_formation
+
+  # --- Inscriptions ---
+  - inscrire_stagiaire
+  - desinscrire_stagiaire
+  - inscrire_groupe
+  - generer_convocation
+  - envoyer_convocations
+  - confirmer_presence
+  - noter_absence
+
+  # --- Financement ---
+  - soumettre_opco
+  - suivre_dossier_opco
+  - enregistrer_accord_opco
+  - demander_cpf
+  - abonder_cpf
+  - demander_fne
+  - calculer_cout_total
+  - generer_devis
+  - generer_convention
+  - enregistrer_facture
+
+  # --- Déroulement ---
+  - demarrer_formation
+  - emarger_presence
+  - suivre_progression
+  - terminer_formation
+  - interrompre_formation
+
+  # --- Évaluation ---
+  - envoyer_evaluation_chaud
+  - saisir_evaluation_chaud
+  - planifier_evaluation_froid
+  - saisir_evaluation_froid
+  - evaluer_competences
+  - calculer_roi
+  - generer_rapport_evaluation
+
+  # --- Certification ---
+  - planifier_examen
+  - enregistrer_resultat
+  - delivrer_certificat
+  - renouveler_certification
+  - alerter_expiration
+
+  # --- VAE ---
+  - initier_vae
+  - deposer_livret_1
+  - enregistrer_recevabilite
+  - deposer_livret_2
+  - planifier_jury_vae
+  - enregistrer_resultat_vae
+
+  # --- Bilan compétences ---
+  - initier_bilan
+  - suivre_bilan
+  - enregistrer_synthese_bilan
+  - planifier_suivi_6_mois
+
+  # --- Formations obligatoires ---
+  - planifier_recyclage
+  - alerter_echeance
+  - delivrer_habilitation
+  - renouveler_habilitation
+  - suspendre_habilitation
+  - generer_liste_habilitations
+
+  # --- E-learning ---
+  - creer_compte_elearning
+  - suivre_progression_elearning
+  - relancer_stagiaire
+  - valider_module
+  - delivrer_badge
+
+  # --- AFEST ---
+  - creer_protocole_afest
+  - planifier_situation_travail
+  - realiser_sequence_reflexive
+  - evaluer_afest
+
+  # --- Tutorat ---
+  - designer_tuteur
+  - former_tuteur
+  - planifier_tutorat
+  - evaluer_tutorat
+  - verser_prime_tuteur
+
+  # --- Documents ---
+  - generer_programme
+  - generer_attestation_entree
+  - generer_attestation_assiduite
+  - generer_certificat_realisation
+  - generer_attestation_competences
+  - archiver_documents
+
+  # --- Reporting ---
+  - generer_plan_formation
+  - rapport_budget_formation
+  - rapport_heures_formation
+  - rapport_formations_obligatoires
+  - bilan_pedagogique_financier
+  - rapport_cpf_utilise
+  - rapport_opco
+  - export_bpf
+  - indicateurs_formation
+
+  # --- Entretien professionnel ---
+  - lier_entretien_pro
+  - verifier_obligations_2_ans
+  - verifier_bilan_6_ans
+  - calculer_abondement_correctif
+
+  # --- Intégrations ---
+  - sync_rh
+  - sync_comptabilite
+  - import_catalogue
+  - export_donnees_opco
+  - notifier_stagiaire
+  - notifier_manager
+  - notifier_organisme

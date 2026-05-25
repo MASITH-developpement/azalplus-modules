@@ -1,0 +1,206 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module POS Payments (Point of Sale)
+# =============================================================================
+# Paiements par terminaux de paiement et Tap to Pay.
+#
+# Providers supportes:
+# - SumUp: Lecteurs de cartes mobiles + liens de paiement
+# - Stripe Terminal: Lecteurs certifies + Tap to Pay
+# - Tap to Pay: Apple Pay / Google Pay via navigateur
+#
+# Flux:
+# 1. Creer un paiement depuis l'interface POS
+# 2. Client paie via lecteur, lien, ou Tap to Pay
+# 3. Webhook ou polling -> Mise a jour statut
+# 4. Rapprochement automatique avec facture/caisse
+
+nom: Paiements TPE
+icone: credit-card
+menu: Ventes
+description: Paiements par terminal de paiement (TPE) et Tap to Pay
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+
+champs:
+  # Provider et identification
+  - nom: provider
+    type: select
+    groupe: Identification
+    obligatoire: true
+    options: [sumup, stripe, taptopay]
+    description: Provider de paiement utilise
+
+  - nom: provider_payment_id
+    type: text
+    groupe: Identification
+    obligatoire: false
+    unique: true
+    description: ID du paiement chez le provider
+
+  - nom: reference
+    type: text
+    groupe: Identification
+    obligatoire: false
+    description: Reference interne (ex numero facture)
+    autocompletion: true
+
+  # Statut
+  - nom: status
+    type: select
+    groupe: Statut
+    obligatoire: true
+    defaut: pending
+    options: [pending, processing, succeeded, failed, cancelled, refunded, partial_refund]
+    description: Statut du paiement
+
+  # Montants
+  - nom: amount
+    type: number
+    groupe: Montants
+    obligatoire: true
+    description: Montant en centimes
+
+  - nom: currency
+    type: text
+    groupe: Montants
+    obligatoire: true
+    defaut: EUR
+    description: Code devise ISO 4217
+
+  - nom: refund_amount
+    type: number
+    groupe: Montants
+    obligatoire: false
+    description: Montant rembourse en centimes
+
+  # Description
+  - nom: description
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: Description du paiement
+
+  # URLs et secrets
+  - nom: checkout_url
+    type: text
+    groupe: Fichiers
+    obligatoire: false
+    description: URL de paiement (SumUp/Stripe)
+
+  - nom: client_secret
+    type: text
+    groupe: Identification
+    obligatoire: false
+    description: Secret client (Stripe PaymentIntent)
+
+  # Metadata
+  - nom: metadata
+    type: json
+    groupe: Metadata
+    obligatoire: false
+    description: Donnees supplementaires
+
+  - nom: payment_response
+    type: json
+    groupe: Metadata
+    obligatoire: false
+    description: Reponse du provider apres paiement
+
+  # Relations optionnelles
+  - nom: facture_id
+    type: relation
+    groupe: Relations
+    obligatoire: false
+    relation: Factures
+    description: Facture associee
+    autocompletion: true
+
+  - nom: ticket_id
+    type: relation
+    groupe: Relations
+    obligatoire: false
+    relation: Caisse_Tickets
+    description: Ticket de caisse associe
+    autocompletion: true
+
+  - nom: session_caisse_id
+    type: relation
+    groupe: Relations
+    obligatoire: false
+    relation: Caisse_Sessions
+    description: Session de caisse associee
+    autocompletion: true
+
+  # Dates
+  - nom: created_at
+    type: datetime
+    groupe: Dates
+    obligatoire: true
+    auto: now
+    description: Date de creation
+
+  - nom: updated_at
+    type: datetime
+    groupe: Dates
+    obligatoire: false
+    description: Date de derniere mise a jour
+
+  - nom: refunded_at
+    type: datetime
+    groupe: Dates
+    obligatoire: false
+    description: Date du remboursement
+
+  # Erreurs
+  - nom: error_code
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: Code erreur si echec
+
+  - nom: error_message
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: Message d'erreur
+
+workflow:
+  pending -> processing: traiter
+  pending -> succeeded: confirmer
+  pending -> failed: echouer
+  pending -> cancelled: annuler
+  processing -> succeeded: confirmer
+  processing -> failed: echouer
+  processing -> cancelled: annuler
+  succeeded -> refunded: rembourser
+  succeeded -> partial_refund: rembourser_partiellement
+
+actions:
+  - verifier_statut
+  - annuler
+  - rembourser
+  - rembourser_partiellement
+  - exporter_recu
+
+liste_colonnes:
+  - reference
+  - provider
+  - amount
+  - currency
+  - status
+  - created_at
+
+# Integration API
+api:
+  prefix: /api/v1/pos/payments
+  tags: [POS Payments]
+
+marceau:
+  alertes:
+    - si status = pending et created_at < maintenant - 30 minutes: "Paiement POS en attente depuis plus de 30 minutes"
+    - si status = failed: "Paiement POS echoue - verifier avec le client"

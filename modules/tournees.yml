@@ -1,0 +1,199 @@
+# ============================================================================
+# auteur     : Stéphane MOREAU
+# entreprise : MASITH
+# license    : MIT
+# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
+# ============================================================================
+# =============================================================================
+# AZALPLUS - Module Tournees
+# =============================================================================
+# Gestion des tournees commerciales et de livraison
+
+nom: Tournées
+nom_pluriel: Tournees
+icone: route
+menu: Stock
+description: "Gestion des tournees"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 15
+
+champs:
+  # ==========================================================================
+  # IDENTIFICATION
+  # ==========================================================================
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+
+  - nom: type_tournee
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options:
+      - Livraison
+      - Commerciale
+      - SAV
+      - Collecte
+    defaut: Livraison
+
+  - nom: date_tournee
+    type: date
+    groupe: Identification
+    libelle: "Date"
+    obligatoire: true
+
+  # ==========================================================================
+  # AFFECTATION
+  # ==========================================================================
+  - nom: responsable_id
+    type: relation
+    groupe: Affectation
+    libelle: "Responsable"
+    relation: employes
+
+  - nom: vehicule
+    type: text
+    groupe: Affectation
+    libelle: "Vehicule"
+
+  - nom: chauffeur
+    type: text
+    groupe: Affectation
+    libelle: "Chauffeur"
+
+  # ==========================================================================
+  # ZONE
+  # ==========================================================================
+  - nom: zone
+    type: text
+    groupe: Zone
+    libelle: "Zone"
+
+  - nom: secteur
+    type: text
+    groupe: Zone
+    libelle: "Secteur"
+
+  - nom: codes_postaux
+    type: tags
+    groupe: Zone
+    libelle: "Codes postaux"
+
+  # ==========================================================================
+  # PLANNING
+  # ==========================================================================
+  - nom: heure_depart
+    type: text
+    groupe: Planning
+    libelle: "Heure depart"
+
+  - nom: heure_retour_prevue
+    type: text
+    groupe: Planning
+    libelle: "Retour prevu"
+
+  - nom: heure_retour_reelle
+    type: text
+    groupe: Planning
+    libelle: "Retour reel"
+
+  - nom: km_prevu
+    type: number
+    groupe: Planning
+    libelle: "Km prevu"
+
+  - nom: km_reel
+    type: number
+    groupe: Planning
+    libelle: "Km reel"
+
+  # ==========================================================================
+  # ETAPES
+  # ==========================================================================
+  - nom: etapes
+    type: json
+    groupe: Etapes
+    libelle: "Etapes"
+    description: "[{ordre, adresse, client, heure_prevue, statut}]"
+
+  - nom: nb_etapes
+    type: number
+    groupe: Etapes
+    libelle: "Nb etapes"
+
+  - nom: nb_etapes_realisees
+    type: number
+    groupe: Etapes
+    libelle: "Etapes realisees"
+
+  # ==========================================================================
+  # RESULTATS
+  # ==========================================================================
+  - nom: colis_livres
+    type: number
+    groupe: Resultats
+    libelle: "Colis livres"
+
+  - nom: colis_refuses
+    type: number
+    groupe: Resultats
+    libelle: "Colis refuses"
+
+  - nom: montant_encaisse
+    type: money
+    groupe: Resultats
+    libelle: "Montant encaisse"
+
+  # ==========================================================================
+  # NOTES
+  # ==========================================================================
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: incidents
+    type: textarea
+    groupe: Notes
+    libelle: "Incidents"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Planifiee
+      - En cours
+      - Terminee
+      - Annulee
+    defaut: Planifiee
+
+affichage_liste:
+  - code
+  - date_tournee
+  - type_tournee
+  - responsable_id
+  - nb_etapes
+  - statut
+
+workflow:
+  Planifiee -> En cours: "Demarrer"
+  En cours -> Terminee: "Terminer"
+  Planifiee -> Annulee: "Annuler"
+
+actions:
+  - demarrer
+  - terminer
+  - optimiser_itineraire
+  - imprimer_feuille_route
+  - voir_carte
