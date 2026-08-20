@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # ═══════════════════════════════════════════════════════════════════════════════
 # AZALPLUS - Module Factures (5 étoiles++)
 # Version complète avec benchmark Sage, Pennylane, Cegid, QuickBooks
@@ -11,10 +5,12 @@
 # Intègre: Abonnements, Paiements Open Banking
 # ═══════════════════════════════════════════════════════════════════════════════
 
-nom: Factures
+nom: Facture client
+nom_pluriel: Factures clients
+genre: feminin
 icone: receipt
 menu: Ventes
-description: "Gestion complète de la facturation : émission, suivi, relances, paiements, dématérialisation"
+description: "Factures émises aux clients : édition, envoi, suivi, relances, paiements, Factur-X / Chorus Pro / Réforme 2026"
 
 # Colonnes à afficher dans la liste
 liste_colonnes:
@@ -37,9 +33,13 @@ champs:
     type: text
     groupe: Identification
     libelle: "Numéro de facture"
-    obligatoire: true
+    # Non obligatoire : le numéro est attribué à la VALIDATION (pas au
+    # brouillon) pour éviter les trous de séquence dus aux brouillons
+    # abandonnés (art. 242 nonies A CGI). Un brouillon peut donc être sans
+    # numéro. Cf. AUDIT_FACTURES_2026-07-11 P0-2.
+    obligatoire: false
     auto_genere: true
-    description: "Numéro auto-généré selon séquence"
+    description: "Numéro auto-généré à la validation selon séquence"
     autocompletion: true
 
   - nom: numero_interne
@@ -118,7 +118,10 @@ champs:
     type: relation
     groupe: Client
     libelle: "Client"
-    obligatoire: true
+    # Non obligatoire : la facture peut être émise au seul donneur d'ordre
+    # (cas AXA/EDF/LBA où l'assureur paie sans nominer le sinistré, ou
+    # quand le sinistré est identifié plus tard).
+    obligatoire: false
     relation: clients
 
   - nom: client_code
@@ -167,36 +170,42 @@ champs:
     groupe: Client
     libelle: "Contact facturation"
     autocompletion: true
+    autofill_si_relation: client_id.contact_name
 
   - nom: email_facturation
     type: email
     groupe: Client
     libelle: "Email facturation"
     autocompletion: true
+    autofill_si_relation: client_id.email
 
   - nom: telephone_facturation
     type: tel
     groupe: Client
     libelle: "Téléphone"
     autocompletion: true
+    autofill_si_relation: client_id.phone
 
   - nom: adresse_facturation
     type: textarea
     groupe: Client
     libelle: "Adresse de facturation"
     autocompletion: true
+    autofill_si_relation: client_id.address_line1+address_line2
 
   - nom: adresse_facturation_cp
     type: text
     groupe: Client
     libelle: "Code postal facturation"
     autocompletion: true
+    autofill_si_relation: client_id.postal_code
 
   - nom: adresse_facturation_ville
     type: text
     groupe: Client
     libelle: "Ville facturation"
     autocompletion: true
+    autofill_si_relation: client_id.city
 
   - nom: adresse_facturation_pays
     type: text
@@ -210,18 +219,21 @@ champs:
     groupe: Client
     libelle: "Adresse de livraison"
     autocompletion: true
+    autofill_si_relation: client_id.address_line1+address_line2
 
   - nom: adresse_livraison_cp
     type: text
     groupe: Client
     libelle: "Code postal livraison"
     autocompletion: true
+    autofill_si_relation: client_id.postal_code
 
   - nom: adresse_livraison_ville
     type: text
     groupe: Client
     libelle: "Ville livraison"
     autocompletion: true
+    autofill_si_relation: client_id.city
 
   - nom: adresse_livraison_pays
     type: text
@@ -319,6 +331,22 @@ champs:
     type: money
     groupe: Montants
     libelle: "Montant HT"
+
+  # Alias devis-compatibles : devis.yml expose subtotal/total, factures.yml
+  # historiquement montant_ht/montant_ttc. Le handler convertir_facture
+  # (actions_metier.py:535) recopie subtotal/total depuis le devis ; sans
+  # ces 2 colonnes, Database.insert (db.py:909) les filtre et la facture
+  # sort sans valeur côté API. On les ajoute non-obligatoires pour ne pas
+  # casser les inserts existants qui n'utilisent que montant_*.
+  - nom: subtotal
+    type: money
+    groupe: Montants
+    libelle: "Sous-total HT"
+
+  - nom: total
+    type: money
+    groupe: Montants
+    libelle: "Total TTC"
 
   - nom: montant_remise_globale
     type: money
@@ -686,18 +714,21 @@ champs:
     groupe: PaiementEnLigne
     libelle: "ID session provider"
     autocompletion: true
+    rare: true
 
   - nom: ob_payment_id
     type: text
     groupe: PaiementEnLigne
     libelle: "ID paiement provider"
     autocompletion: true
+    rare: true
 
   - nom: ob_provider_status
     type: text
     groupe: PaiementEnLigne
     libelle: "Statut brut provider"
     autocompletion: true
+    rare: true
 
   - nom: ob_payment_url
     type: text
@@ -733,11 +764,13 @@ champs:
     groupe: PaiementEnLigne
     libelle: "BIC banque client"
     autocompletion: true
+    rare: true
 
   - nom: ob_commission_provider
     type: money
     groupe: PaiementEnLigne
     libelle: "Commission provider"
+    rare: true
 
   - nom: ob_commission_plateforme
     type: money
@@ -809,40 +842,47 @@ champs:
     groupe: PaiementEnLigne
     libelle: "Code erreur"
     autocompletion: true
+    rare: true
 
   - nom: ob_error_message
     type: text
     groupe: PaiementEnLigne
     libelle: "Message d'erreur"
     autocompletion: true
+    rare: true
 
   - nom: ob_tentatives
     type: number
     groupe: PaiementEnLigne
     libelle: "Nombre de tentatives"
     defaut: 0
+    rare: true
 
   - nom: ob_ip_client
     type: text
     groupe: PaiementEnLigne
     libelle: "IP du client"
     autocompletion: true
+    rare: true
 
   - nom: ob_user_agent
     type: text
     groupe: PaiementEnLigne
     libelle: "User agent"
     autocompletion: true
+    rare: true
 
   - nom: ob_metadata
     type: json
     groupe: PaiementEnLigne
     libelle: "Métadonnées provider"
+    rare: true
 
   - nom: ob_webhooks_recus
     type: json
     groupe: PaiementEnLigne
     libelle: "Historique webhooks"
+    rare: true
 
   - nom: ob_rembourse
     type: boolean
@@ -1470,6 +1510,26 @@ champs:
     libelle: "E-invoicing obligatoire"
     defaut: false
 
+  # --- Nouvelles mentions obligatoires réforme facturation (art. 242 nonies A
+  # CGI). SIREN client + adresse de livraison existent déjà (groupe Client) ;
+  # ci-dessous la catégorie d'opération et l'option TVA sur les débits. ---
+  - nom: categorie_operation
+    type: select
+    groupe: EInvoicing
+    libelle: "Catégorie de l'opération"
+    description: "Nature de l'opération facturée (mention obligatoire réforme 2026) : livraison de biens, prestation de services, ou les deux."
+    options:
+      - livraison_biens: "Livraison de biens"
+      - prestation_services: "Prestation de services"
+      - livraison_et_prestation: "Livraison de biens ET prestation de services"
+
+  - nom: tva_sur_debits
+    type: boolean
+    groupe: EInvoicing
+    libelle: "Option TVA sur les débits"
+    defaut: false
+    description: "Cocher si l'entreprise a opté pour le paiement de la TVA d'après les débits. Fait apparaître la mention légale « Option pour le paiement de la taxe d'après les débits » sur la facture."
+
   - nom: facturx_statut
     type: select
     groupe: EInvoicing
@@ -1554,6 +1614,12 @@ champs:
     type: datetime
     groupe: EInvoicing
     libelle: "Date réception destinataire"
+
+  - nom: pdp_lock_at
+    type: datetime
+    groupe: EInvoicing
+    libelle: "Verrou dépôt PA (réservation atomique)"
+    readonly: true
 
   - nom: pdp_message_erreur
     type: text
@@ -1676,6 +1742,13 @@ champs:
     groupe: DocumentsLies
     libelle: "Commande source"
     relation: commandes
+
+  - nom: facture_parent_id
+    type: relation
+    groupe: DocumentsLies
+    libelle: "Facture d'origine (échéancier)"
+    description: "Facture racine de l'affaire quand elle est réglée en plusieurs fois (acompte → solde). Chaîne les tranches successives."
+    relation: factures
 
   - nom: bon_livraison_id
     type: relation
@@ -2088,69 +2161,15 @@ champs:
   # Relance intelligente avec prédiction de paiement
   # ===========================================================================
 
-  - nom: ia_retry_actif
-    type: boolean
-    groupe: SmartRetryIA
-    libelle: "Smart Retry activé"
-    defaut: true
 
-  - nom: ia_score_paiement
-    type: number
-    groupe: SmartRetryIA
-    libelle: "Score probabilité paiement (%)"
-    description: "Calculé par IA 0-100"
 
-  - nom: ia_meilleur_jour_relance
-    type: select
-    groupe: SmartRetryIA
-    libelle: "Meilleur jour pour relance"
-    options:
-      - lundi: "Lundi"
-      - mardi: "Mardi"
-      - mercredi: "Mercredi"
-      - jeudi: "Jeudi"
-      - vendredi: "Vendredi"
 
-  - nom: ia_meilleure_heure_relance
-    type: number
-    groupe: SmartRetryIA
-    libelle: "Meilleure heure (0-23)"
 
-  - nom: ia_canal_prefere
-    type: select
-    groupe: SmartRetryIA
-    libelle: "Canal préféré client"
-    options:
-      - email: "Email"
-      - sms: "SMS"
-      - telephone: "Téléphone"
-      - courrier: "Courrier"
 
-  - nom: ia_nb_retries_optimal
-    type: number
-    groupe: SmartRetryIA
-    libelle: "Nombre retries optimal"
 
-  - nom: ia_retry_historique
-    type: json
-    groupe: SmartRetryIA
-    libelle: "Historique retries IA"
 
-  - nom: ia_derniere_prediction
-    type: datetime
-    groupe: SmartRetryIA
-    libelle: "Dernière prédiction IA"
 
-  - nom: ia_facteurs_risque
-    type: json
-    groupe: SmartRetryIA
-    libelle: "Facteurs de risque identifiés"
 
-  - nom: ia_recommandation
-    type: textarea
-    groupe: SmartRetryIA
-    libelle: "Recommandation IA"
-    autocompletion: true
 
   # ===========================================================================
   # GROUPE: OCR / IA Extraction (Factures fournisseurs)
@@ -2239,148 +2258,33 @@ champs:
   # Régime spécial art. 297 CGI
   # ===========================================================================
 
-  - nom: regime_tva_marge
-    type: boolean
-    groupe: TVAMarge
-    libelle: "Régime TVA sur marge"
-    defaut: false
 
-  - nom: tva_marge_type
-    type: select
-    groupe: TVAMarge
-    libelle: "Type de bien"
-    options:
-      - occasion: "Bien d'occasion"
-      - oeuvre_art: "Œuvre d'art"
-      - objet_collection: "Objet de collection"
-      - antiquite: "Antiquité"
-      - vehicule_occasion: "Véhicule d'occasion"
 
-  - nom: tva_marge_prix_achat
-    type: money
-    groupe: TVAMarge
-    libelle: "Prix d'achat"
 
-  - nom: tva_marge_prix_vente
-    type: money
-    groupe: TVAMarge
-    libelle: "Prix de vente TTC"
 
-  - nom: tva_marge_montant
-    type: money
-    groupe: TVAMarge
-    libelle: "Marge brute"
 
-  - nom: tva_marge_tva_calculee
-    type: money
-    groupe: TVAMarge
-    libelle: "TVA sur marge calculée"
 
-  - nom: tva_marge_taux
-    type: number
-    groupe: TVAMarge
-    libelle: "Taux TVA applicable (%)"
-    defaut: 20
 
-  - nom: tva_marge_mention
-    type: text
-    groupe: TVAMarge
-    libelle: "Mention légale"
-    defaut: "TVA sur la marge - Art. 297 A du CGI"
-    autocompletion: true
 
-  - nom: tva_marge_reference_achat
-    type: text
-    groupe: TVAMarge
-    libelle: "Référence facture d'achat"
-    autocompletion: true
 
-  - nom: tva_marge_date_achat
-    type: date
-    groupe: TVAMarge
-    libelle: "Date d'achat"
 
-  - nom: tva_marge_fournisseur
-    type: text
-    groupe: TVAMarge
-    libelle: "Fournisseur/Vendeur initial"
-    autocompletion: true
 
   # ===========================================================================
   # GROUPE: Self-Billing / Auto-facturation (Peppol 2026)
   # Facturation pour compte du fournisseur
   # ===========================================================================
 
-  - nom: est_autofacturation
-    type: boolean
-    groupe: SelfBilling
-    libelle: "Auto-facturation"
-    defaut: false
 
-  - nom: autofact_mandat_id
-    type: text
-    groupe: SelfBilling
-    libelle: "N° mandat de facturation"
-    autocompletion: true
 
-  - nom: autofact_mandat_date
-    type: date
-    groupe: SelfBilling
-    libelle: "Date du mandat"
 
-  - nom: autofact_fournisseur_id
-    type: relation
-    groupe: SelfBilling
-    libelle: "Fournisseur mandant"
-    relation: fournisseurs
 
-  - nom: autofact_fournisseur_nom
-    type: text
-    groupe: SelfBilling
-    libelle: "Nom fournisseur"
-    autocompletion: true
 
-  - nom: autofact_fournisseur_siret
-    type: text
-    groupe: SelfBilling
-    libelle: "SIRET fournisseur"
-    autocompletion: true
 
-  - nom: autofact_fournisseur_tva
-    type: text
-    groupe: SelfBilling
-    libelle: "TVA intra fournisseur"
-    autocompletion: true
 
-  - nom: autofact_sequence_fournisseur
-    type: text
-    groupe: SelfBilling
-    libelle: "N° séquence fournisseur"
-    autocompletion: true
 
-  - nom: autofact_acceptee
-    type: boolean
-    groupe: SelfBilling
-    libelle: "Acceptée par fournisseur"
-    defaut: false
 
-  - nom: autofact_date_acceptation
-    type: datetime
-    groupe: SelfBilling
-    libelle: "Date acceptation"
 
-  - nom: autofact_mention
-    type: text
-    groupe: SelfBilling
-    libelle: "Mention obligatoire"
-    defaut: "Autofacturation"
-    autocompletion: true
 
-  - nom: autofact_peppol_transmis
-    type: boolean
-    groupe: SelfBilling
-    libelle: "Transmis Peppol"
-    defaut: false
 
   # ===========================================================================
   # GROUPE: Commissions Vendeurs / Apporteurs
@@ -2642,80 +2546,17 @@ champs:
     libelle: "Vente via marketplace"
     defaut: false
 
-  - nom: marketplace_nom
-    type: select
-    groupe: Marketplace
-    libelle: "Marketplace"
-    options:
-      - amazon: "Amazon"
-      - cdiscount: "Cdiscount"
-      - fnac: "Fnac"
-      - leboncoin: "Leboncoin"
-      - ebay: "eBay"
-      - etsy: "Etsy"
-      - shopify: "Shopify"
-      - woocommerce: "WooCommerce"
-      - prestashop: "PrestaShop"
-      - autre: "Autre"
 
-  - nom: marketplace_autre
-    type: text
-    groupe: Marketplace
-    libelle: "Autre marketplace"
-    autocompletion: true
 
-  - nom: marketplace_order_id
-    type: text
-    groupe: Marketplace
-    libelle: "N° commande marketplace"
-    autocompletion: true
 
-  - nom: marketplace_commission_taux
-    type: number
-    groupe: Marketplace
-    libelle: "Commission marketplace (%)"
 
-  - nom: marketplace_commission_montant
-    type: money
-    groupe: Marketplace
-    libelle: "Commission marketplace"
 
-  - nom: marketplace_frais_port
-    type: money
-    groupe: Marketplace
-    libelle: "Frais port marketplace"
 
-  - nom: marketplace_montant_net
-    type: money
-    groupe: Marketplace
-    libelle: "Montant net reçu"
 
-  - nom: est_dropshipping
-    type: boolean
-    groupe: Marketplace
-    libelle: "Dropshipping"
-    defaut: false
 
-  - nom: dropship_fournisseur_id
-    type: relation
-    groupe: Marketplace
-    libelle: "Fournisseur dropship"
-    relation: fournisseurs
 
-  - nom: dropship_cout_produit
-    type: money
-    groupe: Marketplace
-    libelle: "Coût produit fournisseur"
 
-  - nom: dropship_frais_envoi
-    type: money
-    groupe: Marketplace
-    libelle: "Frais envoi fournisseur"
 
-  - nom: dropship_marge
-    type: money
-    groupe: Marketplace
-    libelle: "Marge dropshipping"
 
   - nom: split_payment
     type: boolean
@@ -3023,392 +2864,73 @@ champs:
   # Prédiction désabonnement, actions préventives
   # ===========================================================================
 
-  - nom: churn_score
-    type: number
-    groupe: ChurnPrediction
-    libelle: "Score de churn (%)"
-    description: "Probabilité de désabonnement 0-100"
 
-  - nom: churn_risque
-    type: select
-    groupe: ChurnPrediction
-    libelle: "Niveau de risque churn"
-    options:
-      - faible: "Faible (<20%)"
-      - moyen: "Moyen (20-50%)"
-      - eleve: "Élevé (50-80%)"
-      - critique: "Critique (>80%)"
 
-  - nom: churn_facteurs
-    type: json
-    groupe: ChurnPrediction
-    libelle: "Facteurs de risque"
 
-  - nom: churn_derniere_analyse
-    type: datetime
-    groupe: ChurnPrediction
-    libelle: "Dernière analyse"
 
-  - nom: churn_actions_preventives
-    type: json
-    groupe: ChurnPrediction
-    libelle: "Actions préventives suggérées"
 
-  - nom: churn_action_effectuee
-    type: boolean
-    groupe: ChurnPrediction
-    libelle: "Action préventive effectuée"
-    defaut: false
 
-  - nom: churn_action_type
-    type: select
-    groupe: ChurnPrediction
-    libelle: "Type d'action effectuée"
-    options:
-      - aucune: "Aucune"
-      - appel_retention: "Appel de rétention"
-      - offre_speciale: "Offre spéciale"
-      - remise: "Remise accordée"
-      - upgrade_gratuit: "Upgrade gratuit"
-      - extension_gratuite: "Extension gratuite"
-      - formation: "Formation offerte"
-      - support_premium: "Support premium"
 
-  - nom: churn_action_date
-    type: datetime
-    groupe: ChurnPrediction
-    libelle: "Date action"
 
-  - nom: churn_action_resultat
-    type: select
-    groupe: ChurnPrediction
-    libelle: "Résultat de l'action"
-    options:
-      - en_attente: "En attente"
-      - client_retenu: "Client retenu"
-      - client_perdu: "Client perdu"
-      - en_discussion: "En discussion"
 
-  - nom: churn_lifetime_value
-    type: money
-    groupe: ChurnPrediction
-    libelle: "Customer Lifetime Value"
 
-  - nom: churn_mois_client
-    type: number
-    groupe: ChurnPrediction
-    libelle: "Ancienneté client (mois)"
 
-  - nom: churn_nb_incidents
-    type: number
-    groupe: ChurnPrediction
-    libelle: "Nombre d'incidents"
 
-  - nom: churn_satisfaction_score
-    type: number
-    groupe: ChurnPrediction
-    libelle: "Score satisfaction (NPS)"
 
   # ═══════════════════════════════════════════════════════════════════════════════
   # GROUPE: Intrastat / DEB (Déclaration Échanges Biens UE)
   # ═══════════════════════════════════════════════════════════════════════════════
 
-  - nom: intrastat_applicable
-    type: boolean
-    groupe: Intrastat
-    libelle: "Soumis Intrastat"
-    defaut: false
 
-  - nom: intrastat_type_flux
-    type: select
-    groupe: Intrastat
-    libelle: "Type de flux"
-    options:
-      - expedition: "Expédition (vente UE)"
-      - introduction: "Introduction (achat UE)"
 
-  - nom: intrastat_pays_origine
-    type: text
-    groupe: Intrastat
-    libelle: "Pays d'origine"
-    autocompletion: true
 
-  - nom: intrastat_pays_destination
-    type: text
-    groupe: Intrastat
-    libelle: "Pays de destination"
-    autocompletion: true
 
-  - nom: intrastat_code_nc
-    type: text
-    groupe: Intrastat
-    libelle: "Code nomenclature (NC8)"
-    description: "Code douanier 8 chiffres"
-    autocompletion: true
 
-  - nom: intrastat_masse_nette_kg
-    type: number
-    groupe: Intrastat
-    libelle: "Masse nette (kg)"
 
-  - nom: intrastat_unites_supplementaires
-    type: number
-    groupe: Intrastat
-    libelle: "Unités supplémentaires"
 
-  - nom: intrastat_valeur_fiscale
-    type: money
-    groupe: Intrastat
-    libelle: "Valeur fiscale"
 
-  - nom: intrastat_regime
-    type: select
-    groupe: Intrastat
-    libelle: "Régime"
-    options:
-      - "11": "Acquisition/Livraison définitive"
-      - "21": "Retour de marchandises"
-      - "25": "Retour après travail à façon"
-      - "29": "Autres retours"
-      - "31": "Envoi pour travail à façon"
-      - "41": "Livraison consécutive à travail à façon"
-      - "51": "Envoi en dépôt/consignation"
 
-  - nom: intrastat_mode_transport
-    type: select
-    groupe: Intrastat
-    libelle: "Mode de transport"
-    options:
-      - "1": "Transport maritime"
-      - "2": "Transport ferroviaire"
-      - "3": "Transport routier"
-      - "4": "Transport aérien"
-      - "5": "Envois postaux"
-      - "7": "Installations de transport fixes"
-      - "8": "Transport fluvial"
-      - "9": "Propulsion propre"
 
-  - nom: intrastat_departement
-    type: text
-    groupe: Intrastat
-    libelle: "Département expédition"
-    autocompletion: true
 
-  - nom: intrastat_conditions_livraison
-    type: select
-    groupe: Intrastat
-    libelle: "Conditions livraison (Incoterm)"
-    options:
-      - EXW: "EXW - Ex Works"
-      - FCA: "FCA - Free Carrier"
-      - CPT: "CPT - Carriage Paid To"
-      - CIP: "CIP - Carriage Insurance Paid"
-      - DAP: "DAP - Delivered At Place"
-      - DPU: "DPU - Delivered at Place Unloaded"
-      - DDP: "DDP - Delivered Duty Paid"
-      - FAS: "FAS - Free Alongside Ship"
-      - FOB: "FOB - Free On Board"
-      - CFR: "CFR - Cost and Freight"
-      - CIF: "CIF - Cost Insurance Freight"
 
-  - nom: intrastat_declaration_id
-    type: text
-    groupe: Intrastat
-    libelle: "N° déclaration DEB"
-    autocompletion: true
 
-  - nom: intrastat_date_declaration
-    type: date
-    groupe: Intrastat
-    libelle: "Date déclaration"
 
-  - nom: intrastat_statut
-    type: select
-    groupe: Intrastat
-    libelle: "Statut DEB"
-    options:
-      - non_applicable: "Non applicable"
-      - a_declarer: "À déclarer"
-      - declare: "Déclaré"
-      - corrige: "Corrigé"
-    defaut: non_applicable
 
   # ═══════════════════════════════════════════════════════════════════════════════
   # GROUPE: Revenue Recognition (IFRS 15 / ASC 606)
   # ═══════════════════════════════════════════════════════════════════════════════
 
-  - nom: rev_rec_applicable
-    type: boolean
-    groupe: RevenueRecognition
-    libelle: "Revenue Recognition applicable"
-    defaut: false
 
-  - nom: rev_rec_methode
-    type: select
-    groupe: RevenueRecognition
-    libelle: "Méthode de reconnaissance"
-    options:
-      - point_temps: "À un moment précis (point in time)"
-      - progressif: "Au fur et à mesure (over time)"
-      - jalons: "Par jalons (milestones)"
-      - pourcentage: "Pourcentage d'avancement"
 
-  - nom: rev_rec_date_debut
-    type: date
-    groupe: RevenueRecognition
-    libelle: "Début période reconnaissance"
 
-  - nom: rev_rec_date_fin
-    type: date
-    groupe: RevenueRecognition
-    libelle: "Fin période reconnaissance"
 
-  - nom: rev_rec_duree_mois
-    type: number
-    groupe: RevenueRecognition
-    libelle: "Durée (mois)"
 
-  - nom: rev_rec_montant_total
-    type: money
-    groupe: RevenueRecognition
-    libelle: "Montant total à reconnaître"
 
-  - nom: rev_rec_montant_reconnu
-    type: money
-    groupe: RevenueRecognition
-    libelle: "Montant déjà reconnu"
 
-  - nom: rev_rec_montant_differe
-    type: money
-    groupe: RevenueRecognition
-    libelle: "Produit constaté d'avance (PCA)"
-    description: "Deferred revenue"
 
-  - nom: rev_rec_pourcentage
-    type: number
-    groupe: RevenueRecognition
-    libelle: "% reconnu"
 
-  - nom: rev_rec_derniere_reconnaissance
-    type: date
-    groupe: RevenueRecognition
-    libelle: "Dernière reconnaissance"
 
-  - nom: rev_rec_prochaine_reconnaissance
-    type: date
-    groupe: RevenueRecognition
-    libelle: "Prochaine reconnaissance"
 
-  - nom: rev_rec_montant_mensuel
-    type: money
-    groupe: RevenueRecognition
-    libelle: "Montant mensuel"
 
-  - nom: rev_rec_compte_pca
-    type: text
-    groupe: RevenueRecognition
-    libelle: "Compte PCA (487)"
-    defaut: "487000"
-    autocompletion: true
 
-  - nom: rev_rec_compte_produit
-    type: text
-    groupe: RevenueRecognition
-    libelle: "Compte produit (70x)"
-    autocompletion: true
 
-  - nom: rev_rec_obligations_performance
-    type: json
-    groupe: RevenueRecognition
-    libelle: "Obligations de performance"
-    description: "[{description, montant, date_satisfaction, statut}]"
 
-  - nom: rev_rec_ecritures_generees
-    type: boolean
-    groupe: RevenueRecognition
-    libelle: "Écritures PCA générées"
-    defaut: false
 
   # ═══════════════════════════════════════════════════════════════════════════════
   # GROUPE: Consolidation Factures (Regroupement livraisons)
   # ═══════════════════════════════════════════════════════════════════════════════
 
-  - nom: est_facture_consolidee
-    type: boolean
-    groupe: ConsolidationFactures
-    libelle: "Facture consolidée"
-    defaut: false
 
-  - nom: consolidation_type
-    type: select
-    groupe: ConsolidationFactures
-    libelle: "Type de consolidation"
-    options:
-      - multi_bl: "Multi-BL (plusieurs livraisons)"
-      - multi_commande: "Multi-commandes"
-      - multi_contrat: "Multi-contrats"
-      - periodique: "Consolidation périodique"
 
-  - nom: consolidation_periode
-    type: select
-    groupe: ConsolidationFactures
-    libelle: "Période de consolidation"
-    options:
-      - hebdomadaire: "Hebdomadaire"
-      - quinzaine: "Quinzaine"
-      - mensuel: "Mensuel"
-      - trimestriel: "Trimestriel"
 
-  - nom: consolidation_date_debut
-    type: date
-    groupe: ConsolidationFactures
-    libelle: "Début période"
 
-  - nom: consolidation_date_fin
-    type: date
-    groupe: ConsolidationFactures
-    libelle: "Fin période"
 
-  - nom: consolidation_bl_ids
-    type: json
-    groupe: ConsolidationFactures
-    libelle: "BL regroupés"
-    description: "[bl_id1, bl_id2, ...]"
 
-  - nom: consolidation_commandes_ids
-    type: json
-    groupe: ConsolidationFactures
-    libelle: "Commandes regroupées"
-    description: "[cmd_id1, cmd_id2, ...]"
 
-  - nom: consolidation_nb_documents
-    type: number
-    groupe: ConsolidationFactures
-    libelle: "Nombre de documents"
 
-  - nom: consolidation_references
-    type: textarea
-    groupe: ConsolidationFactures
-    libelle: "Références regroupées"
-    autocompletion: true
 
-  - nom: consolidation_auto
-    type: boolean
-    groupe: ConsolidationFactures
-    libelle: "Consolidation automatique"
-    defaut: false
 
-  - nom: consolidation_jour_generation
-    type: number
-    groupe: ConsolidationFactures
-    libelle: "Jour de génération"
-    description: "Jour du mois pour génération auto"
 
-  - nom: consolidation_email_auto
-    type: boolean
-    groupe: ConsolidationFactures
-    libelle: "Envoi email automatique"
-    defaut: false
 
   # ═══════════════════════════════════════════════════════════════════════════════
   # GROUPE: TVA BTP (Autoliquidation sous-traitance construction)
@@ -3511,6 +3033,15 @@ champs:
       - habitation_moins_2ans: "Habitation < 2 ans"
       - local_pro: "Local professionnel"
       - mixte: "Mixte"
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # LIGNES DE FACTURE
@@ -3666,14 +3197,7 @@ lignes:
       description: "Prix vente / Coût revient"
 
     # --- TVA sur marge ligne ---
-    - nom: tva_marge_ligne
-      type: boolean
-      libelle: "TVA sur marge"
-      defaut: false
 
-    - nom: tva_marge_prix_achat_ligne
-      type: money
-      libelle: "Prix achat (TVA marge)"
 
     # --- Commission ligne ---
     - nom: commission_ligne_pct
@@ -3706,16 +3230,11 @@ index:
   - paiement_en_ligne_statut
   - abo_statut
   # --- Smart Retry IA ---
-  - ia_retry_actif
-  - ia_score_paiement
   # --- OCR ---
   - ocr_statut
   - ocr_doublon_potentiel
   # --- TVA marge ---
-  - regime_tva_marge
   # --- Self-billing ---
-  - est_autofacturation
-  - autofact_statut
   # --- Commissions ---
   - commission_statut
   - vendeur_id
@@ -3725,25 +3244,13 @@ index:
   # --- Multi-devises ---
   - devise_facture
   # --- Marketplace ---
-  - source_marketplace
-  - marketplace_nom
-  - est_dropshipping
   # --- Litiges ---
   - litige_statut
   - litige_sla_depasse
   # --- Churn ---
-  - churn_risque
-  - churn_score
   # --- Intrastat ---
-  - intrastat_applicable
-  - intrastat_statut
-  - intrastat_pays_destination
   # --- Revenue Recognition ---
-  - rev_rec_applicable
-  - rev_rec_prochaine_reconnaissance
   # --- Consolidation ---
-  - est_facture_consolidee
-  - consolidation_auto
   # --- TVA BTP ---
   - tva_btp_applicable
 
@@ -3763,8 +3270,6 @@ recherche:
   - abo_reference
   # --- Nouveaux groupes ---
   - ocr_fournisseur_detecte
-  - marketplace_order_id
-  - autofact_mandat_id
   - vendeur_nom
   - apporteur_nom
   - litige_responsable
@@ -3793,6 +3298,8 @@ workflow:
   a_valider -> validee: "Valider"
   a_valider -> brouillon: "Retourner en brouillon"
   validee -> envoyee: "Envoyer"
+  validee -> payee: "Paiement reçu (encaissement direct)"
+  validee -> partiellement_payee: "Paiement partiel reçu (encaissement direct)"
   envoyee -> partiellement_payee: "Paiement partiel reçu"
   envoyee -> payee: "Paiement complet"
   envoyee -> en_retard: "Marquer en retard"
@@ -3810,293 +3317,6 @@ workflow:
   a_valider -> annulee: "Annuler"
   validee -> annulee: "Annuler (avec avoir)"
   payee -> en_retard: "Chèque rejeté"
-  partiellement_payee -> en_retard: "Chèque rejeté"
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# ACTIONS
-# ═══════════════════════════════════════════════════════════════════════════════
-
-actions:
-  # --- Création ---
-  - creer_facture
-  - dupliquer_facture
-  - creer_depuis_devis
-  - creer_depuis_commande
-  - creer_depuis_intervention
-  - importer_facture
-
-  # --- Validation ---
-  - soumettre_validation
-  - valider_facture
-  - refuser_validation
-  - retourner_brouillon
-
-  # --- Génération PDF ---
-  - generer_pdf
-  - regenerer_pdf
-  - apercu_pdf
-  - personnaliser_pdf
-
-  # --- Envoi ---
-  - envoyer_email
-  - envoyer_email_relance
-  - programmer_envoi
-  - marquer_envoyee
-  - envoyer_courrier
-  - envoyer_par_edi
-
-  # --- Factur-X / E-Invoicing ---
-  - generer_facturx
-  - valider_facturx
-  - envoyer_pdp
-  - transmettre_ppf
-  - deposer_chorus
-  - verifier_statut_chorus
-  - transmettre_e_reporting
-
-  # --- Paiements ---
-  - enregistrer_paiement
-  - enregistrer_paiement_partiel
-  - enregistrer_paiement_cb
-  - enregistrer_paiement_cheque
-  - enregistrer_paiement_virement
-  - annuler_paiement
-  - creer_prelevement_sepa
-
-  # --- Paiement en ligne / Open Banking ---
-  - generer_lien_paiement_ob
-  - envoyer_lien_email
-  - envoyer_lien_sms
-  - envoyer_lien_whatsapp
-  - regenerer_lien_paiement
-  - prolonger_expiration_lien
-  - verifier_statut_paiement_ob
-  - rembourser_paiement_ob
-  - annuler_paiement_ob
-  - relancer_paiement_ob
-  - generer_qr_code_paiement
-
-  # --- Relances ---
-  - relancer_manuellement
-  - envoyer_relance_niveau_1
-  - envoyer_relance_niveau_2
-  - envoyer_relance_niveau_3
-  - relancer_par_telephone
-  - bloquer_relances
-  - debloquer_relances
-  - envoyer_mise_en_demeure
-  - passer_contentieux
-
-  # --- Crédit Client ---
-  - verifier_credit_client
-  - autoriser_depassement
-  - bloquer_client
-  - debloquer_client
-
-  # --- Avoirs ---
-  - creer_avoir_total
-  - creer_avoir_partiel
-  - annuler_avec_avoir
-  - imputer_avoir
-
-  # --- Acomptes & Situations ---
-  - creer_facture_acompte
-  - creer_situation
-  - deduire_acomptes
-  - liberer_retenue_garantie
-  - remplacer_par_caution
-
-  # --- Escompte & Pénalités ---
-  - appliquer_escompte
-  - calculer_penalites
-  - appliquer_penalites
-  - appliquer_indemnite_recouvrement
-
-  # --- Rapprochement ---
-  - rapprocher_manuellement
-  - rapprocher_automatique
-  - lettrer_comptablement
-  - annuler_rapprochement
-
-  # --- Analytique ---
-  - ventiler_analytique
-  - affecter_projet
-  - affecter_centre_cout
-
-  # --- Abonnements / Récurrence ---
-  - creer_abonnement
-  - modifier_abonnement
-  - generer_facture_recurrente
-  - generer_factures_lot
-  - previsualiser_prochaine_facture
-  - activer_abonnement
-  - suspendre_abonnement
-  - reprendre_abonnement
-  - resilier_abonnement
-  - renouveler_abonnement
-  - modifier_frequence
-  - modifier_montant_abonnement
-  - appliquer_revision_prix
-  - calculer_prorata
-
-  # --- Signature ---
-  - demander_signature
-  - signer_electroniquement
-  - verifier_signature
-
-  # --- Archivage ---
-  - archiver_facture
-  - envoyer_coffre_fort
-  - generer_hash
-  - horodater
-
-  # --- Export ---
-  - exporter_pdf
-  - exporter_xml
-  - exporter_csv
-  - exporter_comptable
-  - exporter_sage
-  - exporter_cegid
-
-  # --- Reporting ---
-  - generer_balance_agee
-  - generer_releve_compte
-  - generer_attestation_ca
-
-  # --- Smart Retry IA ---
-  - activer_smart_retry
-  - desactiver_smart_retry
-  - lancer_prediction_paiement
-  - optimiser_jour_relance
-  - choisir_canal_optimal
-  - generer_message_ia
-  - analyser_comportement_client
-
-  # --- OCR / IA Extraction (Fournisseurs) ---
-  - scanner_facture_fournisseur
-  - extraire_donnees_ocr
-  - valider_extraction
-  - corriger_extraction
-  - categoriser_auto
-  - detecter_doublons
-  - rapprocher_commande_fournisseur
-
-  # --- TVA sur Marge ---
-  - activer_tva_marge
-  - calculer_tva_marge
-  - generer_mention_tva_marge
-  - verifier_eligibilite_tva_marge
-  - exporter_registre_tva_marge
-
-  # --- Self-Billing / Auto-facturation ---
-  - creer_autofacture
-  - creer_mandat_autofacturation
-  - valider_autofacture
-  - annuler_autofacture
-  - envoyer_autofacture_fournisseur
-
-  # --- Commissions ---
-  - calculer_commissions
-  - affecter_vendeur
-  - affecter_apporteur
-  - appliquer_paliers_commission
-  - generer_releve_commissions
-  - valider_commissions
-  - exporter_commissions
-
-  # --- Marge et Rentabilité ---
-  - calculer_marge_facture
-  - calculer_marge_lignes
-  - importer_couts_revient
-  - analyser_rentabilite_client
-  - comparer_objectif_marge
-  - alerter_marge_faible
-
-  # --- Multi-devises Avancé ---
-  - convertir_devise
-  - verrouiller_taux_change
-  - calculer_ecart_change
-  - enregistrer_gain_change
-  - enregistrer_perte_change
-  - creer_contrat_change
-
-  # --- Marketplace / Dropshipping ---
-  - importer_commande_marketplace
-  - synchroniser_marketplace
-  - calculer_split_payment
-  - notifier_fournisseur_dropship
-  - suivre_livraison_dropship
-  - gerer_retour_marketplace
-
-  # --- KPI Financiers ---
-  - calculer_dso_facture
-  - calculer_contribution_cashflow
-  - prevoir_encaissement
-  - analyser_saisonnalite_client
-  - generer_rapport_dso
-
-  # --- Écritures Comptables ---
-  - generer_ecritures_comptables
-  - affecter_comptes
-  - lettrer_ecriture
-  - valider_ecritures
-  - exporter_fec
-  - exporter_format_comptable
-
-  # --- Litiges ---
-  - ouvrir_litige
-  - affecter_responsable_litige
-  - ajouter_note_litige
-  - proposer_resolution
-  - accepter_resolution
-  - refuser_resolution
-  - cloturer_litige
-  - escalader_litige
-
-  # --- Churn Prediction IA ---
-  - analyser_risque_churn
-  - calculer_score_churn
-  - proposer_action_retention
-  - lancer_campagne_retention
-  - planifier_appel_retention
-  - suivre_action_retention
-  - calculer_lifetime_value
-
-  # --- Intrastat / DEB ---
-  - verifier_eligibilite_intrastat
-  - calculer_valeur_fiscale
-  - preparer_declaration_deb
-  - generer_fichier_deb
-  - envoyer_deb_douanes
-  - corriger_declaration_deb
-  - exporter_intrastat_csv
-
-  # --- Revenue Recognition (IFRS 15) ---
-  - activer_rev_rec
-  - calculer_reconnaissance_mensuelle
-  - generer_ecritures_pca
-  - extourner_pca
-  - calculer_pourcentage_avancement
-  - valider_obligations_performance
-  - generer_rapport_rev_rec
-  - simuler_reconnaissance
-
-  # --- Consolidation Factures ---
-  - creer_facture_consolidee
-  - ajouter_bl_consolidation
-  - retirer_bl_consolidation
-  - previsualiser_consolidation
-  - generer_consolidation_periodique
-  - activer_consolidation_auto
-  - desactiver_consolidation_auto
-
-  # --- TVA BTP (Autoliquidation) ---
-  - activer_autoliquidation_btp
-  - verifier_eligibilite_btp
-  - generer_mention_autoliquidation
-  - lier_contrat_sous_traitance
-  - verifier_attestation_tva
-  - calculer_tva_autoliquidee
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # NOTIFICATIONS
@@ -5152,3 +4372,108 @@ marceau:
     - si tva_btp_applicable et tva_btp_donneur_ordre_siret == null: "SIRET donneur d'ordre manquant - {{numero}}"
     - si tva_btp_applicable et tva_btp_taux_applicable < 20 et tva_btp_attestation_id == null: "Attestation TVA réduite requise - {{numero}}"
     - si tva_btp_applicable et tva_btp_contrat_sous_traitance == null: "N° contrat sous-traitance manquant - {{numero}}"
+
+# =============================================================================
+# ACTIONS WORKFLOW (no-code v2 — 2026-06-05)
+# =============================================================================
+actions:
+  - code: valider
+    label: "Valider"
+    icone: check
+    style: primary
+    visible_si:
+      statut: [brouillon, a_valider]
+    set_fields:
+      statut: validee
+    confirm: "Valider cette facture ?"
+
+  - code: envoyer_client
+    label: "Envoyer au client"
+    icone: send
+    style: success
+    visible_si:
+      statut: [validee, brouillon]
+    modal: envoyerFactureClient
+
+  - code: encaisser
+    label: "Encaisser"
+    icone: cb
+    style: success
+    visible_si:
+      statut: [validee, envoyee, partiellement_payee, en_retard]
+    modal: ouvrirModalEncaissement
+
+  - code: facturer_echeance
+    label: "Facturer la prochaine échéance"
+    icone: euro
+    style: primary
+    visible_si:
+      est_acompte: true
+    confirm: "Créer la facture de la prochaine échéance (solde ou tranche suivante) de cette affaire ?"
+    redirect_field: redirect
+  - code: remettre_en_brouillon
+    label: "Remettre en brouillon"
+    icone: archive
+    style: secondary
+    visible_si:
+      statut: [validee, envoyee]
+    set_fields:
+      statut: brouillon
+    confirm: "Remettre cette facture en brouillon ?"
+
+  - code: annuler
+    label: "Annuler"
+    icone: x-circle
+    style: danger
+    visible_si:
+      statut: [brouillon, a_valider]
+    modal: annulerFacture
+
+  - code: creer_avoir
+    label: "Créer un avoir"
+    icone: archive
+    style: success
+    visible_si:
+      statut: [validee, envoyee, partiellement_payee, payee, en_retard]
+    modal: creerAvoir
+
+  - code: cheque_rejete
+    label: "Chèque rejeté"
+    icone: x
+    style: warning
+    visible_si:
+      statut: [partiellement_payee, payee]
+    modal: chequeRejete
+
+  - code: envoyer_courrier
+    label: "Envoyer par courrier"
+    icone: send
+    style: secondary
+    visible_si:
+      statut: [validee, envoyee]
+    modal: envoyerCourrierFacture
+
+  - code: envoyer_relance_courrier
+    label: "Relance par courrier"
+    icone: send
+    style: secondary
+    visible_si:
+      statut: [envoyee, partiellement_payee, en_retard]
+    modal: envoyerRelanceCourrier
+
+  - code: envoyer_mise_en_demeure
+    label: "Mise en demeure (LRAR)"
+    icone: send
+    style: danger
+    visible_si:
+      statut: [en_retard, partiellement_payee]
+    modal: envoyerMiseEnDemeureCourrier
+
+  - code: generer_facturx
+    label: "Générer Factur-X"
+    icone: archive
+    style: success
+    visible_si:
+      statut: [validee, envoyee, payee]
+    modal: genererFacturX
+

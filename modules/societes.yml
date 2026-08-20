@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 nom: Multi-société
 nom_pluriel: Multi-sociétés
 actif_par_defaut: false
@@ -14,52 +8,245 @@ description: "Activez si votre tenant gère plusieurs entités juridiques (group
 
 champs:
   - nom: nom
+    essentiel: true
     type: text
     obligatoire: true
-    description: "Nom de la société"
+    libelle: "Nom de la société"
+    description: "Le nom courant de cette société (ex : Menuiserie Dupont)"
 
   - nom: raison_sociale
     type: text
-    description: "Raison sociale complète"
+    libelle: "Raison sociale"
+    description: "La dénomination juridique complète (ex : DUPONT MENUISERIE SARL)"
 
   - nom: siret
+    essentiel: true
     type: text
+    libelle: "SIRET (14 chiffres)"
+    description: "Le SIRET de cette société — Marceau remplit le reste automatiquement (ex : 92898305500015)"
     validation:
       format: siret
 
   - nom: siren
     type: text
+    libelle: "SIREN (9 chiffres)"
+    description: "Les 9 premiers chiffres du SIRET (ex : 928983055)"
 
   - nom: code_naf
     type: text
+    libelle: "Code NAF / APE"
+    description: "Code d'activité principale (ex : 4322A). Détermine la configuration métier recommandée."
 
   - nom: tva_intracommunautaire
     type: text
+    libelle: "N° TVA intracommunautaire"
+    description: "Numéro de TVA intracommunautaire (ex : FR12928983055)"
 
   - nom: adresse
     type: textarea
+    libelle: "Adresse"
+    description: "Numéro et rue du siège (ex : 12 rue des Artisans)"
 
   - nom: code_postal
     type: text
+    libelle: "Code postal"
+    description: "Ex : 04140"
 
   - nom: ville
     type: text
+    libelle: "Ville"
+    description: "Ex : Seyne-les-Alpes"
 
   - nom: telephone
+    essentiel: true
     type: tel
+    libelle: "Téléphone"
+    description: "Ex : 04 92 00 00 00"
 
   - nom: email
+    essentiel: true
     type: email
+    libelle: "Email"
+    description: "Adresse email de contact de cette société"
 
   - nom: site_web
     type: url
+    libelle: "Site web"
+    description: "Ex : https://ma-societe.fr"
 
   - nom: logo
     type: image
+    libelle: "Logo"
+    description: "Le logo de cette société (URL ou téléversement) — apparaît sur ses documents"
+
+  - nom: slogan
+    type: text
+    description: "Phrase d'accroche affichée sous le nom de la société dans les documents (devis, factures, BL)"
 
   - nom: domaine_site
     type: text
     description: "Domaine du site web (ex: stephane-moreau.fr)"
+
+  - nom: conditions_generales_vente
+    type: textarea
+    description: "CGV propres à cette société, imprimées en bas des devis et factures (délai de paiement, pénalités de retard, indemnité de recouvrement, garanties)"
+
+  # --- Délais propres à cette société (devis / factures) ---
+  - nom: validite_devis_jours
+    type: number
+    groupe: Facturation
+    defaut: 30
+    description: "Durée de validité des devis, en jours. La date de fin de validité = date du devis + ce délai. 30 par défaut."
+
+  - nom: delai_paiement_jours
+    type: number
+    groupe: Facturation
+    defaut: 30
+    description: "Délai de paiement / échéance des factures, en jours. L'échéance = date de la facture + ce délai. 30 par défaut, 0 = comptant."
+
+  # --- Encaissement : moyens de paiement PROPRES à cette société ---
+  # Chaque société encaisse sur SES coordonnées. La clé secrète Stripe est
+  # chiffrée en base (chiffre: true). Si vide, repli sur la config globale.
+  - nom: iban
+    type: text
+    groupe: Encaissement
+    description: "IBAN de cette société (le client vire directement ici)"
+  - nom: bic
+    type: text
+    groupe: Encaissement
+    description: "BIC / SWIFT de la banque de cette société"
+  - nom: banque_nom
+    type: text
+    groupe: Encaissement
+    description: "Nom de la banque (affiché sur le RIB)"
+  - nom: stripe_publishable_key
+    libelle: "Clé publique Stripe (pk_)"
+    type: text
+    groupe: Encaissement
+    description: "Clé publique Stripe de cette société (paiement par carte). Commence par pk_"
+  - nom: stripe_secret_key
+    libelle: "Clé secrète Stripe (sk_)"
+    type: text
+    chiffre: true
+    groupe: Encaissement
+    description: "Clé secrète Stripe de cette société (chiffrée). Commence par sk_. Ne jamais partager."
+  - nom: stripe_webhook_secret
+    libelle: "Secret webhook Stripe (whsec_)"
+    type: text
+    chiffre: true
+    groupe: Encaissement
+    description: "Secret du webhook Stripe de cette société (chiffré). Commence par whsec_"
+
+  # --- Paiements SumUp (carte à distance + lecture) PROPRES à cette société ---
+  # Renseigner la clé secrète API SumUp (developer.sumup.com → API keys, sup_sk_)
+  # ACTIVE le paiement par carte sur les devis/factures de cette société ET la
+  # récupération auto des encaissements. La clé est chiffrée (chiffre: true).
+  - nom: sumup_secret_key
+    type: text
+    chiffre: true
+    groupe: Encaissement
+    description: "Clé secrète API SumUp de cette société (chiffrée). Commence par sup_sk_. Active le paiement par carte (devis/factures) + la lecture des encaissements. Ne jamais la partager."
+  - nom: sumup_merchant_code
+    type: text
+    groupe: Encaissement
+    description: "Code marchand SumUp (ex: MVKKCALU), affiché sur le profil SumUp."
+
+  # --- Connexion bancaire (open banking Enable Banking) PROPRE à cette société ---
+  # Récupération automatique des opérations de la banque de cette société via
+  # l'agrégateur PSD2 Enable Banking (offre gratuite « Restricted Production »
+  # pour tes propres comptes). Compte + application à créer sur
+  # https://enablebanking.com → Control Panel → Applications.
+  # La clé privée est chiffrée en base (chiffre: true) — ne jamais la partager.
+  - nom: enablebanking_app_id
+    libelle: "Application ID Enable Banking"
+    type: text
+    groupe: Connexion bancaire
+    description: "Application ID Enable Banking de cette société (Control Panel → Applications)."
+  - nom: enablebanking_private_key
+    libelle: "Clé privée Enable Banking (PEM)"
+    type: textarea
+    chiffre: true
+    groupe: Connexion bancaire
+    description: "Clé privée RSA Enable Banking de cette société (format PEM, chiffrée). Générée à la création de l'application."
+
+  # --- Alternative : Ponto (open banking, intégration personnalisée myPonto) ---
+  # Au choix avec Enable Banking. Le titulaire lie ses comptes côté Ponto puis
+  # crée une « intégration personnalisée » (https://myponto.com → Intégrations)
+  # qui fournit un client_id + client_secret. AZALPLUS lit alors comptes et
+  # opérations en serveur-à-serveur (pas de redirection). Le secret est chiffré.
+  - nom: ponto_client_id
+    libelle: "Client ID Ponto"
+    type: text
+    groupe: Connexion bancaire
+    description: "Client ID de l'intégration personnalisée Ponto de cette société (myPonto → Intégrations)."
+  - nom: ponto_client_secret
+    libelle: "Client secret Ponto"
+    type: text
+    chiffre: true
+    groupe: Connexion bancaire
+    description: "Client secret de l'intégration personnalisée Ponto de cette société (chiffré). Affiché une seule fois à la création côté Ponto."
+
+  # --- Plateforme Agréée (e-invoicing 2026) PROPRE à cette société ---
+  # AZALPLUS transmet via IOPOLE en MARQUE GRISE (« PA AZAL » côté client).
+  # Les credentials Operator sont GLOBAUX (.env : IOPOLE_CLIENT_ID/SECRET/ENV) ;
+  # par société on renseigne surtout `pdp_customer_id` (l'entité Iopole obtenue à
+  # l'enrôlement). Les champs pdp_api_* ci-dessous ne servent qu'aux PA à compte
+  # par société (non marque grise). Réforme : réception 09/2026, émission TPE 09/2027.
+  - nom: pdp_customer_id
+    libelle: "ID entité PA (customer-id Iopole)"
+    type: text
+    groupe: E-invoicing
+    description: "Identifiant Iopole (customer-id) de cette société, obtenu à l'enrôlement. Pivot des appels."
+  - nom: pdp_enrollment_statut
+    libelle: "Statut enrôlement PA"
+    type: select
+    options: [NON_ENROLE, EN_COURS, COMPLETED, ACTION_REQUISE, REFUSE]
+    defaut: NON_ENROLE
+    groupe: E-invoicing
+    description: "Où en est l'onboarding de cette société auprès de la PA (KYB + mandat)."
+  - nom: pdp_provider
+    libelle: "Plateforme Agréée"
+    type: select
+    options: [GENERIC, CEGID, SAGE, PENNYLANE, YOOZ, GENERIX]
+    groupe: E-invoicing
+    description: "Fournisseur de Plateforme Agréée. GENERIC = API REST standard."
+  - nom: pdp_api_url
+    libelle: "URL API de la PA"
+    type: text
+    groupe: E-invoicing
+    description: "Base URL de l'API de la Plateforme Agréée (sandbox ou production)."
+  - nom: pdp_api_key
+    libelle: "Clé API PA"
+    type: text
+    chiffre: true
+    groupe: E-invoicing
+    description: "Clé/identifiant API fourni par la PA (chiffré)."
+  - nom: pdp_api_secret
+    libelle: "Secret API PA"
+    type: text
+    chiffre: true
+    groupe: E-invoicing
+    description: "Secret API fourni par la PA (chiffré)."
+  - nom: pdp_client_id
+    libelle: "Client ID PA"
+    type: text
+    groupe: E-invoicing
+    description: "Client/company ID si la PA en exige un (optionnel)."
+  - nom: pdp_environment
+    libelle: "Environnement PA"
+    type: select
+    options: [sandbox, production]
+    defaut: sandbox
+    groupe: E-invoicing
+    description: "sandbox pour tester, production pour l'émission réelle."
+
+  - nom: stock_sortie_source
+    type: select
+    groupe: Encaissement
+    libelle: "Décompte du stock à la sortie"
+    options: [facture, intervention]
+    defaut: facture
+    aide: "Quand retirer les articles du stock : à la FACTURE (défaut, si tu détailles les produits sur la facture) ou à l'INTERVENTION (si tu listes les pièces sur l'intervention et factures au forfait). Exclusif, pour ne jamais décompter deux fois."
 
   - nom: est_principale
     type: boolean
@@ -69,6 +256,12 @@ champs:
   - nom: active
     type: boolean
     defaut: true
+
+  - nom: commission_impayee
+    type: boolean
+    defaut: false
+    readonly: true
+    description: "Flag système : impayé de commission sur ce compte. Bloque la création d'une nouvelle société tant qu'il est vrai (garde-fou anti-contournement, api_v1.py). Géré par le système, jamais saisi manuellement."
 
   - nom: config
     type: json

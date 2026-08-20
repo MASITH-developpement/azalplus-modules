@@ -1,10 +1,5 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 nom: Demandes de Changement
+genre: feminin
 nom_pluriel: Demandes Changement
 icone: edit
 menu: Support
@@ -40,5 +35,14 @@ champs:
     libelle: "Statut"
     options: [Soumis, Approuve, Rejete, Implemente]
     defaut: Soumis
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 affichage_liste: [reference, titre, impact, statut]

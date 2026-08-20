@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 nom: Articles Support
 nom_pluriel: Articles Support
 icone: book-open
@@ -30,5 +24,14 @@ champs:
     groupe: Statut
     libelle: "Publie"
     defaut: false
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 affichage_liste: [titre, categorie, publie]

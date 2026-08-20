@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 nom: Paiements
 nom_pluriel: Paiements
 icone: credit-card
@@ -45,5 +39,14 @@ champs:
     libelle: "Statut"
     options: [En attente, Valide, Rejete]
     defaut: Valide
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 affichage_liste: [reference, facture_id, montant, date_paiement, statut]

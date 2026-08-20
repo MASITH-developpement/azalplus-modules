@@ -1,3357 +1,717 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
-# =============================================================================
-# AZALPLUS - Module Agenda (Calendrier Unifié)
-# =============================================================================
-# RÔLE : Agrégateur calendrier unifié - Vue consolidée de tous les événements
-#
-# SOURCES AGRÉGÉES :
-#   - reunions.yml → Réunions (via reunion_id)
-#   - interventions.yml → Interventions SAV (via intervention_id)
-#   - conges.yml → Congés/Absences (via conge_id)
-#   - projets.yml → Jalons projets (via projet_id)
-#   + Tâches personnelles, rappels, time blocking (UNIQUE à ce module)
-#
-# NE DUPLIQUE PAS : gestion réunions complète (déjà dans reunions.yml)
-# =============================================================================
-
 nom: Agenda
 nom_pluriel: Agenda
 icone: calendar
 menu: Projets
-description: "Calendrier unifié : tâches, rappels, disponibilités et vue consolidée"
+description: 'Calendrier unifié : tâches, rappels, disponibilités et vue consolidée'
 ordre_menu: 10
-
 champs:
-  # ==========================================================================
-  # IDENTIFICATION
-  # ==========================================================================
-  - nom: numero
-    type: text
-    groupe: Identification
-    libelle: "Numéro"
-    unique: true
-    auto_genere: true
-    format: "EVT-{AAAA}-{####}"
-
-  - nom: titre
-    type: text
-    groupe: Identification
-    libelle: "Titre"
-    obligatoire: true
-    autocompletion: true
-
-  - nom: sous_titre
-    type: text
-    groupe: Identification
-    libelle: "Sous-titre"
-    autocompletion: true
-
-  - nom: description
-    type: textarea
-    groupe: Identification
-    libelle: "Description"
-    autocompletion: true
-
-  - nom: type_evenement
-    type: select
-    groupe: Identification
-    libelle: "Type d'événement"
-    obligatoire: true
-    options:
-      - Tâche personnelle
-      - Rappel
-      - Time block
-      - Deadline
-      - Jalon projet
-      - Événement personnel
-      - Habitude
-      - Objectif
-      - Disponibilité
-      - Indisponibilité
-      - Réunion (lien)
-      - Intervention (lien)
-      - Congé (lien)
-      - Formation
-      - Déplacement
-      - Autre
-    defaut: Tâche personnelle
-
-  - nom: categorie
-    type: select
-    groupe: Identification
-    libelle: "Catégorie"
-    options:
-      - Travail
-      - Personnel
-      - Famille
-      - Santé
-      - Administratif
-      - Commercial
-      - Projet
-      - Formation
-      - Réseau
-      - Autre
-
-  - nom: priorite
-    type: select
-    groupe: Identification
-    libelle: "Priorité"
-    options:
-      - Critique
-      - Haute
-      - Normale
-      - Basse
-      - Optionnelle
-    defaut: Normale
-
-  - nom: tags
-    type: tags
-    groupe: Identification
-    libelle: "Tags"
-
-  - nom: couleur
-    type: text
-    groupe: Identification
-    libelle: "Couleur"
-    defaut: "#3B82F6"
-    autocompletion: true
-
-  - nom: icone
-    type: text
-    groupe: Identification
-    libelle: "Icône"
-    autocompletion: true
-
-  # ==========================================================================
-  # AGRÉGATION SOURCES (liens vers autres modules)
-  # ==========================================================================
-  - nom: source_type
-    type: select
-    groupe: AgregationSources
-    libelle: "Source"
-    description: "Origine de l'événement"
-    options:
-      - Manuel
-      - Réunion
-      - Intervention
-      - Congé
-      - Projet
-      - Sync externe
-      - Automatique
-      - Template
-    defaut: Manuel
-
-  - nom: reunion_id
-    type: relation
-    groupe: AgregationSources
-    libelle: "Réunion liée"
-    relation: reunions
-    description: "Lien vers le module réunions"
-
-  - nom: intervention_id
-    type: relation
-    groupe: AgregationSources
-    libelle: "Intervention liée"
-    relation: interventions
-    description: "Lien vers le module interventions"
-
-  - nom: conge_id
-    type: relation
-    groupe: AgregationSources
-    libelle: "Congé lié"
-    relation: conges
-    description: "Lien vers le module congés"
-
-  - nom: projet_id
-    type: relation
-    groupe: AgregationSources
-    libelle: "Projet lié"
-    relation: projets
-
-  - nom: jalon_id
-    type: text
-    groupe: AgregationSources
-    libelle: "Jalon projet"
-    autocompletion: true
-
-  - nom: client_id
-    type: relation
-    groupe: AgregationSources
-    libelle: "Client"
-    relation: clients
-
-  - nom: contact_id
-    type: relation
-    groupe: AgregationSources
-    libelle: "Contact"
-    relation: contacts
-
-  - nom: opportunite_id
-    type: relation
-    groupe: AgregationSources
-    libelle: "Opportunité"
-    relation: opportunites
-
-  - nom: devis_id
-    type: relation
-    groupe: AgregationSources
-    libelle: "Devis lié"
-    relation: devis
-
-  - nom: commande_id
-    type: relation
-    groupe: AgregationSources
-    libelle: "Commande liée"
-    relation: commandes
-
-  - nom: facture_id
-    type: relation
-    groupe: AgregationSources
-    libelle: "Facture liée"
-    relation: factures
-
-  - nom: source_externe_id
-    type: text
-    groupe: AgregationSources
-    libelle: "ID source externe"
-    description: "ID Google/Outlook/iCal"
-    autocompletion: true
-
-  - nom: source_externe_url
-    type: text
-    groupe: AgregationSources
-    libelle: "URL source"
-    autocompletion: true
-
-  - nom: sync_bidirectionnel
-    type: boolean
-    groupe: AgregationSources
-    libelle: "Sync bidirectionnelle"
-    defaut: true
-
-  # ==========================================================================
-  # DATES ET HORAIRES
-  # ==========================================================================
-  - nom: date_debut
-    type: datetime
-    groupe: DatesHoraires
-    libelle: "Date et heure de début"
-    obligatoire: true
-
-  - nom: date_fin
-    type: datetime
-    groupe: DatesHoraires
-    libelle: "Date et heure de fin"
-
-  - nom: journee_entiere
-    type: boolean
-    groupe: DatesHoraires
-    libelle: "Journée entière"
-    defaut: false
-
-  - nom: duree_prevue_minutes
-    type: number
-    groupe: DatesHoraires
-    libelle: "Durée prévue (min)"
-
-  - nom: duree_reelle_minutes
-    type: number
-    groupe: DatesHoraires
-    libelle: "Durée réelle (min)"
-
-  - nom: fuseau_horaire
-    type: text
-    groupe: DatesHoraires
-    libelle: "Fuseau horaire"
-    defaut: "Europe/Paris"
-    autocompletion: true
-
-  - nom: date_echeance
-    type: datetime
-    groupe: DatesHoraires
-    libelle: "Date d'échéance"
-    description: "Pour les tâches avec deadline"
-
-  - nom: echeance_souple
-    type: boolean
-    groupe: DatesHoraires
-    libelle: "Échéance souple"
-    defaut: false
-
-  - nom: heure_ideale
-    type: text
-    groupe: DatesHoraires
-    libelle: "Heure idéale"
-    description: "Meilleur moment pour cette tâche"
-    autocompletion: true
-
-  - nom: duree_estimee_optimiste
-    type: number
-    groupe: DatesHoraires
-    libelle: "Durée optimiste (min)"
-
-  - nom: duree_estimee_pessimiste
-    type: number
-    groupe: DatesHoraires
-    libelle: "Durée pessimiste (min)"
-
-  # ==========================================================================
-  # TÂCHES PERSONNELLES
-  # ==========================================================================
-  - nom: est_tache
-    type: boolean
-    groupe: TachesPersonnelles
-    libelle: "Est une tâche"
-    defaut: false
-
-  - nom: tache_completee
-    type: boolean
-    groupe: TachesPersonnelles
-    libelle: "Tâche complétée"
-    defaut: false
-
-  - nom: date_completion
-    type: datetime
-    groupe: TachesPersonnelles
-    libelle: "Date de complétion"
-
-  - nom: pourcentage_completion
-    type: number
-    groupe: TachesPersonnelles
-    libelle: "% d'avancement"
-    defaut: 0
-
-  - nom: checklist
-    type: json
-    groupe: TachesPersonnelles
-    libelle: "Checklist"
-    description: "Liste de sous-tâches"
-
-  - nom: checklist_completees
-    type: number
-    groupe: TachesPersonnelles
-    libelle: "Items complétés"
-
-  - nom: checklist_total
-    type: number
-    groupe: TachesPersonnelles
-    libelle: "Items total"
-
-  - nom: sous_taches
-    type: json
-    groupe: TachesPersonnelles
-    libelle: "Sous-tâches"
-    description: "Tâches enfants"
-
-  - nom: tache_parent_id
-    type: text
-    groupe: TachesPersonnelles
-    libelle: "Tâche parente"
-    autocompletion: true
-
-  - nom: ordre_tache
-    type: number
-    groupe: TachesPersonnelles
-    libelle: "Ordre"
-    description: "Position dans la liste"
-
-  - nom: contexte_tache
-    type: select
-    groupe: TachesPersonnelles
-    libelle: "Contexte"
-    description: "GTD: où faire cette tâche"
-    options:
-      - Bureau
-      - Maison
-      - Téléphone
-      - Ordinateur
-      - En déplacement
-      - N'importe où
-      - Avec équipe
-      - Seul
-
-  - nom: energie_requise
-    type: select
-    groupe: TachesPersonnelles
-    libelle: "Énergie requise"
-    options:
-      - Haute concentration
-      - Moyenne
-      - Faible (routinier)
-      - Créatif
-    defaut: Moyenne
-
-  - nom: action_suivante
-    type: text
-    groupe: TachesPersonnelles
-    libelle: "Prochaine action"
-    description: "GTD: next action"
-    autocompletion: true
-
-  - nom: resultat_attendu
-    type: text
-    groupe: TachesPersonnelles
-    libelle: "Résultat attendu"
-    autocompletion: true
-
-  - nom: bloqueurs
-    type: textarea
-    groupe: TachesPersonnelles
-    libelle: "Bloqueurs"
-    autocompletion: true
-
-  - nom: dependances
-    type: json
-    groupe: TachesPersonnelles
-    libelle: "Dépendances"
-    description: "Tâches préalables requises"
-
-  # ==========================================================================
-  # DISPONIBILITÉS
-  # ==========================================================================
-  - nom: type_disponibilite
-    type: select
-    groupe: Disponibilites
-    libelle: "Type de disponibilité"
-    options:
-      - Disponible
-      - Occupé
-      - Tentative
-      - Absent
-      - Ne pas déranger
-      - Travail à distance
-      - En réunion
-      - En déplacement
-      - Congé
-      - Maladie
-
-  - nom: visible_equipe
-    type: boolean
-    groupe: Disponibilites
-    libelle: "Visible par l'équipe"
-    defaut: true
-
-  - nom: visible_clients
-    type: boolean
-    groupe: Disponibilites
-    libelle: "Visible par les clients"
-    defaut: false
-
-  - nom: reservable
-    type: boolean
-    groupe: Disponibilites
-    libelle: "Créneau réservable"
-    defaut: false
-
-  - nom: duree_rdv_min
-    type: number
-    groupe: Disponibilites
-    libelle: "Durée RDV minimum (min)"
-
-  - nom: duree_rdv_max
-    type: number
-    groupe: Disponibilites
-    libelle: "Durée RDV maximum (min)"
-
-  - nom: buffer_avant
-    type: number
-    groupe: Disponibilites
-    libelle: "Tampon avant (min)"
-    description: "Temps libre avant l'événement"
-
-  - nom: buffer_apres
-    type: number
-    groupe: Disponibilites
-    libelle: "Tampon après (min)"
-    description: "Temps libre après l'événement"
-
-  - nom: lien_prise_rdv
-    type: text
-    groupe: Disponibilites
-    libelle: "Lien prise de RDV"
-    description: "Calendly, Cal.com..."
-    autocompletion: true
-
-  - nom: plages_disponibles
-    type: json
-    groupe: Disponibilites
-    libelle: "Plages disponibles"
-    description: "Heures de disponibilité habituelles"
-
-  - nom: jours_travailles
-    type: json
-    groupe: Disponibilites
-    libelle: "Jours travaillés"
-    description: "Lundi-Vendredi par défaut"
-
-  - nom: exception_disponibilite
-    type: boolean
-    groupe: Disponibilites
-    libelle: "Exception ponctuelle"
-    defaut: false
-
-  - nom: raison_indisponibilite
-    type: text
-    groupe: Disponibilites
-    libelle: "Raison indisponibilité"
-    autocompletion: true
-
-  # ==========================================================================
-  # TIME BLOCKING
-  # ==========================================================================
-  - nom: est_time_block
-    type: boolean
-    groupe: TimeBlocking
-    libelle: "Est un time block"
-    defaut: false
-
-  - nom: type_time_block
-    type: select
-    groupe: TimeBlocking
-    libelle: "Type de bloc"
-    options:
-      - Deep work
-      - Shallow work
-      - Réunions
-      - Emails/Admin
-      - Créatif
-      - Apprentissage
-      - Pause/Récupération
-      - Sport/Santé
-      - Personnel
-      - Buffer
-
-  - nom: protection_bloc
-    type: select
-    groupe: TimeBlocking
-    libelle: "Niveau de protection"
-    options:
-      - Sacré (jamais interrompu)
-      - Protégé (urgences seulement)
-      - Flexible (déplaçable)
-      - Optionnel
-    defaut: Protégé
-
-  - nom: notifications_bloquees
-    type: boolean
-    groupe: TimeBlocking
-    libelle: "Bloquer notifications"
-    defaut: false
-
-  - nom: focus_mode
-    type: boolean
-    groupe: TimeBlocking
-    libelle: "Mode focus activé"
-    defaut: false
-
-  - nom: objectif_bloc
-    type: text
-    groupe: TimeBlocking
-    libelle: "Objectif du bloc"
-    autocompletion: true
-
-  - nom: taches_bloc
-    type: json
-    groupe: TimeBlocking
-    libelle: "Tâches prévues"
-    description: "Ce qu'on veut accomplir"
-
-  - nom: taches_accomplies
-    type: json
-    groupe: TimeBlocking
-    libelle: "Tâches accomplies"
-    description: "Ce qui a été fait"
-
-  - nom: score_productivite
-    type: number
-    groupe: TimeBlocking
-    libelle: "Score productivité"
-    description: "Auto-évaluation 1-10"
-
-  - nom: distractions
-    type: json
-    groupe: TimeBlocking
-    libelle: "Distractions notées"
-
-  - nom: energie_debut
-    type: select
-    groupe: TimeBlocking
-    libelle: "Énergie au début"
-    options:
-      - Très haute
-      - Haute
-      - Moyenne
-      - Basse
-      - Très basse
-
-  - nom: energie_fin
-    type: select
-    groupe: TimeBlocking
-    libelle: "Énergie à la fin"
-    options:
-      - Très haute
-      - Haute
-      - Moyenne
-      - Basse
-      - Très basse
-
-  # ==========================================================================
-  # DEADLINES ET JALONS
-  # ==========================================================================
-  - nom: est_deadline
-    type: boolean
-    groupe: DeadlinesJalons
-    libelle: "Est une deadline"
-    defaut: false
-
-  - nom: type_deadline
-    type: select
-    groupe: DeadlinesJalons
-    libelle: "Type de deadline"
-    options:
-      - Livrable client
-      - Jalon projet
-      - Échéance administrative
-      - Échéance fiscale
-      - Échéance légale
-      - Objectif interne
-      - Date butoir
-      - Go/No-go
-
-  - nom: criticite_deadline
-    type: select
-    groupe: DeadlinesJalons
-    libelle: "Criticité"
-    options:
-      - Impérative (pénalités)
-      - Importante (impact client)
-      - Souhaitée
-      - Indicative
-
-  - nom: penalite_retard
-    type: boolean
-    groupe: DeadlinesJalons
-    libelle: "Pénalités de retard"
-    defaut: false
-
-  - nom: montant_penalite
-    type: number
-    groupe: DeadlinesJalons
-    libelle: "Montant pénalité (€)"
-
-  - nom: livrables_attendus
-    type: json
-    groupe: DeadlinesJalons
-    libelle: "Livrables attendus"
-
-  - nom: livrables_fournis
-    type: json
-    groupe: DeadlinesJalons
-    libelle: "Livrables fournis"
-
-  - nom: validation_requise
-    type: boolean
-    groupe: DeadlinesJalons
-    libelle: "Validation requise"
-    defaut: false
-
-  - nom: validateur_id
-    type: relation
-    groupe: DeadlinesJalons
-    libelle: "Validateur"
-    relation: utilisateurs
-
-  - nom: date_validation
-    type: datetime
-    groupe: DeadlinesJalons
-    libelle: "Date de validation"
-
-  - nom: commentaire_validation
-    type: textarea
-    groupe: DeadlinesJalons
-    libelle: "Commentaire validation"
-    autocompletion: true
-
-  - nom: alerte_j_moins
-    type: number
-    groupe: DeadlinesJalons
-    libelle: "Alerte J-X"
-    description: "Alerter X jours avant"
-    defaut: 7
-
-  - nom: progression_jalon
-    type: number
-    groupe: DeadlinesJalons
-    libelle: "Progression (%)"
-
-  # ==========================================================================
-  # SYNCHRONISATION CALENDRIERS
-  # ==========================================================================
-  - nom: sync_google
-    type: boolean
-    groupe: SyncCalendriers
-    libelle: "Sync Google Calendar"
-    defaut: false
-
-  - nom: google_calendar_id
-    type: text
-    groupe: SyncCalendriers
-    libelle: "ID calendrier Google"
-    autocompletion: true
-
-  - nom: google_event_id
-    type: text
-    groupe: SyncCalendriers
-    libelle: "ID événement Google"
-    autocompletion: true
-
-  - nom: google_sync_date
-    type: datetime
-    groupe: SyncCalendriers
-    libelle: "Dernière sync Google"
-
-  - nom: sync_outlook
-    type: boolean
-    groupe: SyncCalendriers
-    libelle: "Sync Outlook"
-    defaut: false
-
-  - nom: outlook_calendar_id
-    type: text
-    groupe: SyncCalendriers
-    libelle: "ID calendrier Outlook"
-    autocompletion: true
-
-  - nom: outlook_event_id
-    type: text
-    groupe: SyncCalendriers
-    libelle: "ID événement Outlook"
-    autocompletion: true
-
-  - nom: outlook_sync_date
-    type: datetime
-    groupe: SyncCalendriers
-    libelle: "Dernière sync Outlook"
-
-  - nom: sync_apple
-    type: boolean
-    groupe: SyncCalendriers
-    libelle: "Sync Apple Calendar"
-    defaut: false
-
-  - nom: apple_event_id
-    type: text
-    groupe: SyncCalendriers
-    libelle: "ID événement Apple"
-    autocompletion: true
-
-  - nom: ical_uid
-    type: text
-    groupe: SyncCalendriers
-    libelle: "UID iCal"
-    autocompletion: true
-
-  - nom: ical_sequence
-    type: number
-    groupe: SyncCalendriers
-    libelle: "Séquence iCal"
-
-  - nom: caldav_url
-    type: text
-    groupe: SyncCalendriers
-    libelle: "URL CalDAV"
-    autocompletion: true
-
-  - nom: sync_conflits
-    type: json
-    groupe: SyncCalendriers
-    libelle: "Conflits de sync"
-
-  - nom: sync_priorite
-    type: select
-    groupe: SyncCalendriers
-    libelle: "Priorité en cas de conflit"
-    options:
-      - AZALPLUS maître
-      - Externe maître
-      - Plus récent gagne
-      - Demander
-
-  - nom: sync_erreur
-    type: text
-    groupe: SyncCalendriers
-    libelle: "Erreur de sync"
-    autocompletion: true
-
-  # ==========================================================================
-  # RAPPELS INTELLIGENTS
-  # ==========================================================================
-  - nom: rappel_actif
-    type: boolean
-    groupe: RappelsIntelligents
-    libelle: "Rappel activé"
-    defaut: true
-
-  - nom: rappels_configuration
-    type: json
-    groupe: RappelsIntelligents
-    libelle: "Configuration rappels"
-    description: "Multiple rappels avec délais"
-
-  - nom: rappel_1_delai
-    type: number
-    groupe: RappelsIntelligents
-    libelle: "Rappel 1 (min avant)"
-    defaut: 15
-
-  - nom: rappel_1_canal
-    type: select
-    groupe: RappelsIntelligents
-    libelle: "Canal rappel 1"
-    options:
-      - Notification push
-      - Email
-      - SMS
-      - Tous
-    defaut: Notification push
-
-  - nom: rappel_2_delai
-    type: number
-    groupe: RappelsIntelligents
-    libelle: "Rappel 2 (min avant)"
-
-  - nom: rappel_2_canal
-    type: select
-    groupe: RappelsIntelligents
-    libelle: "Canal rappel 2"
-    options:
-      - Notification push
-      - Email
-      - SMS
-      - Tous
-
-  - nom: rappel_3_delai
-    type: number
-    groupe: RappelsIntelligents
-    libelle: "Rappel 3 (min avant)"
-
-  - nom: rappel_veille
-    type: boolean
-    groupe: RappelsIntelligents
-    libelle: "Rappel la veille"
-    defaut: false
-
-  - nom: rappel_matin
-    type: boolean
-    groupe: RappelsIntelligents
-    libelle: "Rappel le matin même"
-    defaut: false
-
-  - nom: heure_rappel_matin
-    type: text
-    groupe: RappelsIntelligents
-    libelle: "Heure rappel matin"
-    defaut: "08:00"
-    autocompletion: true
-
-  - nom: rappels_envoyes
-    type: json
-    groupe: RappelsIntelligents
-    libelle: "Rappels envoyés"
-
-  - nom: snooze_count
-    type: number
-    groupe: RappelsIntelligents
-    libelle: "Nombre de snooze"
-    defaut: 0
-
-  - nom: derniere_snooze
-    type: datetime
-    groupe: RappelsIntelligents
-    libelle: "Dernier snooze"
-
-  - nom: escalade_si_ignore
-    type: boolean
-    groupe: RappelsIntelligents
-    libelle: "Escalader si ignoré"
-    defaut: false
-
-  - nom: escalade_destinataire_id
-    type: relation
-    groupe: RappelsIntelligents
-    libelle: "Escalader vers"
-    relation: utilisateurs
-
-  - nom: rappel_intelligent
-    type: boolean
-    groupe: RappelsIntelligents
-    libelle: "Rappel IA intelligent"
-    description: "IA ajuste le moment optimal"
-    defaut: false
-
-  # ==========================================================================
-  # PRODUCTIVITÉ
-  # ==========================================================================
-  - nom: temps_prevu_total
-    type: number
-    groupe: Productivite
-    libelle: "Temps prévu total (min)"
-
-  - nom: temps_reel_total
-    type: number
-    groupe: Productivite
-    libelle: "Temps réel total (min)"
-
-  - nom: ecart_temps_pourcent
-    type: number
-    groupe: Productivite
-    libelle: "Écart temps (%)"
-
-  - nom: sessions_travail
-    type: json
-    groupe: Productivite
-    libelle: "Sessions de travail"
-    description: "Historique des sessions"
-
-  - nom: pomodoros_prevus
-    type: number
-    groupe: Productivite
-    libelle: "Pomodoros prévus"
-
-  - nom: pomodoros_realises
-    type: number
-    groupe: Productivite
-    libelle: "Pomodoros réalisés"
-
-  - nom: interruptions_count
-    type: number
-    groupe: Productivite
-    libelle: "Nombre d'interruptions"
-
-  - nom: qualite_travail
-    type: select
-    groupe: Productivite
-    libelle: "Qualité du travail"
-    options:
-      - Excellent
-      - Bon
-      - Moyen
-      - Difficile
-      - Échec
-
-  - nom: satisfaction_resultat
-    type: number
-    groupe: Productivite
-    libelle: "Satisfaction (1-10)"
-
-  - nom: apprentissages
-    type: textarea
-    groupe: Productivite
-    libelle: "Apprentissages"
-    description: "Ce que j'ai appris"
-    autocompletion: true
-
-  - nom: ameliorations
-    type: textarea
-    groupe: Productivite
-    libelle: "Améliorations"
-    description: "Ce que je ferais différemment"
-    autocompletion: true
-
-  - nom: valeur_produite
-    type: select
-    groupe: Productivite
-    libelle: "Valeur produite"
-    options:
-      - Très haute valeur
-      - Haute valeur
-      - Valeur moyenne
-      - Faible valeur
-      - Pas de valeur directe
-
-  - nom: impact_business
-    type: select
-    groupe: Productivite
-    libelle: "Impact business"
-    options:
-      - Critique
-      - Important
-      - Utile
-      - Nice to have
-      - Non applicable
-
-  - nom: energie_depensee
-    type: select
-    groupe: Productivite
-    libelle: "Énergie dépensée"
-    options:
-      - Très énergivore
-      - Énergivore
-      - Neutre
-      - Énergisant
-      - Très énergisant
-
-  # ==========================================================================
-  # ÉVÉNEMENTS PERSONNELS
-  # ==========================================================================
-  - nom: est_personnel
-    type: boolean
-    groupe: EvenementsPersonnels
-    libelle: "Événement personnel"
-    defaut: false
-
-  - nom: type_evenement_perso
-    type: select
-    groupe: EvenementsPersonnels
-    libelle: "Type personnel"
-    options:
-      - Anniversaire
-      - Fête
-      - Rendez-vous médical
-      - Rendez-vous administratif
-      - Famille
-      - Amis
-      - Sport
-      - Loisir
-      - Voyage
-      - Date importante
-      - Autre
-
-  - nom: personne_concernee
-    type: text
-    groupe: EvenementsPersonnels
-    libelle: "Personne concernée"
-    autocompletion: true
-
-  - nom: relation_personne
-    type: text
-    groupe: EvenementsPersonnels
-    libelle: "Relation"
-    description: "Famille, ami, collègue..."
-    autocompletion: true
-
-  - nom: recurrence_annuelle
-    type: boolean
-    groupe: EvenementsPersonnels
-    libelle: "Récurrence annuelle"
-    description: "Se répète chaque année"
-    defaut: false
-
-  - nom: age_personne
-    type: number
-    groupe: EvenementsPersonnels
-    libelle: "Âge (anniversaire)"
-
-  - nom: cadeau_idee
-    type: text
-    groupe: EvenementsPersonnels
-    libelle: "Idée cadeau"
-    autocompletion: true
-
-  - nom: cadeau_achete
-    type: boolean
-    groupe: EvenementsPersonnels
-    libelle: "Cadeau acheté"
-    defaut: false
-
-  - nom: voeux_envoyes
-    type: boolean
-    groupe: EvenementsPersonnels
-    libelle: "Voeux envoyés"
-    defaut: false
-
-  - nom: notes_personnelles
-    type: textarea
-    groupe: EvenementsPersonnels
-    libelle: "Notes personnelles"
-    autocompletion: true
-
-  - nom: lieu_evenement
-    type: text
-    groupe: EvenementsPersonnels
-    libelle: "Lieu"
-    autocompletion: true
-
-  - nom: adresse_evenement
-    type: textarea
-    groupe: EvenementsPersonnels
-    libelle: "Adresse"
-    autocompletion: true
-
-  - nom: budget_evenement
-    type: number
-    groupe: EvenementsPersonnels
-    libelle: "Budget (€)"
-
-  - nom: depenses_reelles
-    type: number
-    groupe: EvenementsPersonnels
-    libelle: "Dépenses réelles (€)"
-
-  # ==========================================================================
-  # DÉLÉGATION
-  # ==========================================================================
-  - nom: est_delegue
-    type: boolean
-    groupe: Delegation
-    libelle: "Est délégué"
-    defaut: false
-
-  - nom: delegue_a_id
-    type: relation
-    groupe: Delegation
-    libelle: "Délégué à"
-    relation: utilisateurs
-
-  - nom: delegue_a_nom
-    type: text
-    groupe: Delegation
-    libelle: "Nom du délégataire"
-    autocompletion: true
-
-  - nom: date_delegation
-    type: datetime
-    groupe: Delegation
-    libelle: "Date de délégation"
-
-  - nom: instructions_delegation
-    type: textarea
-    groupe: Delegation
-    libelle: "Instructions"
-    autocompletion: true
-
-  - nom: delai_delegation
-    type: datetime
-    groupe: Delegation
-    libelle: "Délai attendu"
-
-  - nom: suivi_delegation
-    type: select
-    groupe: Delegation
-    libelle: "Statut délégation"
-    options:
-      - En attente
-      - Accepté
-      - En cours
-      - Terminé
-      - Refusé
-      - Annulé
-
-  - nom: feedback_delegation
-    type: textarea
-    groupe: Delegation
-    libelle: "Feedback"
-    autocompletion: true
-
-  - nom: qualite_delegation
-    type: select
-    groupe: Delegation
-    libelle: "Qualité du travail"
-    options:
-      - Excellent
-      - Bon
-      - Acceptable
-      - À améliorer
-      - Insuffisant
-
-  - nom: rappels_delegation
-    type: json
-    groupe: Delegation
-    libelle: "Rappels envoyés"
-
-  - nom: delegue_par_id
-    type: relation
-    groupe: Delegation
-    libelle: "Délégué par"
-    relation: utilisateurs
-
-  # ==========================================================================
-  # TEMPLATES
-  # ==========================================================================
-  - nom: est_template
-    type: boolean
-    groupe: Templates
-    libelle: "Est un template"
-    defaut: false
-
-  - nom: template_source_id
-    type: text
-    groupe: Templates
-    libelle: "Template source"
-    autocompletion: true
-
-  - nom: nom_template
-    type: text
-    groupe: Templates
-    libelle: "Nom du template"
-    autocompletion: true
-
-  - nom: description_template
-    type: textarea
-    groupe: Templates
-    libelle: "Description template"
-    autocompletion: true
-
-  - nom: type_template
-    type: select
-    groupe: Templates
-    libelle: "Type de template"
-    options:
-      - Journée type
-      - Semaine type
-      - Bloc de temps
-      - Routine matin
-      - Routine soir
-      - Réunion type
-      - Projet type
-      - Événement type
-
-  - nom: duree_template
-    type: number
-    groupe: Templates
-    libelle: "Durée par défaut (min)"
-
-  - nom: elements_template
-    type: json
-    groupe: Templates
-    libelle: "Éléments du template"
-
-  - nom: variables_template
-    type: json
-    groupe: Templates
-    libelle: "Variables"
-    description: "Champs à personnaliser"
-
-  - nom: utilisations_template
-    type: number
-    groupe: Templates
-    libelle: "Nombre d'utilisations"
-    defaut: 0
-
-  - nom: derniere_utilisation
-    type: datetime
-    groupe: Templates
-    libelle: "Dernière utilisation"
-
-  - nom: template_public
-    type: boolean
-    groupe: Templates
-    libelle: "Template public"
-    description: "Partagé avec l'équipe"
-    defaut: false
-
-  # ==========================================================================
-  # OBJECTIFS
-  # ==========================================================================
-  - nom: est_objectif
-    type: boolean
-    groupe: Objectifs
-    libelle: "Est un objectif"
-    defaut: false
-
-  - nom: type_objectif
-    type: select
-    groupe: Objectifs
-    libelle: "Type d'objectif"
-    options:
-      - OKR
-      - SMART
-      - KPI
-      - Milestone
-      - Résolution
-      - Défi personnel
-      - Objectif équipe
-      - Objectif annuel
-
-  - nom: objectif_parent_id
-    type: text
-    groupe: Objectifs
-    libelle: "Objectif parent"
-    autocompletion: true
-
-  - nom: key_result
-    type: text
-    groupe: Objectifs
-    libelle: "Key Result (OKR)"
-    autocompletion: true
-
-  - nom: metrique_objectif
-    type: text
-    groupe: Objectifs
-    libelle: "Métrique"
-    description: "Comment mesurer le succès"
-    autocompletion: true
-
-  - nom: valeur_cible
-    type: number
-    groupe: Objectifs
-    libelle: "Valeur cible"
-
-  - nom: valeur_actuelle
-    type: number
-    groupe: Objectifs
-    libelle: "Valeur actuelle"
-
-  - nom: valeur_initiale
-    type: number
-    groupe: Objectifs
-    libelle: "Valeur initiale"
-
-  - nom: progression_objectif
-    type: number
-    groupe: Objectifs
-    libelle: "Progression (%)"
-
-  - nom: date_debut_objectif
-    type: date
-    groupe: Objectifs
-    libelle: "Date début objectif"
-
-  - nom: date_fin_objectif
-    type: date
-    groupe: Objectifs
-    libelle: "Date fin objectif"
-
-  - nom: frequence_review
-    type: select
-    groupe: Objectifs
-    libelle: "Fréquence de review"
-    options:
-      - Quotidienne
-      - Hebdomadaire
-      - Bimensuelle
-      - Mensuelle
-      - Trimestrielle
-
-  - nom: derniere_review
-    type: datetime
-    groupe: Objectifs
-    libelle: "Dernière review"
-
-  - nom: historique_progression
-    type: json
-    groupe: Objectifs
-    libelle: "Historique progression"
-
-  - nom: actions_objectif
-    type: json
-    groupe: Objectifs
-    libelle: "Actions liées"
-
-  - nom: obstacles_objectif
-    type: textarea
-    groupe: Objectifs
-    libelle: "Obstacles identifiés"
-    autocompletion: true
-
-  - nom: strategies_objectif
-    type: textarea
-    groupe: Objectifs
-    libelle: "Stratégies"
-    autocompletion: true
-
-  - nom: recompense_objectif
-    type: text
-    groupe: Objectifs
-    libelle: "Récompense"
-    description: "Si objectif atteint"
-    autocompletion: true
-
-  # ==========================================================================
-  # HABITUDES
-  # ==========================================================================
-  - nom: est_habitude
-    type: boolean
-    groupe: Habitudes
-    libelle: "Est une habitude"
-    defaut: false
-
-  - nom: nom_habitude
-    type: text
-    groupe: Habitudes
-    libelle: "Nom de l'habitude"
-    autocompletion: true
-
-  - nom: type_habitude
-    type: select
-    groupe: Habitudes
-    libelle: "Type d'habitude"
-    options:
-      - Quotidienne
-      - Hebdomadaire
-      - Mensuelle
-      - Jours spécifiques
-
-  - nom: jours_habitude
-    type: json
-    groupe: Habitudes
-    libelle: "Jours concernés"
-    description: "Lundi, Mardi..."
-
-  - nom: heure_habitude
-    type: text
-    groupe: Habitudes
-    libelle: "Heure habituelle"
-    autocompletion: true
-
-  - nom: duree_habitude
-    type: number
-    groupe: Habitudes
-    libelle: "Durée habituelle (min)"
-
-  - nom: streak_actuel
-    type: number
-    groupe: Habitudes
-    libelle: "Série actuelle"
-    description: "Jours consécutifs"
-    defaut: 0
-
-  - nom: streak_record
-    type: number
-    groupe: Habitudes
-    libelle: "Record série"
-    defaut: 0
-
-  - nom: completions_total
-    type: number
-    groupe: Habitudes
-    libelle: "Total complétions"
-    defaut: 0
-
-  - nom: completions_mois
-    type: number
-    groupe: Habitudes
-    libelle: "Complétions ce mois"
-    defaut: 0
-
-  - nom: taux_reussite
-    type: number
-    groupe: Habitudes
-    libelle: "Taux de réussite (%)"
-
-  - nom: historique_habitude
-    type: json
-    groupe: Habitudes
-    libelle: "Historique"
-
-  - nom: declencheur_habitude
-    type: text
-    groupe: Habitudes
-    libelle: "Déclencheur"
-    description: "Ce qui initie l'habitude"
-    autocompletion: true
-
-  - nom: recompense_habitude
-    type: text
-    groupe: Habitudes
-    libelle: "Récompense"
-    description: "Ce que j'obtiens"
-    autocompletion: true
-
-  - nom: difficulte_habitude
-    type: select
-    groupe: Habitudes
-    libelle: "Difficulté"
-    options:
-      - Très facile
-      - Facile
-      - Moyenne
-      - Difficile
-      - Très difficile
-
-  - nom: importance_habitude
-    type: select
-    groupe: Habitudes
-    libelle: "Importance"
-    options:
-      - Critique
-      - Importante
-      - Utile
-      - Nice to have
-
-  - nom: habitude_parent_id
-    type: text
-    groupe: Habitudes
-    libelle: "Habitude liée"
-    description: "Fait partie d'une routine"
-    autocompletion: true
-
-  # ==========================================================================
-  # VUE ÉQUIPE
-  # ==========================================================================
-  - nom: visible_calendrier_equipe
-    type: boolean
-    groupe: VueEquipe
-    libelle: "Visible calendrier équipe"
-    defaut: true
-
-  - nom: partage_details
-    type: select
-    groupe: VueEquipe
-    libelle: "Niveau de partage"
-    options:
-      - Complet (tout visible)
-      - Occupé seulement
-      - Titre seulement
-      - Privé
-
-  - nom: equipes_visibilite
-    type: json
-    groupe: VueEquipe
-    libelle: "Équipes autorisées"
-
-  - nom: utilisateurs_visibilite
-    type: json
-    groupe: VueEquipe
-    libelle: "Utilisateurs autorisés"
-
-  - nom: peut_modifier
-    type: json
-    groupe: VueEquipe
-    libelle: "Peut modifier"
-    description: "IDs utilisateurs avec droits d'édition"
-
-  - nom: calendrier_partage_id
-    type: text
-    groupe: VueEquipe
-    libelle: "Calendrier partagé"
-    autocompletion: true
-
-  - nom: organise_pour_id
-    type: relation
-    groupe: VueEquipe
-    libelle: "Organisé pour"
-    description: "Créé au nom de quelqu'un"
-    relation: utilisateurs
-
-  - nom: participants
-    type: json
-    groupe: VueEquipe
-    libelle: "Participants"
-    description: "Liste des participants internes"
-
-  - nom: participants_externes
-    type: json
-    groupe: VueEquipe
-    libelle: "Participants externes"
-    description: "Emails des externes"
-
-  - nom: reponses_participants
-    type: json
-    groupe: VueEquipe
-    libelle: "Réponses"
-    description: "Accepté/Refusé/Peut-être"
-
-  - nom: commentaires_equipe
-    type: json
-    groupe: VueEquipe
-    libelle: "Commentaires équipe"
-
-  # ==========================================================================
-  # INTÉGRATION ET AUTOMATISATIONS
-  # ==========================================================================
-  - nom: webhook_url
-    type: text
-    groupe: Integration
-    libelle: "Webhook URL"
-    autocompletion: true
-
-  - nom: webhook_actif
-    type: boolean
-    groupe: Integration
-    libelle: "Webhook activé"
-    defaut: false
-
-  - nom: webhook_events
-    type: json
-    groupe: Integration
-    libelle: "Événements webhook"
-    description: "create, update, delete, reminder"
-
-  - nom: zapier_id
-    type: text
-    groupe: Integration
-    libelle: "ID Zapier"
-    autocompletion: true
-
-  - nom: make_id
-    type: text
-    groupe: Integration
-    libelle: "ID Make (Integromat)"
-    autocompletion: true
-
-  - nom: n8n_workflow_id
-    type: text
-    groupe: Integration
-    libelle: "ID workflow n8n"
-    autocompletion: true
-
-  - nom: automation_triggers
-    type: json
-    groupe: Integration
-    libelle: "Déclencheurs auto"
-
-  - nom: automation_actions
-    type: json
-    groupe: Integration
-    libelle: "Actions auto"
-
-  - nom: api_externe_data
-    type: json
-    groupe: Integration
-    libelle: "Données API externe"
-
-  - nom: import_source
-    type: text
-    groupe: Integration
-    libelle: "Source d'import"
-    autocompletion: true
-
-  - nom: export_formats
-    type: json
-    groupe: Integration
-    libelle: "Formats d'export"
-
-  # ==========================================================================
-  # RÉCURRENCE
-  # ==========================================================================
-  - nom: recurrent
-    type: boolean
-    groupe: Recurrence
-    libelle: "Événement récurrent"
-    defaut: false
-
-  - nom: recurrence_type
-    type: select
-    groupe: Recurrence
-    libelle: "Type de récurrence"
-    options:
-      - Quotidien
-      - Hebdomadaire
-      - Bimensuel
-      - Mensuel
-      - Trimestriel
-      - Annuel
-      - Personnalisé
-
-  - nom: recurrence_intervalle
-    type: number
-    groupe: Recurrence
-    libelle: "Intervalle"
-    description: "Tous les X jours/semaines/mois"
-    defaut: 1
-
-  - nom: recurrence_jours_semaine
-    type: json
-    groupe: Recurrence
-    libelle: "Jours de la semaine"
-    description: "Pour récurrence hebdomadaire"
-
-  - nom: recurrence_jour_mois
-    type: number
-    groupe: Recurrence
-    libelle: "Jour du mois"
-    description: "Pour récurrence mensuelle"
-
-  - nom: recurrence_semaine_mois
-    type: select
-    groupe: Recurrence
-    libelle: "Semaine du mois"
-    options:
-      - Première
-      - Deuxième
-      - Troisième
-      - Quatrième
-      - Dernière
-
-  - nom: recurrence_date_fin
-    type: date
-    groupe: Recurrence
-    libelle: "Fin de récurrence"
-
-  - nom: recurrence_nombre_occurrences
-    type: number
-    groupe: Recurrence
-    libelle: "Nombre d'occurrences"
-
-  - nom: occurrences_generees
-    type: number
-    groupe: Recurrence
-    libelle: "Occurrences générées"
-    defaut: 0
-
-  - nom: evenement_parent_id
-    type: text
-    groupe: Recurrence
-    libelle: "Événement parent"
-    description: "Pour les occurrences"
-    autocompletion: true
-
-  - nom: occurrence_numero
-    type: number
-    groupe: Recurrence
-    libelle: "Numéro d'occurrence"
-
-  - nom: exception_recurrence
-    type: boolean
-    groupe: Recurrence
-    libelle: "Exception à la série"
-    defaut: false
-
-  - nom: exceptions_dates
-    type: json
-    groupe: Recurrence
-    libelle: "Dates d'exception"
-    description: "Occurrences annulées/modifiées"
-
-  # ==========================================================================
-  # ASSIGNATION
-  # ==========================================================================
-  - nom: createur_id
-    type: relation
-    groupe: Assignation
-    libelle: "Créé par"
-    relation: utilisateurs
-
-  - nom: proprietaire_id
-    type: relation
-    groupe: Assignation
-    libelle: "Propriétaire"
-    relation: utilisateurs
-    obligatoire: true
-
-  - nom: assigne_a_id
-    type: relation
-    groupe: Assignation
-    libelle: "Assigné à"
-    relation: utilisateurs
-
-  - nom: assigne_a_nom
-    type: text
-    groupe: Assignation
-    libelle: "Nom assigné"
-    autocompletion: true
-
-  - nom: equipe_id
-    type: relation
-    groupe: Assignation
-    libelle: "Équipe"
-    relation: equipes
-
-  - nom: departement
-    type: text
-    groupe: Assignation
-    libelle: "Département"
-    autocompletion: true
-
-  - nom: role_participant
-    type: select
-    groupe: Assignation
-    libelle: "Rôle"
-    options:
-      - Organisateur
-      - Responsable
-      - Participant
-      - Observateur
-      - Optionnel
-
-  # ==========================================================================
-  # LOCALISATION
-  # ==========================================================================
-  - nom: lieu
-    type: text
-    groupe: Localisation
-    libelle: "Lieu"
-    autocompletion: true
-
-  - nom: adresse
-    type: textarea
-    groupe: Localisation
-    libelle: "Adresse complète"
-    autocompletion: true
-
-  - nom: salle_id
-    type: relation
-    groupe: Localisation
-    libelle: "Salle de réunion"
-    relation: salles_reunion
-
-  - nom: salle_nom
-    type: text
-    groupe: Localisation
-    libelle: "Nom de la salle"
-    autocompletion: true
-
-  - nom: en_visio
-    type: boolean
-    groupe: Localisation
-    libelle: "En visioconférence"
-    defaut: false
-
-  - nom: lien_visio
-    type: text
-    groupe: Localisation
-    libelle: "Lien visio"
-    autocompletion: true
-
-  - nom: plateforme_visio
-    type: select
-    groupe: Localisation
-    libelle: "Plateforme"
-    options:
-      - Teams
-      - Zoom
-      - Google Meet
-      - WebEx
-      - LiveKit
-      - Autre
-
-  - nom: code_acces_visio
-    type: text
-    groupe: Localisation
-    libelle: "Code d'accès"
-    autocompletion: true
-
-  - nom: telephone_conference
-    type: text
-    groupe: Localisation
-    libelle: "Téléphone conférence"
-    autocompletion: true
-
-  - nom: coordonnees_gps
-    type: text
-    groupe: Localisation
-    libelle: "Coordonnées GPS"
-    autocompletion: true
-
-  - nom: instructions_acces
-    type: textarea
-    groupe: Localisation
-    libelle: "Instructions d'accès"
-    autocompletion: true
-
-  - nom: parking_disponible
-    type: boolean
-    groupe: Localisation
-    libelle: "Parking disponible"
-    defaut: false
-
-  - nom: transport_suggere
-    type: text
-    groupe: Localisation
-    libelle: "Transport suggéré"
-    autocompletion: true
-
-  # ==========================================================================
-  # DOCUMENTS ET PIÈCES JOINTES
-  # ==========================================================================
-  - nom: documents
-    type: json
-    groupe: Documents
-    libelle: "Documents joints"
-
-  - nom: liens_utiles
-    type: json
-    groupe: Documents
-    libelle: "Liens utiles"
-
-  - nom: ordre_du_jour
-    type: textarea
-    groupe: Documents
-    libelle: "Ordre du jour"
-    autocompletion: true
-
-  - nom: notes_preparation
-    type: textarea
-    groupe: Documents
-    libelle: "Notes de préparation"
-    autocompletion: true
-
-  - nom: compte_rendu
-    type: textarea
-    groupe: Documents
-    libelle: "Compte-rendu"
-    autocompletion: true
-
-  - nom: compte_rendu_lien
-    type: text
-    groupe: Documents
-    libelle: "Lien CR"
-    description: "Si CR dans reunion liée"
-    autocompletion: true
-
-  - nom: fichiers_joints
-    type: json
-    groupe: Documents
-    libelle: "Fichiers joints"
-
-  # ==========================================================================
-  # STATUT ET WORKFLOW
-  # ==========================================================================
-  - nom: statut
-    type: select
-    groupe: Statut
-    libelle: "Statut"
-    options:
-      - Planifié
-      - Confirmé
-      - En cours
-      - Terminé
-      - Annulé
-      - Reporté
-      - En attente
-      - Bloqué
-    defaut: Planifié
-
-  - nom: sous_statut
-    type: text
-    groupe: Statut
-    libelle: "Sous-statut"
-    autocompletion: true
-
-  - nom: date_statut
-    type: datetime
-    groupe: Statut
-    libelle: "Date changement statut"
-
-  - nom: motif_annulation
-    type: text
-    groupe: Statut
-    libelle: "Motif annulation"
-    autocompletion: true
-
-  - nom: nouvelle_date_si_reporte
-    type: datetime
-    groupe: Statut
-    libelle: "Nouvelle date (si reporté)"
-
-  - nom: bloque_par
-    type: text
-    groupe: Statut
-    libelle: "Bloqué par"
-    autocompletion: true
-
-  - nom: resolution_blocage
-    type: text
-    groupe: Statut
-    libelle: "Résolution blocage"
-    autocompletion: true
-
-  # ==========================================================================
-  # NOTES ET MÉTADONNÉES
-  # ==========================================================================
-  - nom: notes
-    type: textarea
-    groupe: Notes
-    libelle: "Notes"
-    autocompletion: true
-
-  - nom: notes_privees
-    type: textarea
-    groupe: Notes
-    libelle: "Notes privées"
-    description: "Visible uniquement par le propriétaire"
-    autocompletion: true
-
-  - nom: commentaires
-    type: json
-    groupe: Notes
-    libelle: "Commentaires"
-
-  - nom: historique_modifications
-    type: json
-    groupe: Notes
-    libelle: "Historique"
-
-  - nom: metadata
-    type: json
-    groupe: Notes
-    libelle: "Métadonnées"
-
-  - nom: custom_fields
-    type: json
-    groupe: Notes
-    libelle: "Champs personnalisés"
-
-  # ==========================================================================
-  # DÉPLACEMENTS
-  # ==========================================================================
-  - nom: necessite_deplacement
-    type: boolean
-    groupe: Deplacements
-    libelle: "Nécessite déplacement"
-    defaut: false
-
-  - nom: adresse_depart
-    type: textarea
-    groupe: Deplacements
-    libelle: "Adresse de départ"
-    autocompletion: true
-
-  - nom: adresse_arrivee
-    type: textarea
-    groupe: Deplacements
-    libelle: "Adresse d'arrivée"
-    autocompletion: true
-
-  - nom: distance_km
-    type: number
-    groupe: Deplacements
-    libelle: "Distance (km)"
-
-  - nom: duree_trajet_estimee
-    type: number
-    groupe: Deplacements
-    libelle: "Durée trajet estimée (min)"
-
-  - nom: duree_trajet_reelle
-    type: number
-    groupe: Deplacements
-    libelle: "Durée trajet réelle (min)"
-
-  - nom: mode_transport
-    type: select
-    groupe: Deplacements
-    libelle: "Mode de transport"
-    options:
-      - Voiture personnelle
-      - Voiture société
-      - Transport en commun
-      - Train
-      - Avion
-      - Taxi/VTC
-      - Vélo
-      - À pied
-      - Covoiturage
-      - Autre
-
-  - nom: vehicule_id
-    type: relation
-    groupe: Deplacements
-    libelle: "Véhicule"
-    relation: vehicules
-
-  - nom: itineraire_url
-    type: text
-    groupe: Deplacements
-    libelle: "Lien itinéraire"
-    description: "Google Maps, Waze..."
-    autocompletion: true
-
-  - nom: heure_depart_recommandee
-    type: datetime
-    groupe: Deplacements
-    libelle: "Heure départ recommandée"
-
-  - nom: conditions_trafic
-    type: select
-    groupe: Deplacements
-    libelle: "Conditions trafic"
-    options:
-      - Fluide
-      - Normal
-      - Dense
-      - Très dense
-      - Bloqué
-
-  - nom: alerte_trafic
-    type: boolean
-    groupe: Deplacements
-    libelle: "Alerte trafic activée"
-    defaut: false
-
-  - nom: covoiturage_propose
-    type: boolean
-    groupe: Deplacements
-    libelle: "Covoiturage proposé"
-    defaut: false
-
-  - nom: covoiturage_participants
-    type: json
-    groupe: Deplacements
-    libelle: "Participants covoiturage"
-
-  - nom: places_disponibles
-    type: number
-    groupe: Deplacements
-    libelle: "Places disponibles"
-
-  - nom: point_rdv_covoiturage
-    type: text
-    groupe: Deplacements
-    libelle: "Point de RDV"
-    autocompletion: true
-
-  - nom: frais_kilometriques
-    type: number
-    groupe: Deplacements
-    libelle: "Frais kilométriques (€)"
-
-  - nom: peages
-    type: number
-    groupe: Deplacements
-    libelle: "Péages (€)"
-
-  - nom: parking
-    type: number
-    groupe: Deplacements
-    libelle: "Parking (€)"
-
-  - nom: carburant
-    type: number
-    groupe: Deplacements
-    libelle: "Carburant (€)"
-
-  - nom: notes_trajet
-    type: textarea
-    groupe: Deplacements
-    libelle: "Notes trajet"
-    autocompletion: true
-
-  # ==========================================================================
-  # RESSOURCES
-  # ==========================================================================
-  - nom: ressources_reservees
-    type: json
-    groupe: Ressources
-    libelle: "Ressources réservées"
-
-  - nom: vehicule_reserve
-    type: boolean
-    groupe: Ressources
-    libelle: "Véhicule réservé"
-    defaut: false
-
-  - nom: vehicule_reserve_id
-    type: relation
-    groupe: Ressources
-    libelle: "Véhicule réservé"
-    relation: vehicules
-
-  - nom: equipement_reserve
-    type: boolean
-    groupe: Ressources
-    libelle: "Équipement réservé"
-    defaut: false
-
-  - nom: equipements_ids
-    type: json
-    groupe: Ressources
-    libelle: "Équipements réservés"
-
-  - nom: materiel_necessaire
-    type: json
-    groupe: Ressources
-    libelle: "Matériel nécessaire"
-
-  - nom: materiel_prepare
-    type: boolean
-    groupe: Ressources
-    libelle: "Matériel préparé"
-    defaut: false
-
-  - nom: checklist_materiel
-    type: json
-    groupe: Ressources
-    libelle: "Checklist matériel"
-
-  - nom: reservation_confirmee
-    type: boolean
-    groupe: Ressources
-    libelle: "Réservation confirmée"
-    defaut: false
-
-  - nom: numero_reservation
-    type: text
-    groupe: Ressources
-    libelle: "Numéro réservation"
-    autocompletion: true
-
-  - nom: fournisseur_ressource
-    type: text
-    groupe: Ressources
-    libelle: "Fournisseur"
-    autocompletion: true
-
-  - nom: cout_ressources
-    type: number
-    groupe: Ressources
-    libelle: "Coût ressources (€)"
-
-  - nom: ressource_retournee
-    type: boolean
-    groupe: Ressources
-    libelle: "Ressource retournée"
-    defaut: false
-
-  - nom: date_retour_ressource
-    type: datetime
-    groupe: Ressources
-    libelle: "Date retour"
-
-  - nom: etat_ressource_retour
-    type: select
-    groupe: Ressources
-    libelle: "État au retour"
-    options:
-      - Parfait
-      - Bon
-      - Usure normale
-      - Endommagé
-      - À réparer
-
-  # ==========================================================================
-  # BUDGET
-  # ==========================================================================
-  - nom: budget_prevu
-    type: number
-    groupe: Budget
-    libelle: "Budget prévu (€)"
-
-  - nom: depenses_reelles
-    type: number
-    groupe: Budget
-    libelle: "Dépenses réelles (€)"
-
-  - nom: ecart_budget
-    type: number
-    groupe: Budget
-    libelle: "Écart budget (€)"
-
-  - nom: categorie_depense
-    type: select
-    groupe: Budget
-    libelle: "Catégorie dépense"
-    options:
-      - Transport
-      - Hébergement
-      - Restauration
-      - Location matériel
-      - Fournitures
-      - Communication
-      - Représentation
-      - Formation
-      - Autre
-
-  - nom: frais_details
-    type: json
-    groupe: Budget
-    libelle: "Détail des frais"
-
-  - nom: justificatifs
-    type: json
-    groupe: Budget
-    libelle: "Justificatifs"
-
-  - nom: note_frais_id
-    type: text
-    groupe: Budget
-    libelle: "Note de frais liée"
-    autocompletion: true
-
-  - nom: remboursable
-    type: boolean
-    groupe: Budget
-    libelle: "Remboursable"
-    defaut: true
-
-  - nom: remboursement_statut
-    type: select
-    groupe: Budget
-    libelle: "Statut remboursement"
-    options:
-      - Non soumis
-      - En attente
-      - Approuvé
-      - Remboursé
-      - Refusé
-
-  - nom: date_remboursement
-    type: date
-    groupe: Budget
-    libelle: "Date remboursement"
-
-  - nom: montant_rembourse
-    type: number
-    groupe: Budget
-    libelle: "Montant remboursé (€)"
-
-  - nom: facturable_client
-    type: boolean
-    groupe: Budget
-    libelle: "Facturable au client"
-    defaut: false
-
-  - nom: facture_client_id
-    type: text
-    groupe: Budget
-    libelle: "Facture client"
-    autocompletion: true
-
-  - nom: taux_journalier
-    type: number
-    groupe: Budget
-    libelle: "Taux journalier (€)"
-
-  - nom: heures_facturables
-    type: number
-    groupe: Budget
-    libelle: "Heures facturables"
-
-  - nom: montant_facturable
-    type: number
-    groupe: Budget
-    libelle: "Montant facturable (€)"
-
-  # ==========================================================================
-  # MÉTÉO
-  # ==========================================================================
-  - nom: evenement_exterieur
-    type: boolean
-    groupe: Meteo
-    libelle: "Événement extérieur"
-    defaut: false
-
-  - nom: meteo_sensible
-    type: boolean
-    groupe: Meteo
-    libelle: "Sensible à la météo"
-    defaut: false
-
-  - nom: prevision_meteo
-    type: select
-    groupe: Meteo
-    libelle: "Prévision météo"
-    options:
-      - Ensoleillé
-      - Nuageux
-      - Couvert
-      - Pluie légère
-      - Pluie forte
-      - Orage
-      - Neige
-      - Brouillard
-      - Vent fort
-      - Canicule
-      - Grand froid
-
-  - nom: temperature_prevue
-    type: number
-    groupe: Meteo
-    libelle: "Température prévue (°C)"
-
-  - nom: temperature_ressentie
-    type: number
-    groupe: Meteo
-    libelle: "Ressenti (°C)"
-
-  - nom: probabilite_pluie
-    type: number
-    groupe: Meteo
-    libelle: "Probabilité pluie (%)"
-
-  - nom: vitesse_vent
-    type: number
-    groupe: Meteo
-    libelle: "Vitesse vent (km/h)"
-
-  - nom: indice_uv
-    type: number
-    groupe: Meteo
-    libelle: "Indice UV"
-
-  - nom: alerte_meteo
-    type: boolean
-    groupe: Meteo
-    libelle: "Alerte météo"
-    defaut: false
-
-  - nom: type_alerte_meteo
-    type: select
-    groupe: Meteo
-    libelle: "Type alerte"
-    options:
-      - Vigilance jaune
-      - Vigilance orange
-      - Vigilance rouge
-      - Canicule
-      - Grand froid
-      - Tempête
-      - Inondation
-
-  - nom: plan_b_meteo
-    type: text
-    groupe: Meteo
-    libelle: "Plan B si mauvais temps"
-    autocompletion: true
-
-  - nom: lieu_repli
-    type: text
-    groupe: Meteo
-    libelle: "Lieu de repli"
-    autocompletion: true
-
-  - nom: equipement_meteo
-    type: json
-    groupe: Meteo
-    libelle: "Équipement recommandé"
-    description: "Parapluie, crème solaire..."
-
-  - nom: derniere_maj_meteo
-    type: datetime
-    groupe: Meteo
-    libelle: "Dernière MAJ météo"
-
-  # ==========================================================================
-  # BIEN-ÊTRE
-  # ==========================================================================
-  - nom: pause_planifiee
-    type: boolean
-    groupe: BienEtre
-    libelle: "Pause planifiée"
-    defaut: false
-
-  - nom: type_pause
-    type: select
-    groupe: BienEtre
-    libelle: "Type de pause"
-    options:
-      - Micro-pause (5 min)
-      - Pause café (15 min)
-      - Pause déjeuner
-      - Pause active
-      - Méditation
-      - Sieste
-      - Marche
-      - Étirements
-
-  - nom: rappel_hydratation
-    type: boolean
-    groupe: BienEtre
-    libelle: "Rappel hydratation"
-    defaut: false
-
-  - nom: verres_eau_but
-    type: number
-    groupe: BienEtre
-    libelle: "Verres d'eau bus"
-    defaut: 0
-
-  - nom: rappel_posture
-    type: boolean
-    groupe: BienEtre
-    libelle: "Rappel posture"
-    defaut: false
-
-  - nom: rappel_yeux
-    type: boolean
-    groupe: BienEtre
-    libelle: "Rappel reposer les yeux"
-    description: "Règle 20-20-20"
-    defaut: false
-
-  - nom: etirements_faits
-    type: boolean
-    groupe: BienEtre
-    libelle: "Étirements faits"
-    defaut: false
-
-  - nom: exercice_physique
-    type: boolean
-    groupe: BienEtre
-    libelle: "Exercice physique"
-    defaut: false
-
-  - nom: type_exercice
-    type: text
-    groupe: BienEtre
-    libelle: "Type d'exercice"
-    autocompletion: true
-
-  - nom: duree_exercice
-    type: number
-    groupe: BienEtre
-    libelle: "Durée exercice (min)"
-
-  - nom: niveau_stress
-    type: select
-    groupe: BienEtre
-    libelle: "Niveau de stress"
-    options:
-      - Très bas
-      - Bas
-      - Modéré
-      - Élevé
-      - Très élevé
-
-  - nom: humeur
-    type: select
-    groupe: BienEtre
-    libelle: "Humeur"
-    options:
-      - Excellent
-      - Bien
-      - Neutre
-      - Fatigué
-      - Stressé
-      - Frustré
-
-  - nom: qualite_sommeil_veille
-    type: select
-    groupe: BienEtre
-    libelle: "Sommeil de la veille"
-    options:
-      - Excellent
-      - Bon
-      - Moyen
-      - Mauvais
-      - Très mauvais
-
-  - nom: heures_sommeil
-    type: number
-    groupe: BienEtre
-    libelle: "Heures de sommeil"
-
-  - nom: notes_bien_etre
-    type: textarea
-    groupe: BienEtre
-    libelle: "Notes bien-être"
-    autocompletion: true
-
-  - nom: objectif_pas
-    type: number
-    groupe: BienEtre
-    libelle: "Objectif pas"
-
-  - nom: pas_realises
-    type: number
-    groupe: BienEtre
-    libelle: "Pas réalisés"
-
-  # ==========================================================================
-  # INBOX / CAPTURE RAPIDE
-  # ==========================================================================
-  - nom: est_inbox
-    type: boolean
-    groupe: InboxCapture
-    libelle: "Dans l'inbox"
-    description: "À traiter/organiser"
-    defaut: false
-
-  - nom: source_capture
-    type: select
-    groupe: InboxCapture
-    libelle: "Source de capture"
-    options:
-      - Saisie manuelle
-      - Email
-      - Vocal
-      - SMS
-      - Chat
-      - Réunion
-      - Idée soudaine
-      - Lecture
-      - Autre
-
-  - nom: date_capture
-    type: datetime
-    groupe: InboxCapture
-    libelle: "Date de capture"
-
-  - nom: contenu_brut
-    type: textarea
-    groupe: InboxCapture
-    libelle: "Contenu brut"
-    description: "Note rapide non traitée"
-    autocompletion: true
-
-  - nom: traite
-    type: boolean
-    groupe: InboxCapture
-    libelle: "Traité"
-    defaut: false
-
-  - nom: date_traitement
-    type: datetime
-    groupe: InboxCapture
-    libelle: "Date de traitement"
-
-  - nom: decision_gtd
-    type: select
-    groupe: InboxCapture
-    libelle: "Décision GTD"
-    options:
-      - Faire maintenant (< 2 min)
-      - Déléguer
-      - Reporter (planifier)
-      - Référence (archiver)
-      - Supprimer
-      - Projet (décomposer)
-      - En attente (quelqu'un)
-
-  - nom: converti_en
-    type: select
-    groupe: InboxCapture
-    libelle: "Converti en"
-    options:
-      - Tâche
-      - Événement
-      - Projet
-      - Note
-      - Contact
-      - Rappel
-      - Rien (supprimé)
-
-  - nom: evenement_cree_id
-    type: text
-    groupe: InboxCapture
-    libelle: "Événement créé"
-    autocompletion: true
-
-  - nom: urgence_capture
-    type: select
-    groupe: InboxCapture
-    libelle: "Urgence perçue"
-    options:
-      - Immédiat
-      - Aujourd'hui
-      - Cette semaine
-      - Ce mois
-      - Un jour
-      - Pas urgent
-
-  - nom: contexte_capture
-    type: text
-    groupe: InboxCapture
-    libelle: "Contexte"
-    description: "Où/quand capturé"
-    autocompletion: true
-
-  # ==========================================================================
-  # FUSEAUX HORAIRES
-  # ==========================================================================
-  - nom: multi_fuseau
-    type: boolean
-    groupe: Fuseaux
-    libelle: "Multi-fuseaux"
-    defaut: false
-
-  - nom: fuseau_organisateur
-    type: text
-    groupe: Fuseaux
-    libelle: "Fuseau organisateur"
-    defaut: "Europe/Paris"
-    autocompletion: true
-
-  - nom: fuseaux_participants
-    type: json
-    groupe: Fuseaux
-    libelle: "Fuseaux participants"
-
-  - nom: heure_locale_affichee
-    type: text
-    groupe: Fuseaux
-    libelle: "Heure locale affichée"
-    autocompletion: true
-
-  - nom: conversion_fuseaux
-    type: json
-    groupe: Fuseaux
-    libelle: "Conversions"
-    description: "Heures dans chaque fuseau"
-
-  - nom: decalage_utc
-    type: number
-    groupe: Fuseaux
-    libelle: "Décalage UTC (heures)"
-
-  - nom: dst_actif
-    type: boolean
-    groupe: Fuseaux
-    libelle: "Heure d'été active"
-    defaut: false
-
-  - nom: alerte_changement_heure
-    type: boolean
-    groupe: Fuseaux
-    libelle: "Alerte changement heure"
-    defaut: false
-
-  - nom: pays_participants
-    type: json
-    groupe: Fuseaux
-    libelle: "Pays des participants"
-
-  - nom: heure_optimale_tous
-    type: text
-    groupe: Fuseaux
-    libelle: "Heure optimale pour tous"
-    autocompletion: true
-
-  - nom: conflit_horaire_grave
-    type: boolean
-    groupe: Fuseaux
-    libelle: "Conflit horaire grave"
-    description: "Nuit pour certains"
-    defaut: false
-
-  # ==========================================================================
-  # NOTES VOCALES
-  # ==========================================================================
-  - nom: a_note_vocale
-    type: boolean
-    groupe: VoixNotes
-    libelle: "A une note vocale"
-    defaut: false
-
-  - nom: fichier_audio
-    type: text
-    groupe: VoixNotes
-    libelle: "Fichier audio"
-    autocompletion: true
-
-  - nom: duree_audio
-    type: number
-    groupe: VoixNotes
-    libelle: "Durée audio (sec)"
-
-  - nom: transcription_vocale
-    type: textarea
-    groupe: VoixNotes
-    libelle: "Transcription"
-    autocompletion: true
-
-  - nom: transcription_statut
-    type: select
-    groupe: VoixNotes
-    libelle: "Statut transcription"
-    options:
-      - En attente
-      - En cours
-      - Terminée
-      - Échec
-      - À réviser
-
-  - nom: transcription_confiance
-    type: number
-    groupe: VoixNotes
-    libelle: "Confiance transcription (%)"
-
-  - nom: langue_audio
-    type: text
-    groupe: VoixNotes
-    libelle: "Langue"
-    defaut: "fr"
-    autocompletion: true
-
-  - nom: mots_cles_extraits
-    type: json
-    groupe: VoixNotes
-    libelle: "Mots-clés extraits"
-
-  - nom: actions_extraites
-    type: json
-    groupe: VoixNotes
-    libelle: "Actions extraites"
-    description: "Par IA depuis l'audio"
-
-  - nom: resume_audio
-    type: textarea
-    groupe: VoixNotes
-    libelle: "Résumé audio"
-    autocompletion: true
-
-  - nom: date_enregistrement
-    type: datetime
-    groupe: VoixNotes
-    libelle: "Date enregistrement"
-
-  # ==========================================================================
-  # RÉTROSPECTIVE
-  # ==========================================================================
-  - nom: est_retrospective
-    type: boolean
-    groupe: Retrospective
-    libelle: "Est une rétrospective"
-    defaut: false
-
-  - nom: type_retrospective
-    type: select
-    groupe: Retrospective
-    libelle: "Type de rétrospective"
-    options:
-      - Quotidienne
-      - Hebdomadaire
-      - Mensuelle
-      - Trimestrielle
-      - Annuelle
-      - Projet
-      - Sprint
-
-  - nom: periode_debut
-    type: date
-    groupe: Retrospective
-    libelle: "Début période"
-
-  - nom: periode_fin
-    type: date
-    groupe: Retrospective
-    libelle: "Fin période"
-
-  - nom: ce_qui_a_marche
-    type: textarea
-    groupe: Retrospective
-    libelle: "Ce qui a bien marché"
-    autocompletion: true
-
-  - nom: ce_qui_na_pas_marche
-    type: textarea
-    groupe: Retrospective
-    libelle: "Ce qui n'a pas marché"
-    autocompletion: true
-
-  - nom: apprentissages_periode
-    type: textarea
-    groupe: Retrospective
-    libelle: "Apprentissages"
-    autocompletion: true
-
-  - nom: actions_amelioration
-    type: json
-    groupe: Retrospective
-    libelle: "Actions d'amélioration"
-
-  - nom: objectifs_atteints
-    type: json
-    groupe: Retrospective
-    libelle: "Objectifs atteints"
-
-  - nom: objectifs_manques
-    type: json
-    groupe: Retrospective
-    libelle: "Objectifs manqués"
-
-  - nom: taux_completion_periode
-    type: number
-    groupe: Retrospective
-    libelle: "Taux complétion (%)"
-
-  - nom: temps_productif_periode
-    type: number
-    groupe: Retrospective
-    libelle: "Temps productif (h)"
-
-  - nom: temps_reunions_periode
-    type: number
-    groupe: Retrospective
-    libelle: "Temps réunions (h)"
-
-  - nom: temps_deep_work_periode
-    type: number
-    groupe: Retrospective
-    libelle: "Temps deep work (h)"
-
-  - nom: interruptions_periode
-    type: number
-    groupe: Retrospective
-    libelle: "Interruptions"
-
-  - nom: note_satisfaction_periode
-    type: number
-    groupe: Retrospective
-    libelle: "Satisfaction (1-10)"
-
-  - nom: energie_moyenne_periode
-    type: select
-    groupe: Retrospective
-    libelle: "Énergie moyenne"
-    options:
-      - Très haute
-      - Haute
-      - Moyenne
-      - Basse
-      - Très basse
-
-  - nom: gratitudes
-    type: textarea
-    groupe: Retrospective
-    libelle: "Gratitudes"
-    autocompletion: true
-
-  - nom: priorites_prochaine_periode
-    type: json
-    groupe: Retrospective
-    libelle: "Priorités prochaine période"
-
-  # ==========================================================================
-  # PRIORITISATION
-  # ==========================================================================
-  - nom: matrice_eisenhower
-    type: select
-    groupe: Prioritisation
-    libelle: "Matrice Eisenhower"
-    options:
-      - Urgent & Important (Faire)
-      - Important & Non urgent (Planifier)
-      - Urgent & Non important (Déléguer)
-      - Non urgent & Non important (Éliminer)
-
-  - nom: score_priorite
-    type: number
-    groupe: Prioritisation
-    libelle: "Score priorité"
-    description: "Calcul automatique"
-
-  - nom: impact_estime
-    type: select
-    groupe: Prioritisation
-    libelle: "Impact estimé"
-    options:
-      - Très élevé
-      - Élevé
-      - Moyen
-      - Faible
-      - Très faible
-
-  - nom: effort_estime
-    type: select
-    groupe: Prioritisation
-    libelle: "Effort estimé"
-    options:
-      - Très élevé
-      - Élevé
-      - Moyen
-      - Faible
-      - Très faible
-
-  - nom: ratio_impact_effort
-    type: number
-    groupe: Prioritisation
-    libelle: "Ratio impact/effort"
-
-  - nom: methode_moscow
-    type: select
-    groupe: Prioritisation
-    libelle: "MoSCoW"
-    options:
-      - Must have
-      - Should have
-      - Could have
-      - Won't have
-
-  - nom: valeur_business
-    type: number
-    groupe: Prioritisation
-    libelle: "Valeur business (1-10)"
-
-  - nom: risque_non_fait
-    type: select
-    groupe: Prioritisation
-    libelle: "Risque si non fait"
-    options:
-      - Critique
-      - Important
-      - Modéré
-      - Faible
-      - Nul
-
-  - nom: date_limite_dure
-    type: boolean
-    groupe: Prioritisation
-    libelle: "Date limite ferme"
-    defaut: false
-
-  - nom: consequence_retard
-    type: text
-    groupe: Prioritisation
-    libelle: "Conséquence si retard"
-    autocompletion: true
-
-  - nom: beneficiaires
-    type: json
-    groupe: Prioritisation
-    libelle: "Bénéficiaires"
-
-  - nom: nb_personnes_impactees
-    type: number
-    groupe: Prioritisation
-    libelle: "Personnes impactées"
-
-  - nom: alignement_strategie
-    type: select
-    groupe: Prioritisation
-    libelle: "Alignement stratégie"
-    options:
-      - Critique
-      - Fort
-      - Moyen
-      - Faible
-      - Hors scope
-
-  - nom: quick_win
-    type: boolean
-    groupe: Prioritisation
-    libelle: "Quick win"
-    description: "Facile et impact visible"
-    defaut: false
-
-  - nom: bloquant_pour
-    type: json
-    groupe: Prioritisation
-    libelle: "Bloquant pour"
-    description: "Autres tâches dépendantes"
-
-  - nom: ordre_execution
-    type: number
-    groupe: Prioritisation
-    libelle: "Ordre d'exécution"
-
-# =============================================================================
-# INDEX
-# =============================================================================
+- nom: numero
+  type: text
+  groupe: Identification
+  libelle: Numéro
+  unique: true
+  auto_genere: true
+  format: EVT-{AAAA}-{####}
+- nom: titre
+  type: text
+  groupe: Identification
+  libelle: Titre
+  obligatoire: true
+  autocompletion: true
+- nom: sous_titre
+  type: text
+  groupe: Identification
+  libelle: Sous-titre
+  autocompletion: true
+- nom: description
+  type: textarea
+  groupe: Identification
+  libelle: Description
+  autocompletion: true
+- nom: type_evenement
+  type: select
+  groupe: Identification
+  libelle: Type d'événement
+  obligatoire: true
+  options:
+  - Tâche personnelle
+  - Rappel
+  - Time block
+  - Deadline
+  - Jalon projet
+  - Événement personnel
+  - Habitude
+  - Objectif
+  - Disponibilité
+  - Indisponibilité
+  - Réunion (lien)
+  - Intervention (lien)
+  - Congé (lien)
+  - Formation
+  - Déplacement
+  - Autre
+  defaut: Tâche personnelle
+- nom: categorie
+  type: select
+  groupe: Identification
+  libelle: Catégorie
+  options:
+  - Travail
+  - Personnel
+  - Famille
+  - Santé
+  - Administratif
+  - Commercial
+  - Projet
+  - Formation
+  - Réseau
+  - Autre
+- nom: priorite
+  type: select
+  groupe: Identification
+  libelle: Priorité
+  options:
+  - Critique
+  - Haute
+  - Normale
+  - Basse
+  - Optionnelle
+  defaut: Normale
+- nom: tags
+  type: tags
+  groupe: Identification
+  libelle: Tags
+- nom: couleur
+  type: text
+  groupe: Identification
+  libelle: Couleur
+  defaut: '#3B82F6'
+  autocompletion: true
+- nom: icone
+  type: text
+  groupe: Identification
+  libelle: Icône
+  autocompletion: true
+- nom: intervention_id
+  type: relation
+  groupe: Assignation
+  libelle: Intervention liée
+  relation: interventions
+  description: Lien vers le module interventions
+- nom: projet_id
+  type: relation
+  groupe: Assignation
+  libelle: Projet lié
+  relation: projets
+- nom: client_id
+  type: relation
+  groupe: Assignation
+  libelle: Client
+  relation: clients
+- nom: date_debut
+  type: datetime
+  groupe: DatesHoraires
+  libelle: Date et heure de début
+  obligatoire: true
+- nom: date_fin
+  type: datetime
+  groupe: DatesHoraires
+  libelle: Date et heure de fin
+- nom: journee_entiere
+  type: boolean
+  groupe: DatesHoraires
+  libelle: Journée entière
+  defaut: false
+- nom: duree_prevue_minutes
+  type: number
+  groupe: DatesHoraires
+  libelle: Durée prévue (min)
+- nom: duree_reelle_minutes
+  type: number
+  groupe: DatesHoraires
+  libelle: Durée réelle (min)
+- nom: fuseau_horaire
+  type: text
+  groupe: DatesHoraires
+  libelle: Fuseau horaire
+  defaut: Europe/Paris
+  autocompletion: true
+- nom: date_echeance
+  type: datetime
+  groupe: DatesHoraires
+  libelle: Date d'échéance
+  description: Pour les tâches avec deadline
+- nom: echeance_souple
+  type: boolean
+  groupe: DatesHoraires
+  libelle: Échéance souple
+  defaut: false
+- nom: heure_ideale
+  type: text
+  groupe: DatesHoraires
+  libelle: Heure idéale
+  description: Meilleur moment pour cette tâche
+  autocompletion: true
+- nom: duree_estimee_optimiste
+  type: number
+  groupe: DatesHoraires
+  libelle: Durée optimiste (min)
+- nom: duree_estimee_pessimiste
+  type: number
+  groupe: DatesHoraires
+  libelle: Durée pessimiste (min)
+- nom: participants
+  type: json
+  groupe: Identification
+  libelle: Participants
+  description: Liste des participants internes
+- nom: recurrent
+  type: boolean
+  groupe: Recurrence
+  libelle: Événement récurrent
+  defaut: false
+- nom: recurrence_type
+  type: select
+  groupe: Recurrence
+  libelle: Type de récurrence
+  options:
+  - Quotidien
+  - Hebdomadaire
+  - Bimensuel
+  - Mensuel
+  - Trimestriel
+  - Annuel
+  - Personnalisé
+- nom: recurrence_intervalle
+  type: number
+  groupe: Recurrence
+  libelle: Intervalle
+  description: Tous les X jours/semaines/mois
+  defaut: 1
+- nom: recurrence_jours_semaine
+  type: json
+  groupe: Recurrence
+  libelle: Jours de la semaine
+  description: Pour récurrence hebdomadaire
+- nom: recurrence_jour_mois
+  type: number
+  groupe: Recurrence
+  libelle: Jour du mois
+  description: Pour récurrence mensuelle
+- nom: recurrence_semaine_mois
+  type: select
+  groupe: Recurrence
+  libelle: Semaine du mois
+  options:
+  - Première
+  - Deuxième
+  - Troisième
+  - Quatrième
+  - Dernière
+- nom: recurrence_date_fin
+  type: date
+  groupe: Recurrence
+  libelle: Fin de récurrence
+- nom: recurrence_nombre_occurrences
+  type: number
+  groupe: Recurrence
+  libelle: Nombre d'occurrences
+- nom: occurrences_generees
+  type: number
+  groupe: Recurrence
+  libelle: Occurrences générées
+  defaut: 0
+- nom: evenement_parent_id
+  type: text
+  groupe: Recurrence
+  libelle: Événement parent
+  description: Pour les occurrences
+  autocompletion: true
+- nom: occurrence_numero
+  type: number
+  groupe: Recurrence
+  libelle: Numéro d'occurrence
+- nom: exception_recurrence
+  type: boolean
+  groupe: Recurrence
+  libelle: Exception à la série
+  defaut: false
+- nom: exceptions_dates
+  type: json
+  groupe: Recurrence
+  libelle: Dates d'exception
+  description: Occurrences annulées/modifiées
+- nom: createur_id
+  type: relation
+  groupe: Assignation
+  libelle: Créé par
+  relation: utilisateurs
+- nom: proprietaire_id
+  type: relation
+  groupe: Assignation
+  libelle: Propriétaire
+  relation: utilisateurs
+  obligatoire: true
+- nom: assigne_a_id
+  type: relation
+  groupe: Assignation
+  libelle: Assigné à
+  relation: utilisateurs
+- nom: assigne_a_nom
+  type: text
+  groupe: Assignation
+  libelle: Nom assigné
+  autocompletion: true
+- nom: equipe_id
+  type: relation
+  groupe: Assignation
+  libelle: Équipe
+  relation: equipes
+- nom: departement
+  type: text
+  groupe: Assignation
+  libelle: Département
+  autocompletion: true
+- nom: role_participant
+  type: select
+  groupe: Assignation
+  libelle: Rôle
+  options:
+  - Organisateur
+  - Responsable
+  - Participant
+  - Observateur
+  - Optionnel
+- nom: lieu
+  type: text
+  groupe: Localisation
+  libelle: Lieu
+  autocompletion: true
+- nom: adresse
+  type: textarea
+  groupe: Localisation
+  libelle: Adresse complète
+  autocompletion: true
+  autofill_si_relation: client_id.address_line1+address_line2
+- nom: salle_id
+  type: relation
+  groupe: Localisation
+  libelle: Salle de réunion
+  relation: salles_reunion
+- nom: salle_nom
+  type: text
+  groupe: Localisation
+  libelle: Nom de la salle
+  autocompletion: true
+- nom: en_visio
+  type: boolean
+  groupe: Localisation
+  libelle: En visioconférence
+  defaut: false
+- nom: lien_visio
+  type: text
+  groupe: Localisation
+  libelle: Lien visio
+  autocompletion: true
+- nom: plateforme_visio
+  type: select
+  groupe: Localisation
+  libelle: Plateforme
+  options:
+  - Teams
+  - Zoom
+  - Google Meet
+  - WebEx
+  - LiveKit
+  - Autre
+- nom: code_acces_visio
+  type: text
+  groupe: Localisation
+  libelle: Code d'accès
+  autocompletion: true
+- nom: telephone_conference
+  type: text
+  groupe: Localisation
+  libelle: Téléphone conférence
+  autocompletion: true
+- nom: coordonnees_gps
+  type: text
+  groupe: Localisation
+  libelle: Coordonnées GPS
+  autocompletion: true
+- nom: instructions_acces
+  type: textarea
+  groupe: Localisation
+  libelle: Instructions d'accès
+  autocompletion: true
+- nom: parking_disponible
+  type: boolean
+  groupe: Localisation
+  libelle: Parking disponible
+  defaut: false
+- nom: transport_suggere
+  type: text
+  groupe: Localisation
+  libelle: Transport suggéré
+  autocompletion: true
+- nom: documents
+  type: json
+  groupe: Documents
+  libelle: Documents joints
+- nom: liens_utiles
+  type: json
+  groupe: Documents
+  libelle: Liens utiles
+- nom: ordre_du_jour
+  type: textarea
+  groupe: Documents
+  libelle: Ordre du jour
+  autocompletion: true
+- nom: notes_preparation
+  type: textarea
+  groupe: Documents
+  libelle: Notes de préparation
+  autocompletion: true
+- nom: compte_rendu
+  type: textarea
+  groupe: Documents
+  libelle: Compte-rendu
+  autocompletion: true
+- nom: compte_rendu_lien
+  type: text
+  groupe: Documents
+  libelle: Lien CR
+  description: Si CR dans reunion liée
+  autocompletion: true
+- nom: fichiers_joints
+  type: json
+  groupe: Documents
+  libelle: Fichiers joints
+- nom: statut
+  type: select
+  groupe: Statut
+  libelle: Statut
+  options:
+  - Planifié
+  - Confirmé
+  - En cours
+  - Terminé
+  - Annulé
+  - Reporté
+  - En attente
+  - Bloqué
+  defaut: Planifié
+- nom: sous_statut
+  type: text
+  groupe: Statut
+  libelle: Sous-statut
+  autocompletion: true
+- nom: date_statut
+  type: datetime
+  groupe: Statut
+  libelle: Date changement statut
+- nom: motif_annulation
+  type: text
+  groupe: Statut
+  libelle: Motif annulation
+  autocompletion: true
+- nom: nouvelle_date_si_reporte
+  type: datetime
+  groupe: Statut
+  libelle: Nouvelle date (si reporté)
+- nom: bloque_par
+  type: text
+  groupe: Statut
+  libelle: Bloqué par
+  autocompletion: true
+- nom: resolution_blocage
+  type: text
+  groupe: Statut
+  libelle: Résolution blocage
+  autocompletion: true
+- nom: notes
+  type: textarea
+  groupe: Notes
+  libelle: Notes
+  autocompletion: true
+- nom: notes_privees
+  type: textarea
+  groupe: Notes
+  libelle: Notes privées
+  description: Visible uniquement par le propriétaire
+  autocompletion: true
+- nom: commentaires
+  type: json
+  groupe: Notes
+  libelle: Commentaires
+- nom: historique_modifications
+  type: json
+  groupe: Notes
+  libelle: Historique
+- nom: metadata
+  type: json
+  groupe: Notes
+  libelle: Métadonnées
+- nom: custom_fields
+  type: json
+  groupe: Notes
+  libelle: Champs personnalisés
 index:
-  - proprietaire_id
-  - date_debut
-  - date_echeance
-  - type_evenement
-  - statut
-  - client_id
-  - projet_id
-  - reunion_id
-  - intervention_id
-  - conge_id
-  - est_tache
-  - est_habitude
-  - est_objectif
-  - recurrent
-
-# =============================================================================
-# RECHERCHE
-# =============================================================================
+- proprietaire_id
+- date_debut
+- date_echeance
+- type_evenement
+- statut
+- client_id
+- projet_id
+- intervention_id
+- recurrent
 recherche:
-  - numero
-  - titre
-  - description
-  - proprietaire_id
-  - client_id
-  - projet_id
-  - lieu
-
-# =============================================================================
-# AFFICHAGE LISTE
-# =============================================================================
+- numero
+- titre
+- description
+- proprietaire_id
+- client_id
+- projet_id
+- lieu
 affichage_liste:
-  - titre
-  - type_evenement
-  - date_debut
-  - duree_prevue_minutes
-  - priorite
-  - statut
-  - proprietaire_id
-
-# =============================================================================
-# WORKFLOW
-# =============================================================================
+- titre
+- type_evenement
+- date_debut
+- duree_prevue_minutes
+- priorite
+- statut
+- proprietaire_id
 workflow:
-  Planifié -> Confirmé: "Confirmer"
+  Planifié -> Confirmé: Confirmer
   Confirmé -> En cours: null
-  En cours -> Terminé: "Terminer"
-  Planifié -> Annulé: "Annuler"
-  Confirmé -> Annulé: "Annuler"
-  Planifié -> Reporté: "Reporter"
-  Confirmé -> Reporté: "Reporter"
-  Reporté -> Planifié: "Replanifier"
-  En attente -> Planifié: "Débloquer"
-  Bloqué -> En attente: "Mettre en attente"
-
-# =============================================================================
-# ACTIONS
-# =============================================================================
+  En cours -> Terminé: Terminer
+  Planifié -> Annulé: Annuler
+  Confirmé -> Annulé: Annuler
+  Planifié -> Reporté: Reporter
+  Confirmé -> Reporté: Reporter
+  Reporté -> Planifié: Replanifier
+  En attente -> Planifié: Débloquer
+  Bloqué -> En attente: Mettre en attente
 actions:
-  # --- Actions de base ---
-  - dupliquer
-  - archiver
-  - supprimer
-  - exporter_ical
-  - importer_ical
-  - partager
-
-  # --- Tâches ---
-  - marquer_complete
-  - marquer_incomplete
-  - ajouter_sous_tache
-  - convertir_en_tache
-  - prioriser
-  - deprioriser
-  - ajouter_checklist
-  - completer_item_checklist
-
-  # --- Time blocking ---
-  - creer_time_block
-  - proteger_bloc
-  - liberer_bloc
-  - evaluer_productivite
-  - noter_distractions
-  - analyser_temps
-
-  # --- Disponibilités ---
-  - definir_disponible
-  - definir_occupe
-  - definir_absent
-  - bloquer_creneaux
-  - ouvrir_creneaux
-  - generer_lien_rdv
-  - partager_disponibilites
-
-  # --- Rappels ---
-  - ajouter_rappel
-  - supprimer_rappel
-  - snooze_rappel
-  - envoyer_rappel_maintenant
-  - configurer_escalade
-
-  # --- Délégation ---
-  - deleguer
-  - accepter_delegation
-  - refuser_delegation
-  - suivre_delegation
-  - rappeler_delegataire
-  - evaluer_delegation
-  - reprendre_tache
-
-  # --- Synchronisation ---
-  - sync_google
-  - sync_outlook
-  - sync_apple
-  - forcer_sync
-  - resoudre_conflit
-  - deconnecter_calendrier
-  - exporter_calendrier
-
-  # --- Récurrence ---
-  - creer_serie
-  - modifier_serie
-  - modifier_occurrence
-  - supprimer_serie
-  - ajouter_exception
-  - generer_occurrences
-
-  # --- Objectifs ---
-  - creer_objectif
-  - mettre_a_jour_progression
-  - review_objectif
-  - celebrer_objectif
-  - abandonner_objectif
-  - lier_actions
-
-  # --- Habitudes ---
-  - marquer_habitude_faite
-  - reset_streak
-  - voir_statistiques_habitude
-  - ajuster_difficulte
-  - creer_routine
-
-  # --- Templates ---
-  - sauver_comme_template
-  - appliquer_template
-  - partager_template
-  - importer_template
-  - modifier_template
-
-  # --- Vue équipe ---
-  - voir_calendrier_equipe
-  - trouver_creneaux_communs
-  - proposer_creneaux
-  - voter_creneau
-  - inviter_participants
-  - envoyer_invitations
-
-  # --- Intégrations ---
-  - configurer_webhook
-  - tester_webhook
-  - connecter_zapier
-  - connecter_make
-  - connecter_n8n
-  - executer_automation
-
-  # --- Productivité ---
-  - demarrer_timer
-  - arreter_timer
-  - pause_timer
-  - rapport_productivite_jour
-  - rapport_productivite_semaine
-  - rapport_productivite_mois
-  - analyser_patterns
-  - suggestions_ia
-
-  # --- Événements personnels ---
-  - ajouter_anniversaire
-  - preparer_cadeau
-  - envoyer_voeux
-  - planifier_evenement_famille
-
-  # --- Navigation ---
-  - vue_jour
-  - vue_semaine
-  - vue_mois
-  - vue_annee
-  - vue_liste
-  - vue_kanban
-  - vue_timeline
-  - filtrer_par_type
-  - filtrer_par_projet
-  - filtrer_par_client
-
-  # --- Agrégation ---
-  - actualiser_sources
-  - voir_reunions
-  - voir_interventions
-  - voir_conges
-  - voir_jalons_projet
-  - consolider_vue
-
-  # --- IA ---
-  - suggestion_planification_ia
-  - optimiser_journee_ia
-  - detecter_conflits_ia
-  - prediction_duree_ia
-  - resume_semaine_ia
-  - coaching_productivite_ia
-
-  # --- Notifications ---
-  - configurer_notifications
-  - activer_mode_focus
-  - desactiver_mode_focus
-  - configurer_plages_horaires_notif
-
-  # --- Bulk actions ---
-  - replanifier_en_masse
-  - completer_en_masse
-  - supprimer_en_masse
-  - changer_priorite_en_masse
-  - assigner_en_masse
-
-  # --- Déplacements ---
-  - calculer_itineraire
-  - estimer_temps_trajet
-  - actualiser_trafic
-  - proposer_covoiturage
-  - rejoindre_covoiturage
-  - quitter_covoiturage
-  - reserver_transport
-  - annuler_transport
-  - calculer_frais_km
-  - exporter_frais_deplacement
-
-  # --- Ressources ---
-  - reserver_vehicule
-  - liberer_vehicule
-  - reserver_equipement
-  - liberer_equipement
-  - verifier_disponibilite_ressource
-  - preparer_checklist_materiel
-  - valider_materiel_prepare
-  - signaler_probleme_ressource
-  - retourner_ressource
-  - historique_reservations
-
-  # --- Budget ---
-  - estimer_cout
-  - ajouter_depense
-  - joindre_justificatif
-  - soumettre_remboursement
-  - approuver_depense
-  - refuser_depense
-  - marquer_rembourse
-  - calculer_facturable
-  - generer_note_frais
-  - rapport_depenses
-
-  # --- Météo ---
-  - actualiser_meteo
-  - activer_alerte_meteo
-  - verifier_previsions
-  - suggerer_plan_b
-  - notifier_changement_meteo
-  - recommander_equipement
-
-  # --- Bien-être ---
-  - planifier_pause
-  - rappeler_hydratation
-  - rappeler_posture
-  - rappeler_yeux
-  - lancer_etirements
-  - enregistrer_humeur
-  - enregistrer_sommeil
-  - suggerer_pause_ia
-  - rapport_bien_etre_semaine
-  - objectif_pas_jour
-
-  # --- Inbox / Capture ---
-  - capture_rapide
-  - capture_vocale
-  - traiter_inbox
-  - vider_inbox
-  - convertir_en_tache
-  - convertir_en_evenement
-  - archiver_reference
-  - supprimer_inbox
-  - trier_par_urgence
-  - revue_inbox_quotidienne
-
-  # --- Fuseaux horaires ---
-  - detecter_fuseaux
-  - convertir_horaire
-  - afficher_tous_fuseaux
-  - trouver_heure_optimale
-  - alerter_conflit_horaire
-  - ajuster_rappels_fuseau
-  - envoyer_horaires_locaux
-
-  # --- Notes vocales ---
-  - enregistrer_note_vocale
-  - arreter_enregistrement
-  - transcrire_audio
-  - extraire_actions_audio
-  - resumer_audio_ia
-  - supprimer_audio
-  - telecharger_audio
-  - partager_transcription
-
-  # --- Rétrospective ---
-  - lancer_retrospective
-  - generer_statistiques_periode
-  - analyser_patterns_ia
-  - identifier_ameliorations
-  - fixer_objectifs_periode
-  - comparer_periodes
-  - exporter_retrospective
-  - partager_retrospective
-  - celebrer_succes
-
-  # --- Prioritisation ---
-  - classer_eisenhower
-  - calculer_score_priorite
-  - trier_par_impact
-  - identifier_quick_wins
-  - reordonner_priorites
-  - analyser_dependances
-  - suggerer_ordre_ia
-  - matrice_impact_effort
-  - rapport_priorites
-
-  # --- IA avancée ---
-  - planification_optimale_semaine_ia
-  - reequilibrer_charge_ia
-  - detecter_surcharge_ia
-  - suggerer_delegation_ia
-  - predire_retards_ia
-  - analyser_productivite_ia
-  - coaching_personnalise_ia
-  - generer_plan_journee_ia
-  - optimiser_time_blocks_ia
+- dupliquer
+- archiver
+- supprimer
+- exporter_ical
+- importer_ical
+- partager
+- marquer_complete
+- marquer_incomplete
+- ajouter_sous_tache
+- convertir_en_tache
+- prioriser
+- deprioriser
+- ajouter_checklist
+- completer_item_checklist
+- creer_time_block
+- proteger_bloc
+- liberer_bloc
+- evaluer_productivite
+- noter_distractions
+- analyser_temps
+- definir_disponible
+- definir_occupe
+- definir_absent
+- bloquer_creneaux
+- ouvrir_creneaux
+- generer_lien_rdv
+- partager_disponibilites
+- ajouter_rappel
+- supprimer_rappel
+- snooze_rappel
+- envoyer_rappel_maintenant
+- configurer_escalade
+- deleguer
+- accepter_delegation
+- refuser_delegation
+- suivre_delegation
+- rappeler_delegataire
+- evaluer_delegation
+- reprendre_tache
+- sync_google
+- sync_outlook
+- sync_apple
+- forcer_sync
+- resoudre_conflit
+- deconnecter_calendrier
+- exporter_calendrier
+- creer_serie
+- modifier_serie
+- modifier_occurrence
+- supprimer_serie
+- ajouter_exception
+- generer_occurrences
+- creer_objectif
+- mettre_a_jour_progression
+- review_objectif
+- celebrer_objectif
+- abandonner_objectif
+- lier_actions
+- marquer_habitude_faite
+- reset_streak
+- voir_statistiques_habitude
+- ajuster_difficulte
+- creer_routine
+- sauver_comme_template
+- appliquer_template
+- partager_template
+- importer_template
+- modifier_template
+- voir_calendrier_equipe
+- trouver_creneaux_communs
+- proposer_creneaux
+- voter_creneau
+- inviter_participants
+- envoyer_invitations
+- configurer_webhook
+- tester_webhook
+- connecter_zapier
+- connecter_make
+- connecter_n8n
+- executer_automation
+- demarrer_timer
+- arreter_timer
+- pause_timer
+- rapport_productivite_jour
+- rapport_productivite_semaine
+- rapport_productivite_mois
+- analyser_patterns
+- suggestions_ia
+- ajouter_anniversaire
+- preparer_cadeau
+- envoyer_voeux
+- planifier_evenement_famille
+- vue_jour
+- vue_semaine
+- vue_mois
+- vue_annee
+- vue_liste
+- vue_kanban
+- vue_timeline
+- filtrer_par_type
+- filtrer_par_projet
+- filtrer_par_client
+- actualiser_sources
+- voir_reunions
+- voir_interventions
+- voir_conges
+- voir_jalons_projet
+- consolider_vue
+- suggestion_planification_ia
+- optimiser_journee_ia
+- detecter_conflits_ia
+- prediction_duree_ia
+- resume_semaine_ia
+- coaching_productivite_ia
+- configurer_notifications
+- activer_mode_focus
+- desactiver_mode_focus
+- configurer_plages_horaires_notif
+- replanifier_en_masse
+- completer_en_masse
+- supprimer_en_masse
+- changer_priorite_en_masse
+- assigner_en_masse
+- calculer_itineraire
+- estimer_temps_trajet
+- actualiser_trafic
+- proposer_covoiturage
+- rejoindre_covoiturage
+- quitter_covoiturage
+- reserver_transport
+- annuler_transport
+- calculer_frais_km
+- exporter_frais_deplacement
+- reserver_vehicule
+- liberer_vehicule
+- reserver_equipement
+- liberer_equipement
+- verifier_disponibilite_ressource
+- preparer_checklist_materiel
+- valider_materiel_prepare
+- signaler_probleme_ressource
+- retourner_ressource
+- historique_reservations
+- estimer_cout
+- ajouter_depense
+- joindre_justificatif
+- soumettre_remboursement
+- approuver_depense
+- refuser_depense
+- marquer_rembourse
+- calculer_facturable
+- generer_note_frais
+- rapport_depenses
+- actualiser_meteo
+- activer_alerte_meteo
+- verifier_previsions
+- suggerer_plan_b
+- notifier_changement_meteo
+- recommander_equipement
+- planifier_pause
+- rappeler_hydratation
+- rappeler_posture
+- rappeler_yeux
+- lancer_etirements
+- enregistrer_humeur
+- enregistrer_sommeil
+- suggerer_pause_ia
+- rapport_bien_etre_semaine
+- objectif_pas_jour
+- capture_rapide
+- capture_vocale
+- traiter_inbox
+- vider_inbox
+- convertir_inbox_en_tache
+- convertir_en_evenement
+- archiver_reference
+- supprimer_inbox
+- trier_par_urgence
+- revue_inbox_quotidienne
+- detecter_fuseaux
+- convertir_horaire
+- afficher_tous_fuseaux
+- trouver_heure_optimale
+- alerter_conflit_horaire
+- ajuster_rappels_fuseau
+- envoyer_horaires_locaux
+- enregistrer_note_vocale
+- arreter_enregistrement
+- transcrire_audio
+- extraire_actions_audio
+- resumer_audio_ia
+- supprimer_audio
+- telecharger_audio
+- partager_transcription
+- lancer_retrospective
+- generer_statistiques_periode
+- analyser_patterns_ia
+- identifier_ameliorations
+- fixer_objectifs_periode
+- comparer_periodes
+- exporter_retrospective
+- partager_retrospective
+- celebrer_succes
+- classer_eisenhower
+- calculer_score_priorite
+- trier_par_impact
+- identifier_quick_wins
+- reordonner_priorites
+- analyser_dependances
+- suggerer_ordre_ia
+- matrice_impact_effort
+- rapport_priorites
+- planification_optimale_semaine_ia
+- reequilibrer_charge_ia
+- detecter_surcharge_ia
+- suggerer_delegation_ia
+- predire_retards_ia
+- analyser_productivite_ia
+- coaching_personnalise_ia
+- generer_plan_journee_ia
+- optimiser_time_blocks_ia

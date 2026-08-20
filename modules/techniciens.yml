@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Techniciens
 # =============================================================================
@@ -36,12 +30,14 @@ champs:
     relation: employes
 
   - nom: nom
+    essentiel: true
     type: text
     groupe: Identification
     libelle: "Nom complet"
     obligatoire: true
 
   - nom: specialite
+    essentiel: true
     type: select
     groupe: Identification
     libelle: "Specialite"
@@ -78,11 +74,13 @@ champs:
   # CONTACT
   # ==========================================================================
   - nom: telephone
+    essentiel: true
     type: tel
     groupe: Contact
     libelle: "Telephone"
 
   - nom: email
+    essentiel: true
     type: email
     groupe: Contact
     libelle: "Email"
@@ -212,6 +210,15 @@ champs:
       - En conge
       - Indisponible
     defaut: Disponible
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 affichage_liste:
   - code

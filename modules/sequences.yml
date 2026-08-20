@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # AZALPLUS - Module Sequences de Numerotation
 # Configuration des formats de numérotation automatique par entité
 nom: Séquences

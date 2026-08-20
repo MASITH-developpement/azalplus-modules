@@ -1,11 +1,6 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # AZALPLUS - Module RGPD
 nom: Demandes RGPD
+genre: feminin
 icone: shield
 menu: Paramètres
 groupe_principal: systeme
@@ -134,6 +129,15 @@ champs:
     groupe: Notes
     obligatoire: false
     description: Notes internes
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 actions:
   - verifier_identite

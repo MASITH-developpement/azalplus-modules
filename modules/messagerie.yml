@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 nom: Messagerie
 icone: message-circle
 menu: Marketing
@@ -26,6 +20,28 @@ champs:
     defaut: INTERNE
     label: "Type"
     description: "INTERNE = entre utilisateurs, SUPPORT = vers le prestataire, HOTLINE = vers le créateur AZALPLUS"
+
+  - nom: dossier
+    type: select
+    options:
+      - INBOX
+      - ENVOYE
+      - BROUILLON
+      - SPAM
+      - CORBEILLE
+    defaut: INBOX
+    label: "Dossier"
+    description: "INBOX = boîte de réception, ENVOYE = messages envoyés, BROUILLON = pas encore envoyé, SPAM = courrier indésirable, CORBEILLE = supprimé (récupérable)"
+
+  - nom: canal
+    type: select
+    options:
+      - EMAIL
+      - SMS
+      - INTERNE
+    defaut: INTERNE
+    label: "Canal"
+    description: "EMAIL = email reçu/envoyé, SMS = SMS reçu/envoyé via passerelle, INTERNE = message entre utilisateurs AZALPLUS"
 
   - nom: statut
     type: select
@@ -200,6 +216,15 @@ champs:
     type: date
     label: "Suppression prévue"
     description: "Date de suppression automatique (30 jours après archivage). Désactivée si AZALCOFFRE est activé."
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 exclure_liste_statuts:
   - ARCHIVE

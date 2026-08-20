@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Table de Mapping Odoo ↔ AZALPLUS
 # =============================================================================
@@ -209,6 +203,15 @@ champs:
     groupe: Metadata
     libelle: "Mapping champs"
     description: "Mapping des champs utilisé pour cet enregistrement"
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 # Index pour recherche rapide
 index:

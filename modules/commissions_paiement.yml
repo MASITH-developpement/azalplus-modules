@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Commissions Paiement (Tracking)
 # =============================================================================
@@ -105,6 +99,15 @@ champs:
     type: text
     label: "ID Facture Commission"
     description: "Référence à la facture mensuelle de commission"
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 # Workflow simplifié
 workflow:

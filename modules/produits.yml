@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Produits
 # =============================================================================
@@ -84,9 +78,17 @@ champs:
 
   - nom: barcode
     type: text
+    widget: code_barre
     groupe: Identification
     libelle: "Code-barres"
-    description: "Code EAN13 du produit pour identification en caisse (POS) et gestion de stock"
+    # Volontairement FACULTATIF : un artisan qui n'a pas la boîte sous la main
+    # doit pouvoir enregistrer son produit. Le code-barres apporte beaucoup
+    # (c'est l'identité exacte de la référence, donc la comparaison de prix
+    # entre entreprises), mais il ne conditionne rien.
+    description: >-
+      Code EAN du produit — facultatif. Sert à l'identification en caisse, à la
+      gestion de stock, et à comparer votre prix d'achat à celui du marché.
+      Scannable avec la caméra du téléphone.
 
   - nom: sku
     type: text
@@ -243,6 +245,21 @@ champs:
     libelle: "Stock minimum"
     defaut: 0
 
+  - nom: stock_reserve
+    type: number
+    groupe: Quantites
+    libelle: "Stock réservé"
+    defaut: 0
+    description: "Quantité réservée par des commandes confirmées (allocation, pas encore sortie physiquement)."
+
+  - nom: stock_disponible
+    type: number
+    groupe: Quantites
+    libelle: "Stock disponible (ATP)"
+    readonly: true
+    defaut: 0
+    description: "Available-to-Promise = stock_actuel − stock_reserve. Calculé automatiquement."
+
   - nom: is_sellable
     type: boolean
     groupe: Statut
@@ -341,6 +358,15 @@ champs:
     libelle: "Durée (minutes)"
     defaut: 30
     description: "Durée estimée (type SERVICE uniquement)"
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 # Champs recherche
 recherche:

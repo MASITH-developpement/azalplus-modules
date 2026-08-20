@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 nom: Campagnes CRM
 nom_pluriel: Campagnes CRM
 icone: megaphone
@@ -37,5 +31,14 @@ champs:
     libelle: "Statut"
     options: [Planifiee, En cours, Terminee]
     defaut: Planifiee
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 affichage_liste: [reference, nom, type_campagne, statut]

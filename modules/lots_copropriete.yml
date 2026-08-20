@@ -1,0 +1,78 @@
+# =============================================================================
+# AZALPLUS - Module Lots de copropriété
+# =============================================================================
+# Sort les lots/copropriétaires des blocs JSON de copropriete.yml vers de
+# vraies fiches reliées (tantièmes, clé de répartition, propriétaire).
+# Suite: AZALIMMO
+
+nom: Lot de copropriété
+nom_pluriel: Lots de copropriété
+icone: grid
+menu: "Immobilier — Syndic"
+description: "Lots de copropriété (tantièmes)"
+suites: [AZALIMMO]
+ordre_menu: 6
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "LOT-"
+  - nom: copropriete_id
+    type: relation
+    groupe: Identification
+    libelle: "Copropriété"
+    relation: copropriete
+    obligatoire: true
+  - nom: numero_lot
+    type: text
+    groupe: Identification
+    libelle: "N° de lot"
+  - nom: type_lot
+    type: select
+    groupe: Identification
+    libelle: "Type de lot"
+    options: ["Appartement", "Local commercial", "Bureau", "Cave", "Parking", "Box", "Grenier", "Autre"]
+    defaut: "Appartement"
+  - nom: batiment
+    type: text
+    groupe: Localisation
+    libelle: "Bâtiment"
+  - nom: etage
+    type: text
+    groupe: Localisation
+    libelle: "Étage"
+  - nom: surface
+    type: number
+    groupe: Localisation
+    libelle: "Surface (m²)"
+  - nom: tantiemes
+    type: number
+    groupe: Répartition
+    libelle: "Tantièmes (millièmes)"
+  - nom: cle_repartition
+    type: select
+    groupe: Répartition
+    libelle: "Clé de répartition"
+    options: ["Charges générales", "Bâtiment", "Ascenseur", "Chauffage", "Eau", "Espaces verts"]
+    defaut: "Charges générales"
+  - nom: coproprietaire_id
+    type: relation
+    groupe: Propriétaire
+    libelle: "Copropriétaire"
+    relation: clients
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, copropriete_id, numero_lot, type_lot, tantiemes, coproprietaire_id]

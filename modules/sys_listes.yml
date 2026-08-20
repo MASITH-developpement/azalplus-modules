@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Listes Système (sys_listes)
 # =============================================================================
@@ -57,7 +51,6 @@ champs:
 
   - nom: categorie
     type: select
-    groupe: Informations
     libelle: "Catégorie"
     options:
       - STATUTS
@@ -90,7 +83,6 @@ champs:
 
   - nom: format_valeurs
     type: select
-    groupe: Informations
     libelle: "Format des valeurs"
     options:
       - SIMPLE

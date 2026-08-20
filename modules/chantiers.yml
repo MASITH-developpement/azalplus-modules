@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Chantiers
 # =============================================================================
@@ -127,6 +121,12 @@ champs:
     libelle: "Avancement (%)"
     defaut: 0
 
+  - nom: heures_prevues
+    type: number
+    groupe: Planning
+    libelle: "Heures prévues (main d'œuvre)"
+    description: "Heures de main d'œuvre prévues — suivi vs heures pointées"
+
   - nom: montant_marche
     type: money
     groupe: Financier
@@ -157,10 +157,32 @@ champs:
     groupe: Financier
     libelle: "Budget prevu"
 
+  - nom: budget_fourniture
+    type: money
+    groupe: Financier
+    libelle: "Budget fourniture"
+    description: "Budget prévu pour les matériaux/fournitures — suivi vs commandes fournisseurs engagées"
+
+  - nom: montant_commande_fournisseurs
+    type: money
+    groupe: Financier
+    libelle: "Commandé fournisseurs"
+    lecture_seule: true
+    description: "Total des commandes fournisseurs rattachées (calculé auto)"
+
+  - nom: reste_budget
+    type: money
+    groupe: Financier
+    libelle: "Reste à engager"
+    lecture_seule: true
+    description: "Budget prévu − commandé fournisseurs (calculé auto)"
+
   - nom: cout_reel
     type: money
     groupe: Financier
-    libelle: "Cout reel"
+    libelle: "Coût réel facturé"
+    lecture_seule: true
+    description: "Total des factures fournisseurs rattachées (calculé auto)"
 
   - nom: marge_prevue
     type: money
@@ -279,6 +301,29 @@ champs:
       - Termine
       - Annule
     defaut: Preparation
+
+  - nom: cloture_le
+    type: date
+    groupe: Statut
+    libelle: "Clôturé le"
+    lecture_seule: true
+
+  - nom: verrouille
+    type: boolean
+    groupe: Statut
+    libelle: "Verrouillé (clôturé)"
+    lecture_seule: true
+    defaut: false
+
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 affichage_liste:
   - numero

@@ -1,0 +1,109 @@
+# =============================================================================
+# AZALPLUS - Module Sous-traitance (DC4)
+# =============================================================================
+# Déclaration de sous-traitant (DC4) : agrément du maître d'ouvrage, paiement
+# direct, autoliquidation TVA (art. 283-2 nonies CGI).
+# Suite: AZALBTP
+
+nom: Sous-traitant
+nom_pluriel: Sous-traitance (DC4)
+icone: users
+menu: "BTP — Marché public"
+description: "Déclaration et suivi des sous-traitants (DC4)"
+suites: [AZALBTP]
+ordre_menu: 12
+
+workflow:
+  "DECLARE -> AGREE": "Agréer (MOA)"
+  "DECLARE -> REFUSE": "Refuser"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "ST-"
+  - nom: chantier_id
+    type: relation
+    groupe: Identification
+    libelle: "Chantier"
+    relation: chantiers
+    obligatoire: true
+  - nom: fournisseur_id
+    type: relation
+    groupe: Identification
+    libelle: "Sous-traitant (fournisseur)"
+    relation: fournisseurs
+  - nom: raison_sociale
+    type: text
+    groupe: Identification
+    libelle: "Raison sociale"
+  - nom: siret
+    type: text
+    groupe: Identification
+    libelle: "SIRET"
+  - nom: objet
+    type: text
+    groupe: Contrat
+    libelle: "Objet de la sous-traitance"
+  - nom: montant_ht
+    type: money
+    groupe: Contrat
+    libelle: "Montant sous-traité HT"
+  - nom: agree_moa
+    type: boolean
+    groupe: DC4
+    libelle: "Agréé par le maître d'ouvrage"
+    defaut: false
+  - nom: date_agrement
+    type: date
+    groupe: DC4
+    libelle: "Date d'agrément"
+  - nom: paiement_direct
+    type: boolean
+    groupe: DC4
+    libelle: "Paiement direct (> 600 €)"
+    defaut: false
+  - nom: autoliquidation_tva
+    type: boolean
+    groupe: DC4
+    libelle: "Autoliquidation TVA (art. 283-2 nonies)"
+    defaut: true
+  - nom: attestation_vigilance_date
+    type: date
+    groupe: Attestations
+    libelle: "Validité attestation de vigilance URSSAF"
+    aide: "À renouveler tous les 6 mois (art. L8222-1)"
+  - nom: assurance_decennale_date
+    type: date
+    groupe: Attestations
+    libelle: "Validité assurance décennale"
+  - nom: attestation_fiscale_date
+    type: date
+    groupe: Attestations
+    libelle: "Validité attestation fiscale"
+  - nom: attestations_a_jour
+    type: boolean
+    groupe: Attestations
+    libelle: "Attestations à jour"
+    readonly: true
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [DECLARE, AGREE, REFUSE]
+    defaut: DECLARE
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, chantier_id, raison_sociale, montant_ht, agree_moa, statut]

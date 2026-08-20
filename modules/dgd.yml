@@ -1,0 +1,87 @@
+# =============================================================================
+# AZALPLUS - Module DGD (Décompte Général Définitif)
+# =============================================================================
+# Clôture financière d'un marché de travaux : marché + avenants, total des
+# situations, retenue de garantie -> montant final. Totaux calculés via action.
+# Suite: AZALBTP
+
+nom: Décompte général définitif
+nom_pluriel: Décomptes généraux définitifs
+icone: file-check
+menu: "BTP — Marché public"
+description: "Décompte général définitif (DGD) de marché"
+suites: [AZALBTP]
+ordre_menu: 13
+
+workflow:
+  "BROUILLON -> PROPOSE": "Proposer au maître d'ouvrage"
+  "PROPOSE -> ACCEPTE": "Accepter"
+  "PROPOSE -> BROUILLON": "Reprendre"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "DGD-"
+  - nom: chantier_id
+    type: relation
+    groupe: Identification
+    libelle: "Chantier"
+    relation: chantiers
+    obligatoire: true
+  - nom: date_dgd
+    type: date
+    groupe: Identification
+    libelle: "Date du décompte"
+  - nom: montant_marche
+    type: money
+    groupe: Décompte
+    libelle: "Montant du marché initial HT"
+  - nom: total_avenants
+    type: money
+    groupe: Décompte
+    libelle: "Total avenants HT"
+    readonly: true
+  - nom: total_situations
+    type: money
+    groupe: Décompte
+    libelle: "Total des travaux réalisés HT"
+    readonly: true
+  - nom: retenue_garantie
+    type: money
+    groupe: Décompte
+    libelle: "Retenue de garantie"
+  - nom: montant_final
+    type: money
+    groupe: Décompte
+    libelle: "Solde du décompte HT"
+    readonly: true
+  - nom: observations
+    type: textarea
+    groupe: Décompte
+    libelle: "Observations"
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [BROUILLON, PROPOSE, ACCEPTE]
+    defaut: BROUILLON
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, chantier_id, montant_marche, total_situations, montant_final, statut]
+
+actions:
+  - calculer_dgd
+  - generer_pdf

@@ -1,0 +1,115 @@
+# =============================================================================
+# AZALPLUS - Module États des lieux
+# =============================================================================
+# État des lieux d'entrée/sortie rattaché à un bail. Complète la chaîne
+# gérance : bail -> état des lieux -> quittances. Remplace l'action
+# etat_des_lieux d'immobilier.yml qui n'avait pas d'entité.
+# Suite: AZALIMMO
+
+nom: État des lieux
+nom_pluriel: États des lieux
+icone: clipboard-check
+menu: Immobilier
+description: "États des lieux d'entrée et de sortie"
+suites: [AZALIMMO]
+ordre_menu: 5
+
+workflow:
+  "BROUILLON -> REALISE": "Marquer réalisé"
+  "REALISE -> SIGNE": "Signer"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "EDL-"
+  - nom: bail_id
+    type: relation
+    groupe: Identification
+    libelle: "Bail"
+    relation: baux
+    obligatoire: true
+  - nom: bien_id
+    type: relation
+    groupe: Identification
+    libelle: "Bien"
+    relation: immobilier
+  - nom: locataire_id
+    type: relation
+    groupe: Identification
+    libelle: "Locataire"
+    relation: clients
+  - nom: type_edl
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options: ["Entrée", "Sortie"]
+    defaut: "Entrée"
+  - nom: date_edl
+    type: date
+    groupe: Réalisation
+    libelle: "Date de l'état des lieux"
+  - nom: nb_cles
+    type: number
+    groupe: Réalisation
+    libelle: "Nombre de clés remises"
+  - nom: releve_compteur_eau
+    type: number
+    groupe: Compteurs
+    libelle: "Relevé compteur eau"
+  - nom: releve_compteur_elec
+    type: number
+    groupe: Compteurs
+    libelle: "Relevé compteur électricité"
+  - nom: releve_compteur_gaz
+    type: number
+    groupe: Compteurs
+    libelle: "Relevé compteur gaz"
+  - nom: etat_general
+    type: select
+    groupe: Constat
+    libelle: "État général"
+    options: ["Neuf", "Bon", "Moyen", "Dégradé"]
+    defaut: "Bon"
+  - nom: pieces
+    type: textarea
+    groupe: Constat
+    libelle: "Détail par pièce"
+  - nom: observations
+    type: textarea
+    groupe: Constat
+    libelle: "Observations"
+  - nom: signe_locataire
+    type: boolean
+    groupe: Signatures
+    libelle: "Signé par le locataire"
+    defaut: false
+  - nom: signe_bailleur
+    type: boolean
+    groupe: Signatures
+    libelle: "Signé par le bailleur"
+    defaut: false
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [BROUILLON, REALISE, SIGNE]
+    defaut: BROUILLON
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, bail_id, type_edl, date_edl, statut]
+
+actions:
+  - generer_pdf

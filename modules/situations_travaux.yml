@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 nom: Situations de Travaux
 nom_pluriel: Situations Travaux
 icone: file-text
@@ -24,15 +18,98 @@ champs:
     groupe: Chantier
     libelle: "Chantier"
     relation: chantiers
+  - nom: date_situation
+    type: date
+    groupe: Identification
+    libelle: "Date de la situation"
+  - nom: numero_situation
+    type: number
+    groupe: Identification
+    libelle: "N° de situation"
+    aide: "Ordre de la situation (1, 2, 3...)"
+  - nom: montant_marche
+    type: money
+    groupe: Avancement
+    libelle: "Montant du marché HT"
+  - nom: avancement_pct
+    type: number
+    groupe: Avancement
+    libelle: "Avancement cumulé (%)"
+  - nom: montant_cumul
+    type: money
+    groupe: Avancement
+    libelle: "Montant cumulé HT (à ce stade)"
+  - nom: montant_precedent
+    type: money
+    groupe: Avancement
+    libelle: "Déjà facturé (situations précédentes) HT"
+  - nom: montant_periode
+    type: money
+    groupe: Avancement
+    libelle: "Montant de la période HT"
+    aide: "Cumul - déjà facturé"
   - nom: montant_ht
     type: money
     groupe: Montants
-    libelle: "Montant HT"
+    libelle: "Montant HT de la situation"
+  - nom: retenue_garantie_pct
+    type: number
+    groupe: Montants
+    libelle: "Retenue de garantie (%)"
+    defaut: 5
+  - nom: retenue_garantie
+    type: money
+    groupe: Montants
+    libelle: "Retenue de garantie HT"
+  - nom: net_a_payer
+    type: money
+    groupe: Montants
+    libelle: "Net à payer HT"
+  - nom: type_marche
+    type: select
+    groupe: Marché public
+    libelle: "Type de marché"
+    options: ["Privé", "Public"]
+    defaut: "Privé"
+  - nom: coefficient_revision
+    type: number
+    groupe: Marché public
+    libelle: "Coefficient de révision de prix"
+    aide: "Actualisation/révision (marché public). 1 = pas de révision."
+    defaut: 1
+  - nom: montant_revise
+    type: money
+    groupe: Marché public
+    libelle: "Montant révisé HT"
+    readonly: true
+    aide: "Montant de la période × coefficient de révision"
+  - nom: facture_id
+    type: relation
+    groupe: Facturation
+    libelle: "Facture liée"
+    relation: factures
   - nom: statut
     type: select
     groupe: Statut
     libelle: "Statut"
     options: [Brouillon, Valide, Facture]
     defaut: Brouillon
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
-affichage_liste: [numero, chantier_id, montant_ht, statut]
+workflow:
+  "Brouillon -> Valide": "Valider la situation"
+  "Valide -> Brouillon": "Rouvrir"
+  "Valide -> Facture": "Facturer"
+
+affichage_liste: [numero, chantier_id, date_situation, avancement_pct, montant_periode, statut]
+
+actions:
+  - generer_facture

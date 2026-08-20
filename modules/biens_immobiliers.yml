@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Biens Immobiliers (alias)
 # =============================================================================
@@ -13,10 +7,19 @@
 nom: Biens Immobiliers
 nom_pluriel: Biens Immobiliers
 icone: building
-menu: Immobilier
+# Doublon de 'immobilier' (canonique). Masqué du menu 2026-06-20, données conservées.
+menu: false
 description: "Biens immobiliers (alias)"
 ordre_menu: 2
 suites: [AZALIMMO]
+
+workflow:
+  "Disponible -> Sous option": "Mettre sous option"
+  "Sous option -> Disponible": "Annuler l'option"
+  "Sous option -> Vendu": "Vendre"
+  "Disponible -> Vendu": "Vendre"
+  "Disponible -> Loue": "Louer"
+  "Loue -> Disponible": "Fin de bail"
 
 champs:
   - nom: reference
@@ -32,7 +35,7 @@ champs:
     type: relation
     groupe: Lien
     libelle: "Bien source"
-    relation: biens
+    relation: immobilier
 
   - nom: type_bien
     type: select
@@ -109,6 +112,15 @@ champs:
       - Vendu
       - Loue
     defaut: Disponible
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 affichage_liste:
   - reference
@@ -120,5 +132,3 @@ affichage_liste:
 
 actions:
   - voir_bien_source
-  - publier
-  - retirer

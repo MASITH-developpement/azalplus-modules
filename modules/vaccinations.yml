@@ -1,0 +1,83 @@
+# =============================================================================
+# AZALPLUS - Module Vaccinations (carnet)
+# =============================================================================
+# Carnet de vaccination du patient avec suivi des rappels.
+# Suite: AZALMED
+
+nom: Vaccination
+nom_pluriel: Vaccinations
+icone: syringe
+menu: Médical
+description: "Carnet de vaccination"
+suites: [AZALMED]
+ordre_menu: 7
+
+workflow:
+  "A_JOUR -> RAPPEL_DU": "Rappel à prévoir"
+  "RAPPEL_DU -> A_JOUR": "Rappel effectué"
+  "RAPPEL_DU -> EN_RETARD": "Rappel en retard"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "VAC-"
+  - nom: patient_id
+    type: relation
+    groupe: Identification
+    libelle: "Patient"
+    relation: med_patients
+    obligatoire: true
+  - nom: vaccin
+    type: text
+    groupe: Vaccin
+    libelle: "Vaccin"
+    obligatoire: true
+  - nom: maladie
+    type: text
+    groupe: Vaccin
+    libelle: "Maladie ciblée"
+  - nom: dose
+    type: select
+    groupe: Vaccin
+    libelle: "Dose"
+    options: ["Dose 1", "Dose 2", "Dose 3", "Rappel"]
+    defaut: "Dose 1"
+  - nom: date_vaccination
+    type: date
+    groupe: Dates
+    libelle: "Date de vaccination"
+  - nom: numero_lot
+    type: text
+    groupe: Vaccin
+    libelle: "N° de lot"
+  - nom: date_rappel
+    type: date
+    groupe: Dates
+    libelle: "Prochain rappel"
+  - nom: praticien_id
+    type: relation
+    groupe: Identification
+    libelle: "Praticien"
+    relation: praticiens
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [A_JOUR, RAPPEL_DU, EN_RETARD]
+    defaut: A_JOUR
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [patient_id, vaccin, dose, date_vaccination, date_rappel, statut]

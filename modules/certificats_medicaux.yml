@@ -1,0 +1,81 @@
+# =============================================================================
+# AZALPLUS - Module Certificats médicaux
+# =============================================================================
+# Certificats émis par le praticien (aptitude, arrêt, etc.), archivables.
+# Suite: AZALMED
+
+nom: Certificat médical
+nom_pluriel: Certificats médicaux
+icone: file-text
+menu: Médical
+description: "Certificats médicaux"
+suites: [AZALMED]
+ordre_menu: 6
+
+workflow:
+  "BROUILLON -> EMIS": "Émettre"
+  "EMIS -> ANNULE": "Annuler"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "CERT-"
+  - nom: patient_id
+    type: relation
+    groupe: Identification
+    libelle: "Patient"
+    relation: med_patients
+    obligatoire: true
+  - nom: praticien_id
+    type: relation
+    groupe: Identification
+    libelle: "Praticien"
+    relation: praticiens
+  - nom: type_certificat
+    type: select
+    groupe: Détails
+    libelle: "Type de certificat"
+    options: ["Aptitude au sport", "Arrêt de travail", "Inaptitude", "Grossesse", "Décès", "Reprise du travail", "Sur-mesure"]
+    defaut: "Sur-mesure"
+  - nom: date_emission
+    type: date
+    groupe: Détails
+    libelle: "Date d'émission"
+  - nom: date_validite
+    type: date
+    groupe: Détails
+    libelle: "Valable jusqu'au"
+  - nom: contenu
+    type: textarea
+    groupe: Détails
+    libelle: "Contenu du certificat"
+  - nom: document_id
+    type: relation
+    groupe: Archivage
+    libelle: "Document archivé"
+    relation: med_documents
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [BROUILLON, EMIS, ANNULE]
+    defaut: BROUILLON
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, patient_id, type_certificat, date_emission, statut]
+
+actions:
+  - generer_pdf

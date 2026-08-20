@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # AZALPLUS - Module Donneur d'Ordre
 nom: "Donneurs d'Ordre"
 icone: building-2
@@ -38,6 +32,7 @@ champs:
     libelle_ar: "الرمز"
     libelle_zh: "代码"
     obligatoire: true
+    essentiel: true
     description: Code/Numero donneur d'ordre
     autocompletion: true
 
@@ -52,6 +47,7 @@ champs:
     libelle_ar: "الاسم"
     libelle_zh: "名称"
     obligatoire: true
+    essentiel: true
     description: Nom / Raison sociale
     autocompletion: true
 
@@ -68,6 +64,7 @@ champs:
     obligatoire: false
     defaut: CLIENT
     options: [CLIENT, FOURNISSEUR, ASSURANCE, BAILLEUR, SYNDIC, REGIE, AUTRE]
+    essentiel: true
     description: Type de donneur d'ordre
 
   - nom: statut
@@ -126,6 +123,7 @@ champs:
     type: text
     groupe: Identification
     obligatoire: false
+    essentiel: true
     description: Nom du contact principal
     autocompletion: true
 
@@ -145,6 +143,7 @@ champs:
     type: email
     groupe: Contact
     obligatoire: false
+    essentiel: true
     description: Email principal
     autocompletion: true
 
@@ -152,6 +151,7 @@ champs:
     type: tel
     groupe: Contact
     obligatoire: false
+    essentiel: true
     description: Telephone principal
 
   - nom: portable
@@ -276,6 +276,28 @@ champs:
     obligatoire: false
     options: [VIREMENT, CHEQUE, PRELEVEMENT, CB, ESPECES]
     defaut: VIREMENT
+
+  # Surcharge du mapping métier -> code TH du barème POUR CE donneur d'ordre.
+  # Mêmes clés que config/tarification.yml > main_oeuvre (champs_metier,
+  # code_defaut, mots_cles). Vide = config globale. Ex :
+  #   {"code_defaut": "TH2", "mots_cles": {"TH5": ["serrurerie", "serrure"]}}
+  - nom: tarification_main_oeuvre
+    type: json
+    groupe: Configuration
+    obligatoire: false
+    libelle: "Mapping métier → taux horaire barème (surcharge)"
+    description: "Surcharge du choix de code TH (main d'œuvre) pour ce donneur d'ordre. Clés : champs_metier, code_defaut, mots_cles. Vide = réglage global."
+
+  # Surcharge du mapping problème -> code FORFAIT du barème POUR CE donneur d'ordre.
+  # Mêmes clés que config/tarification.yml > forfait_intervention (champs_metier,
+  # code_defaut, mots_cles). Vide = config globale. Permet à chaque donneur d'ordre
+  # d'avoir ses propres codes forfait (les codes AXA PB1.. ne sont PAS universels).
+  - nom: tarification_forfait
+    type: json
+    groupe: Configuration
+    obligatoire: false
+    libelle: "Mapping problème → forfait barème (surcharge)"
+    description: "Surcharge du choix de code forfait d'intervention pour ce donneur d'ordre. Clés : champs_metier, code_defaut, mots_cles. Vide = réglage global."
 
   - nom: conditions_paiement
     type: textarea
@@ -406,6 +428,7 @@ champs:
     description: "CA_HT/CA_TTC = toutes factures émises. CA_PAYE_* = uniquement factures effectivement payées (recommandé)."
 
   - nom: commission_derniere_periode_calculee_fin
+    cache: true
     type: date
     groupe: CommissionAnnuelle
     libelle: "Dernière période calculée (fin)"
@@ -413,6 +436,7 @@ champs:
     description: "Date de fin de la dernière période annuelle calculée. Évite de re-calculer une année déjà soldée."
 
   - nom: commission_dernier_avoir_id
+    cache: true
     type: relation
     groupe: CommissionAnnuelle
     libelle: "Dernier avoir émis"
@@ -421,6 +445,7 @@ champs:
     description: "Référence du dernier avoir de commission émis vers ce donneur d'ordre."
 
   - nom: commission_total_verse
+    cache: true
     type: money
     groupe: CommissionAnnuelle
     libelle: "Total commission versée"
@@ -461,6 +486,7 @@ champs:
 
   # --- CA période contrat ---
   - nom: ca_periode_ht
+    cache: true
     type: money
     groupe: "KPI période"
     libelle: "CA HT période"
@@ -469,6 +495,7 @@ champs:
     description: "Chiffre d'affaires HT entre date_debut_contrat et date_fin_contrat"
 
   - nom: ca_periode_ttc
+    cache: true
     type: money
     groupe: "KPI période"
     libelle: "CA TTC période"
@@ -477,6 +504,7 @@ champs:
 
   # --- Compteurs interventions période contrat ---
   - nom: nb_inter_total
+    cache: true
     type: number
     groupe: "KPI période"
     libelle: "Total interventions"
@@ -484,6 +512,7 @@ champs:
     calcul: "compte(Interventions.donneur_ordre_id=id et Interventions.date_debut >= date_debut_contrat et Interventions.date_debut <= date_fin_contrat)"
 
   - nom: nb_inter_realisees
+    cache: true
     type: number
     groupe: "KPI période"
     libelle: "Réalisées"
@@ -491,6 +520,7 @@ champs:
     calcul: "compte(Interventions.donneur_ordre_id=id et Interventions.statut IN (TERMINEE, A_FACTURER, FACTUREE) et Interventions.date_debut >= date_debut_contrat et Interventions.date_debut <= date_fin_contrat)"
 
   - nom: nb_inter_annulees
+    cache: true
     type: number
     groupe: "KPI période"
     libelle: "Annulées"
@@ -498,6 +528,7 @@ champs:
     calcul: "compte(Interventions.donneur_ordre_id=id et Interventions.statut=ANNULEE et Interventions.date_debut >= date_debut_contrat et Interventions.date_debut <= date_fin_contrat)"
 
   - nom: nb_inter_en_cours
+    cache: true
     type: number
     groupe: "KPI période"
     libelle: "En cours"
@@ -506,6 +537,7 @@ champs:
 
   # --- Facturation période contrat ---
   - nom: montant_facture_ht
+    cache: true
     type: money
     groupe: "KPI période"
     libelle: "Facturé HT"
@@ -513,6 +545,7 @@ champs:
     calcul: "somme(Interventions.montant_ht) pour Interventions.donneur_ordre_id=id et Interventions.statut=FACTUREE et Interventions.date_debut >= date_debut_contrat et Interventions.date_debut <= date_fin_contrat"
 
   - nom: montant_paye
+    cache: true
     type: money
     groupe: "KPI période"
     libelle: "Payé"
@@ -520,6 +553,7 @@ champs:
     calcul: "somme(Factures.montant_ttc) pour Factures.intervention_id IN interventions_du_do et Factures.statut=PAYEE et Factures.date_facture >= date_debut_contrat et Factures.date_facture <= date_fin_contrat"
 
   - nom: montant_impaye
+    cache: true
     type: money
     groupe: "KPI période"
     libelle: "Impayé"
@@ -529,6 +563,7 @@ champs:
     description: "Factures échues non réglées"
 
   - nom: taux_recouvrement
+    cache: true
     type: number
     groupe: "KPI période"
     libelle: "Taux recouvrement (%)"
@@ -548,6 +583,10 @@ champs:
     groupe: Notes
     obligatoire: false
     description: Notes pour la facturation
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 # Workflow
 workflow:

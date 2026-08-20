@@ -1,0 +1,79 @@
+# =============================================================================
+# AZALPLUS — Rôles personnalisés (par entreprise)
+# =============================================================================
+# Chaque tenant peut créer SES propres rôles depuis l'interface (phase 6 du
+# chantier profils). Résolution : moteur/permissions.py get_role() consulte
+# d'abord ces rôles (cache 60 s), puis les profils config/profils/, puis
+# permissions.yml. Le rôle hérite d'un rôle de base et ajoute/retire.
+
+nom: Rôle personnalisé
+nom_pluriel: Rôles personnalisés
+icone: shield
+menu: Paramètres
+ordre_menu: 12
+description: "Créez vos propres types d'utilisateurs (héritent d'un rôle de base)"
+
+liste_colonnes:
+  - code
+  - nom_affiche
+  - base
+  - actif
+
+champs:
+  - nom: code
+    type: text
+    obligatoire: true
+    libelle: "Code"
+    aide: "Identifiant technique, minuscules et _ uniquement (ex: chef_equipe). C'est lui qu'on choisit dans la fiche utilisateur."
+
+  - nom: nom_affiche
+    type: text
+    obligatoire: true
+    libelle: "Nom affiché"
+
+  - nom: description
+    type: textarea
+    libelle: "Description"
+
+  - nom: base
+    type: select
+    libelle: "Hérite du rôle"
+    options:
+      - lecture_seule
+      - technicien
+      - chef_chantier
+      - commercial
+      - comptable
+      - aide_comptable
+      - rh
+      - achats
+      - standardiste
+      - assistant_direction
+      - manager
+    defaut: lecture_seule
+    aide: "Le nouveau rôle part des droits de ce rôle de base, puis vous ajoutez des modules/actions."
+
+  - nom: modules_en_plus
+    type: tags
+    source_dynamique: modules
+    libelle: "Modules en plus"
+    aide: "Cochez les modules à ajouter au rôle de base (en plus de ceux hérités)."
+
+  - nom: actions
+    type: select
+    libelle: "Actions autorisées"
+    options:
+      - "lire"
+      - "lire, modifier"
+      - "lire, creer, modifier"
+      - "lire, creer, modifier, supprimer"
+    defaut: "lire"
+    aide: "Remplace les actions du rôle de base."
+
+  - nom: actif
+    type: boolean
+    defaut: true
+    libelle: "Actif"
+    aide: "Un rôle désactivé bloque immédiatement les utilisateurs qui le portent."
+
+workflow: {}

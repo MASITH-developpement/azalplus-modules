@@ -1,0 +1,97 @@
+# =============================================================================
+# AZALPLUS - Connexions bancaires (open banking Enable Banking)
+# =============================================================================
+# 1 ligne par compte bancaire lié via Enable Banking. Sert au suivi (statut,
+# expiration du consentement, dernière synchro) et à la synchro auto 5h/midi.
+# Créé/mis à jour par app/modules/integrations_finance/enablebanking_router.py.
+
+nom: Connexions bancaires
+nom_pluriel: Connexions bancaires
+icone: link
+menu: Trésorerie
+description: "Comptes bancaires connectés en open banking (Enable Banking)"
+ordre_menu: 9
+
+liste_colonnes:
+  - societe_id
+  - banque
+  - account_iban
+  - statut
+  - valid_until
+  - derniere_sync
+
+tri_defaut: created_at
+ordre_defaut: desc
+
+champs:
+  - nom: societe_id
+    type: relation
+    groupe: Connexion
+    libelle: "Société"
+    relation: societes
+
+  - nom: banque
+    type: text
+    groupe: Connexion
+    libelle: "Banque"
+
+  - nom: provider
+    type: select
+    groupe: Connexion
+    libelle: "Fournisseur open banking"
+    options:
+      - ENABLEBANKING
+      - PONTO
+    defaut: ENABLEBANKING
+
+  - nom: statut
+    type: select
+    groupe: Connexion
+    libelle: "Statut"
+    options:
+      - EN_ATTENTE
+      - ACTIVE
+      - EXPIRE
+      - ERREUR
+    defaut: EN_ATTENTE
+
+  - nom: compte_id
+    type: relation
+    groupe: Connexion
+    libelle: "Compte AZALPLUS"
+    relation: comptes_bancaires
+
+  - nom: account_iban
+    type: text
+    groupe: Compte lié
+    libelle: "IBAN"
+
+  - nom: account_uid
+    type: text
+    groupe: Compte lié
+    libelle: "UID Enable Banking"
+
+  - nom: session_id
+    type: text
+    groupe: Technique
+    libelle: "Session ID"
+
+  - nom: authorization_id
+    type: text
+    groupe: Technique
+    libelle: "Authorization ID"
+
+  - nom: valid_until
+    type: datetime
+    groupe: Connexion
+    libelle: "Consentement valide jusqu'au"
+
+  - nom: derniere_sync
+    type: datetime
+    groupe: Synchro
+    libelle: "Dernière synchro"
+
+  - nom: message
+    type: textarea
+    groupe: Synchro
+    libelle: "Détail"

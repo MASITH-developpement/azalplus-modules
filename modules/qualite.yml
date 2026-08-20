@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Qualite 5 ETOILES++
 # =============================================================================
@@ -76,6 +70,7 @@ champs:
     type: text
     groupe: Identification
     libelle: "Reference externe"
+    rare: true
 
   # ==========================================================================
   # CONTEXTE ET PERIMETRE
@@ -342,24 +337,28 @@ champs:
     groupe: SPC
     libelle: "Cp"
     description: "Capabilite processus"
+    rare: true
 
   - nom: cpk
     type: number
     groupe: SPC
     libelle: "Cpk"
     description: "Capabilite processus centree"
+    rare: true
 
   - nom: pp
     type: number
     groupe: SPC
     libelle: "Pp"
     description: "Performance processus"
+    rare: true
 
   - nom: ppk
     type: number
     groupe: SPC
     libelle: "Ppk"
     description: "Performance processus centree"
+    rare: true
 
   - nom: carte_controle_type
     type: select
@@ -381,12 +380,14 @@ champs:
     groupe: SPC
     libelle: "LCL"
     description: "Limite controle inferieure"
+    rare: true
 
   - nom: ucl
     type: number
     groupe: SPC
     libelle: "UCL"
     description: "Limite controle superieure"
+    rare: true
 
   - nom: hors_controle
     type: boolean
@@ -398,6 +399,7 @@ champs:
     type: json
     groupe: SPC
     libelle: "Regles WE violees"
+    rare: true
 
   # ==========================================================================
   # NON-CONFORMITE
@@ -579,21 +581,25 @@ champs:
     groupe: Analyse
     libelle: "Analyse 5M (Ishikawa)"
     description: "Matiere, Methode, Machine, Main-oeuvre, Milieu"
+    rare: true
 
   - nom: analyse_5_pourquoi
     type: json
     groupe: Analyse
     libelle: "5 Pourquoi"
+    rare: true
 
   - nom: diagramme_ishikawa
     type: file
     groupe: Analyse
     libelle: "Diagramme Ishikawa"
+    rare: true
 
   - nom: analyse_pareto
     type: json
     groupe: Analyse
     libelle: "Analyse Pareto"
+    rare: true
 
   # ==========================================================================
   # ACTIONS CORRECTIVES ET PREVENTIVES (CAPA)
@@ -898,6 +904,15 @@ champs:
     groupe: Notes
     libelle: "Notes"
     autocompletion: true
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 # =============================================================================
 # INDEX

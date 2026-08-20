@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Administration Mail
 # =============================================================================
@@ -208,7 +202,7 @@ champs:
     type: email
     section: options
     placeholder: "intervention@votredomaine.com"
-    description: "Ex: intervention@example.com"
+    description: "Ex: intervention@masith.fr"
 
   - nom: intervention_imap_password
     label: "Mot de passe interventions"
@@ -280,6 +274,15 @@ champs:
     section: statut
     lecture_seule: true
     defaut: 0
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 # =============================================================================
 # Actions

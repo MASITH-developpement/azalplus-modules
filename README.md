@@ -1,11 +1,11 @@
 # azalplus-modules
 
-> **213 modules YAML qui génèrent un ERP complet pour TPE/PME françaises.**
+> **259 modules YAML qui génèrent un ERP complet pour TPE/PME françaises.**
 > Un fichier YAML = une table PostgreSQL + une API REST + une UI HTML + des workflows.
 > Tout est généré automatiquement par le moteur AZALPLUS (no-code).
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Modules](https://img.shields.io/badge/modules-213-blue.svg)](INDEX.md)
+[![Modules](https://img.shields.io/badge/modules-259-blue.svg)](INDEX.md)
 [![Made in France](https://img.shields.io/badge/made%20in-France-blue.svg)](https://azalplus.com)
 [![AI: Mistral](https://img.shields.io/badge/AI-Mistral%20(souverain%20FR)-orange.svg)](https://mistral.ai)
 
@@ -109,7 +109,7 @@ Achats · Analytics · Appels d'Offres · Assurance · AZALNOTES · BTP · Compt
 
 ### Vous êtes une TPE / PME française
 
-→ **Voyez ce qu'AZALPLUS peut gérer pour vous, gratuitement.** Parcourez la [liste des 213 modules](INDEX.md) : si votre métier est représenté, AZALPLUS le couvre. Inscription : [azalplus.com](https://azalplus.com).
+→ **Voyez ce qu'AZALPLUS peut gérer pour vous, gratuitement.** Parcourez la [liste des 259 modules](INDEX.md) : si votre métier est représenté, AZALPLUS le couvre. Inscription : [azalplus.com](https://azalplus.com).
 
 ### Vous êtes développeur / curieux du no-code
 
@@ -175,7 +175,7 @@ Voir [`schemas/module.schema.json`](schemas/module.schema.json) pour le JSON Sch
 
 ## Catalogue complet
 
-→ **[INDEX.md](INDEX.md)** : tableau des 213 modules par catégorie, avec description et nombre de champs.
+→ **[INDEX.md](INDEX.md)** : tableau des 259 modules par catégorie, avec description et nombre de champs.
 
 ---
 

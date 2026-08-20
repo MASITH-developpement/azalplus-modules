@@ -1,0 +1,159 @@
+# =============================================================================
+# AZALPLUS - Kit GEO : actions de referencement IA et SEO
+# =============================================================================
+# Track les inscriptions sur les plateformes qui font referencer une entreprise
+# sur Google, Bing, et surtout les IA generatives (ChatGPT, Perplexity, Claude).
+#
+# Pre-rempli avec ~12 plateformes prioritaires (cf. docs/KIT_REFERENCEMENT.md).
+# Le tenant adapte les textes templates a son entreprise et coche au fur et a
+# mesure. Pour la suite AZALSITEWEB uniquement.
+# =============================================================================
+
+nom: Kit GEO
+nom_pluriel: Kit GEO
+icone: globe
+menu: SEO
+description: "Plateformes a referencer pour etre visible Google + IA (ChatGPT, Perplexity)"
+suites: [AZALSITEWEB]
+ordre_menu: 5
+
+liste_colonnes:
+  - societe_id
+  - plateforme
+  - categorie
+  - priorite
+  - statut
+  - date_soumission
+
+champs:
+  - nom: societe_id
+    type: relation
+    groupe: Identification
+    libelle: "Societe concernee"
+    relation: societes
+    aide: "A quelle societe du tenant cette action est rattachee (azalplus / masith / etc.)"
+
+  - nom: plateforme
+    type: text
+    groupe: Identification
+    libelle: "Plateforme"
+    obligatoire: true
+    aide: "Nom de la plateforme (Bing Webmaster, France Num, Capterra...)"
+
+  - nom: categorie
+    type: select
+    groupe: Identification
+    libelle: "Categorie"
+    obligatoire: true
+    options:
+      - SEO_MOTEUR: "Moteur de recherche (Google, Bing)"
+      - GEO_IA: "GEO - IA generative (ChatGPT, Perplexity, Claude)"
+      - ANNUAIRE_B2B: "Annuaire B2B (Capterra, France Num)"
+      - RESEAU_SOCIAL: "Reseau social (LinkedIn, Reddit)"
+      - PRESSE: "Presse / blog tech"
+      - BACKLINK: "Backlink technique (GitHub, Crunchbase)"
+    defaut: ANNUAIRE_B2B
+
+  - nom: url
+    type: text
+    groupe: Identification
+    libelle: "URL d'inscription"
+    aide: "Lien direct vers la page d'inscription"
+
+  - nom: priorite
+    type: select
+    groupe: Strategie
+    libelle: "Priorite"
+    options:
+      - URGENTE: "Urgente (cette semaine)"
+      - HAUTE: "Haute (ce mois)"
+      - NORMALE: "Normale (3 mois)"
+      - BASSE: "Basse (6 mois+)"
+    defaut: NORMALE
+
+  - nom: impact_seo_score
+    type: number
+    groupe: Strategie
+    libelle: "Impact SEO/GEO (1-10)"
+    aide: "Score d'impact estime. 10 = enorme, 1 = anecdotique"
+    defaut: 5
+
+  - nom: temps_estime_minutes
+    type: number
+    groupe: Strategie
+    libelle: "Temps estime (minutes)"
+    defaut: 15
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - A_FAIRE: "A faire"
+      - EN_COURS: "En cours"
+      - FAIT: "Fait"
+      - REFUSE: "Refuse par la plateforme"
+      - NON_PERTINENT: "Non pertinent pour mon activite"
+      - REPORTE: "Reporte"
+    defaut: A_FAIRE
+
+  - nom: date_soumission
+    type: date
+    groupe: Statut
+    libelle: "Date de soumission"
+
+  - nom: date_validation
+    type: date
+    groupe: Statut
+    libelle: "Date de validation"
+
+  - nom: identifiant_compte
+    type: text
+    groupe: Statut
+    libelle: "Identifiant / email du compte cree"
+    aide: "Pour retrouver le compte plus tard"
+
+  - nom: instructions
+    type: textarea
+    groupe: Contenu
+    libelle: "Instructions etape par etape"
+    aide: "Comment s'inscrire concretement"
+
+  - nom: texte_template
+    type: textarea
+    groupe: Contenu
+    libelle: "Texte template a coller"
+    aide: "Texte pre-redige a copier-coller. Adapter le nom de votre entreprise."
+
+  - nom: categories_a_cocher
+    type: textarea
+    groupe: Contenu
+    libelle: "Categories / mots-cles a cocher"
+    aide: "Liste des categories ou tags a selectionner sur la plateforme"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+    aide: "Vos remarques apres inscription"
+
+  - nom: backlink_obtenu
+    type: text
+    groupe: Resultat
+    libelle: "URL du backlink obtenu"
+    aide: "Page de la plateforme qui pointe vers votre site (apres validation)"
+
+  - nom: cite_par_ia
+    type: boolean
+    groupe: Resultat
+    libelle: "Deja cite par une IA ?"
+    defaut: false
+    aide: "Avez-vous vu votre entreprise mentionnee dans une reponse ChatGPT/Perplexity/Claude ?"
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+actions:
+  - dupliquer
+  - exporter_csv

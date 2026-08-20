@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 suites: [AZALMED]
 # =============================================================================
 # AZALMED - Module Consultations
@@ -250,6 +244,18 @@ champs:
     defaut: false
     description: Consultation facturée
 
+  - nom: acte_id
+    type: relation
+    groupe: Statut
+    relation: actes_medicaux
+    obligatoire: false
+    description: "Acte coté (CCAM/NGAP)"
+  - nom: quantite_actes
+    type: number
+    groupe: Statut
+    obligatoire: false
+    defaut: 1
+    description: "Nombre d'actes"
   - nom: montant_honoraires
     type: money
     groupe: Statut
@@ -278,6 +284,15 @@ champs:
     obligatoire: false
     defaut: false
     description: Rappel envoyé au patient
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 # ---------------------------------------------------------------------------
 # Workflow
@@ -300,6 +315,7 @@ actions:
   - generer_ordonnance
   - envoyer_compte_rendu
   - planifier_suivi
+  - coter
 
 # ---------------------------------------------------------------------------
 # Recherche

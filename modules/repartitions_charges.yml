@@ -1,0 +1,91 @@
+# =============================================================================
+# AZALPLUS - Module Répartition de charges (copropriété)
+# =============================================================================
+# Répartit un montant total de charges entre les lots au prorata de leurs
+# tantièmes (selon la clé de répartition) et génère un appel de fonds par
+# copropriétaire. Cœur du métier syndic.
+# Suite: AZALIMMO
+
+nom: Répartition de charges
+nom_pluriel: Répartitions de charges
+icone: pie-chart
+menu: "Immobilier — Syndic"
+description: "Répartition des charges aux tantièmes"
+suites: [AZALIMMO]
+ordre_menu: 17
+
+workflow:
+  "BROUILLON -> REPARTIE": "Répartir"
+  "REPARTIE -> BROUILLON": "Annuler la répartition"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "REP-"
+  - nom: copropriete_id
+    type: relation
+    groupe: Identification
+    libelle: "Copropriété"
+    relation: copropriete
+    obligatoire: true
+  - nom: annee
+    type: text
+    groupe: Période
+    libelle: "Année"
+    obligatoire: true
+  - nom: periode
+    type: text
+    groupe: Période
+    libelle: "Période / objet"
+    aide: "ex: 2e trimestre 2026"
+  - nom: cle_repartition
+    type: select
+    groupe: Répartition
+    libelle: "Clé de répartition"
+    options: ["Charges générales", "Bâtiment", "Ascenseur", "Chauffage", "Eau", "Espaces verts"]
+    defaut: "Charges générales"
+  - nom: montant_total
+    type: money
+    groupe: Répartition
+    libelle: "Montant total à répartir"
+    obligatoire: true
+  - nom: total_tantiemes
+    type: number
+    groupe: Répartition
+    libelle: "Total tantièmes concernés"
+    readonly: true
+  - nom: nb_lots
+    type: number
+    groupe: Répartition
+    libelle: "Nombre de lots"
+    readonly: true
+  - nom: nb_appels_generes
+    type: number
+    groupe: Résultat
+    libelle: "Appels de fonds générés"
+    readonly: true
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [BROUILLON, REPARTIE]
+    defaut: BROUILLON
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, copropriete_id, periode, cle_repartition, montant_total, nb_appels_generes, statut]
+
+actions:
+  - repartir

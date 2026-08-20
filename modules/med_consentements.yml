@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 suites: [AZALMED]
 # =============================================================================
 # AZALMED - Module Consentements (CONSENT)
@@ -37,7 +31,7 @@ champs:
     type: relation
     groupe: Identification
     obligatoire: true
-    relation: FormulairesConsent
+    relation: med_formulaires_consent
     description: Modèle de formulaire utilisé
 
   # ---------------------------------------------------------------------------
@@ -290,6 +284,15 @@ champs:
     groupe: Expiration
     obligatoire: false
     description: Date de dernière relance
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 # ---------------------------------------------------------------------------
 # Workflow

@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Inventaire Complet
 # =============================================================================
@@ -266,6 +260,7 @@ champs:
     type: money
     groupe: Montants
     libelle: "CMUP"
+    rare: true
 
   - nom: valeur_stock
     type: money
@@ -321,12 +316,14 @@ champs:
     groupe: Informations
     libelle: "Coef. achat"
     defaut: 1
+    rare: true
 
   - nom: coefficient_vente
     type: number
     groupe: Informations
     libelle: "Coef. vente"
     defaut: 1
+    rare: true
 
   - nom: poids
     type: number
@@ -374,24 +371,28 @@ champs:
     groupe: Informations
     libelle: "Suivi par lot"
     defaut: false
+    rare: true
 
   - nom: suivi_serie
     type: boolean
     groupe: Informations
     libelle: "Suivi N° série"
     defaut: false
+    rare: true
 
   - nom: dlc
     type: boolean
     groupe: Informations
     libelle: "Gestion DLC"
     defaut: false
+    rare: true
 
   - nom: dluo
     type: boolean
     groupe: Informations
     libelle: "Gestion DLUO"
     defaut: false
+    rare: true
 
   # ==========================================================================
   # VARIANTES
@@ -406,12 +407,14 @@ champs:
     type: json
     groupe: Metadata
     libelle: "Variantes"
+    rare: true
 
   - nom: attributs
     type: json
     groupe: Metadata
     libelle: "Attributs"
     description: "Couleur, taille, etc."
+    rare: true
 
   # ==========================================================================
   # KIT / NOMENCLATURE
@@ -440,18 +443,21 @@ champs:
     groupe: Informations
     libelle: "Compte achat"
     defaut: "607000"
+    rare: true
 
   - nom: compte_vente
     type: text
     groupe: Informations
     libelle: "Compte vente"
     defaut: "707000"
+    rare: true
 
   - nom: compte_stock
     type: text
     groupe: Quantites
     libelle: "Compte stock"
     defaut: "371000"
+    rare: true
 
   # ==========================================================================
   # E-COMMERCE
@@ -517,6 +523,15 @@ champs:
     type: textarea
     groupe: Notes
     libelle: "Notes"
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 # Index
 index:
@@ -848,7 +863,7 @@ entites_liees:
         type: relation
         groupe: Identification
         libelle: "Entrepôt"
-        relation: inventaire.entrepots
+        relation: entrepots
         obligatoire: true
 
       - nom: type_zone
@@ -1025,7 +1040,7 @@ entites_liees:
         type: relation
         groupe: Identification
         libelle: "Entrepôt"
-        relation: inventaire.entrepots
+        relation: entrepots
         obligatoire: true
 
       - nom: zone_id
@@ -1405,7 +1420,7 @@ entites_liees:
         type: relation
         groupe: Origine
         libelle: "Entrepôt origine"
-        relation: inventaire.entrepots
+        relation: entrepots
 
       - nom: zone_origine_id
         type: relation
@@ -1424,7 +1439,7 @@ entites_liees:
         type: relation
         groupe: Destination
         libelle: "Entrepôt destination"
-        relation: inventaire.entrepots
+        relation: entrepots
 
       - nom: zone_destination_id
         type: relation
@@ -1627,7 +1642,7 @@ entites_liees:
         type: relation
         groupe: Origine
         libelle: "Fournisseur"
-        relation: achats.fournisseurs
+        relation: fournisseurs
 
       - nom: reception_id
         type: text
@@ -1795,7 +1810,7 @@ entites_liees:
         type: relation
         groupe: Localisation
         libelle: "Entrepôt"
-        relation: inventaire.entrepots
+        relation: entrepots
 
       - nom: emplacement_id
         type: relation
@@ -1813,7 +1828,7 @@ entites_liees:
         type: relation
         groupe: Origine
         libelle: "Fournisseur"
-        relation: achats.fournisseurs
+        relation: fournisseurs
 
       - nom: reception_id
         type: text
@@ -1960,7 +1975,7 @@ entites_liees:
         type: relation
         groupe: Entrepot
         libelle: "Entrepôt"
-        relation: inventaire.entrepots
+        relation: entrepots
         obligatoire: true
 
       - nom: zone_depart_id
@@ -2234,7 +2249,7 @@ entites_liees:
         type: relation
         groupe: Entrepot
         libelle: "Entrepôt"
-        relation: inventaire.entrepots
+        relation: entrepots
         obligatoire: true
 
       # --- Contenu ---
@@ -2567,7 +2582,7 @@ entites_liees:
         type: relation
         groupe: Origine
         libelle: "Entrepôt origine"
-        relation: inventaire.entrepots
+        relation: entrepots
         obligatoire: true
 
       - nom: zone_origine_id
@@ -2581,7 +2596,7 @@ entites_liees:
         type: relation
         groupe: Destination
         libelle: "Entrepôt destination"
-        relation: inventaire.entrepots
+        relation: entrepots
         obligatoire: true
 
       - nom: zone_destination_id
@@ -2771,7 +2786,7 @@ entites_liees:
         type: relation
         groupe: Perimetre
         libelle: "Entrepôt"
-        relation: inventaire.entrepots
+        relation: entrepots
         obligatoire: true
 
       - nom: zones
@@ -3430,7 +3445,7 @@ entites_liees:
         type: relation
         groupe: Perimetre
         libelle: "Entrepôt"
-        relation: inventaire.entrepots
+        relation: entrepots
 
       - nom: tous_entrepots
         type: boolean
@@ -3575,7 +3590,7 @@ entites_liees:
         type: relation
         groupe: Entrepot
         libelle: "Entrepôt"
-        relation: inventaire.entrepots
+        relation: entrepots
         obligatoire: true
 
       - nom: quai

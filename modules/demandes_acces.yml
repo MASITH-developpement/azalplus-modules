@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Gestion des demandes d'acces
 # =============================================================================
@@ -19,6 +13,7 @@
 # =============================================================================
 
 nom: "Demandes d'Accès"
+genre: feminin
 nom_pluriel: Demandes d'acces
 icone: user-plus
 menu: Créateur
@@ -313,6 +308,15 @@ champs:
     groupe: Notes
     libelle: "Notes du createur"
     description: "Notes privees sur cette demande"
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 # =============================================================================
 # WORKFLOW

@@ -1,0 +1,97 @@
+# =============================================================================
+# AZALPLUS - Module Pré-état daté (copropriété)
+# =============================================================================
+# Document obligatoire remis lors de la vente d'un lot de copropriété : informe
+# l'acquéreur des charges, du fonds travaux et des sommes dues par le vendeur.
+# Suite: AZALIMMO
+
+nom: Pré-état daté
+nom_pluriel: Pré-états datés
+icone: file-text
+menu: "Immobilier — Syndic"
+description: "Pré-états datés (vente d'un lot de copropriété)"
+suites: [AZALIMMO]
+ordre_menu: 19
+
+workflow:
+  "BROUILLON -> CALCULE": "Calculer"
+  "CALCULE -> ETABLI": "Établir"
+  "CALCULE -> BROUILLON": "Rouvrir"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "PED-"
+  - nom: copropriete_id
+    type: relation
+    groupe: Identification
+    libelle: "Copropriété"
+    relation: copropriete
+    obligatoire: true
+  - nom: lot_id
+    type: relation
+    groupe: Identification
+    libelle: "Lot vendu"
+    relation: lots_copropriete
+  - nom: vendeur_id
+    type: relation
+    groupe: Parties
+    libelle: "Vendeur"
+    relation: clients
+  - nom: acquereur_id
+    type: relation
+    groupe: Parties
+    libelle: "Acquéreur"
+    relation: clients
+  - nom: date_etablissement
+    type: date
+    groupe: Identification
+    libelle: "Date d'établissement"
+  - nom: provisions_courantes
+    type: money
+    groupe: Charges
+    libelle: "Provisions sur charges courantes (trimestre)"
+  - nom: provisions_travaux
+    type: money
+    groupe: Charges
+    libelle: "Fonds travaux (ALUR) / travaux votés"
+  - nom: impayes_vendeur
+    type: money
+    groupe: Charges
+    libelle: "Sommes dues par le vendeur"
+    readonly: true
+    aide: "Somme des appels de fonds impayés du vendeur (calcul auto)"
+  - nom: travaux_votes_a_venir
+    type: textarea
+    groupe: Informations
+    libelle: "Travaux votés non encore exécutés"
+  - nom: procedures_en_cours
+    type: textarea
+    groupe: Informations
+    libelle: "Procédures judiciaires en cours"
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [BROUILLON, CALCULE, ETABLI]
+    defaut: BROUILLON
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, copropriete_id, lot_id, vendeur_id, impayes_vendeur, statut]
+
+actions:
+  - calculer
+  - generer_pdf

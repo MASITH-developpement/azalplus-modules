@@ -1,0 +1,70 @@
+# =============================================================================
+# AZALPLUS — Journal des emails envoyés aux clients
+# =============================================================================
+# Alimenté automatiquement par EmailService.send_email (moteur/notifications.py)
+# à chaque envoi réussi. Sert la section « Messages » de la vue client 360°
+# (« le client a-t-il reçu quoi et quand ? »).
+# Pas d'entrée de menu : consultation via la vue 360 (et l'API générique).
+
+nom: Emails clients
+nom_pluriel: Emails clients
+icone: mail
+menu: false
+description: "Journal des emails envoyés aux clients (devis, factures, relances)"
+
+champs:
+  - nom: client_id
+    type: relation
+    relation: Clients
+    libelle: "Client"
+
+  - nom: destinataire
+    type: email
+    obligatoire: true
+    libelle: "Destinataire"
+
+  - nom: sujet
+    type: text
+    libelle: "Sujet"
+
+  - nom: type_email
+    type: select
+    options: [DEVIS, FACTURE, COMMANDE, RELANCE, AUTRE]
+    defaut: AUTRE
+    libelle: "Type"
+
+  - nom: statut
+    type: select
+    options: [ENVOYE, ERREUR]
+    defaut: ENVOYE
+    libelle: "Statut"
+
+  - nom: date_envoi
+    type: datetime
+    libelle: "Envoyé le"
+
+  # Suivi de délivrance / lecture.
+  # - date_delivre (« Reçu ») : PAS de source en SMTP OVH (aucun accusé de
+  #   délivrance). Resterait NULL sauf bascule de l'envoi vers un fournisseur
+  #   transactionnel (Brevo/Mailjet) qui remonte l'event « delivered ».
+  # - date_lu (« Lu ») : alimentée à l'affichage par le PIXEL de tracking
+  #   (email_tracking.premiere_lecture_at), rapproché par n° de document +
+  #   destinataire. Indépendant du fournisseur SMTP. Cf. client_360_route.py.
+  - nom: date_delivre
+    type: datetime
+    libelle: "Reçu le"
+
+  - nom: date_lu
+    type: datetime
+    libelle: "Lu le"
+
+  # Référence du document lié (FAC-…, DEV-…) déduite du sujet à l'envoi.
+  - nom: document_numero
+    type: text
+    libelle: "Document"
+
+  # Corps HTML de l'email tel qu'envoyé — permet de régénérer le PDF de
+  # l'email (pièce jointe 📎). Capté par EmailService.send_email.
+  - nom: html_body
+    type: textarea
+    libelle: "Contenu HTML"

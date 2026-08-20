@@ -1,0 +1,97 @@
+# =============================================================================
+# AZALPLUS - Module Plan Pluriannuel de Travaux (PPT) — copropriété
+# =============================================================================
+# Liste des travaux planifiés d'une copropriété sur 10 ans (obligation loi
+# Climat & Résilience 2021). Une ligne = un poste de travaux prévu, avec année,
+# priorité, montant estimé et mode de financement. Synthèse via l'action
+# « synthese_travaux » sur la copropriété.
+# Suite: AZALIMMO
+
+nom: Plan pluriannuel de travaux
+nom_pluriel: Plans pluriannuels de travaux
+icone: calendar-range
+menu: "Immobilier — Syndic"
+description: "Travaux planifiés de copropriété (PPT, loi Climat 2021)"
+suites: [AZALIMMO]
+ordre_menu: 20
+
+workflow:
+  "PLANIFIE -> VOTE": "Voté en AG"
+  "VOTE -> EN_COURS": "Démarrer"
+  "EN_COURS -> REALISE": "Clôturer"
+  "PLANIFIE -> REPORTE": "Reporter"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "PPT-"
+  - nom: copropriete_id
+    type: relation
+    groupe: Identification
+    libelle: "Copropriété"
+    relation: copropriete
+    obligatoire: true
+  - nom: intitule
+    type: text
+    groupe: Travaux
+    libelle: "Intitulé des travaux"
+    obligatoire: true
+  - nom: categorie
+    type: select
+    groupe: Travaux
+    libelle: "Catégorie"
+    options: ["Toiture", "Façade / ravalement", "Ascenseur", "Chauffage", "Électricité",
+              "Plomberie", "Isolation / énergie", "Espaces verts", "Sécurité", "Autre"]
+  - nom: annee_prevue
+    type: number
+    groupe: Travaux
+    libelle: "Année prévue"
+  - nom: priorite
+    type: select
+    groupe: Travaux
+    libelle: "Priorité"
+    options: ["Urgent", "Élevée", "Moyenne", "Faible"]
+    defaut: "Moyenne"
+  - nom: montant_estime
+    type: money
+    groupe: Financement
+    libelle: "Montant estimé HT"
+  - nom: financement
+    type: select
+    groupe: Financement
+    libelle: "Mode de financement"
+    options: ["Fonds travaux", "Appel exceptionnel", "Emprunt collectif", "Subvention", "Mixte"]
+  - nom: issu_dtg
+    type: boolean
+    groupe: Financement
+    libelle: "Préconisé par le DTG"
+    aide: "Travaux issus du diagnostic technique global."
+  - nom: observations
+    type: textarea
+    groupe: Travaux
+    libelle: "Observations"
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [PLANIFIE, VOTE, EN_COURS, REALISE, REPORTE, ABANDONNE]
+    defaut: PLANIFIE
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, copropriete_id, intitule, categorie, annee_prevue, montant_estime, statut]
+
+actions:
+  - generer_pdf

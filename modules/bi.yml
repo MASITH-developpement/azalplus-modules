@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 nom: Tableaux de Bord
 nom_pluriel: Tableaux de Bord
 icone: chart-bar
@@ -117,6 +111,7 @@ champs:
   type: json
   groupe: Configuration
   libelle: Configuration layout
+  rare: true
 - nom: theme_dashboard
   type: select
   groupe: Configuration
@@ -131,6 +126,7 @@ champs:
   type: json
   groupe: Configuration
   libelle: Configuration thème
+  rare: true
 - nom: responsive
   type: boolean
   groupe: Configuration
@@ -140,6 +136,7 @@ champs:
   type: json
   groupe: Configuration
   libelle: Breakpoints responsive
+  rare: true
 - nom: mode_presentation
   type: boolean
   groupe: Configuration
@@ -174,11 +171,13 @@ champs:
   type: json
   groupe: Widgets
   libelle: Positions des widgets
+  rare: true
 - nom: widget_defaut_hauteur
   type: number
   groupe: Widgets
   libelle: Hauteur widget par défaut
   defaut: 2
+  rare: true
 - nom: widget_defaut_largeur
   type: number
   groupe: Widgets
@@ -499,6 +498,7 @@ champs:
   groupe: SourcesDonnees
   libelle: Webhook données
   autocompletion: true
+  rare: true
 - nom: derniere_sync_donnees
   type: datetime
   groupe: SourcesDonnees
@@ -1349,10 +1349,12 @@ champs:
   groupe: Historique
   libelle: Version
   defaut: 1
+  rare: true
 - nom: historique_versions
   type: json
   groupe: Historique
   libelle: Historique versions
+  rare: true
 - nom: cache_actif
   type: boolean
   groupe: Performances
@@ -1430,7 +1432,7 @@ champs:
   type: json
   groupe: Securite
   libelle: IPs autorisées
-- nom: 2fa_requis
+- nom: auth_2fa_requis
   type: boolean
   groupe: Securite
   libelle: 2FA requis
@@ -1536,6 +1538,7 @@ champs:
   type: datetime
   groupe: Statut
   libelle: Date modification
+  rare: true
 - nom: cree_par
   type: relation
   groupe: Statut
@@ -1546,6 +1549,7 @@ champs:
   groupe: Statut
   libelle: Modifié par
   relation: utilisateurs
+  rare: true
 - nom: notes
   type: textarea
   groupe: Statut

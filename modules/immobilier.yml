@@ -1,17 +1,20 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Gestion Immobiliere
 # =============================================================================
 nom: Immobilier
+nom_pluriel: Biens immobiliers
 icone: house
 menu: Immobilier
 description: Gestion locative
 suites: [AZALIMMO]
+
+workflow:
+  "DISPONIBLE -> EN_TRAVAUX": "Démarrer travaux"
+  "EN_TRAVAUX -> DISPONIBLE": "Travaux terminés"
+  "DISPONIBLE -> LOUE": "Mettre en location"
+  "LOUE -> DISPONIBLE": "Fin de bail"
+  "DISPONIBLE -> VENDU": "Vendre"
+  "LOUE -> VENDU": "Vendre (occupé)"
 
 champs:
   - nom: reference
@@ -186,13 +189,20 @@ champs:
     groupe: Notes
     obligatoire: false
     description: Notes
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
-actions:
-  - generer_quittance
-  - revision_loyer
-  - etat_des_lieux
-  - regularisation_charges
-  - generer_declaration_2044
+# Boutons retirés (sans handler) : la gérance se fait via les fiches dédiées
+# Baux (génère quittance, révise le loyer), États des lieux, Régularisations de
+# charges et Comptes rendus de gérance. Le bien ne porte plus ces actions.
+actions: []
 
 marceau:
   alertes:

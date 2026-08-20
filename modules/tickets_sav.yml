@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Tickets SAV
 # =============================================================================
@@ -119,6 +113,20 @@ champs:
     groupe: Contexte
     libelle: "Facture"
     relation: factures
+
+  - nom: intervention_origine
+    type: relation
+    groupe: Contexte
+    libelle: "Intervention d'origine"
+    relation: interventions
+    description: "Intervention a l'origine de ce SAV (dysfonctionnement signale)"
+
+  - nom: intervention_reprise
+    type: relation
+    groupe: Contexte
+    libelle: "Intervention de reprise"
+    relation: interventions
+    description: "Intervention (deja planifiee ou creee depuis ce SAV) qui traite la reprise"
 
   - nom: numero_serie
     type: text
@@ -238,6 +246,15 @@ champs:
       - Cloture
       - Annule
     defaut: Nouveau
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 affichage_liste:
   - numero

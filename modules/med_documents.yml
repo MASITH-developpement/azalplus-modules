@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 suites: [AZALMED]
 # =============================================================================
 # AZALMED - Module Documents (ARCHIVE)
@@ -14,7 +8,7 @@ suites: [AZALMED]
 nom: Documents
 icone: archive
 menu: Médical
-description: "Coffre-fort médical certifié HDS - Archivage 20 ans"
+description: "Coffre-fort médical chiffré (hébergement HDS requis pour données de santé) - Archivage 20 ans"
 
 champs:
   # ---------------------------------------------------------------------------
@@ -252,6 +246,15 @@ champs:
     obligatoire: false
     readonly: true
     description: Dernier utilisateur ayant consulté
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 # ---------------------------------------------------------------------------
 # Workflow

@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 nom: Avoirs
 icone: undo
 menu: Finance
@@ -56,6 +50,20 @@ champs:
     defaut: 20
     label: "Taux TVA (%)"
 
+  - nom: montant_tva
+    type: money
+    label: "Montant TVA"
+
+  - nom: commande_id
+    type: relation
+    relation: Commandes
+    obligatoire: false
+    label: "Commande d'origine"
+
+  - nom: lignes
+    type: json
+    label: "Lignes de l'avoir"
+
   - nom: montant_ttc
     type: money
     label: "Montant TTC"
@@ -87,6 +95,15 @@ champs:
   - nom: notes
     type: textarea
     label: "Notes"
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 workflow:
   BROUILLON -> VALIDE: action valider

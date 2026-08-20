@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Projets 5 ETOILES++
 # =============================================================================
@@ -124,12 +118,14 @@ champs:
     groupe: Hierarchie
     libelle: "Niveau WBS"
     defaut: 1
+    rare: true
 
   - nom: wbs_code
     type: text
     groupe: Hierarchie
     libelle: "Code WBS"
     description: "Ex: 1.2.3.4"
+    rare: true
 
   # ==========================================================================
   # CLIENT ET PARTIES PRENANTES
@@ -394,30 +390,35 @@ champs:
     groupe: EVM
     libelle: "CPI"
     description: "Cost Performance Index = EV/AC"
+    rare: true
 
   - nom: spi
     type: number
     groupe: EVM
     libelle: "SPI"
     description: "Schedule Performance Index = EV/PV"
+    rare: true
 
   - nom: tcpi
     type: number
     groupe: EVM
     libelle: "TCPI"
     description: "To Complete Performance Index"
+    rare: true
 
   - nom: vac
     type: money
     groupe: EVM
     libelle: "VAC"
     description: "Variance at Completion = BAC - EAC"
+    rare: true
 
   - nom: pcib
     type: number
     groupe: EVM
     libelle: "PCIB (%)"
     description: "% Complete Index Budget"
+    rare: true
 
   - nom: trend_cpi
     type: select
@@ -427,6 +428,7 @@ champs:
       - AMELIORATION
       - STABLE
       - DEGRADATION
+    rare: true
 
   - nom: trend_spi
     type: select
@@ -436,6 +438,7 @@ champs:
       - AMELIORATION
       - STABLE
       - DEGRADATION
+    rare: true
 
   - nom: forecast_methode
     type: select
@@ -1113,12 +1116,14 @@ champs:
     groupe: Priorite
     libelle: "Score RICE"
     description: "Reach x Impact x Confidence / Effort"
+    rare: true
 
   - nom: score_wsjf
     type: number
     groupe: Priorite
     libelle: "Score WSJF"
     description: "Weighted Shortest Job First (SAFe)"
+    rare: true
 
   - nom: couleur
     type: text
@@ -1240,6 +1245,15 @@ champs:
     groupe: Notes
     libelle: "Notes"
     autocompletion: true
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 # =============================================================================
 # INDEX

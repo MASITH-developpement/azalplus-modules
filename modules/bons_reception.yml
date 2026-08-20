@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 nom: Bons de Réception
 nom_pluriel: Bons de Réception
 icone: package
@@ -64,6 +58,7 @@ champs:
 
   - nom: lignes
     type: json
+    widget: lignes_reception
     groupe: Lignes
     libelle: "Lignes du BR"
     aide: "[{produit_id, designation, quantite, quantite_commandee, unite, notes}]"
@@ -95,6 +90,15 @@ champs:
     groupe: Statut
     libelle: "Réceptionné par"
     relation: utilisateurs
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 workflow:
   BROUILLON -> VALIDEE: "Valider et entrer en stock"

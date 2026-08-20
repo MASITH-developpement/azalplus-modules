@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Commandes Fournisseurs
 # =============================================================================
@@ -39,6 +33,12 @@ champs:
     libelle: "Fournisseur"
     relation: fournisseurs
     obligatoire: true
+
+  - nom: chantier_id
+    type: relation
+    groupe: Identification
+    libelle: "Chantier"
+    relation: chantiers
 
   - nom: date_commande
     type: date
@@ -149,6 +149,19 @@ champs:
     libelle: "Demande achat"
     relation: demandes_achat
 
+  - nom: commande_client_id
+    type: relation
+    groupe: Suivi
+    libelle: "Commande client d'origine"
+    relation: Commandes
+
+  - nom: facture_achat_id
+    type: relation
+    groupe: Suivi
+    libelle: "Facture fournisseur générée"
+    relation: achats
+    cache: true
+
   - nom: notes
     type: textarea
     groupe: Notes
@@ -175,6 +188,15 @@ champs:
       - Facturee
       - Annulee
     defaut: Brouillon
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 affichage_liste:
   - numero
@@ -186,6 +208,7 @@ affichage_liste:
 
 workflow:
   Brouillon -> En attente validation: "Soumettre"
+  Brouillon -> Validee: "Valider"
   En attente validation -> Validee: "Valider"
   En attente validation -> Brouillon: "Rejeter"
   Validee -> Envoyee: "Envoyer"
@@ -206,3 +229,61 @@ actions:
   - creer_reception
   - relancer
   - generer_facture_achat
+
+# =============================================================================
+# LIGNES — grille de saisie des articles (lignes de commande)
+# Active la table éditable dans le formulaire /ui/commandes-fournisseurs/nouveau
+# =============================================================================
+
+lignes:
+  champs:
+    - nom: numero_ligne
+      type: number
+      libelle: "N° ligne"
+
+    - nom: produit_id
+      type: relation
+      libelle: "Produit"
+      relation: produits
+
+    - nom: code_produit
+      type: text
+      libelle: "Code"
+      autocompletion: true
+
+    - nom: designation
+      type: textarea
+      libelle: "Désignation"
+      obligatoire: true
+      autocompletion: true
+
+    - nom: quantite
+      type: number
+      libelle: "Quantité"
+      obligatoire: true
+      defaut: 1
+
+    - nom: unite
+      type: text
+      libelle: "Unité"
+      defaut: "U"
+
+    - nom: prix_unitaire_ht
+      type: money
+      libelle: "PU HT"
+      obligatoire: true
+
+    - nom: remise_pct
+      type: number
+      libelle: "Remise %"
+      defaut: 0
+
+    - nom: tva_taux
+      type: number
+      libelle: "TVA %"
+      defaut: 20
+
+    - nom: total_ht
+      type: money
+      libelle: "Total HT"
+      auto_calcule: true

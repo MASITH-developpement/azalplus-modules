@@ -1,19 +1,15 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Commandes Clients
 # =============================================================================
 # Gestion des commandes clients avec workflow complet.
 # Flux: Devis (accepte) -> Commande -> Bon de livraison -> Facture
 
-nom: Commandes
+nom: Commande client
+nom_pluriel: Commandes clients
+genre: feminin
 icone: shopping-cart
 menu: Ventes
-description: Gestion des commandes clients
+description: "Commandes émises par les clients (suite à un devis accepté). Flux : Devis accepté → Commande → Bon de livraison → Facture."
 
 champs:
   # Identification
@@ -37,13 +33,14 @@ champs:
     groupe: Informations
     libelle: "N° OS (Ordre de service)"
     description: "N° d'OS apporteur/donneur. Repris depuis intervention si la commande est créée depuis une intervention."
+    suites: [AZALBTP]
 
   - nom: status
     type: select
     groupe: Statut
     obligatoire: true
     defaut: BROUILLON
-    options: [BROUILLON, CONFIRMEE, EN_PREPARATION, PARTIELLEMENT_LIVREE, LIVREE, FACTUREE, ANNULEE]
+    options: [BROUILLON, CONFIRMEE, EN_PREPARATION, PARTIELLEMENT_LIVREE, LIVREE, PARTIELLEMENT_FACTUREE, FACTUREE, ANNULEE]
     description: Statut de la commande
 
   # Relations
@@ -55,12 +52,20 @@ champs:
     description: Client
     autocompletion: true
 
+  - nom: client_id
+    type: relation
+    relation: Clients
+    obligatoire: false
+    cache: true
+    description: "Alias technique de customer_id (compat requetes partenaires/portail get_document_by_token)."
+
   - nom: donneur_ordre_id
     type: relation
     groupe: Relations
     libelle: "Donneur d'ordre"
     description: "Si renseigné, paie à la place du client (ex: AXA, assureur)"
     relation: donneur_ordre
+    suites: [AZALBTP]
 
   - nom: devis_id
     type: relation
@@ -68,6 +73,14 @@ champs:
     obligatoire: false
     relation: Devis
     description: Devis d'origine
+    autocompletion: true
+
+  - nom: chantier_id
+    type: relation
+    groupe: Relations
+    obligatoire: false
+    relation: chantiers
+    description: Chantier créé depuis cette commande
     autocompletion: true
 
   - nom: commercial_id
@@ -83,7 +96,7 @@ champs:
     type: date
     groupe: Dates
     obligatoire: true
-    defaut: aujourd'hui
+    defaut: today
     description: Date de commande
 
   - nom: date_livraison_souhaitee
@@ -110,12 +123,14 @@ champs:
     groupe: Contact
     obligatoire: false
     description: "Adresse de facturation"
+    autofill_si_relation: customer_id.address_line1+address_line2
 
   - nom: adresse_livraison
     type: textarea
     groupe: Contact
     obligatoire: false
     description: "Adresse de livraison (si differente de facturation)"
+    autofill_si_relation: customer_id.address_line1+address_line2
 
   - nom: contact_livraison
     type: text
@@ -123,6 +138,7 @@ champs:
     obligatoire: false
     description: Contact pour la livraison
     autocompletion: true
+    autofill_si_relation: customer_id.contact_name
 
   - nom: instructions_livraison
     type: textarea
@@ -198,6 +214,20 @@ champs:
     defaut: "EUR"
     description: Devise
 
+  - nom: taux_change
+    type: number
+    groupe: Informations
+    obligatoire: false
+    defaut: 1
+    description: "Taux de change vers la devise de base (EUR). 1 si commande en EUR."
+
+  - nom: total_devise_base
+    type: number
+    groupe: Montants
+    obligatoire: false
+    readonly: true
+    description: "Total converti en devise de base (EUR) = total × taux_change. Calculé auto."
+
   # Acompte
   - nom: acompte_requis
     type: boolean
@@ -272,6 +302,66 @@ champs:
     obligatoire: false
     options: [SITE_WEB, TELEPHONE, EMAIL, COMMERCIAL, SALON, AUTRE]
     description: Source de la commande
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: reliquat_lignes
+    type: json
+    groupe: Suivi
+    obligatoire: false
+    description: "Reliquat (backorder) — reste à livrer par ligne après livraison partielle"
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+  - nom: access_token
+    type: text
+    groupe: Configuration
+    obligatoire: false
+    cache: true
+    description: "Jeton d'accès au suivi portail public (généré à la demande)."
+
+  # E-signature en ligne du bon de commande (eIDAS niveau simple)
+  - nom: signed
+    type: boolean
+    groupe: Documents
+    obligatoire: false
+    defaut: false
+    readonly: true
+    description: "Bon de commande signé électroniquement par le client."
+  - nom: signature_client_nom
+    type: text
+    groupe: Documents
+    obligatoire: false
+    readonly: true
+    description: "Nom du signataire (e-signature)."
+  - nom: signature_client_data
+    type: textarea
+    groupe: Documents
+    obligatoire: false
+    cache: true
+    description: "Signature manuscrite capturée (image PNG base64)."
+  - nom: signature_client_date
+    type: datetime
+    groupe: Documents
+    obligatoire: false
+    readonly: true
+    description: "Horodatage de la signature."
+  - nom: signature_client_ip
+    type: text
+    groupe: Documents
+    obligatoire: false
+    cache: true
+    description: "IP du signataire (preuve eIDAS simple)."
+  - nom: signature_hash
+    type: text
+    groupe: Documents
+    obligatoire: false
+    cache: true
+    description: "Empreinte SHA-256 du document au moment de la signature."
 
 # Sous-entite: Lignes de commande
 lignes:
@@ -362,34 +452,162 @@ lignes:
       obligatoire: false
       description: Date livraison prevue (si differente)
 
+    - nom: numero_serie
+      type: text
+      groupe: Traçabilité
+      obligatoire: false
+      description: "N° de série (traçabilité unitaire — reporté au mouvement de stock)"
+      suites: [AZALBTP]
+
+    - nom: numero_lot
+      type: text
+      groupe: Traçabilité
+      obligatoire: false
+      description: "N° de lot (traçabilité par lot — reporté au mouvement de stock)"
+      suites: [AZALBTP]
+
     - nom: notes
       type: text
       groupe: Notes
       obligatoire: false
       description: Notes sur la ligne
 
+# Colonnes de la liste : les champs utiles pour retrouver une commande
+# (numéro, client, date, montant, statut). Sans ce bloc, la liste affichait
+# les 1ers champs du YAML (référence vide, N° OS vide) = inexploitable.
+affichage_liste:
+  - number
+  - customer_id
+  - date_commande
+  - total
+  - status
+
+tri_defaut: date_commande
+tri_ordre: desc
+
 workflow:
   BROUILLON -> CONFIRMEE: confirmer
   CONFIRMEE -> EN_PREPARATION: preparer
-  EN_PREPARATION -> PARTIELLEMENT_LIVREE: livrer_partiel
-  EN_PREPARATION -> LIVREE: livrer
-  PARTIELLEMENT_LIVREE -> LIVREE: livrer
-  LIVREE -> FACTUREE: facturer
+  EN_PREPARATION -> LIVREE: generer_bl
+  CONFIRMEE -> LIVREE: generer_bl
+  PARTIELLEMENT_LIVREE -> LIVREE: generer_bl
+  CONFIRMEE -> FACTUREE: convertir_facture
+  LIVREE -> FACTUREE: convertir_facture
+  PARTIELLEMENT_LIVREE -> FACTUREE: convertir_facture
+  PARTIELLEMENT_FACTUREE -> FACTUREE: convertir_facture
   CONFIRMEE -> ANNULEE: annuler
   EN_PREPARATION -> ANNULEE: annuler
   BROUILLON -> ANNULEE: annuler
-
-actions:
-  - creer_depuis_devis
-  - generer_bon_livraison
-  - generer_facture
-  - reserver_stock
-  - envoyer_confirmation_email
-  - exporter_pdf
-  - dupliquer
 
 marceau:
   alertes:
     - si stock_suffisant = false: "Stock insuffisant pour cette commande"
     - si status = EN_PREPARATION et date_livraison_souhaitee < aujourd'hui: "Retard de livraison"
     - si acompte_requis = true et acompte_paye = false et status = CONFIRMEE: "Acompte en attente"
+
+# =============================================================================
+# ACTIONS WORKFLOW (no-code v2 — 2026-06-05)
+# =============================================================================
+actions:
+  - code: confirmer
+    label: "Confirmer"
+    icone: check
+    style: primary
+    visible_si:
+      status: [BROUILLON]
+    set_fields:
+      status: CONFIRMEE
+    confirm: "Confirmer cette commande ?"
+
+  - code: preparer
+    label: "Mettre en préparation"
+    icone: package
+    style: secondary
+    visible_si:
+      status: [CONFIRMEE]
+    set_fields:
+      status: EN_PREPARATION
+    confirm: "Passer cette commande en préparation ?"
+
+  - code: convertir_facture
+    label: "Facturer"
+    icone: archive
+    style: success
+    visible_si:
+      status: [CONFIRMEE, EN_PREPARATION, LIVREE, PARTIELLEMENT_LIVREE, PARTIELLEMENT_FACTUREE]
+    modal: convertirEnFacture
+
+  - code: generer_bl
+    label: "Générer BL"
+    icone: send
+    style: secondary
+    visible_si:
+      status: [CONFIRMEE, EN_PREPARATION, PARTIELLEMENT_LIVREE]
+    modal: genererBonLivraison
+
+  - code: planifier_intervention
+    label: "Planifier intervention"
+    icone: check
+    style: secondary
+    visible_si:
+      status: [CONFIRMEE, EN_PREPARATION, LIVREE]
+    modal: planifierIntervention
+
+  - code: annuler
+    label: "Annuler"
+    icone: x
+    style: danger
+    visible_si:
+      status: [BROUILLON, CONFIRMEE, EN_PREPARATION]
+    set_fields:
+      status: ANNULEE
+    confirm: "Annuler cette commande ? (le stock réservé sera libéré)"
+  - code: commander_fournisseur
+    label: "Commander fournisseur"
+    icone: send
+    style: secondary
+    visible_si:
+      status: [CONFIRMEE, EN_PREPARATION]
+    modal: commanderFournisseur
+
+  - code: sortie_stock
+    label: "Sortie de stock"
+    icone: archive
+    style: secondary
+    visible_si:
+      status: [CONFIRMEE, EN_PREPARATION, PARTIELLEMENT_LIVREE]
+    modal: sortieStock
+
+  - code: creer_avoir
+    label: "Avoir / retour"
+    icone: corner-up-left
+    style: secondary
+    visible_si:
+      status: [PARTIELLEMENT_LIVREE, LIVREE, FACTUREE]
+    modal: creerAvoirRetour
+    confirm: "Créer un avoir (retour marchandise) pour cette commande ?"
+
+  - code: lien_suivi
+    label: "Lien de suivi client"
+    icone: link
+    style: secondary
+    visible_si:
+      status: [CONFIRMEE, EN_PREPARATION, PARTIELLEMENT_LIVREE, LIVREE, FACTUREE]
+    modal: lienSuiviCommande
+
+  - code: demander_signature
+    label: "Faire signer (e-signature)"
+    icone: edit
+    style: secondary
+    visible_si:
+      status: [BROUILLON, CONFIRMEE]
+    modal: demanderSignatureCommande
+
+  - code: export_edi
+    label: "Export EDI (ORDERS)"
+    icone: download
+    style: secondary
+    visible_si:
+      status: [CONFIRMEE, EN_PREPARATION, PARTIELLEMENT_LIVREE, LIVREE, FACTUREE]
+    modal: exportEdiCommande
+

@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Rapport Journalier Technicien
 # =============================================================================
@@ -16,6 +10,11 @@ menu: Projets
 description: "Rapport d'activité journalier du technicien"
 suites: [AZALBTP, AZALIMMO]
 ordre_menu: 6
+
+workflow:
+  "BROUILLON -> VALIDE": "Valider"
+  "VALIDE -> TRANSMIS": "Transmettre"
+  "VALIDE -> BROUILLON": "Rouvrir"
 
 liste_colonnes:
   - date_rapport
@@ -189,6 +188,15 @@ champs:
       - VALIDE
       - TRANSMIS
     defaut: BROUILLON
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 actions:
   - valider_rapport

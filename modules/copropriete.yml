@@ -1,17 +1,15 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Copropriete
 # =============================================================================
 nom: Copropriété
 icone: building
-menu: Immobilier
+menu: "Immobilier — Syndic"
 description: Gestion de coproprietes et syndic
 suites: [AZALIMMO]
+
+workflow:
+  "EN_CREATION -> ACTIVE": "Activer"
+  "ACTIVE -> DISSOUTE": "Dissoudre"
 
 champs:
   - nom: reference
@@ -168,14 +166,24 @@ champs:
     groupe: Notes
     obligatoire: false
     description: Notes
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 actions:
-  - appel_fonds
-  - convoquer_ag
-  - repartir_charges
-  - generer_pv_ag
+  # Boutons branchés (handlers dans suite_actions). Les anciens boutons morts
+  # (appel_fonds, convoquer_ag, repartir_charges, generer_pv_ag, cloture_exercice)
+  # ont été retirés : ils sont remplacés par des modules dédiés (Appels de fonds,
+  # Assemblées générales, Répartitions de charges).
   - relancer_impayes
-  - cloture_exercice
+  - etat_impayes
+  - synthese_travaux
 
 marceau:
   alertes:

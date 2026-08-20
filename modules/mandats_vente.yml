@@ -1,0 +1,93 @@
+# =============================================================================
+# AZALPLUS - Module Mandats de vente (transaction)
+# =============================================================================
+# Mandat confié par un propriétaire à l'agence pour vendre un bien.
+# Suite: AZALIMMO
+
+nom: Mandat de vente
+nom_pluriel: Mandats de vente
+icone: file-signature
+menu: "Immobilier — Transaction"
+description: "Mandats de vente immobilière"
+suites: [AZALIMMO]
+ordre_menu: 11
+
+workflow:
+  "BROUILLON -> ACTIF": "Activer le mandat"
+  "ACTIF -> VENDU": "Bien vendu"
+  "ACTIF -> EXPIRE": "Expirer"
+  "ACTIF -> RESILIE": "Résilier"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "MDT-"
+  - nom: bien_id
+    type: relation
+    groupe: Identification
+    libelle: "Bien à vendre"
+    relation: immobilier
+    obligatoire: true
+  - nom: proprietaire_id
+    type: relation
+    groupe: Identification
+    libelle: "Propriétaire (mandant)"
+    relation: clients
+    obligatoire: true
+  - nom: type_mandat
+    type: select
+    groupe: Mandat
+    libelle: "Type de mandat"
+    options: ["Simple", "Exclusif", "Semi-exclusif"]
+    defaut: "Simple"
+  - nom: date_debut
+    type: date
+    groupe: Mandat
+    libelle: "Date de début"
+  - nom: date_fin
+    type: date
+    groupe: Mandat
+    libelle: "Date de fin"
+  - nom: prix_mandat
+    type: money
+    groupe: Prix
+    libelle: "Prix de vente souhaité"
+  - nom: honoraires_pct
+    type: number
+    groupe: Prix
+    libelle: "Honoraires (%)"
+  - nom: honoraires_montant
+    type: money
+    groupe: Prix
+    libelle: "Honoraires (montant)"
+    readonly: true
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [BROUILLON, ACTIF, VENDU, EXPIRE, RESILIE]
+    defaut: BROUILLON
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, date_debut, bien_id, proprietaire_id, type_mandat, prix_mandat, statut]
+
+actions:
+  - generer_pdf
+  - appliquer_bareme

@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 nom: SLA
 nom_pluriel: SLAs
 icone: clock
@@ -36,5 +30,14 @@ champs:
     groupe: Statut
     libelle: "Actif"
     defaut: true
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 affichage_liste: [nom, delai_reponse_h, delai_resolution_h, priorite, actif]

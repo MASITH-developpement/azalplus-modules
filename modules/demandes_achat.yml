@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Demandes d'Achat
 # =============================================================================
@@ -32,7 +26,8 @@ champs:
     type: text
     groupe: Identification
     libelle: "Objet"
-    obligatoire: true
+    # Optionnel : ne pas bloquer la création si laissé vide (formulaire épuré).
+    obligatoire: false
 
   - nom: type_demande
     type: select
@@ -62,7 +57,9 @@ champs:
     groupe: Demandeur
     libelle: "Demandeur"
     relation: employes
-    obligatoire: true
+    # Optionnel : le formulaire achat n'offre pas de sélecteur employé, exiger ce
+    # champ rendait la création impossible (422). Renseignable après création.
+    obligatoire: false
 
   - nom: service
     type: text
@@ -192,6 +189,15 @@ champs:
       - Livree
       - Annulee
     defaut: Brouillon
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 affichage_liste:
   - numero
@@ -219,3 +225,48 @@ actions:
   - refuser
   - generer_commande
   - imprimer
+
+# =============================================================================
+# LIGNES — articles demandés (achat à initier)
+# =============================================================================
+
+lignes:
+  champs:
+    - nom: numero_ligne
+      type: number
+      libelle: "N° ligne"
+
+    - nom: produit_id
+      type: relation
+      libelle: "Produit"
+      relation: produits
+
+    - nom: designation
+      type: textarea
+      libelle: "Désignation"
+      obligatoire: true
+      autocompletion: true
+
+    - nom: quantite
+      type: number
+      libelle: "Quantité"
+      obligatoire: true
+      defaut: 1
+
+    - nom: unite
+      type: text
+      libelle: "Unité"
+      defaut: "U"
+
+    - nom: prix_estime_ht
+      type: money
+      libelle: "PU estimé HT"
+
+    - nom: fournisseur_suggere
+      type: relation
+      libelle: "Fournisseur suggéré"
+      relation: fournisseurs
+
+    - nom: justification
+      type: textarea
+      libelle: "Justification"

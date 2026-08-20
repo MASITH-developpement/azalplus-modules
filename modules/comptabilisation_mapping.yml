@@ -1,0 +1,66 @@
+nom: Règles de comptabilisation
+nom_pluriel: Règles de comptabilisation
+icone: book
+menu: Comptabilité
+description: "Correspondance flux → comptes comptables. Modifiable par le comptable, sans toucher au code. Si vide, les comptes standards du Plan Comptable Général s'appliquent."
+
+champs:
+  - nom: type_flux
+    type: select
+    groupe: Flux
+    libelle: "Type de flux"
+    obligatoire: true
+    options: [CLIENT, FOURNISSEUR, VENTE, ACHAT, TVA_COLLECTEE, TVA_DEDUCTIBLE, TRESORERIE]
+  - nom: cle
+    type: text
+    groupe: Flux
+    libelle: "Critère (optionnel)"
+    aide: "Mode de paiement (virement, especes, cb, cheque…), taux de TVA (20, 10, 5.5), famille de produit… Laisser vide = règle par défaut."
+  - nom: compte
+    type: text
+    groupe: Compte
+    libelle: "Compte comptable"
+    obligatoire: true
+    aide: "Numéro de compte du PCG, ex : 411000 (clients), 706000 (prestations), 445710 (TVA collectée 20%)."
+  - nom: journal
+    type: text
+    groupe: Compte
+    libelle: "Journal"
+    aide: "Code journal : VT (ventes), AC (achats), BQ (banque), CA (caisse), OD (opérations diverses)."
+  - nom: auxiliaire
+    type: boolean
+    groupe: Compte
+    libelle: "Compte auxiliaire par tiers"
+    defaut: false
+    aide: "Si activé pour CLIENT/FOURNISSEUR : ajoute le code du tiers au compte (411 → 411DUPONT) pour un grand livre par client/fournisseur."
+  - nom: analytique
+    type: text
+    groupe: Compte
+    libelle: "Section analytique (optionnel)"
+    aide: "Code de ventilation analytique par défaut (chantier, activité, agence…)."
+  - nom: libelle
+    type: text
+    groupe: Identification
+    libelle: "Libellé / note"
+  - nom: priorite
+    type: number
+    groupe: Identification
+    libelle: "Priorité"
+    defaut: 100
+    aide: "En cas de plusieurs règles applicables, la plus petite priorité gagne."
+  - nom: actif
+    type: boolean
+    groupe: Statut
+    libelle: "Actif"
+    defaut: true
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [type_flux, cle, compte, journal, auxiliaire, actif]

@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Employés
 # =============================================================================
@@ -108,6 +102,34 @@ champs:
     groupe: Metadata
     libelle: "Certifications"
 
+  # ==========================================================================
+  # HABILITATION ÉLECTRIQUE (BTP — NF C 18-510, art. R4544-9 Code du travail)
+  # Champ BTP-spécifique → suites: [AZALBTP] (visible uniquement suite BTP).
+  # Contrôle conformité BTP-004 : validité 3 ans (1095 j) sur la date ci-dessous.
+  # ==========================================================================
+  - nom: niveau_habilitation_electrique
+    type: select
+    groupe: Habilitations
+    libelle: "Niveau habilitation électrique"
+    suites: [AZALBTP]
+    options:
+      - Non concerné
+      - B0 (exécutant non électricien BT)
+      - H0 (exécutant non électricien HT)
+      - B1 / B1V (exécutant électricien)
+      - B2 / B2V (chargé de travaux)
+      - BR (chargé d'intervention BT)
+      - BC (chargé de consignation)
+      - H1 / H2 (travaux HT)
+      - HC (consignation HT)
+
+  - nom: date_habilitation_electrique
+    type: date
+    groupe: Habilitations
+    libelle: "Date habilitation électrique"
+    aide: "Date de délivrance ou dernier recyclage. Validité 3 ans (NF C 18-510)."
+    suites: [AZALBTP]
+
   - nom: zone_intervention
     type: text
     groupe: Informations
@@ -158,6 +180,15 @@ champs:
     type: textarea
     groupe: Notes
     libelle: "Notes"
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 # Index
 index:

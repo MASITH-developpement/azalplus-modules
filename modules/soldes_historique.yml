@@ -1,0 +1,58 @@
+# =============================================================================
+# AZALPLUS - Historique des soldes bancaires
+# =============================================================================
+# 1 ligne = le solde RÉEL d'un compte à une date donnée, tel que communiqué par
+# la banque (open banking) ou saisi. Écrit à chaque synchronisation bancaire
+# (upsert 1 point/compte/jour). Sert à tracer la VRAIE courbe de solde du cash
+# flow (page Trésorerie) au lieu d'une reconstruction estimée : les points
+# réels sont en trait plein, la reconstruction (période sans historique) en
+# pointillé.
+
+nom: Soldes bancaires
+nom_pluriel: Historique des soldes
+icone: activity
+menu: Trésorerie
+description: "Historique des soldes bancaires réels (1 point par compte et par jour)"
+ordre_menu: 9
+
+liste_colonnes:
+  - date_solde
+  - compte_id
+  - solde
+  - source
+
+tri_defaut: date_solde
+ordre_defaut: desc
+
+champs:
+  - nom: date_solde
+    type: date
+    groupe: Solde
+    libelle: "Date du solde"
+    obligatoire: true
+
+  - nom: compte_id
+    type: relation
+    groupe: Solde
+    libelle: "Compte"
+    relation: comptes_bancaires
+    obligatoire: true
+
+  - nom: solde
+    type: money
+    groupe: Solde
+    libelle: "Solde"
+    obligatoire: true
+    defaut: 0
+
+  - nom: devise
+    type: text
+    groupe: Solde
+    libelle: "Devise"
+    defaut: EUR
+
+  - nom: source
+    type: text
+    groupe: Solde
+    libelle: "Source"
+    defaut: MANUEL

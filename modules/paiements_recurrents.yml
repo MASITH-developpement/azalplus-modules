@@ -1,0 +1,82 @@
+# =============================================================================
+# AZALPLUS - Paiements récurrents (Trésorerie / fonds de roulement)
+# =============================================================================
+# Abonnements & prélèvements récurrents suivis. Pré-remplis automatiquement par
+# la détection (Trésorerie), puis gérables par l'utilisateur (voir / supprimer /
+# modifier / ajouter). Sert au calcul du fonds de roulement nécessaire.
+
+nom: Paiement récurrent
+nom_pluriel: Paiements récurrents
+icone: repeat
+menu: Trésorerie
+description: "Abonnements et prélèvements récurrents suivis"
+ordre_menu: 10
+
+liste_colonnes:
+  - libelle
+  - montant_ttc
+  - periodicite
+  - prochaine_date
+  - actif
+
+tri_defaut: montant_ttc
+ordre_defaut: desc
+
+champs:
+  - nom: libelle
+    type: text
+    groupe: Paiement
+    libelle: "Libellé"
+    obligatoire: true
+
+  - nom: libelle_cle
+    type: text
+    groupe: Technique
+    libelle: "Clé (dédup auto)"
+
+  - nom: montant_ht
+    type: number
+    groupe: Montant
+    libelle: "Montant HT"
+    defaut: 0
+
+  - nom: montant_ttc
+    type: number
+    groupe: Montant
+    libelle: "Montant TTC"
+    obligatoire: true
+    defaut: 0
+
+  - nom: periodicite
+    type: select
+    groupe: Récurrence
+    libelle: "Périodicité"
+    obligatoire: true
+    options:
+      - Hebdomadaire
+      - Bimensuel
+      - Mensuel
+      - Trimestriel
+      - Semestriel
+      - Annuel
+    defaut: Mensuel
+
+  - nom: prochaine_date
+    type: date
+    groupe: Récurrence
+    libelle: "Prochaine échéance"
+
+  - nom: actif
+    type: boolean
+    groupe: Récurrence
+    libelle: "Actif"
+    defaut: true
+
+  - nom: source
+    type: select
+    groupe: Technique
+    libelle: "Origine"
+    options:
+      - AUTO
+      - MANUEL
+    defaut: AUTO

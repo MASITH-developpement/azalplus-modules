@@ -1,0 +1,99 @@
+# =============================================================================
+# AZALPLUS - Module Rendez-vous médicaux
+# =============================================================================
+# Agenda des RDV patient/praticien. Cible de l'action "prendre_rdv" qui n'avait
+# aucun module support. Base d'un futur agenda + prise de RDV en ligne.
+# Suite: AZALMED
+
+nom: Rendez-vous
+nom_pluriel: Rendez-vous
+icone: calendar-check
+menu: Médical
+description: "Rendez-vous médicaux (agenda)"
+suites: [AZALMED]
+ordre_menu: 3
+
+workflow:
+  "PLANIFIE -> CONFIRME": "Confirmer"
+  "CONFIRME -> EN_SALLE": "Patient en salle"
+  "EN_SALLE -> TERMINE": "Terminer"
+  "PLANIFIE -> ANNULE": "Annuler"
+  "CONFIRME -> ANNULE": "Annuler"
+  "CONFIRME -> ABSENT": "Patient absent"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "RDV-"
+  - nom: patient_id
+    type: relation
+    groupe: Identification
+    libelle: "Patient"
+    relation: med_patients
+    obligatoire: true
+  - nom: praticien_id
+    type: relation
+    groupe: Identification
+    libelle: "Praticien"
+    relation: praticiens
+    obligatoire: true
+  - nom: date_heure
+    type: datetime
+    groupe: Créneau
+    libelle: "Date et heure"
+    obligatoire: true
+  - nom: duree_min
+    type: number
+    groupe: Créneau
+    libelle: "Durée (minutes)"
+    defaut: 30
+  - nom: type_rdv
+    type: select
+    groupe: Créneau
+    libelle: "Type de rendez-vous"
+    options: ["Cabinet", "Téléconsultation", "Visite à domicile"]
+    defaut: "Cabinet"
+  - nom: motif
+    type: text
+    groupe: Détails
+    libelle: "Motif"
+  - nom: consultation_id
+    type: relation
+    groupe: Détails
+    libelle: "Consultation liée"
+    relation: med_consultations
+  - nom: rappel_envoye
+    type: boolean
+    groupe: Détails
+    libelle: "Rappel envoyé"
+    defaut: false
+  - nom: notes
+    type: textarea
+    groupe: Détails
+    libelle: "Notes"
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [PLANIFIE, CONFIRME, EN_SALLE, TERMINE, ANNULE, ABSENT]
+    defaut: PLANIFIE
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [date_heure, patient_id, praticien_id, motif, type_rdv, statut]
+
+actions:
+  - confirmer
+  - creer_consultation

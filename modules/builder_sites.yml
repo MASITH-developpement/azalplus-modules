@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 nom: Builder Sites
 nom_pluriel: Sites Web
 icone: globe
@@ -122,3 +116,12 @@ champs:
   - nom: blocs_actifs
     type: tags
     description: "Blocs activés: hero,trust,services,tarifs,avis,faq,contact,zone,galerie,blog,diagnostic,flux,compteur,about"
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr

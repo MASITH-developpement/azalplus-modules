@@ -1,0 +1,90 @@
+# =============================================================================
+# AZALPLUS - Module Offres d'achat (transaction)
+# =============================================================================
+# Étape avant le compromis : offre d'achat d'un acquéreur sur un bien
+# (acceptée / refusée / contre-offre). Une offre acceptée peut générer le compromis.
+# Suite: AZALIMMO
+
+nom: Offre d'achat
+nom_pluriel: Offres d'achat
+icone: file-text
+menu: "Immobilier — Transaction"
+description: "Offres d'achat (avant compromis)"
+suites: [AZALIMMO]
+ordre_menu: 15
+
+workflow:
+  "PROPOSEE -> ACCEPTEE": "Accepter"
+  "PROPOSEE -> REFUSEE": "Refuser"
+  "PROPOSEE -> CONTRE_OFFRE": "Faire une contre-offre"
+  "CONTRE_OFFRE -> ACCEPTEE": "Accepter"
+  "CONTRE_OFFRE -> REFUSEE": "Refuser"
+  "PROPOSEE -> CADUQUE": "Échue"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "OFF-"
+  - nom: bien_id
+    type: relation
+    groupe: Identification
+    libelle: "Bien"
+    relation: immobilier
+    obligatoire: true
+  - nom: acquereur_id
+    type: relation
+    groupe: Identification
+    libelle: "Acquéreur"
+    relation: acquereurs
+  - nom: mandat_id
+    type: relation
+    groupe: Identification
+    libelle: "Mandat de vente"
+    relation: mandats_vente
+  - nom: montant
+    type: money
+    groupe: Offre
+    libelle: "Montant de l'offre"
+    obligatoire: true
+  - nom: date_offre
+    type: date
+    groupe: Offre
+    libelle: "Date de l'offre"
+  - nom: date_validite
+    type: date
+    groupe: Offre
+    libelle: "Validité de l'offre"
+  - nom: conditions
+    type: textarea
+    groupe: Offre
+    libelle: "Conditions"
+  - nom: compromis_id
+    type: relation
+    groupe: Suivi
+    libelle: "Compromis généré"
+    relation: compromis
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [PROPOSEE, ACCEPTEE, REFUSEE, CONTRE_OFFRE, CADUQUE]
+    defaut: PROPOSEE
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, bien_id, acquereur_id, montant, date_offre, statut]
+
+actions:
+  - creer_compromis

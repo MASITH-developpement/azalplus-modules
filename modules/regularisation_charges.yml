@@ -1,0 +1,107 @@
+# =============================================================================
+# AZALPLUS - Module Régularisation de charges (gérance)
+# =============================================================================
+# Compare les provisions pour charges encaissées (via quittances) aux charges
+# réelles de l'année, et calcule le solde par locataire (à rembourser si trop
+# perçu, à réclamer sinon). Complète la chaîne bail -> quittances -> régul.
+# Suite: AZALIMMO
+
+nom: Régularisation de charges
+nom_pluriel: Régularisations de charges
+icone: scale
+menu: Immobilier
+description: "Régularisation annuelle des charges locatives"
+suites: [AZALIMMO]
+ordre_menu: 9
+
+workflow:
+  "BROUILLON -> CALCULEE": "Calculer"
+  "CALCULEE -> NOTIFIEE": "Notifier le locataire"
+  "NOTIFIEE -> REGLEE": "Solder"
+  "CALCULEE -> BROUILLON": "Rouvrir"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "REGUL-"
+  - nom: bail_id
+    type: relation
+    groupe: Identification
+    libelle: "Bail"
+    relation: baux
+    obligatoire: true
+  - nom: locataire_id
+    type: relation
+    groupe: Identification
+    libelle: "Locataire"
+    relation: clients
+  - nom: bien_id
+    type: relation
+    groupe: Identification
+    libelle: "Bien"
+    relation: immobilier
+  - nom: annee
+    type: text
+    groupe: Période
+    libelle: "Année de régularisation"
+    aide: "ex: 2025"
+    obligatoire: true
+  - nom: date_debut
+    type: date
+    groupe: Période
+    libelle: "Du"
+  - nom: date_fin
+    type: date
+    groupe: Période
+    libelle: "Au"
+  - nom: total_provisions
+    type: money
+    groupe: Décompte
+    libelle: "Provisions encaissées"
+    readonly: true
+    aide: "Somme des charges des quittances de l'année (calcul auto)"
+  - nom: total_charges_reelles
+    type: money
+    groupe: Décompte
+    libelle: "Charges réelles"
+  - nom: solde
+    type: money
+    groupe: Décompte
+    libelle: "Solde"
+    readonly: true
+  - nom: sens
+    type: select
+    groupe: Décompte
+    libelle: "Sens du solde"
+    options: [REMBOURSEMENT, COMPLEMENT]
+    readonly: true
+  - nom: detail_charges
+    type: textarea
+    groupe: Décompte
+    libelle: "Détail des charges réelles"
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [BROUILLON, CALCULEE, NOTIFIEE, REGLEE]
+    defaut: BROUILLON
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, bail_id, annee, total_provisions, total_charges_reelles, solde, statut]
+
+actions:
+  - calculer_regularisation
+  - generer_pdf

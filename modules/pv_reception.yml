@@ -1,0 +1,117 @@
+# =============================================================================
+# AZALPLUS - Module PV de réception de travaux (BTP)
+# =============================================================================
+# Procès-verbal de réception (avec ou sans réserves) + suivi de la levée des
+# réserves. Matérialise le jalon "Réception" du workflow chantier.
+# Suite: AZALBTP
+
+nom: PV de réception
+nom_pluriel: PV de réception
+icone: clipboard-check
+menu: "BTP — Marché public"
+description: "Procès-verbaux de réception de travaux"
+suites: [AZALBTP]
+ordre_menu: 14
+
+workflow:
+  "BROUILLON -> PRONONCEE": "Prononcer la réception"
+  "PRONONCEE -> RESERVES_LEVEES": "Lever les réserves"
+  "BROUILLON -> REFUSEE": "Refuser la réception"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "PVR-"
+  - nom: chantier_id
+    type: relation
+    groupe: Identification
+    libelle: "Chantier"
+    relation: chantiers
+    obligatoire: true
+  - nom: date_reception
+    type: date
+    groupe: Réception
+    libelle: "Date de réception"
+  - nom: maitre_ouvrage
+    type: text
+    groupe: Réception
+    libelle: "Maître d'ouvrage présent"
+  - nom: avec_reserves
+    type: boolean
+    groupe: Réserves
+    libelle: "Réception avec réserves"
+    defaut: false
+  - nom: reserves
+    type: textarea
+    groupe: Réserves
+    libelle: "Liste des réserves"
+  - nom: date_levee_prevue
+    type: date
+    groupe: Réserves
+    libelle: "Date de levée prévue"
+  - nom: date_levee_effective
+    type: date
+    groupe: Réserves
+    libelle: "Date de levée effective"
+  - nom: observations
+    type: textarea
+    groupe: Réception
+    libelle: "Observations"
+  - nom: signe_par
+    type: text
+    groupe: Réception
+    libelle: "Signé par (client)"
+    lecture_seule: true
+  - nom: signe_le
+    type: datetime
+    groupe: Réception
+    libelle: "Signé le"
+    lecture_seule: true
+  - nom: signature_data
+    type: textarea
+    groupe: Réception
+    libelle: "Signature (image)"
+    cache: true
+  - nom: date_fin_gpa
+    type: date
+    groupe: Garanties légales
+    libelle: "Fin garantie de parfait achèvement (1 an)"
+    readonly: true
+    aide: "Réception + 1 an (art. 1792-6 Code civil)"
+  - nom: date_fin_biennale
+    type: date
+    groupe: Garanties légales
+    libelle: "Fin garantie biennale (2 ans)"
+    readonly: true
+    aide: "Bon fonctionnement des équipements (art. 1792-3)"
+  - nom: date_fin_decennale
+    type: date
+    groupe: Garanties légales
+    libelle: "Fin garantie décennale (10 ans)"
+    readonly: true
+    aide: "Solidité de l'ouvrage (art. 1792)"
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [BROUILLON, PRONONCEE, RESERVES_LEVEES, REFUSEE]
+    defaut: BROUILLON
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, chantier_id, date_reception, avec_reserves, statut]
+
+actions:
+  - generer_pdf

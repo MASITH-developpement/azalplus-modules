@@ -1,0 +1,78 @@
+# =============================================================================
+# AZALPLUS - Module Mandats de gestion locative (gérance)
+# =============================================================================
+# Contrat confiant la gestion d'un bien à l'agence (honoraires de gérance).
+# Base du compte rendu de gérance (CRG).
+# Suite: AZALIMMO
+
+nom: Mandat de gestion
+nom_pluriel: Mandats de gestion
+icone: file-signature
+menu: Immobilier
+description: "Mandats de gestion locative"
+suites: [AZALIMMO]
+ordre_menu: 14
+
+workflow:
+  "BROUILLON -> ACTIF": "Activer le mandat"
+  "ACTIF -> RESILIE": "Résilier"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "MDG-"
+  - nom: bien_id
+    type: relation
+    groupe: Identification
+    libelle: "Bien géré"
+    relation: immobilier
+  - nom: proprietaire_id
+    type: relation
+    groupe: Identification
+    libelle: "Propriétaire (mandant)"
+    relation: clients
+    obligatoire: true
+  - nom: type_mandat
+    type: select
+    groupe: Mandat
+    libelle: "Type"
+    options: ["Gestion simple", "Gestion + location", "Gestion + garantie loyers impayés"]
+    defaut: "Gestion simple"
+  - nom: date_debut
+    type: date
+    groupe: Mandat
+    libelle: "Date de début"
+  - nom: date_fin
+    type: date
+    groupe: Mandat
+    libelle: "Date de fin"
+  - nom: taux_honoraires_gestion
+    type: number
+    groupe: Honoraires
+    libelle: "Honoraires de gestion (% des loyers)"
+  - nom: honoraires_location
+    type: money
+    groupe: Honoraires
+    libelle: "Honoraires de mise en location"
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [BROUILLON, ACTIF, RESILIE]
+    defaut: BROUILLON
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, bien_id, proprietaire_id, type_mandat, taux_honoraires_gestion, statut]

@@ -1,0 +1,82 @@
+# =============================================================================
+# AZALPLUS - Module Dépenses de chantier (imputation analytique)
+# =============================================================================
+# Rattache les dépenses réelles (MO, matériaux, sous-traitance, frais) à un
+# chantier pour alimenter le coût réel et le suivi de marge — qui restait
+# déclaratif (champs marge_reelle/cout_reel sans saisie source).
+# Suite: AZALBTP
+
+nom: Dépense de chantier
+nom_pluriel: Dépenses de chantier
+icone: trending-down
+menu: BTP
+description: "Dépenses imputées aux chantiers (suivi de marge)"
+suites: [AZALBTP]
+ordre_menu: 8
+
+workflow:
+  "PREVUE -> ENGAGEE": "Engager"
+  "ENGAGEE -> PAYEE": "Payer"
+  "PREVUE -> ANNULEE": "Annuler"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "DEP-"
+  - nom: chantier_id
+    type: relation
+    groupe: Identification
+    libelle: "Chantier"
+    relation: chantiers
+    obligatoire: true
+  - nom: type_depense
+    type: select
+    groupe: Détails
+    libelle: "Type de dépense"
+    options: ["Main d'œuvre", "Matériaux", "Matériel / Location", "Sous-traitance", "Frais", "Autre"]
+    defaut: "Matériaux"
+  - nom: libelle
+    type: text
+    groupe: Détails
+    libelle: "Libellé"
+    obligatoire: true
+  - nom: fournisseur_id
+    type: relation
+    groupe: Détails
+    libelle: "Fournisseur"
+    relation: fournisseurs
+  - nom: facture_fournisseur
+    type: text
+    groupe: Détails
+    libelle: "N° facture fournisseur"
+  - nom: montant_ht
+    type: money
+    groupe: Montants
+    libelle: "Montant HT"
+    obligatoire: true
+  - nom: date_depense
+    type: date
+    groupe: Dates
+    libelle: "Date de la dépense"
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [PREVUE, ENGAGEE, PAYEE, ANNULEE]
+    defaut: ENGAGEE
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, chantier_id, type_depense, libelle, montant_ht, date_depense, statut]

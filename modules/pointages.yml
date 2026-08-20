@@ -1,0 +1,78 @@
+# =============================================================================
+# AZALPLUS - Module Pointage des heures (chantier)
+# =============================================================================
+# Heures pointées par chantier (et technicien) -> alimente le coût main d'œuvre
+# du chantier pour le suivi de marge.
+# Suite: AZALBTP
+
+nom: Pointage d'heures
+nom_pluriel: Pointages d'heures
+icone: clock
+menu: BTP
+description: "Pointage des heures par chantier"
+suites: [AZALBTP]
+ordre_menu: 10
+
+workflow:
+  "SAISI -> VALIDE": "Valider"
+  "VALIDE -> SAISI": "Rouvrir"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "PTG-"
+  - nom: chantier_id
+    type: relation
+    groupe: Identification
+    libelle: "Chantier"
+    relation: chantiers
+    obligatoire: true
+  - nom: technicien_id
+    type: relation
+    groupe: Identification
+    libelle: "Technicien"
+    relation: techniciens
+  - nom: date_pointage
+    type: date
+    groupe: Pointage
+    libelle: "Date"
+  - nom: heures
+    type: number
+    groupe: Pointage
+    libelle: "Heures travaillées"
+    obligatoire: true
+  - nom: taux_horaire
+    type: money
+    groupe: Pointage
+    libelle: "Coût horaire"
+  - nom: montant
+    type: money
+    groupe: Pointage
+    libelle: "Coût main d'œuvre"
+    readonly: true
+  - nom: description
+    type: text
+    groupe: Pointage
+    libelle: "Tâche réalisée"
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [SAISI, VALIDE]
+    defaut: SAISI
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, chantier_id, technicien_id, date_pointage, heures, montant, statut]

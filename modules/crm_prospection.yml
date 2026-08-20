@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 nom: Prospection AZAL
 icone: phone-outgoing
 menu: CRM
@@ -50,6 +44,39 @@ champs:
   - nom: date_creation_entreprise
     type: date
     description: "Date de création de l'entreprise (SIRENE)"
+
+  # === Enrichissement cascade (API gratuites RGPD) ===
+  - nom: dirigeant
+    type: text
+    description: "Dirigeant / représentant (Annuaire de l'État)"
+
+  - nom: forme_juridique
+    type: text
+    description: "Forme juridique (SARL, SAS, entrepreneur individuel...)"
+
+  - nom: effectif
+    type: text
+    description: "Tranche d'effectif salarié (INSEE)"
+
+  - nom: chiffre_affaires
+    type: money
+    description: "Dernier chiffre d'affaires connu (comptes publiés)"
+
+  - nom: labels_qualite
+    type: text
+    description: "Labels/qualités (RGE, Qualiopi, ESS, Bio...)"
+
+  - nom: tva_intra
+    type: text
+    description: "N° TVA intracommunautaire (validé VIES)"
+
+  - nom: sante_entreprise
+    type: select
+    options:
+      - Normale
+      - Procédure collective
+      - Radiée
+    description: "État de santé (BODACC — procédures collectives / radiation)"
 
   # === Appel téléphonique ===
   - nom: statut_appel
@@ -149,6 +176,7 @@ champs:
     type: select
     options:
       - sirene_auto
+      - carte_osm
       - manuel
       - site_web
       - parrainage
@@ -167,6 +195,15 @@ champs:
     type: entier
     defaut: 0
     description: "Nombre de tentatives d'appel"
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 liste_colonnes:
   - nom_entreprise

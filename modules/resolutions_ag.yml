@@ -1,0 +1,98 @@
+# =============================================================================
+# AZALPLUS - Module Résolutions d'AG (copropriété)
+# =============================================================================
+# Une résolution votée en assemblée générale. Le résultat (adoptée/rejetée) est
+# calculé selon la règle de majorité (loi 65-557) à partir des tantièmes votés.
+# Suite: AZALIMMO
+
+nom: Résolution d'AG
+nom_pluriel: Résolutions d'AG
+icone: gavel
+menu: "Immobilier — Syndic"
+description: "Résolutions votées en assemblée générale"
+suites: [AZALIMMO]
+ordre_menu: 10
+
+workflow:
+  "A_VOTER -> VOTEE": "Enregistrer le vote"
+  "VOTEE -> A_VOTER": "Rouvrir"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "RES-"
+  - nom: assemblee_id
+    type: relation
+    groupe: Identification
+    libelle: "Assemblée générale"
+    relation: assemblees_generales
+    obligatoire: true
+  - nom: ordre
+    type: number
+    groupe: Identification
+    libelle: "N° de résolution"
+  - nom: intitule
+    type: text
+    groupe: Identification
+    libelle: "Intitulé de la résolution"
+    obligatoire: true
+  - nom: type_majorite
+    type: select
+    groupe: Vote
+    libelle: "Règle de majorité"
+    options: ["Article 24", "Article 25", "Article 26", "Unanimité"]
+    defaut: "Article 24"
+    aide: "Art.24 = majorité simple des présents ; Art.25 = majorité de tous les tantièmes ; Art.26 = double majorité (2/3) ; Unanimité"
+  - nom: tantiemes_pour
+    type: number
+    groupe: Vote
+    libelle: "Tantièmes POUR"
+  - nom: tantiemes_contre
+    type: number
+    groupe: Vote
+    libelle: "Tantièmes CONTRE"
+  - nom: tantiemes_abstention
+    type: number
+    groupe: Vote
+    libelle: "Tantièmes ABSTENTION"
+  - nom: total_tantiemes
+    type: number
+    groupe: Vote
+    libelle: "Total tantièmes du syndicat"
+    readonly: true
+    aide: "Somme des tantièmes des lots (calcul auto)"
+  - nom: resultat
+    type: select
+    groupe: Résultat
+    libelle: "Résultat"
+    options: [ADOPTEE, REJETEE, REPORTEE]
+    readonly: true
+  - nom: commentaire
+    type: textarea
+    groupe: Résultat
+    libelle: "Commentaire / décision"
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [A_VOTER, VOTEE]
+    defaut: A_VOTER
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, assemblee_id, ordre, intitule, type_majorite, resultat, statut]
+
+actions:
+  - calculer_vote

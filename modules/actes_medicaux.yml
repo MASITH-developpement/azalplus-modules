@@ -1,0 +1,64 @@
+# =============================================================================
+# AZALPLUS - Module Actes médicaux (référentiel CCAM / NGAP)
+# =============================================================================
+# Référentiel des actes tarifés (NGAP : lettre-clé × coefficient ; CCAM : tarif
+# de base). Sert à coter une consultation.
+# Suite: AZALMED
+
+nom: Acte médical
+nom_pluriel: Actes médicaux (CCAM/NGAP)
+icone: list
+menu: Médical
+description: "Référentiel des actes tarifés (CCAM/NGAP)"
+suites: [AZALMED]
+ordre_menu: 8
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code acte"
+    obligatoire: true
+    unique: true
+  - nom: libelle
+    type: text
+    groupe: Identification
+    libelle: "Libellé"
+    obligatoire: true
+  - nom: nomenclature
+    type: select
+    groupe: Identification
+    libelle: "Nomenclature"
+    options: ["NGAP", "CCAM"]
+    defaut: "NGAP"
+  - nom: lettre_cle
+    type: text
+    groupe: Tarif
+    libelle: "Lettre-clé (NGAP)"
+    aide: "ex: C, CS, V, K, Z..."
+  - nom: coefficient
+    type: number
+    groupe: Tarif
+    libelle: "Coefficient"
+    defaut: 1
+  - nom: tarif
+    type: money
+    groupe: Tarif
+    libelle: "Tarif de base (€)"
+    obligatoire: true
+  - nom: actif
+    type: boolean
+    groupe: Identification
+    libelle: "Actif"
+    defaut: true
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [code, libelle, nomenclature, lettre_cle, coefficient, tarif]

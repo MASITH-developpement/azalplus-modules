@@ -1,0 +1,84 @@
+# =============================================================================
+# AZALPLUS - Module Avenants (chantiers BTP)
+# =============================================================================
+# Suivi avenant par avenant d'un marché de travaux. Remplace le simple champ
+# "montant_avenants" (somme) du chantier : chaque avenant est tracé (objet,
+# montant, % du marché, validation).
+# Suite: AZALBTP
+
+nom: Avenant
+nom_pluriel: Avenants
+icone: file-plus
+menu: "BTP — Marché public"
+description: "Avenants aux marchés de travaux"
+suites: [AZALBTP]
+ordre_menu: 7
+
+workflow:
+  "BROUILLON -> PROPOSE": "Proposer"
+  "PROPOSE -> ACCEPTE": "Accepter"
+  "PROPOSE -> REFUSE": "Refuser"
+  "ACCEPTE -> SIGNE": "Signer"
+  "REFUSE -> BROUILLON": "Reprendre"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "AVT-"
+  - nom: chantier_id
+    type: relation
+    groupe: Identification
+    libelle: "Chantier"
+    relation: chantiers
+    obligatoire: true
+  - nom: objet
+    type: text
+    groupe: Identification
+    libelle: "Objet de l'avenant"
+    obligatoire: true
+  - nom: description
+    type: textarea
+    groupe: Identification
+    libelle: "Description des travaux modificatifs"
+  - nom: montant_ht
+    type: money
+    groupe: Montants
+    libelle: "Montant HT de l'avenant"
+  - nom: pourcentage_marche
+    type: number
+    groupe: Montants
+    libelle: "% du marché initial"
+    aide: "Part de l'avenant par rapport au marché de base"
+  - nom: date_avenant
+    type: date
+    groupe: Dates
+    libelle: "Date de l'avenant"
+  - nom: date_signature
+    type: date
+    groupe: Dates
+    libelle: "Date de signature"
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [BROUILLON, PROPOSE, ACCEPTE, REFUSE, SIGNE]
+    defaut: BROUILLON
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, chantier_id, objet, montant_ht, date_avenant, statut]
+
+actions:
+  - generer_pdf

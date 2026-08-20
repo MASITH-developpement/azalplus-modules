@@ -1,0 +1,108 @@
+# =============================================================================
+# AZALPLUS - Module Quittances de loyer
+# =============================================================================
+# Quittance émise pour un bail sur une période donnée. Remplace l'ancienne
+# "action" generer_quittance qui n'avait aucune entité support.
+# Suite: AZALIMMO
+
+nom: Quittance
+nom_pluriel: Quittances
+icone: receipt
+menu: Immobilier
+description: "Quittances de loyer"
+suites: [AZALIMMO]
+ordre_menu: 4
+
+workflow:
+  "A_PAYER -> PAYEE": "Marquer payée"
+  "A_PAYER -> RETARD": "Marquer en retard"
+  "RETARD -> PAYEE": "Marquer payée"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "QUIT-"
+  - nom: bail_id
+    type: relation
+    groupe: Identification
+    libelle: "Bail"
+    relation: baux
+    obligatoire: true
+  - nom: locataire_id
+    type: relation
+    groupe: Identification
+    libelle: "Locataire"
+    relation: clients
+  - nom: periode
+    type: text
+    groupe: Période
+    libelle: "Période"
+    aide: "ex: Juin 2026"
+    obligatoire: true
+  - nom: date_emission
+    type: date
+    groupe: Période
+    libelle: "Date d'émission"
+  - nom: loyer_hc
+    type: money
+    groupe: Montants
+    libelle: "Loyer hors charges"
+  - nom: charges
+    type: money
+    groupe: Montants
+    libelle: "Charges"
+  - nom: montant_total
+    type: money
+    groupe: Montants
+    libelle: "Montant total"
+  - nom: montant_paye
+    type: money
+    groupe: Paiement
+    libelle: "Montant payé"
+  - nom: date_paiement
+    type: date
+    groupe: Paiement
+    libelle: "Date de paiement"
+  - nom: mode_paiement
+    type: select
+    groupe: Paiement
+    libelle: "Mode de paiement"
+    options: ["Virement", "Prélèvement", "Chèque", "Espèces"]
+  - nom: date_relance
+    type: date
+    groupe: Relance
+    libelle: "Dernière relance"
+    readonly: true
+  - nom: nb_relances
+    type: number
+    groupe: Relance
+    libelle: "Nombre de relances"
+    readonly: true
+    defaut: 0
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [A_PAYER, PAYEE, RETARD]
+    defaut: A_PAYER
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, bail_id, periode, montant_total, date_paiement, statut]
+
+actions:
+  - generer_pdf
+  - envoyer
+  - relancer

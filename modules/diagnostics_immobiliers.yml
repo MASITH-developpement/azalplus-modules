@@ -1,0 +1,73 @@
+# =============================================================================
+# AZALPLUS - Module Diagnostics immobiliers
+# =============================================================================
+# Suivi des diagnostics obligatoires d'un bien (DPE, amiante, plomb...) avec
+# date de validité et alerte d'expiration (à refaire avant relocation/vente).
+# Suite: AZALIMMO
+
+nom: Diagnostic immobilier
+nom_pluriel: Diagnostics immobiliers
+icone: shield-check
+menu: Immobilier
+description: "Diagnostics techniques (DPE, amiante, plomb...)"
+suites: [AZALIMMO]
+ordre_menu: 18
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "DIAG-"
+  - nom: bien_id
+    type: relation
+    groupe: Identification
+    libelle: "Bien"
+    relation: immobilier
+    obligatoire: true
+  - nom: type_diagnostic
+    type: select
+    groupe: Diagnostic
+    libelle: "Type de diagnostic"
+    options: ["DPE", "Amiante", "Plomb (CREP)", "Électricité", "Gaz", "Termites", "ERP/ERNMT", "Loi Carrez", "Audit énergétique", "Assainissement"]
+    defaut: "DPE"
+  - nom: date_realisation
+    type: date
+    groupe: Diagnostic
+    libelle: "Date de réalisation"
+  - nom: date_validite
+    type: date
+    groupe: Diagnostic
+    libelle: "Valable jusqu'au"
+  - nom: diagnostiqueur
+    type: text
+    groupe: Diagnostic
+    libelle: "Diagnostiqueur"
+  - nom: resultat
+    type: text
+    groupe: Diagnostic
+    libelle: "Résultat / classe"
+    aide: "ex: DPE classe D"
+  - nom: a_jour
+    type: boolean
+    groupe: Validité
+    libelle: "À jour"
+    readonly: true
+  - nom: document_url
+    type: file
+    groupe: Diagnostic
+    libelle: "Rapport (PDF)"
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, bien_id, type_diagnostic, date_validite, a_jour]

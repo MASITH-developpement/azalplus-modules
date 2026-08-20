@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Comptabilité Complet
 # =============================================================================
@@ -81,7 +75,7 @@ champs:
     type: relation
     groupe: Journal
     libelle: "Journal"
-    relation: comptabilite.journaux
+    relation: journaux_comptables
     obligatoire: true
 
   - nom: journal_code
@@ -93,7 +87,7 @@ champs:
     type: relation
     groupe: Compte
     libelle: "Compte"
-    relation: comptabilite.plan_comptable
+    relation: plan_comptable
     obligatoire: true
 
   - nom: compte_numero
@@ -300,7 +294,7 @@ champs:
     type: relation
     groupe: Analytique
     libelle: "Section analytique"
-    relation: comptabilite.sections_analytiques
+    relation: sections_analytiques
 
   - nom: axe_1
     type: text
@@ -329,7 +323,7 @@ champs:
     type: relation
     groupe: Période
     libelle: "Exercice"
-    relation: comptabilite.exercices
+    relation: exercices_comptables
 
   - nom: exercice
     type: text
@@ -407,41 +401,49 @@ champs:
     type: text
     groupe: FEC
     libelle: "JournalCode"
+    rare: true
 
   - nom: fec_journal_lib
     type: text
     groupe: FEC
     libelle: "JournalLib"
+    rare: true
 
   - nom: fec_ecriture_num
     type: text
     groupe: FEC
     libelle: "EcritureNum"
+    rare: true
 
   - nom: fec_ecriture_date
     type: date
     groupe: FEC
     libelle: "EcritureDate"
+    rare: true
 
   - nom: fec_compte_num
     type: text
     groupe: FEC
     libelle: "CompteNum"
+    rare: true
 
   - nom: fec_compte_lib
     type: text
     groupe: FEC
     libelle: "CompteLib"
+    rare: true
 
   - nom: fec_comp_aux_num
     type: text
     groupe: FEC
     libelle: "CompAuxNum"
+    rare: true
 
   - nom: fec_comp_aux_lib
     type: text
     groupe: FEC
     libelle: "CompAuxLib"
+    rare: true
 
   - nom: fec_piece_ref
     type: text
@@ -498,11 +500,13 @@ champs:
     groupe: FEC
     libelle: "Exporté FEC"
     defaut: false
+    rare: true
 
   - nom: fec_hash
     type: text
     groupe: FEC
     libelle: "Hash FEC"
+    rare: true
 
   # ==========================================================================
   # STATUT
@@ -524,6 +528,15 @@ champs:
     type: textarea
     groupe: Notes
     libelle: "Notes"
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 # =============================================================================
 # INDEX ÉCRITURES
@@ -639,7 +652,7 @@ entites_liees:
       - nom: compte_parent_id
         type: relation
         libelle: "Compte parent"
-        relation: comptabilite.plan_comptable
+        relation: plan_comptable
 
       - nom: lettrable
         type: boolean
@@ -806,7 +819,7 @@ entites_liees:
       - nom: exercice_precedent_id
         type: relation
         libelle: "Exercice précédent"
-        relation: comptabilite.exercices
+        relation: exercices_comptables
 
       - nom: statut
         type: select
@@ -932,7 +945,7 @@ entites_liees:
       - nom: section_parent_id
         type: relation
         libelle: "Section parente"
-        relation: comptabilite.sections_analytiques
+        relation: sections_analytiques
 
       - nom: responsable
         type: text
@@ -1269,7 +1282,7 @@ entites_liees:
       - nom: exercice_id
         type: relation
         libelle: "Exercice"
-        relation: comptabilite.exercices
+        relation: exercices_comptables
 
       - nom: periode
         type: select
@@ -1375,7 +1388,7 @@ entites_liees:
       - nom: exercice_id
         type: relation
         libelle: "Exercice"
-        relation: comptabilite.exercices
+        relation: exercices_comptables
         obligatoire: true
 
       - nom: annee_fiscale
@@ -1631,7 +1644,7 @@ permissions:
         type: relation
         groupe: Exercice
         libelle: "Exercice"
-        relation: comptabilite.exercices
+        relation: exercices_comptables
         obligatoire: true
 
       - nom: date_debut
@@ -1667,7 +1680,7 @@ permissions:
         type: relation
         groupe: Rattachement
         libelle: "Centre de coût"
-        relation: comptabilite.sections_analytiques
+        relation: sections_analytiques
 
       - nom: projet_id
         type: relation
@@ -1887,7 +1900,7 @@ permissions:
         type: relation
         groupe: Tiers
         libelle: "Fournisseur"
-        relation: achats.fournisseurs
+        relation: fournisseurs
 
       - nom: fournisseur_nom
         type: text
@@ -1946,7 +1959,7 @@ permissions:
         type: relation
         groupe: Imputation
         libelle: "Budget"
-        relation: comptabilite.budgets
+        relation: budget
 
       - nom: ligne_budget_id
         type: text
@@ -1963,7 +1976,7 @@ permissions:
         type: relation
         groupe: Imputation
         libelle: "Centre de coût"
-        relation: comptabilite.sections_analytiques
+        relation: sections_analytiques
 
       - nom: projet_id
         type: relation
@@ -2184,7 +2197,7 @@ permissions:
         type: relation
         groupe: Periode
         libelle: "Exercice"
-        relation: comptabilite.exercices
+        relation: exercices_comptables
 
       - nom: periode
         type: text
@@ -2202,7 +2215,7 @@ permissions:
         type: relation
         groupe: Devise
         libelle: "Devise"
-        relation: comptabilite.devises
+        relation: devises
         obligatoire: true
 
       - nom: taux_historique
@@ -2333,7 +2346,7 @@ permissions:
         type: relation
         groupe: Exercice
         libelle: "Exercice"
-        relation: comptabilite.exercices
+        relation: exercices_comptables
         obligatoire: true
 
       - nom: date_cloture
@@ -2524,7 +2537,7 @@ permissions:
         type: relation
         groupe: Dates
         libelle: "Exercice"
-        relation: comptabilite.exercices
+        relation: exercices_comptables
 
       # --- Montants ---
       - nom: montant_ht
@@ -2674,7 +2687,7 @@ permissions:
         type: relation
         groupe: Periode
         libelle: "Exercice"
-        relation: comptabilite.exercices
+        relation: exercices_comptables
 
       - nom: periode_debut
         type: date
@@ -2857,7 +2870,7 @@ permissions:
         type: relation
         groupe: Identification
         libelle: "Exercice"
-        relation: comptabilite.exercices
+        relation: exercices_comptables
         obligatoire: true
 
       - nom: date_cloture
@@ -3059,7 +3072,7 @@ permissions:
         type: relation
         groupe: Periode
         libelle: "Exercice"
-        relation: comptabilite.exercices
+        relation: exercices_comptables
         obligatoire: true
 
       - nom: periode
@@ -3250,7 +3263,7 @@ permissions:
         type: relation
         groupe: Identification
         libelle: "Journal"
-        relation: comptabilite.journaux
+        relation: journaux_comptables
 
       # --- Période ---
       - nom: date_debut
@@ -3474,7 +3487,7 @@ permissions:
         type: relation
         groupe: Exercice
         libelle: "Exercice"
-        relation: comptabilite.exercices
+        relation: exercices_comptables
         obligatoire: true
 
       # --- Contenu ---

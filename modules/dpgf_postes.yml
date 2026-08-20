@@ -1,0 +1,81 @@
+# =============================================================================
+# AZALPLUS - Module DPGF Postes (lignes d'un DPGF)
+# =============================================================================
+# Une ligne de décomposition de prix, rattachée à un DPGF et à un lot. Le
+# montant = quantité × prix unitaire (calcul auto). Le regroupement par `lot`
+# fait la hiérarchie ; les sous-totaux par lot + le total sont calculés par
+# l'action « calculer » du DPGF parent.
+# Suite: AZALBTP
+
+nom: Poste DPGF
+nom_pluriel: Postes DPGF
+icone: list
+menu: "BTP — Marché public"
+description: "Postes de décomposition de prix (DPGF)"
+suites: [AZALBTP]
+ordre_menu: 10
+
+champs:
+  - nom: dpgf_id
+    type: relation
+    groupe: Rattachement
+    libelle: "DPGF"
+    relation: dpgf
+    obligatoire: true
+  - nom: lot
+    type: text
+    groupe: Rattachement
+    libelle: "Lot"
+    aide: "Ex. : « Lot 02 - Plomberie ». Regroupe les postes dans le DPGF."
+  - nom: code
+    type: text
+    groupe: Poste
+    libelle: "N° de poste"
+    aide: "Numérotation hiérarchique, ex. 2.1.3"
+  - nom: designation
+    type: textarea
+    groupe: Poste
+    libelle: "Désignation"
+    aide: "Saisir, ou laisser vide et choisir un ouvrage : désignation/unité/prix se remplissent."
+    autofill_si_relation: ouvrage_id.designation
+  - nom: unite
+    type: select
+    groupe: Poste
+    libelle: "Unité"
+    options: ["U", "ENS", "Forfait", "ml", "m²", "m³", "kg", "T", "h", "j"]
+    autofill_si_relation: ouvrage_id.unite
+  - nom: quantite
+    type: number
+    groupe: Poste
+    libelle: "Quantité"
+    defaut: 1
+  - nom: prix_unitaire
+    type: money
+    groupe: Poste
+    libelle: "Prix unitaire HT"
+    autofill_si_relation: ouvrage_id.prix_vente_ht
+  - nom: montant
+    type: money
+    groupe: Poste
+    libelle: "Montant HT"
+    readonly: true
+    aide: "Quantité × prix unitaire (calcul auto)"
+  - nom: ouvrage_id
+    type: relation
+    groupe: Poste
+    libelle: "Ouvrage (bibliothèque)"
+    relation: ouvrages
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [code, lot, designation, unite, quantite, prix_unitaire, montant]
+
+actions:
+  - generer_pdf

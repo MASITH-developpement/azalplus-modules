@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Mouvements Bancaires
 # =============================================================================
@@ -166,6 +160,7 @@ champs:
       - IMPORT_CSV
       - IMPORT_OFX
       - IMPORT_CAMT053
+      - ENABLEBANKING
       - MANUEL
     defaut: MANUEL
     description: "Origine du mouvement"
@@ -318,6 +313,33 @@ champs:
     obligatoire: false
     description: "Code journal comptable"
 
+  # ===========================================================================
+  # CATÉGORISATION IA (apprentissage automatique) - 2026-06-05
+  # ===========================================================================
+  - nom: categorie_suggeree
+    type: text
+    groupe: Informations
+    libelle: "Catégorie suggérée"
+    description: "Catégorie pré-remplie par CategorisationIAService"
+
+  - nom: compte_suggere
+    type: text
+    groupe: Informations
+    libelle: "Compte suggéré"
+    description: "Compte comptable suggéré (PCG) à valider"
+
+  - nom: confiance_categorisation
+    type: number
+    groupe: Informations
+    libelle: "Confiance %"
+    description: "Score de confiance de la catégorisation (0-100)"
+
+  - nom: source_categorisation
+    type: text
+    groupe: Informations
+    libelle: "Source"
+    description: "regle_apprise / mots_cles / historique"
+
   - nom: ecriture_id
     type: text
     groupe: Relations
@@ -418,6 +440,15 @@ champs:
     libelle: "Notes"
     obligatoire: false
     description: "Notes internes"
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 # Index pour performances
 index:

@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Site Web (No-Code)
 # =============================================================================
@@ -152,7 +146,7 @@ champs:
     groupe: Hero
     libelle: "Lien du bouton"
     defaut: "tel:"
-    description: "tel:0675788758, #contact, /tarifs, etc."
+    description: "tel:0612345678, #contact, /tarifs, etc."
 
   - nom: hero_bouton_secondaire_texte
     type: text
@@ -281,6 +275,15 @@ champs:
       - PUBLIEE
       - ARCHIVEE
     defaut: BROUILLON
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 # =============================================================================
 # AFFICHAGE

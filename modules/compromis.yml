@@ -1,0 +1,102 @@
+# =============================================================================
+# AZALPLUS - Module Compromis de vente (transaction)
+# =============================================================================
+# Avant-contrat reliant bien, mandat, acquéreur et vendeur, suivi jusqu'à l'acte.
+# Suite: AZALIMMO
+
+nom: Compromis de vente
+nom_pluriel: Compromis de vente
+icone: handshake
+menu: "Immobilier — Transaction"
+description: "Compromis et suivi jusqu'à l'acte"
+suites: [AZALIMMO]
+ordre_menu: 13
+
+workflow:
+  "BROUILLON -> SIGNE": "Signer le compromis"
+  "SIGNE -> CONDITIONS_LEVEES": "Lever les conditions"
+  "CONDITIONS_LEVEES -> ACTE_SIGNE": "Acte authentique signé"
+  "SIGNE -> ANNULE": "Annuler"
+  "CONDITIONS_LEVEES -> ANNULE": "Annuler"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "CMP-"
+  - nom: bien_id
+    type: relation
+    groupe: Identification
+    libelle: "Bien"
+    relation: immobilier
+    obligatoire: true
+  - nom: mandat_id
+    type: relation
+    groupe: Identification
+    libelle: "Mandat"
+    relation: mandats_vente
+  - nom: acquereur_id
+    type: relation
+    groupe: Parties
+    libelle: "Acquéreur"
+    relation: acquereurs
+  - nom: vendeur_id
+    type: relation
+    groupe: Parties
+    libelle: "Vendeur"
+    relation: clients
+  - nom: notaire_id
+    type: relation
+    groupe: Parties
+    libelle: "Notaire"
+    relation: notaires
+  - nom: prix_vente
+    type: money
+    groupe: Prix
+    libelle: "Prix de vente"
+    obligatoire: true
+  - nom: honoraires_agence
+    type: money
+    groupe: Prix
+    libelle: "Honoraires d'agence"
+  - nom: depot_garantie
+    type: money
+    groupe: Prix
+    libelle: "Dépôt de garantie"
+  - nom: date_compromis
+    type: date
+    groupe: Dates
+    libelle: "Date du compromis"
+  - nom: date_acte_prevue
+    type: date
+    groupe: Dates
+    libelle: "Date d'acte prévue"
+  - nom: conditions_suspensives
+    type: textarea
+    groupe: Conditions
+    libelle: "Conditions suspensives"
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [BROUILLON, SIGNE, CONDITIONS_LEVEES, ACTE_SIGNE, ANNULE]
+    defaut: BROUILLON
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, bien_id, acquereur_id, prix_vente, date_acte_prevue, statut]
+
+actions:
+  - generer_pdf
+  - acter_vente

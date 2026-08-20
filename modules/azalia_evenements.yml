@@ -1,0 +1,92 @@
+# =============================================================================
+# AZALIA — Événements orchestrés (journal)
+# =============================================================================
+# Chaque ligne = UN événement reçu par l'orchestrateur AZALIA (mail, appel,
+# courrier, formulaire...) et sa prise en charge (proposition de playbook,
+# playbook réellement appliqué, escalade éventuelle, brouillon généré).
+#
+# Sert :
+#   - de DOSSIER traçable (qui a routé quoi, quand, vers quel agent) ;
+#   - d'INPUT à la boucle d'apprentissage (cf. azalia_apprentissages) ;
+#   - de FILE DE SUPERVISION (UI /ui/azalia/orchestrateur).
+#
+# Multi-tenant : `tenant_id` injecté automatiquement par le moteur.
+# =============================================================================
+
+nom: Événements AZALIA
+icone: activity
+menu: AZALIA
+description: "Journal des événements traités par l'orchestrateur AZALIA (mail, formulaire, courrier…). Source de la boucle d'apprentissage supervisée."
+
+champs:
+  - nom: type_evenement
+    type: text
+    obligatoire: true
+    label: "Type d'événement"
+    description: "Ex: email_recu, formulaire_contact, courrier_ocr (déclencheur de playbook)"
+
+  - nom: source
+    type: text
+    label: "Source"
+    description: "Origine technique (ex: imap, webhook_form, ocr_scan)"
+
+  - nom: charge_utile
+    type: json
+    label: "Charge utile"
+    description: "Payload brut de l'événement (expéditeur, objet, corps…)"
+
+  - nom: proposition_orchestrateur
+    type: json
+    label: "Proposition orchestrateur"
+    description: "Prédiction de playbook par l'orchestrateur (playbook, agent, confiance, motif)"
+
+  - nom: playbook_applique
+    type: text
+    label: "Playbook appliqué"
+    description: "Code du playbook réellement exécuté (clé dans config/orchestrateur.yml)"
+
+  - nom: agent_resolu
+    type: text
+    label: "Agent résolu"
+    description: "Code de l'agent AZALIA mobilisé (ex: mail)"
+
+  - nom: decision_retenue
+    type: text
+    label: "Décision retenue"
+    description: "Playbook final retenu après éventuelle correction humaine"
+
+  - nom: statut
+    type: select
+    options: [RECU, EN_COURS, CLOTURE, ESCALADE]
+    defaut: RECU
+    label: "Statut"
+
+  - nom: motif_escalade
+    type: select
+    options: [financier, strategique, juridique, rh, doute]
+    label: "Motif d'escalade"
+    description: "Catégorie d'escalade (cf. config/orchestrateur.yml > escalades)"
+
+  - nom: destinataire_escalade
+    type: text
+    label: "Destinataire d'escalade"
+    description: "Destinataire résolu via config/orchestrateur.yml (rôle/poste)"
+
+  - nom: brouillon_id
+    type: relation
+    label: "Brouillon généré"
+    relation: azalia_brouillons
+    description: "Brouillon AZALIA produit par le playbook (s'il y en a un)"
+
+workflow:
+  RECU -> EN_COURS: action prendre_en_charge
+  EN_COURS -> CLOTURE: action cloturer
+  EN_COURS -> ESCALADE: action escalader
+  RECU -> ESCALADE: action escalader
+
+liste_colonnes:
+  - type_evenement
+  - playbook_applique
+  - agent_resolu
+  - statut
+  - motif_escalade

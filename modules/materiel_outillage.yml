@@ -1,0 +1,89 @@
+# =============================================================================
+# AZALPLUS - Module Parc matériel / outillage / EPI (BTP)
+# =============================================================================
+# Suivi du parc interne (outillage, EPI, engins) : affectation par chantier/
+# salarié et contrôles périodiques (avec alerte d'échéance).
+# Suite: AZALBTP
+
+nom: Matériel / outillage
+nom_pluriel: Parc matériel & EPI
+icone: tool
+menu: BTP
+description: "Parc matériel, outillage et EPI"
+suites: [AZALBTP]
+ordre_menu: 15
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "MAT-"
+  - nom: designation
+    type: text
+    groupe: Identification
+    libelle: "Désignation"
+    obligatoire: true
+  - nom: type_materiel
+    type: select
+    groupe: Identification
+    libelle: "Type"
+    options: ["Outillage", "EPI", "Engin", "Échafaudage", "Véhicule", "Mesure", "Autre"]
+    defaut: "Outillage"
+  - nom: numero_serie
+    type: text
+    groupe: Identification
+    libelle: "N° de série"
+  - nom: chantier_id
+    type: relation
+    groupe: Affectation
+    libelle: "Affecté au chantier"
+    relation: chantiers
+  - nom: affecte_a
+    type: relation
+    groupe: Affectation
+    libelle: "Affecté à (salarié)"
+    relation: techniciens
+  - nom: date_achat
+    type: date
+    groupe: Suivi
+    libelle: "Date d'achat"
+  - nom: date_dernier_controle
+    type: date
+    groupe: Suivi
+    libelle: "Dernier contrôle / VGP"
+  - nom: date_prochain_controle
+    type: date
+    groupe: Suivi
+    libelle: "Prochain contrôle"
+  - nom: controle_a_jour
+    type: boolean
+    groupe: Suivi
+    libelle: "Contrôle à jour"
+    readonly: true
+  - nom: etat
+    type: select
+    groupe: Suivi
+    libelle: "État"
+    options: ["Neuf", "Bon", "Usé", "Hors service"]
+    defaut: "Bon"
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [DISPONIBLE, AFFECTE, EN_REPARATION, REFORME]
+    defaut: DISPONIBLE
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, designation, type_materiel, chantier_id, date_prochain_controle, statut]

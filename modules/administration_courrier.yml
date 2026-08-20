@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 nom: Administration Courrier
 icone: mail
 menu: Paramètres
@@ -141,6 +135,15 @@ champs:
     label: "📦 Archivage légal AZALCOFFRE"
     description: "Active l'archivage automatique des courriers dans AZALCOFFRE (NF Z42-013, conservation 10 ans, valeur probante). Nécessite un abonnement AZALCOFFRE ➜ https://azalcoffre.com"
     groupe: "Archivage légal"
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 actions:
   - tester_connexion

@@ -1,0 +1,91 @@
+# =============================================================================
+# AZALPLUS - Module Métré / quantitatif (chantier)
+# =============================================================================
+# Saisie des quantités (longueur × largeur × hauteur × nombre) par ouvrage,
+# pour préparer le chiffrage. La quantité et le montant sont calculés auto.
+# Suite: AZALBTP
+
+nom: Métré
+nom_pluriel: Métrés
+icone: ruler
+menu: "BTP — Marché public"
+description: "Métré / quantitatif des ouvrages"
+suites: [AZALBTP]
+ordre_menu: 11
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "MTR-"
+  - nom: chantier_id
+    type: relation
+    groupe: Identification
+    libelle: "Chantier"
+    relation: chantiers
+  - nom: ouvrage_id
+    type: relation
+    groupe: Ouvrage
+    libelle: "Ouvrage"
+    relation: ouvrages
+  - nom: designation
+    type: text
+    groupe: Ouvrage
+    libelle: "Désignation"
+    obligatoire: true
+  - nom: localisation
+    type: text
+    groupe: Ouvrage
+    libelle: "Localisation (pièce, niveau)"
+  - nom: longueur
+    type: number
+    groupe: Dimensions
+    libelle: "Longueur (m)"
+  - nom: largeur
+    type: number
+    groupe: Dimensions
+    libelle: "Largeur (m)"
+  - nom: hauteur
+    type: number
+    groupe: Dimensions
+    libelle: "Hauteur (m)"
+  - nom: nombre
+    type: number
+    groupe: Dimensions
+    libelle: "Nombre"
+    defaut: 1
+  - nom: quantite
+    type: number
+    groupe: Résultat
+    libelle: "Quantité"
+    readonly: true
+  - nom: unite
+    type: select
+    groupe: Résultat
+    libelle: "Unité"
+    options: ["m²", "m³", "ml", "U", "ens", "forfait"]
+    defaut: "m²"
+  - nom: prix_unitaire
+    type: money
+    groupe: Résultat
+    libelle: "Prix unitaire HT"
+  - nom: montant
+    type: money
+    groupe: Résultat
+    libelle: "Montant HT"
+    readonly: true
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, chantier_id, designation, quantite, unite, montant]

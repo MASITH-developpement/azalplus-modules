@@ -1,15 +1,10 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Réunions
 # =============================================================================
 # Gestion complète des réunions: organisation, salles, participants, compte-rendu IA
 
 nom: Réunions
+genre: feminin
 nom_pluriel: Réunions
 icone: users
 menu: Projets
@@ -328,6 +323,15 @@ champs:
     type: textarea
     groupe: Notes
     libelle: "Notes"
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 index:
   - organisateur_id

@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Entreprise (Parametres Tenant)
 # =============================================================================
@@ -174,28 +168,46 @@ champs:
   # Reseaux sociaux
   # -----------------------------------------------------
   - nom: linkedin
+    libelle: "LinkedIn"
     type: text
     groupe: Informations
     obligatoire: false
-    description: URL LinkedIn
+    description: "URL de votre page LinkedIn (ex : https://linkedin.com/company/…)"
 
   - nom: twitter
+    libelle: "X (ex-Twitter)"
     type: text
     groupe: Informations
     obligatoire: false
-    description: URL Twitter/X
+    description: "URL ou @identifiant de votre compte X (ex : https://x.com/…)"
 
   - nom: facebook
+    libelle: "Facebook"
     type: text
     groupe: Informations
     obligatoire: false
-    description: URL Facebook
+    description: "URL de votre page Facebook (ex : https://facebook.com/…)"
 
   - nom: instagram
+    libelle: "Instagram"
     type: text
     groupe: Informations
     obligatoire: false
-    description: URL Instagram
+    description: "URL ou @identifiant Instagram (ex : https://instagram.com/…)"
+
+  - nom: tiktok
+    libelle: "TikTok"
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: "URL ou @identifiant TikTok (ex : https://tiktok.com/@…)"
+
+  - nom: youtube
+    libelle: "YouTube"
+    type: text
+    groupe: Informations
+    obligatoire: false
+    description: "URL de votre chaîne YouTube"
 
   # -----------------------------------------------------
   # Logo et branding
@@ -527,6 +539,11 @@ champs:
     obligatoire: false
     relation: Utilisateurs
     autocompletion: true
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
 
 # Actions disponibles
 actions:

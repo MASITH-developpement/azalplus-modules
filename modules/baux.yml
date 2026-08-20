@@ -1,0 +1,171 @@
+# =============================================================================
+# AZALPLUS - Module Baux (contrats de location)
+# =============================================================================
+# Socle de la gestion locative : relie un bien et un locataire, porte le loyer,
+# les charges, le dépôt de garantie et l'indexation IRL.
+# Suite: AZALIMMO
+
+nom: Bail
+nom_pluriel: Baux
+icone: file-signature
+menu: Immobilier
+description: "Contrats de location (gérance)"
+suites: [AZALIMMO]
+ordre_menu: 3
+
+workflow:
+  "BROUILLON -> ACTIF": "Activer le bail"
+  "ACTIF -> RESILIE": "Résilier"
+  "ACTIF -> TERMINE": "Clôturer (fin de bail)"
+  "RESILIE -> TERMINE": "Archiver"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "BAIL-"
+  - nom: bien_id
+    type: relation
+    groupe: Identification
+    libelle: "Bien loué"
+    relation: immobilier
+    obligatoire: true
+  - nom: locataire_id
+    type: relation
+    groupe: Identification
+    libelle: "Locataire"
+    relation: clients
+    obligatoire: true
+  - nom: type_bail
+    type: select
+    groupe: Identification
+    libelle: "Type de bail"
+    options: ["Habitation vide", "Habitation meublé", "Bail mobilité", "Commercial", "Professionnel", "Parking/Garage"]
+    defaut: "Habitation vide"
+  - nom: date_debut
+    type: date
+    groupe: Durée
+    libelle: "Date de début"
+    obligatoire: true
+  - nom: duree_mois
+    type: number
+    groupe: Durée
+    libelle: "Durée (mois)"
+  - nom: date_fin
+    type: date
+    groupe: Durée
+    libelle: "Date de fin"
+  - nom: loyer_hc
+    type: money
+    groupe: Loyer
+    libelle: "Loyer hors charges"
+    obligatoire: true
+  - nom: charges
+    type: money
+    groupe: Loyer
+    libelle: "Provision pour charges"
+  - nom: loyer_cc
+    type: money
+    groupe: Loyer
+    libelle: "Loyer charges comprises"
+  - nom: depot_garantie
+    type: money
+    groupe: Loyer
+    libelle: "Dépôt de garantie"
+  - nom: jour_paiement
+    type: number
+    groupe: Loyer
+    libelle: "Jour de paiement"
+    defaut: 1
+  - nom: mode_paiement
+    type: select
+    groupe: Loyer
+    libelle: "Mode de paiement"
+    options: ["Virement", "Prélèvement", "Chèque", "Espèces"]
+    defaut: "Virement"
+  - nom: indice_irl
+    type: number
+    groupe: Révision
+    libelle: "Indice IRL de référence"
+    aide: "Indice de Référence des Loyers à la signature (ex: 143.46)"
+  - nom: nouvel_indice_irl
+    type: number
+    groupe: Révision
+    libelle: "Nouvel indice IRL"
+    aide: "Indice du trimestre de révision, puis cliquer « Réviser le loyer »"
+  - nom: date_revision
+    type: date
+    groupe: Révision
+    libelle: "Date de dernière révision"
+  - nom: garant
+    type: text
+    groupe: Garanties
+    libelle: "Garant / caution"
+  - nom: type_conge
+    type: select
+    groupe: Fin de bail
+    libelle: "Congé donné par"
+    options: ["", "Locataire", "Bailleur"]
+  - nom: date_conge
+    type: date
+    groupe: Fin de bail
+    libelle: "Date du congé reçu"
+  - nom: preavis_mois
+    type: number
+    groupe: Fin de bail
+    libelle: "Préavis (mois)"
+  - nom: date_fin_effective
+    type: date
+    groupe: Fin de bail
+    libelle: "Date de sortie effective"
+  - nom: retenues_dg
+    type: money
+    groupe: Fin de bail
+    libelle: "Retenues sur dépôt de garantie"
+    aide: "Dégradations/impayés constatés à l'état des lieux de sortie"
+  - nom: depot_restitue
+    type: money
+    groupe: Fin de bail
+    libelle: "Dépôt à restituer"
+    readonly: true
+  - nom: delai_restitution_mois
+    type: number
+    groupe: Fin de bail
+    libelle: "Délai de restitution du dépôt (mois)"
+    defaut: 2
+    aide: "1 mois si l'état des lieux de sortie est conforme à l'entrée, 2 mois sinon (loi 89-462)"
+  - nom: date_limite_restitution_dg
+    type: date
+    groupe: Fin de bail
+    libelle: "Date limite de restitution du dépôt"
+    readonly: true
+    aide: "Sortie effective + délai. Au-delà : majoration de 10 % du loyer par mois de retard."
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [BROUILLON, ACTIF, RESILIE, TERMINE]
+    defaut: BROUILLON
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, bien_id, locataire_id, loyer_cc, date_debut, statut]
+
+actions:
+  - generer_quittance
+  - reviser_loyer

@@ -1,0 +1,124 @@
+nom: Inventaire de stock
+nom_pluriel: Inventaires de stock
+icone: clipboard-check
+menu: Stock
+ordre_menu: 5
+description: "Sessions d'inventaire comptable : feuille de comptage des produits, écart théorique/compté, valorisation et écriture de variation de stock. S'appuie sur le stock réel des produits."
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Numéro"
+    obligatoire: false
+    unique: true
+    auto_genere: true
+    prefixe: "INV-"
+
+  - nom: date_inventaire
+    type: date
+    groupe: Identification
+    libelle: "Date de l'inventaire"
+    obligatoire: true
+    defaut: aujourd'hui
+
+  - nom: libelle
+    type: text
+    groupe: Identification
+    libelle: "Libellé"
+
+  - nom: type_inventaire
+    type: select
+    groupe: Identification
+    options: [COMPLET, PARTIEL]
+    defaut: COMPLET
+    libelle: "Type d'inventaire"
+
+  - nom: type_comptes
+    type: select
+    groupe: Comptabilité
+    options: [marchandises, matieres, produits]
+    defaut: marchandises
+    libelle: "Nature du stock (comptes)"
+    description: "Détermine les comptes de variation de stock utilisés (cf. config/comptes_stock.yml)"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    options: [BROUILLON, EN_COURS, VALIDE, ANNULE]
+    defaut: BROUILLON
+    libelle: "Statut"
+
+  - nom: lignes
+    type: json
+    widget: feuille_inventaire
+    groupe: Comptage
+    libelle: "Feuille de comptage"
+    description: "Une ligne par produit : théorique, compté, écart, valorisation"
+
+  - nom: valeur_theorique
+    type: money
+    groupe: Valorisation
+    libelle: "Valeur théorique (stock système)"
+
+  - nom: valeur_comptee
+    type: money
+    groupe: Valorisation
+    libelle: "Valeur comptée (physique)"
+
+  - nom: ecart_valeur
+    type: money
+    groupe: Valorisation
+    libelle: "Écart de valeur (compté − théorique)"
+
+  - nom: nb_ecarts
+    type: number
+    groupe: Valorisation
+    libelle: "Nombre de lignes en écart"
+
+  - nom: ecriture_id
+    type: relation
+    relation: Comptabilite
+    groupe: Comptabilité
+    libelle: "Écriture de variation générée"
+
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+
+liste_colonnes:
+  - numero
+  - date_inventaire
+  - type_inventaire
+  - valeur_comptee
+  - ecart_valeur
+  - statut
+
+workflow:
+  BROUILLON -> EN_COURS: action generer_feuille
+  EN_COURS -> VALIDE: action valider
+  BROUILLON -> ANNULE: action annuler
+  EN_COURS -> ANNULE: action annuler
+
+actions:
+  - code: generer_feuille
+    label: "Générer la feuille de comptage"
+    icone: clipboard-check
+    style: primary
+    visible_si:
+      statut: [BROUILLON]
+
+  - code: valider
+    label: "Valider l'inventaire"
+    icone: check
+    style: success
+    visible_si:
+      statut: [EN_COURS]
+    confirm: "Valider l'inventaire ? Le stock des produits sera ajusté aux quantités comptées et une écriture de variation de stock (brouillon) sera générée."

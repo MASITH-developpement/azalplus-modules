@@ -1,0 +1,92 @@
+# =============================================================================
+# AZALPLUS - Module Bibliothèque d'ouvrages (bordereau de prix)
+# =============================================================================
+# Manque n°1 du BTP face à Batappli/Onaya/EBP : ouvrages composés réutilisables
+# (déboursé sec MO + fournitures + matériel → coefficient → prix de vente).
+# Le calcul auto (déboursé sec, prix de vente) sera branché côté Python ;
+# ici on pose l'entité et ses champs (readonly = à calculer).
+# Suite: AZALBTP
+
+nom: Ouvrage
+nom_pluriel: Bibliothèque d'ouvrages
+icone: layers
+menu: BTP
+description: "Bibliothèque d'ouvrages et bordereau de prix"
+suites: [AZALBTP]
+ordre_menu: 9
+
+champs:
+  - nom: code
+    type: text
+    groupe: Identification
+    libelle: "Code ouvrage"
+    obligatoire: true
+    unique: true
+  - nom: designation
+    type: text
+    groupe: Identification
+    libelle: "Désignation"
+    obligatoire: true
+  - nom: corps_etat
+    type: select
+    groupe: Identification
+    libelle: "Corps d'état"
+    options: ["Gros œuvre", "Maçonnerie", "Plomberie", "Électricité", "Menuiserie", "Peinture", "Carrelage", "Couverture", "Plâtrerie", "Chauffage/Clim", "VRD", "Autre"]
+    defaut: "Autre"
+  - nom: unite
+    type: select
+    groupe: Identification
+    libelle: "Unité"
+    options: ["m²", "m³", "ml", "U", "ens", "forfait", "h", "kg", "t", "j"]
+    defaut: "U"
+  - nom: debourse_mo
+    type: money
+    groupe: Déboursé sec
+    libelle: "Déboursé main d'œuvre"
+  - nom: debourse_fournitures
+    type: money
+    groupe: Déboursé sec
+    libelle: "Déboursé fournitures"
+  - nom: debourse_materiel
+    type: money
+    groupe: Déboursé sec
+    libelle: "Déboursé matériel"
+  - nom: debourse_sec
+    type: money
+    groupe: Déboursé sec
+    libelle: "Déboursé sec total"
+    readonly: true
+  - nom: temps_unitaire
+    type: number
+    groupe: Déboursé sec
+    libelle: "Temps unitaire (h/unité)"
+  - nom: coefficient
+    type: number
+    groupe: Prix de vente
+    libelle: "Coefficient de vente"
+    defaut: 1.3
+  - nom: prix_vente_ht
+    type: money
+    groupe: Prix de vente
+    libelle: "Prix de vente HT unitaire"
+    readonly: true
+  - nom: description
+    type: textarea
+    groupe: Détails
+    libelle: "Description / mise en œuvre"
+  - nom: actif
+    type: boolean
+    groupe: Détails
+    libelle: "Actif"
+    defaut: true
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [code, designation, corps_etat, unite, prix_vente_ht]

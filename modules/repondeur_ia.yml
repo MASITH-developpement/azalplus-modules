@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Repondeur IA
 # =============================================================================
@@ -37,7 +31,7 @@ champs:
     aide: "SMS/WhatsApp/Téléphone nécessitent une configuration dans Intégrations & API"
     liens:
       - label: "Configurer SMS/WhatsApp"
-        url: "/ui/administrationintegrations"
+        url: "/ui/administration_integrations"
         icone: "settings"
         primaire: true
 

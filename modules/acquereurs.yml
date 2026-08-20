@@ -1,0 +1,98 @@
+# =============================================================================
+# AZALPLUS - Module Acquéreurs (transaction)
+# =============================================================================
+# Prospects acheteurs avec leur projet de recherche (budget, critères).
+# Suite: AZALIMMO
+
+nom: Acquéreur
+nom_pluriel: Acquéreurs
+icone: user-search
+menu: "Immobilier — Transaction"
+description: "Acquéreurs et recherches en cours"
+suites: [AZALIMMO]
+ordre_menu: 12
+
+workflow:
+  "NOUVEAU -> EN_RECHERCHE": "Démarrer la recherche"
+  "EN_RECHERCHE -> SOUS_COMPROMIS": "Sous compromis"
+  "SOUS_COMPROMIS -> ACQUIS": "Acquisition finalisée"
+  "EN_RECHERCHE -> ABANDONNE": "Abandonner"
+  "SOUS_COMPROMIS -> EN_RECHERCHE": "Compromis annulé"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "ACQ-"
+  - nom: nom
+    type: text
+    groupe: Identification
+    libelle: "Nom"
+    obligatoire: true
+  - nom: prenom
+    type: text
+    groupe: Identification
+    libelle: "Prénom"
+  - nom: telephone
+    type: tel
+    groupe: Contact
+    libelle: "Téléphone"
+  - nom: email
+    type: email
+    groupe: Contact
+    libelle: "Email"
+  - nom: client_id
+    type: relation
+    groupe: Identification
+    libelle: "Fiche client liée"
+    relation: clients
+  - nom: budget_min
+    type: money
+    groupe: Recherche
+    libelle: "Budget minimum"
+  - nom: budget_max
+    type: money
+    groupe: Recherche
+    libelle: "Budget maximum"
+  - nom: type_recherche
+    type: select
+    groupe: Recherche
+    libelle: "Type de bien recherché"
+    options: ["Appartement", "Maison", "Terrain", "Local commercial", "Tous"]
+    defaut: "Tous"
+  - nom: surface_min
+    type: number
+    groupe: Recherche
+    libelle: "Surface minimum (m²)"
+  - nom: secteur
+    type: text
+    groupe: Recherche
+    libelle: "Secteur recherché"
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [NOUVEAU, EN_RECHERCHE, SOUS_COMPROMIS, ACQUIS, ABANDONNE]
+    defaut: NOUVEAU
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, nom, prenom, budget_max, type_recherche, statut]
+
+actions:
+  - rechercher_biens

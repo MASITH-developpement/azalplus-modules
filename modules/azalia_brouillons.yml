@@ -1,0 +1,55 @@
+nom: Brouillons AZALIA
+icone: edit
+menu: AZALIA
+description: "File d'attente des brouillons proposés par le personnel IA (validation humaine obligatoire)"
+
+champs:
+  - nom: agent
+    type: text
+    obligatoire: true
+    label: "Agent"
+    description: "Code de l'agent AZALIA ayant produit le brouillon (ex: mail)"
+
+  - nom: secteur
+    type: text
+    label: "Secteur résolu"
+    description: "Secteur métier utilisé pour la personnalité (ex: btp, generique)"
+
+  - nom: objet
+    type: text
+    label: "Objet"
+
+  - nom: message_recu
+    type: textarea
+    label: "Message reçu"
+    description: "Message d'origine à traiter"
+
+  - nom: contexte
+    type: textarea
+    label: "Contexte"
+    description: "Contexte additionnel fourni à l'agent"
+
+  - nom: brouillon
+    type: textarea
+    label: "Brouillon proposé"
+    description: "Réponse rédigée par l'IA, à relire avant tout envoi"
+
+  - nom: statut
+    type: select
+    options: [EN_ATTENTE_VALIDATION, VALIDE, REJETE]
+    defaut: EN_ATTENTE_VALIDATION
+    label: "Statut"
+
+  - nom: motif_rejet
+    type: textarea
+    label: "Motif du rejet"
+
+workflow:
+  EN_ATTENTE_VALIDATION -> VALIDE: action valider
+  EN_ATTENTE_VALIDATION -> REJETE: action rejeter
+
+liste_colonnes:
+  - agent
+  - objet
+  - secteur
+  - statut

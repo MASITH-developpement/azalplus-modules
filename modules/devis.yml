@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Devis
 # =============================================================================
@@ -55,6 +49,16 @@ champs:
     obligatoire: false
     autocompletion: true
 
+  # Alias historique : factures.yml expose `objet` (côté français), beaucoup
+  # de clients API et le test E2E POST devis avec objet="...". Sans ce champ,
+  # Database.insert (db.py:909) le filtrait silencieusement → handler
+  # convertir_facture ne pouvait pas le recopier sur la facture.
+  - nom: objet
+    type: text
+    groupe: Identification
+    libelle: "Objet"
+    autocompletion: true
+
   # ==========================================================================
   # CLIENT
   # ==========================================================================
@@ -63,7 +67,9 @@ champs:
     groupe: Client
     libelle: "Client"
     relation: clients
-    obligatoire: true
+    # Non obligatoire : le devis peut être émis au seul donneur d'ordre
+    # (cas AXA/EDF/LBA où l'assureur passe un OS sans nominer le sinistré).
+    obligatoire: false
 
   - nom: donneur_ordre_id
     type: relation
@@ -100,11 +106,13 @@ champs:
     type: textarea
     groupe: Client
     libelle: "Adresse facturation"
+    autofill_si_relation: customer_id.address_line1+address_line2
 
   - nom: delivery_address
     type: textarea
     groupe: Client
     libelle: "Adresse livraison"
+    autofill_si_relation: customer_id.address_line1+address_line2
 
   # ==========================================================================
   # LIENS
@@ -163,6 +171,13 @@ champs:
     groupe: Dates
     libelle: "Date refus"
 
+  - nom: duree_prevue_heures
+    type: number
+    groupe: Dates
+    libelle: "Durée prévue (heures)"
+    description: "Temps de main d'œuvre estimé — sert à dimensionner les créneaux proposés au client lors de la prise de RDV en ligne"
+    defaut: 2
+
   # ==========================================================================
   # LIGNES ET MONTANTS
   # ==========================================================================
@@ -170,6 +185,12 @@ champs:
     type: json
     groupe: Lignes
     libelle: "Lignes du devis"
+    defaut: []
+
+  - nom: pieces_jointes
+    type: json
+    groupe: Lignes
+    libelle: "Pièces jointes (fiche technique, photos…)"
     defaut: []
 
   - nom: subtotal
@@ -210,8 +231,9 @@ champs:
     type: select
     groupe: Conditions
     libelle: "Conditions de paiement"
-    options: [COMPTANT, 30_DAYS, 45_DAYS, 60_DAYS, END_OF_MONTH, 50_50, 30_70]
+    options: [COMPTANT, 30_DAYS, 45_DAYS, 60_DAYS, END_OF_MONTH, 50_50, 30_70, "30_50_20"]
     defaut: COMPTANT
+    description: "50_50 = 50% commande + 50% livraison ; 30_70 = 30% commande + 70% livraison ; 30_50_20 = 30% commande + 50% livraison + 20% solde réception"
 
   - nom: payment_terms_text
     type: text
@@ -298,6 +320,16 @@ champs:
     groupe: Signature
     libelle: "IP acceptation CGV"
 
+  # Multi-signataires (additif) : liste JSON de personnes devant signer.
+  # Vide ou 1 seul → acceptation simple (comportement historique inchangé).
+  # ≥ 2 → le devis n'est pleinement accepté que lorsque TOUS ont signé.
+  # Moteur : moteur/signataires.py
+  - nom: signataires
+    type: json
+    groupe: Signature
+    libelle: "Signataires (multi)"
+    aide: "Personnes devant signer le devis. Plusieurs = signature conjointe requise."
+
   # ==========================================================================
   # CONVERSION FACTURE
   # ==========================================================================
@@ -356,6 +388,11 @@ champs:
     libelle: "Nombre de vues"
     defaut: 0
 
+  - nom: email_ouvert_le
+    type: datetime
+    groupe: Portail
+    libelle: "Email ouvert le"
+
   - nom: pdf_url
     type: text
     groupe: Portail
@@ -370,6 +407,7 @@ champs:
     libelle: "Statut"
     options:
       - BROUILLON
+      - A_VALIDER
       - VALIDE
       - ENVOYE
       - VU
@@ -432,6 +470,62 @@ champs:
     libelle: "Retenue de garantie"
     suites: [AZALBTP]
 
+  - nom: tva_btp_applicable
+    type: boolean
+    groupe: BTP
+    libelle: "Autoliquidation TVA (sous-traitance BTP)"
+    defaut: false
+    suites: [AZALBTP]
+
+  - nom: tva_btp_mention_legale
+    type: text
+    groupe: BTP
+    libelle: "Mention autoliquidation"
+    defaut: "Autoliquidation de la TVA par le preneur assujetti - Article 283-2 nonies du CGI"
+    suites: [AZALBTP]
+
+  # --- Modèle réutilisable ---
+  - nom: est_modele
+    type: boolean
+    groupe: Modèle
+    libelle: "Modèle réutilisable"
+    description: "Si coché, ce devis sert de modèle (exclu de la liste active ; dupliquable en nouveau devis)."
+    defaut: false
+
+  # --- Versioning formel (chaînage des révisions) ---
+  - nom: version
+    type: number
+    groupe: Version
+    libelle: "Version"
+    defaut: 1
+  - nom: devis_parent_id
+    type: relation
+    relation: Devis
+    groupe: Version
+    libelle: "Devis d'origine (v1)"
+    obligatoire: false
+  - nom: version_courante
+    type: boolean
+    groupe: Version
+    libelle: "Version courante"
+    defaut: true
+  - nom: remplace_par_id
+    type: relation
+    relation: Devis
+    groupe: Version
+    libelle: "Remplacé par la version"
+    obligatoire: false
+
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
 # =============================================================================
 # INDEX
 # =============================================================================
@@ -465,7 +559,6 @@ affichage_liste:
   - date
   - validity_date
   - total
-  - total_ttc
   - status
 
 # =============================================================================
@@ -474,33 +567,37 @@ affichage_liste:
 
 workflow:
   BROUILLON -> VALIDE: "Valider"
+  BROUILLON -> A_VALIDER: "Soumettre à validation"
+  BROUILLON -> ENVOYE: "Envoyer au client"
+  BROUILLON -> ACCEPTE: "Accepté par client"
+  BROUILLON -> REFUSE: "Refusé par client"
+  BROUILLON -> ANNULE: "Annuler"
+  A_VALIDER -> VALIDE: "Valider"
+  A_VALIDER -> REFUSE: "Rejeter"
+  A_VALIDER -> BROUILLON: "Repasser en brouillon"
   VALIDE -> ENVOYE: "Envoyer au client"
+  VALIDE -> ACCEPTE: "Accepté par client"
+  VALIDE -> REFUSE: "Refusé par client"
+  VALIDE -> ANNULE: "Annuler"
   VALIDE -> BROUILLON: "Repasser en brouillon"
   ENVOYE -> VU: "Vu par client"
   ENVOYE -> ACCEPTE: "Accepté par client"
   ENVOYE -> REFUSE: "Refusé par client"
   ENVOYE -> BROUILLON: "Modifier (nouvelle version)"
+  ENVOYE -> ANNULE: "Annuler"
   VU -> ACCEPTE: "Accepté par client"
   VU -> REFUSE: "Refusé par client"
   VU -> BROUILLON: "Modifier (nouvelle version)"
+  VU -> ANNULE: "Annuler"
   ACCEPTE -> FACTURE: "Convertir en facture"
   ACCEPTE -> ARCHIVE: "Archiver"
   REFUSE -> BROUILLON: "Relancer (nouvelle version)"
   REFUSE -> ARCHIVE: "Archiver"
   FACTURE -> ARCHIVE: "Archiver"
-  BROUILLON -> ANNULE: "Annuler"
 
 # =============================================================================
 # ACTIONS
 # =============================================================================
-
-actions:
-  - envoyer_devis
-  - envoyer_signature
-  - exporter_pdf
-  - dupliquer
-  - convertir_facture
-  - relancer_client
 
 # =============================================================================
 # NOTIFICATIONS
@@ -530,3 +627,91 @@ notifications:
     condition: validity_date < now AND status == ENVOYE
     destinataires: [assigned_to]
     message: "Devis {{number}} expiré — relancer le client ?"
+
+# =============================================================================
+# ACTIONS WORKFLOW (no-code v2 — 2026-06-05)
+# =============================================================================
+actions:
+  - code: valider
+    label: "Valider (interne)"
+    icone: check
+    style: primary
+    visible_si:
+      status: [BROUILLON, A_VALIDER]
+    set_fields:
+      status: VALIDE
+    confirm: "Valider ce devis ?"
+
+  - code: envoyer_client
+    label: "Envoyer au client"
+    icone: send
+    style: success
+    visible_si:
+      status: [BROUILLON, VALIDE]
+    modal: envoyerDevisClient
+
+  - code: accepte
+    label: "Accepté par le client"
+    icone: check
+    style: success
+    visible_si:
+      status: [VALIDE, ENVOYE, VU]
+    modal: devisAccepte
+
+  - code: refuse
+    label: "Devis refusé"
+    icone: x
+    style: danger
+    visible_si:
+      status: [VALIDE, ENVOYE, VU]
+    modal: devisRefuse
+
+  - code: convertir_facture
+    label: "Convertir en facture"
+    icone: archive
+    style: primary
+    visible_si:
+      status: [ACCEPTE]
+    modal: convertirDevisEnFacture
+  - code: creer_nouvelle_version
+    label: "Nouvelle version"
+    icone: copy
+    style: secondary
+    confirm: "Créer une nouvelle version de ce devis ? La version actuelle sera conservée en historique."
+    visible_si:
+      status: [ENVOYE, VU, REFUSE]
+  - code: annule
+    label: "Devis annulé"
+    icone: x
+    style: secondary
+    visible_si:
+      status: [BROUILLON, VALIDE, ENVOYE, VU]
+    modal: devisAnnule
+
+  - code: non_repondu
+    label: "Devis non répondu"
+    icone: archive
+    style: warning
+    visible_si:
+      status: [ENVOYE, VU]
+    modal: devisNonRepondu
+
+  - code: envoyer_courrier
+    label: "Envoyer par courrier"
+    icone: send
+    style: secondary
+    visible_si:
+      status: [BROUILLON, VALIDE]
+    modal: envoyerDevisCourrier
+
+  - code: remettre_brouillon
+    label: "Remettre en brouillon"
+    icone: undo
+    style: secondary
+    visible_si:
+      status: [VALIDE, A_VALIDER, ENVOYE, VU, REFUSE]
+    set_fields:
+      status: BROUILLON
+      statut: BROUILLON
+    confirm: "Remettre ce devis en brouillon ? Il redeviendra modifiable."
+

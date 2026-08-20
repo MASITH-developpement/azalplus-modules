@@ -1,0 +1,101 @@
+# =============================================================================
+# AZALPLUS - Module Assemblées Générales (copropriété)
+# =============================================================================
+# Matérialise les actions convoquer_ag / generer_pv_ag de copropriete.yml.
+# Étape "Moyen" : l'AG comme entité (convocation, quorum, PV). Le vote
+# résolution par résolution pondéré aux tantièmes = étape ultérieure.
+# Suite: AZALIMMO
+
+nom: Assemblée Générale
+nom_pluriel: Assemblées Générales
+icone: users
+menu: "Immobilier — Syndic"
+description: "Assemblées générales de copropriété"
+suites: [AZALIMMO]
+ordre_menu: 8
+
+workflow:
+  "CONVOQUEE -> TENUE": "Clôturer la séance"
+  "TENUE -> PV_DIFFUSE": "Diffuser le PV"
+  "CONVOQUEE -> ANNULEE": "Annuler"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "AG-"
+  - nom: copropriete_id
+    type: relation
+    groupe: Identification
+    libelle: "Copropriété"
+    relation: copropriete
+    obligatoire: true
+  - nom: type_ag
+    type: select
+    groupe: Identification
+    libelle: "Type d'assemblée"
+    options: ["Ordinaire", "Extraordinaire"]
+    defaut: "Ordinaire"
+  - nom: date_ag
+    type: date
+    groupe: Séance
+    libelle: "Date de l'AG"
+  - nom: lieu
+    type: text
+    groupe: Séance
+    libelle: "Lieu"
+  - nom: ordre_du_jour
+    type: textarea
+    groupe: Séance
+    libelle: "Ordre du jour"
+  - nom: nb_presents
+    type: number
+    groupe: Quorum
+    libelle: "Copropriétaires présents"
+  - nom: nb_pouvoirs
+    type: number
+    groupe: Quorum
+    libelle: "Pouvoirs"
+  - nom: tantiemes_presents
+    type: number
+    groupe: Quorum
+    libelle: "Tantièmes représentés"
+  - nom: quorum_atteint
+    type: boolean
+    groupe: Quorum
+    libelle: "Quorum atteint"
+    defaut: false
+  - nom: resolutions
+    type: textarea
+    groupe: Décisions
+    libelle: "Résolutions votées"
+  - nom: pv_redige
+    type: boolean
+    groupe: Décisions
+    libelle: "PV rédigé"
+    defaut: false
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [CONVOQUEE, TENUE, PV_DIFFUSE, ANNULEE]
+    defaut: CONVOQUEE
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, copropriete_id, type_ag, date_ag, statut]
+
+actions:
+  - convoquer
+  - generer_pv

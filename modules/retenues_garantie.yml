@@ -1,13 +1,7 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # AZALPLUS - Module Retenues de Garantie BTP
 nom: Retenues de Garantie
 icone: shield-check
-menu: BTP
+menu: "BTP — Marché public"
 description: Gestion des retenues de garantie conformement a la Loi 71-584
 suites: [AZALBTP]
 
@@ -70,7 +64,7 @@ champs:
     type: relation
     groupe: Relations
     obligatoire: false
-    relation: SituationsTravaux
+    relation: situations_travaux
     description: Situation de travaux d'origine
     autocompletion: true
 
@@ -165,6 +159,15 @@ champs:
     groupe: Notes
     obligatoire: false
     description: Notes
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 workflow:
   active -> demandee: action demander_liberation

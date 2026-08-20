@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Utilisateurs
 # =============================================================================
@@ -48,16 +42,26 @@ champs:
   - nom: role
     type: select
     groupe: Identification
-    libelle: "Role (legacy)"
+    libelle: "Rôle"
+    # ⚠️ Codes CANONIQUES du moteur RBAC (config/profils/ + permissions.yml).
+    # Les anciens libellés ("Administrateur", "Utilisateur"…) ne correspondaient
+    # à AUCUN rôle du moteur -> droits jamais appliqués (audit 2026-07-06).
+    # Garder cette liste alignée sur les profils assignables (list_profiles()).
     options:
-      - Administrateur
-      - Manager
-      - Commercial
-      - Comptable
-      - Technicien
-      - Utilisateur
-    defaut: Utilisateur
-    aide: "Compatibilite legacy. Utilisez plutot le champ Profil ci-dessous."
+      - admin
+      - manager
+      - commercial
+      - comptable
+      - technicien
+      - chef_chantier
+      - rh
+      - achats
+      - standardiste
+      - assistant_direction
+      - aide_comptable
+      - lecture_seule
+    defaut: lecture_seule
+    aide: "Détermine ce que l'utilisateur voit et peut faire. admin = tout ; technicien = ses interventions ; lecture_seule = consultation. Détail des droits : page Rôles & droits."
 
   - nom: profil_code
     type: text
@@ -83,6 +87,13 @@ champs:
     libelle: "Actif"
     defaut: true
 
+  - nom: toujours_disponible
+    type: boolean
+    groupe: Statut
+    libelle: "Toujours disponible (alertes même appli fermée)"
+    description: "Si décoché (défaut), les alertes (ex: heure de partir) ne sonnent que l'appli ouverte — respect du droit à la déconnexion. Cocher pour recevoir le push même hors connexion (astreinte)."
+    defaut: false
+
   - nom: derniere_connexion
     type: datetime
     groupe: Activite
@@ -97,6 +108,15 @@ champs:
       - Inactif
       - Bloque
     defaut: Actif
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 affichage_liste:
   - code

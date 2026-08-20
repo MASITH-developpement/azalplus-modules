@@ -1,0 +1,87 @@
+# =============================================================================
+# AZALPLUS - Module DPGF (Décomposition du Prix Global et Forfaitaire)
+# =============================================================================
+# Pièce du marché de travaux : décompose le prix par LOT puis par POSTE.
+# Les postes sont des lignes (module dpgf_postes) reliées au DPGF et groupées
+# par lot. Totaux (par lot + général) calculés via l'action « calculer ».
+# Suite: AZALBTP
+
+nom: DPGF
+nom_pluriel: DPGF
+icone: list-tree
+menu: "BTP — Marché public"
+description: "Décomposition du Prix Global et Forfaitaire (par lot et poste)"
+suites: [AZALBTP]
+ordre_menu: 9
+
+workflow:
+  "BROUILLON -> CALCULE": "Calculer les totaux"
+  "CALCULE -> VALIDE": "Valider"
+  "CALCULE -> BROUILLON": "Rouvrir"
+  "VALIDE -> BROUILLON": "Rouvrir"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "DPGF-"
+  - nom: chantier_id
+    type: relation
+    groupe: Identification
+    libelle: "Chantier"
+    relation: chantiers
+  - nom: objet
+    type: text
+    groupe: Identification
+    libelle: "Objet du marché"
+  - nom: type_marche
+    type: select
+    groupe: Identification
+    libelle: "Type de marché"
+    options: ["Privé", "Public"]
+    defaut: "Privé"
+  - nom: date_etablissement
+    type: date
+    groupe: Identification
+    libelle: "Date d'établissement"
+  - nom: nb_lots
+    type: number
+    groupe: Totaux
+    libelle: "Nombre de lots"
+    readonly: true
+  - nom: nb_postes
+    type: number
+    groupe: Totaux
+    libelle: "Nombre de postes"
+    readonly: true
+  - nom: montant_ht
+    type: money
+    groupe: Totaux
+    libelle: "Montant total HT"
+    readonly: true
+    aide: "Somme des postes (calcul auto via « Calculer les totaux »)"
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [BROUILLON, CALCULE, VALIDE]
+    defaut: BROUILLON
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, chantier_id, objet, nb_lots, montant_ht, statut]
+
+actions:
+  - calculer
+  - generer_pdf

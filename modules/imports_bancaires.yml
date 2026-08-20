@@ -1,0 +1,76 @@
+# =============================================================================
+# AZALPLUS - Historique des imports bancaires
+# =============================================================================
+# Journal des relevés importés (fichier ou copier-coller) : 1 ligne par import,
+# pour répondre à « ce relevé a-t-il déjà été importé ? ». Écrit par
+# l'endpoint POST /api/v1/import-bancaire/importer et affiché sur /ui/banque/import.
+
+nom: Imports bancaires
+nom_pluriel: Historique des imports
+icone: upload
+menu: Trésorerie
+description: "Journal des relevés bancaires importés"
+ordre_menu: 8
+
+liste_colonnes:
+  - date_import
+  - compte_id
+  - nom_fichier
+  - format
+  - nb_importes
+  - nb_doublons
+  - statut
+
+tri_defaut: date_import
+ordre_defaut: desc
+
+champs:
+  - nom: date_import
+    type: datetime
+    groupe: Import
+    libelle: "Date de l'import"
+    obligatoire: true
+    defaut: now
+
+  - nom: compte_id
+    type: relation
+    groupe: Import
+    libelle: "Compte"
+    relation: comptes_bancaires
+
+  - nom: nom_fichier
+    type: text
+    groupe: Import
+    libelle: "Fichier"
+
+  - nom: format
+    type: text
+    groupe: Import
+    libelle: "Format"
+
+  - nom: nb_importes
+    type: number
+    groupe: Résultat
+    libelle: "Nouvelles lignes"
+    defaut: 0
+
+  - nom: nb_doublons
+    type: number
+    groupe: Résultat
+    libelle: "Déjà présentes"
+    defaut: 0
+
+  - nom: statut
+    type: select
+    groupe: Résultat
+    libelle: "Statut"
+    options:
+      - OK
+      - PARTIEL
+      - ERREUR
+    defaut: OK
+
+  - nom: message
+    type: textarea
+    groupe: Résultat
+    libelle: "Détail"

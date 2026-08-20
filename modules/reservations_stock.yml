@@ -1,0 +1,72 @@
+nom: Réservations de stock
+nom_pluriel: Réservations de stock
+icone: lock
+menu: Stock
+description: "Journal des réservations de stock (ledger) — trace chaque réservation de produit par commande. Le compteur stock_reserve de l'inventaire reste la source ATP rapide ; cette table est l'historique auditable."
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Numéro"
+    obligatoire: false
+    auto_genere: true
+    prefixe: "RES-"
+
+  - nom: commande_id
+    type: relation
+    relation: Commandes
+    groupe: Origine
+    libelle: "Commande"
+
+  - nom: reference_commande
+    type: text
+    groupe: Origine
+    libelle: "Réf. commande"
+
+  - nom: produit_id
+    type: relation
+    relation: Produits
+    groupe: Produit
+    libelle: "Produit"
+
+  - nom: produit_designation
+    type: text
+    groupe: Produit
+    libelle: "Désignation"
+
+  - nom: quantite
+    type: number
+    groupe: Produit
+    libelle: "Quantité réservée"
+
+  - nom: statut
+    type: select
+    groupe: Statut
+    options: [ACTIVE, LIBEREE, CONSOMMEE]
+    defaut: ACTIVE
+    libelle: "Statut"
+
+  - nom: date_reservation
+    type: date
+    groupe: Suivi
+    libelle: "Date de réservation"
+
+  - nom: date_cloture
+    type: date
+    groupe: Suivi
+    libelle: "Date de clôture (libérée/consommée)"
+
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+
+liste_colonnes:
+  - numero
+  - reference_commande
+  - produit_designation
+  - quantite
+  - statut
+  - date_reservation

@@ -1,0 +1,46 @@
+nom: Messages Assistant Direction
+icone: message-circle
+menu: AZALIA
+description: "Historique des conversations avec l'assistant personnel direction (Marceau). Une ligne = un message (user ou assistant), scopé tenant + utilisateur."
+
+champs:
+  - nom: conversation_id
+    type: text
+    obligatoire: true
+    label: "ID conversation"
+    description: "Identifiant UUID de la conversation (regroupe plusieurs messages)"
+
+  - nom: user_id
+    type: relation
+    relation: Utilisateurs
+    obligatoire: true
+    label: "Utilisateur"
+    description: "Utilisateur (admin/créateur) à qui appartient la conversation"
+
+  - nom: role
+    type: select
+    options: [user, assistant]
+    defaut: user
+    obligatoire: true
+    label: "Émetteur"
+    description: "Émetteur du message : utilisateur ou assistant IA"
+
+  - nom: contenu
+    type: textarea
+    obligatoire: true
+    label: "Contenu"
+
+  - nom: tokens_utilises
+    type: number
+    label: "Tokens utilisés"
+
+  - nom: mistral_modele
+    type: text
+    label: "Modèle IA"
+    description: "Modèle ayant produit la réponse (ex: open-mistral-nemo)"
+
+liste_colonnes:
+  - conversation_id
+  - user_id
+  - role
+  - contenu

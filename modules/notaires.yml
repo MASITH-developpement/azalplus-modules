@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Notaires
 # =============================================================================
@@ -13,10 +7,14 @@
 nom: Notaires
 nom_pluriel: Notaires
 icone: scale
-menu: Immobilier
+menu: "Immobilier — Transaction"
 description: "Notaires partenaires"
 ordre_menu: 5
 suites: [AZALIMMO]
+
+workflow:
+  "Actif -> Inactif": "Désactiver"
+  "Inactif -> Actif": "Réactiver"
 
 champs:
   - nom: code
@@ -151,6 +149,15 @@ champs:
       - Actif
       - Inactif
     defaut: Actif
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 affichage_liste:
   - code

@@ -1,0 +1,115 @@
+# =============================================================================
+# AZALPLUS - Module Appels de fonds (copropriété)
+# =============================================================================
+# Matérialise l'action "appel_fonds" de copropriete.yml (qui n'avait pas
+# d'entité). Un appel de fonds par copropriétaire/lot et par période.
+# Suite: AZALIMMO
+
+nom: Appel de fonds
+nom_pluriel: Appels de fonds
+icone: hand-coins
+menu: "Immobilier — Syndic"
+description: "Appels de fonds de copropriété"
+suites: [AZALIMMO]
+ordre_menu: 7
+
+workflow:
+  "EMIS -> PAYE": "Marquer payé"
+  "EMIS -> RETARD": "Marquer en retard"
+  "RETARD -> PAYE": "Marquer payé"
+  "EMIS -> ANNULE": "Annuler"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "AF-"
+  - nom: copropriete_id
+    type: relation
+    groupe: Identification
+    libelle: "Copropriété"
+    relation: copropriete
+    obligatoire: true
+  - nom: lot_id
+    type: relation
+    groupe: Identification
+    libelle: "Lot"
+    relation: lots_copropriete
+  - nom: coproprietaire_id
+    type: relation
+    groupe: Identification
+    libelle: "Copropriétaire"
+    relation: clients
+  - nom: type_appel
+    type: select
+    groupe: Détails
+    libelle: "Type d'appel"
+    options: ["Budget prévisionnel", "Travaux", "Fonds travaux (ALUR)", "Régularisation de charges"]
+    defaut: "Budget prévisionnel"
+  - nom: periode
+    type: text
+    groupe: Détails
+    libelle: "Période (ex: T2 2026)"
+    obligatoire: true
+  - nom: date_appel
+    type: date
+    groupe: Dates
+    libelle: "Date d'appel"
+  - nom: date_echeance
+    type: date
+    groupe: Dates
+    libelle: "Date d'échéance"
+  - nom: montant
+    type: money
+    groupe: Montants
+    libelle: "Montant appelé"
+    obligatoire: true
+  - nom: montant_paye
+    type: money
+    groupe: Montants
+    libelle: "Montant payé"
+  - nom: date_paiement
+    type: date
+    groupe: Montants
+    libelle: "Date de paiement"
+  - nom: solde
+    type: money
+    groupe: Montants
+    libelle: "Solde dû"
+    readonly: true
+  - nom: date_relance
+    type: date
+    groupe: Relance
+    libelle: "Dernière relance"
+    readonly: true
+  - nom: nb_relances
+    type: number
+    groupe: Relance
+    libelle: "Nombre de relances"
+    readonly: true
+    defaut: 0
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [EMIS, PAYE, RETARD, ANNULE]
+    defaut: EMIS
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, copropriete_id, coproprietaire_id, type_appel, periode, montant, statut]
+
+actions:
+  - generer_pdf
+  - relancer

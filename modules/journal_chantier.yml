@@ -1,0 +1,110 @@
+# =============================================================================
+# AZALPLUS - Module Journal de chantier (carnet de bord)
+# =============================================================================
+# Journal de chantier réglementaire : une entrée par jour et par chantier, avec
+# météo, effectif, avancement, intempéries (utile pour justifier les délais) et
+# photos horodatées. Distinct du rapport journalier technicien (heures/km).
+# Suite: AZALBTP
+
+nom: Journal de chantier
+nom_pluriel: Journaux de chantier
+icone: clipboard-list
+menu: BTP
+description: "Carnet de bord du chantier (météo, effectif, avancement, photos)"
+suites: [AZALBTP]
+ordre_menu: 11
+
+workflow:
+  "BROUILLON -> VALIDE": "Valider l'entrée"
+  "VALIDE -> BROUILLON": "Rouvrir"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "JC-"
+  - nom: chantier_id
+    type: relation
+    groupe: Identification
+    libelle: "Chantier"
+    relation: chantiers
+    obligatoire: true
+  - nom: date_jour
+    type: date
+    groupe: Identification
+    libelle: "Date"
+    obligatoire: true
+  - nom: meteo
+    type: select
+    groupe: Conditions
+    libelle: "Météo"
+    options: ["Ensoleillé", "Nuageux", "Pluie", "Neige", "Gel", "Vent fort", "Brouillard"]
+  - nom: temperature
+    type: number
+    groupe: Conditions
+    libelle: "Température (°C)"
+  - nom: intemperie
+    type: boolean
+    groupe: Conditions
+    libelle: "Journée d'intempérie (arrêt)"
+    aide: "Cocher si les travaux ont été arrêtés : justifie une prolongation de délai."
+  - nom: effectif
+    type: number
+    groupe: Présences
+    libelle: "Effectif présent"
+  - nom: entreprises_presentes
+    type: textarea
+    groupe: Présences
+    libelle: "Entreprises / sous-traitants présents"
+  - nom: avancement
+    type: textarea
+    groupe: Activité
+    libelle: "Travaux réalisés ce jour"
+  - nom: materiel_sur_site
+    type: textarea
+    groupe: Activité
+    libelle: "Matériel / engins sur site"
+  - nom: incidents
+    type: textarea
+    groupe: Activité
+    libelle: "Incidents / aléas / retards"
+  - nom: observations
+    type: textarea
+    groupe: Activité
+    libelle: "Observations"
+  - nom: photo_1
+    type: image
+    groupe: Photos
+    libelle: "Photo 1"
+  - nom: photo_2
+    type: image
+    groupe: Photos
+    libelle: "Photo 2"
+  - nom: photo_3
+    type: image
+    groupe: Photos
+    libelle: "Photo 3"
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [BROUILLON, VALIDE]
+    defaut: BROUILLON
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, chantier_id, date_jour, meteo, effectif, statut]
+
+actions:
+  - generer_pdf

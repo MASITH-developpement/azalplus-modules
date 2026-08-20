@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 nom: Recouvrement
 icone: alert-triangle
 menu: Finance
@@ -269,6 +263,15 @@ champs:
   - nom: historique
     type: textarea
     label: "Historique des actions"
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 workflow:
   EN_COURS -> EN_ATTENTE_AR: action envoyer_recommande

@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Veille Appels d'Offres (Dashboard)
 # =============================================================================
@@ -178,6 +172,15 @@ champs:
     obligatoire: false
     relation: "Appels d'Offres"
     description: "Lien vers le dossier AO complet (si GO)"
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 # =============================================================================
 # COLONNES VUE TABLEAU DE BORD

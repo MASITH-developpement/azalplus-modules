@@ -1,0 +1,107 @@
+# =============================================================================
+# AZALPLUS - Module Compte rendu de gérance (CRG)
+# =============================================================================
+# Relevé périodique reversé au propriétaire : loyers encaissés − honoraires de
+# gestion − charges payées = net reversé. Cœur du mandat de gérance.
+# Suite: AZALIMMO
+
+nom: Compte rendu de gérance
+nom_pluriel: Comptes rendus de gérance
+icone: file-text
+menu: Immobilier
+description: "Comptes rendus de gérance (reversement propriétaire)"
+suites: [AZALIMMO]
+ordre_menu: 16
+
+workflow:
+  "BROUILLON -> CALCULE": "Calculer"
+  "CALCULE -> REVERSE": "Marquer reversé"
+  "CALCULE -> BROUILLON": "Rouvrir"
+
+champs:
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Référence"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "CRG-"
+  - nom: mandat_id
+    type: relation
+    groupe: Identification
+    libelle: "Mandat de gestion"
+    relation: mandats_gestion
+    obligatoire: true
+  - nom: proprietaire_id
+    type: relation
+    groupe: Identification
+    libelle: "Propriétaire"
+    relation: clients
+  - nom: bien_id
+    type: relation
+    groupe: Identification
+    libelle: "Bien"
+    relation: immobilier
+  - nom: annee
+    type: text
+    groupe: Période
+    libelle: "Année"
+    aide: "ex: 2026"
+    obligatoire: true
+  - nom: periode
+    type: text
+    groupe: Période
+    libelle: "Période (libellé)"
+    aide: "ex: 2e trimestre 2026"
+  - nom: total_loyers_encaisses
+    type: money
+    groupe: Décompte
+    libelle: "Loyers encaissés"
+    readonly: true
+    aide: "Somme des quittances payées de la période (calcul auto)"
+  - nom: taux_honoraires
+    type: number
+    groupe: Décompte
+    libelle: "Taux d'honoraires de gestion (%)"
+    readonly: true
+  - nom: honoraires_gestion
+    type: money
+    groupe: Décompte
+    libelle: "Honoraires de gestion"
+    readonly: true
+  - nom: total_charges
+    type: money
+    groupe: Décompte
+    libelle: "Charges payées pour le propriétaire"
+    aide: "Saisir les dépenses avancées (travaux, copro...) à déduire"
+  - nom: net_a_reverser
+    type: money
+    groupe: Décompte
+    libelle: "Net à reverser au propriétaire"
+    readonly: true
+  - nom: date_reversement
+    type: date
+    groupe: Reversement
+    libelle: "Date de reversement"
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options: [BROUILLON, CALCULE, REVERSE]
+    defaut: BROUILLON
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste: [numero, proprietaire_id, bien_id, periode, total_loyers_encaisses, net_a_reverser, statut]
+
+actions:
+  - calculer_crg
+  - generer_pdf

@@ -1,0 +1,76 @@
+# =============================================================================
+# AZALIA — Apprentissages supervisés (mémoire RAG)
+# =============================================================================
+# Chaque ligne = UN exemple validé qui sert ensuite de contexte (RAG léger) à
+# l'orchestrateur pour ses prochaines prédictions de playbook.
+#
+# Boucle :
+#   1) L'orchestrateur propose un playbook (proposition).
+#   2) L'humain valide CORRECT, INCORRECT (avec correction) ou NOUVEAU (cas
+#      jamais vu).
+#   3) On enregistre ici (decision_retenue) -> le RAG s'enrichit.
+#
+# RAG léger (cf. feedback_rag_lightweight en mémoire) : on ne stocke QUE la
+# signature de l'événement + la décision retenue, JAMAIS le payload brut
+# complet (le payload reste dans azalia_evenements).
+#
+# Multi-tenant : `tenant_id` injecté automatiquement par le moteur.
+# =============================================================================
+
+nom: Apprentissages AZALIA
+icone: brain
+menu: AZALIA
+description: "Mémoire d'apprentissage supervisée de l'orchestrateur AZALIA. Sert de RAG léger pour les futures prédictions de playbook."
+
+champs:
+  - nom: evenement_id
+    type: relation
+    label: "Événement source"
+    relation: azalia_evenements
+    description: "Événement qui a produit cet exemple d'apprentissage"
+
+  - nom: signature_evenement
+    type: text
+    obligatoire: true
+    label: "Signature"
+    description: "Hash court de l'événement (type + extrait normalisé) — clé de regroupement RAG"
+
+  - nom: resume_evenement
+    type: textarea
+    label: "Résumé de l'événement"
+    description: "Résumé court (1-2 phrases) qui sert de snippet RAG. JAMAIS le payload complet."
+
+  - nom: proposition
+    type: text
+    label: "Proposition orchestrateur"
+    description: "Playbook initialement proposé par l'orchestrateur"
+
+  - nom: decision_retenue
+    type: text
+    obligatoire: true
+    label: "Décision retenue"
+    description: "Playbook finalement retenu (après éventuelle correction humaine)"
+
+  - nom: feedback
+    type: select
+    options: [CORRECT, INCORRECT, NOUVEAU]
+    defaut: CORRECT
+    label: "Verdict humain"
+    description: "CORRECT = bonne proposition / INCORRECT = corrigé / NOUVEAU = cas inédit"
+
+  - nom: confiance
+    type: number
+    label: "Confiance (0-1)"
+    description: "Confiance de l'orchestrateur sur la proposition initiale"
+
+  - nom: valide_par
+    type: text
+    label: "Validé par"
+    description: "Identifiant utilisateur ayant tranché (audit_log porte le détail)"
+
+liste_colonnes:
+  - signature_evenement
+  - proposition
+  - decision_retenue
+  - feedback
+  - confiance

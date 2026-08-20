@@ -1,0 +1,361 @@
+# =============================================================================
+# AZALPLUS - Module Demandes de Prix Fournisseurs (RFQ / Consultation)
+# =============================================================================
+# Chaînon manquant entre "Demandes d'achat" (amont interne) et
+# "Commandes fournisseurs" (engagement). On consulte un fournisseur pour
+# obtenir un prix AVANT de commander, puis on compare les offres reçues.
+#
+# Modèle : 1 demande = 1 fournisseur consulté.
+#   - Pour consulter plusieurs fournisseurs sur le MÊME besoin, on partage la
+#     même "reference_consultation" -> le comparatif = la liste filtrée sur
+#     cette référence, triée par montant TTC.
+#   - Bouton "Dupliquer" pour créer la même demande vers un autre fournisseur.
+#
+# SÉCURITÉ / ISOLEMENT (règles absolues AZALPLUS) :
+#   - tenant_id  : injecté par le moteur (jamais déclaré ici) -> isolement tenant
+#   - societe_id : multi_tenant: true -> isolement par société (intra-tenant)
+#   - par utilisateur : RBAC moteur (droits par profil) + created_by/demandeur_id
+#   - AUCUN acces: createur_only (réservé aux entités système) : document métier
+#     partagé au sein de la société (le valideur doit pouvoir le voir).
+#
+# NO-CODE / CENTRALISATION :
+#   - 100% YAML : CRUD, liste, formulaire à lignes, workflow générés par le moteur
+#   - Rendu via charte centralisée (charte_sidebar / charte_document_form) :
+#     zéro HTML/CSS custom, zéro couleur/taille en dur (AZA-CSS-001).
+# =============================================================================
+
+nom: Demandes de Prix
+nom_pluriel: Demandes de Prix
+genre: feminin
+icone: file-search
+menu: Achats
+description: "Consultation des fournisseurs pour obtenir un prix avant commande"
+suites: [AZALBTP, AZALIMMO, AZALMED, AZALCOFFRE, AZALHOTEL, AZALRESTAU]
+ordre_menu: 2.5
+
+champs:
+  # ---------------------------------------------------------------------------
+  # IDENTIFICATION
+  # ---------------------------------------------------------------------------
+  - nom: numero
+    type: text
+    groupe: Identification
+    libelle: "Numero"
+    obligatoire: true
+    unique: true
+    auto_genere: true
+    prefixe: "DP-"
+
+  - nom: reference_consultation
+    type: text
+    groupe: Identification
+    libelle: "Référence consultation"
+    recherche: true
+    description: "Même référence pour tous les fournisseurs consultés sur un même besoin (permet le comparatif)"
+
+  - nom: objet
+    type: text
+    groupe: Identification
+    libelle: "Objet de la demande"
+    # Optionnel : ne bloque pas la création (les lignes décrivent déjà le besoin).
+    obligatoire: false
+
+  - nom: fournisseur_id
+    type: relation
+    groupe: Identification
+    libelle: "Fournisseur consulté"
+    relation: fournisseurs
+    obligatoire: true
+
+  - nom: chantier_id
+    type: relation
+    groupe: Identification
+    libelle: "Chantier"
+    relation: chantiers
+
+  # ---------------------------------------------------------------------------
+  # ORIGINE / TRAÇABILITÉ
+  # ---------------------------------------------------------------------------
+  - nom: demande_achat_id
+    type: relation
+    groupe: Origine
+    libelle: "Demande d'achat d'origine"
+    relation: demandes_achat
+
+  - nom: demandeur_id
+    type: relation
+    groupe: Origine
+    libelle: "Demandeur / responsable"
+    relation: employes
+
+  # ---------------------------------------------------------------------------
+  # DATES
+  # ---------------------------------------------------------------------------
+  - nom: date_demande
+    type: date
+    groupe: Dates
+    libelle: "Date de la demande"
+    obligatoire: true
+    defaut: today
+
+  - nom: date_limite_reponse
+    type: date
+    groupe: Dates
+    libelle: "Réponse attendue avant"
+
+  - nom: date_relance
+    type: date
+    groupe: Dates
+    libelle: "Dernière relance"
+
+  - nom: date_reponse
+    type: date
+    groupe: Dates
+    libelle: "Date de réponse reçue"
+
+  # ---------------------------------------------------------------------------
+  # RELANCES (pilotage du scheduler de relance auto)
+  # ---------------------------------------------------------------------------
+  - nom: relances_auto
+    type: boolean
+    groupe: Relances
+    libelle: "Relances automatiques"
+    defaut: true
+    description: "Décochez pour ne plus relancer ce fournisseur automatiquement"
+
+  - nom: nombre_relances
+    type: number
+    groupe: Relances
+    libelle: "Nombre de relances envoyées"
+    defaut: 0
+    lecture_seule: true
+
+  # ---------------------------------------------------------------------------
+  # LIGNES (articles demandés) — voir bloc lignes: en bas
+  # ---------------------------------------------------------------------------
+  - nom: lignes
+    type: json
+    groupe: Contenu
+    libelle: "Articles demandés"
+    description: "[{produit_id, designation, quantite, unite, prix_propose_ht}]"
+
+  # ---------------------------------------------------------------------------
+  # RÉPONSE DU FOURNISSEUR (chiffrage reçu)
+  # ---------------------------------------------------------------------------
+  - nom: montant_ht
+    type: money
+    groupe: Réponse fournisseur
+    libelle: "Montant HT proposé"
+
+  - nom: montant_tva
+    type: money
+    groupe: Réponse fournisseur
+    libelle: "TVA"
+
+  - nom: montant_ttc
+    type: money
+    groupe: Réponse fournisseur
+    libelle: "Montant TTC proposé"
+
+  - nom: frais_port
+    type: money
+    groupe: Réponse fournisseur
+    libelle: "Frais de port"
+
+  - nom: delai_livraison_jours
+    type: number
+    groupe: Réponse fournisseur
+    libelle: "Délai de livraison (jours)"
+
+  - nom: validite_offre
+    type: date
+    groupe: Réponse fournisseur
+    libelle: "Offre valable jusqu'au"
+
+  - nom: conditions_paiement
+    type: select
+    groupe: Réponse fournisseur
+    libelle: "Conditions de paiement"
+    options:
+      - Comptant
+      - 30 jours
+      - 30 jours fin de mois
+      - 45 jours
+      - 60 jours
+    defaut: 30 jours
+
+  - nom: devise
+    type: select
+    groupe: Réponse fournisseur
+    libelle: "Devise"
+    options:
+      - EUR
+      - USD
+      - GBP
+      - CHF
+    defaut: EUR
+
+  - nom: devis_recu
+    type: file
+    groupe: Réponse fournisseur
+    libelle: "Devis reçu (PDF/photo)"
+
+  # ---------------------------------------------------------------------------
+  # DÉCISION
+  # ---------------------------------------------------------------------------
+  - nom: commande_fournisseur_id
+    type: relation
+    groupe: Décision
+    libelle: "Commande générée"
+    relation: commandes_fournisseurs
+
+  - nom: motif_rejet
+    type: textarea
+    groupe: Décision
+    libelle: "Motif du rejet"
+
+  # ---------------------------------------------------------------------------
+  # NOTES
+  # ---------------------------------------------------------------------------
+  - nom: notes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes"
+
+  - nom: notes_internes
+    type: textarea
+    groupe: Notes
+    libelle: "Notes internes"
+
+  # ---------------------------------------------------------------------------
+  # STATUT
+  # ---------------------------------------------------------------------------
+  - nom: statut
+    type: select
+    groupe: Statut
+    libelle: "Statut"
+    options:
+      - Brouillon
+      - Envoyée
+      - Relancée
+      - Réponse reçue
+      - Retenue
+      - Rejetée
+      - Convertie
+      - Annulée
+    defaut: Brouillon
+
+  # ---------------------------------------------------------------------------
+  # ISOLEMENT SOCIÉTÉ (multi-tenant intra-tenant) + langue
+  # ---------------------------------------------------------------------------
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
+
+affichage_liste:
+  - numero
+  - reference_consultation
+  - fournisseur_id
+  - objet
+  - montant_ttc
+  - delai_livraison_jours
+  - date_limite_reponse
+  - statut
+
+tri_defaut: reference_consultation
+tri_ordre: asc
+
+workflow:
+  Brouillon -> Envoyée: "Envoyer au fournisseur"
+  Envoyée -> Relancée: "Relancer"
+  Relancée -> Relancée: "Relancer à nouveau"
+  Envoyée -> Réponse reçue: "Saisir la réponse"
+  Relancée -> Réponse reçue: "Saisir la réponse"
+  Réponse reçue -> Retenue: "Retenir cette offre"
+  Réponse reçue -> Rejetée: "Rejeter"
+  Retenue -> Convertie: "Convertir en commande"
+  Brouillon -> Annulée: "Annuler"
+  Envoyée -> Annulée: "Annuler"
+  Relancée -> Annulée: "Annuler"
+
+actions:
+  - envoyer_fournisseur
+  - relancer
+  - imprimer
+  - dupliquer
+
+# =============================================================================
+# ALERTES MARCEAU — rappels contextuels par demande (data-driven)
+# La comparaison chiffrée des offres d'une consultation se fait via le tool
+# Marceau `comparer_offres_rfq` (classement déterministe, pas d'invention).
+# =============================================================================
+marceau:
+  alertes:
+    - si date_limite_reponse < aujourd'hui et statut in [Envoyée, Relancée]: "Pas de réponse — pensez à relancer le fournisseur"
+    - si statut = Réponse reçue: "Offre reçue — demandez à Marceau de comparer les offres de cette consultation"
+    - si validite_offre < aujourd'hui + 3 jours et statut = Réponse reçue: "Offre bientôt expirée — décidez rapidement"
+
+# =============================================================================
+# LIGNES — grille de saisie des articles demandés
+# Active la table éditable dans /ui/demandes-prix-fournisseurs/nouveau
+# prix_propose_ht : vide au départ, rempli quand le fournisseur répond.
+# =============================================================================
+
+lignes:
+  champs:
+    - nom: numero_ligne
+      type: number
+      libelle: "N° ligne"
+
+    - nom: produit_id
+      type: relation
+      libelle: "Produit"
+      relation: produits
+
+    - nom: code_produit
+      type: text
+      libelle: "Code"
+      autocompletion: true
+
+    - nom: designation
+      type: textarea
+      libelle: "Désignation"
+      obligatoire: true
+      autocompletion: true
+
+    - nom: quantite
+      type: number
+      libelle: "Quantité"
+      obligatoire: true
+      defaut: 1
+
+    - nom: unite
+      type: text
+      libelle: "Unité"
+      defaut: "U"
+
+    - nom: prix_propose_ht
+      type: money
+      libelle: "PU proposé HT"
+
+    - nom: remise_pct
+      type: number
+      libelle: "Remise %"
+      defaut: 0
+
+    - nom: tva_taux
+      type: number
+      libelle: "TVA %"
+      defaut: 20
+
+    - nom: total_ht
+      type: money
+      libelle: "Total HT"
+      auto_calcule: true

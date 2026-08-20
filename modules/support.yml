@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module Support 5 ETOILES++
 # =============================================================================
@@ -89,7 +83,7 @@ champs:
     type: relation
     groupe: Demandeur
     libelle: "Contact"
-    relation: crm_contacts
+    relation: contacts
 
   - nom: contact_nom
     type: text
@@ -210,11 +204,13 @@ champs:
     type: text
     groupe: Canal
     libelle: "ID Post social"
+    rare: true
 
   - nom: source_url
     type: text
     groupe: Canal
     libelle: "URL source"
+    rare: true
 
   # ==========================================================================
   # CLASSIFICATION ITIL
@@ -382,6 +378,7 @@ champs:
     groupe: Priorite
     libelle: "Matrice I/U"
     description: "Impact x Urgence"
+    rare: true
 
   # ==========================================================================
   # SLA
@@ -459,6 +456,7 @@ champs:
     groupe: SLA
     libelle: "Calendrier SLA"
     description: "Heures ouvrees"
+    rare: true
 
   # ==========================================================================
   # DATES ET DELAIS
@@ -588,6 +586,7 @@ champs:
     type: json
     groupe: Assignation
     libelle: "Historique assignations"
+    rare: true
 
   # ==========================================================================
   # ESCALADE
@@ -645,11 +644,13 @@ champs:
     type: text
     groupe: Escalade
     libelle: "Regle escalade"
+    rare: true
 
   - nom: historique_escalades
     type: json
     groupe: Escalade
     libelle: "Historique escalades"
+    rare: true
 
   # ==========================================================================
   # ECHANGES ET COMMUNICATIONS
@@ -743,6 +744,7 @@ champs:
     type: json
     groupe: PJ
     libelle: "Logs techniques"
+    rare: true
 
   # ==========================================================================
   # DIAGNOSTIC ET RESOLUTION
@@ -1071,6 +1073,7 @@ champs:
     type: json
     groupe: Auto
     libelle: "Regles declenchees"
+    rare: true
 
   - nom: chatbot_conversation
     type: boolean
@@ -1087,11 +1090,13 @@ champs:
     type: textarea
     groupe: Auto
     libelle: "Suggestion IA"
+    rare: true
 
   - nom: ia_classification
     type: json
     groupe: Auto
     libelle: "Classification IA"
+    rare: true
 
   # ==========================================================================
   # COUT ET FACTURATION
@@ -1192,6 +1197,15 @@ champs:
     groupe: Notes
     libelle: "Notes resolution"
     autocompletion: true
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 # =============================================================================
 # INDEX

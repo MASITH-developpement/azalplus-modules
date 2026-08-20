@@ -1,9 +1,3 @@
-# ============================================================================
-# auteur     : Stéphane MOREAU
-# entreprise : MASITH
-# license    : MIT
-# part of    : AZALPLUS — https://github.com/MASITH-developpement/azalplus-modules
-# ============================================================================
 # =============================================================================
 # AZALPLUS - Module CRM 5 ETOILES++
 # =============================================================================
@@ -613,31 +607,37 @@ champs:
     type: text
     groupe: Acquisition
     libelle: "UTM Source"
+    rare: true
 
   - nom: utm_medium
     type: text
     groupe: Acquisition
     libelle: "UTM Medium"
+    rare: true
 
   - nom: utm_campaign
     type: text
     groupe: Acquisition
     libelle: "UTM Campaign"
+    rare: true
 
   - nom: referrer
     type: text
     groupe: Acquisition
     libelle: "Referrer URL"
+    rare: true
 
   - nom: landing_page
     type: text
     groupe: Acquisition
     libelle: "Landing page"
+    rare: true
 
   - nom: mot_cle
     type: text
     groupe: Acquisition
     libelle: "Mot cle"
+    rare: true
 
   - nom: parrain_id
     type: relation
@@ -705,18 +705,21 @@ champs:
     groupe: Scoring
     libelle: "BANT"
     description: "Budget, Authority, Need, Timeline"
+    rare: true
 
   - nom: qualification_meddic
     type: json
     groupe: Scoring
     libelle: "MEDDIC"
     description: "Metrics, Economic Buyer, Decision Criteria, Decision Process, Identify Pain, Champion"
+    rare: true
 
   - nom: qualification_gpct
     type: json
     groupe: Scoring
     libelle: "GPCT"
     description: "Goals, Plans, Challenges, Timeline"
+    rare: true
 
   - nom: temperature_lead
     type: select
@@ -743,6 +746,7 @@ champs:
     type: datetime
     groupe: Scoring
     libelle: "Dernier calcul"
+    rare: true
 
   # ==========================================================================
   # BESOIN ET QUALIFICATION
@@ -1536,17 +1540,28 @@ champs:
     type: datetime
     groupe: Statut
     libelle: "Derniere modification"
+    rare: true
 
   - nom: modifie_par
     type: text
     groupe: Statut
     libelle: "Modifie par"
+    rare: true
 
   - nom: notes
     type: textarea
     groupe: Notes
     libelle: "Notes"
     autocompletion: true
+  - nom: societe_id
+    type: relation
+    relation: Societes
+    obligatoire: false
+    multi_tenant: true
+  - nom: langue
+    type: select
+    options: [fr, en, es, de, it, ar, zh]
+    defaut: fr
 
 # =============================================================================
 # INDEX
@@ -1665,7 +1680,7 @@ entites_liees:
         type: relation
         groupe: Identification
         libelle: "Contact principal"
-        relation: crm_contacts
+        relation: contacts
 
       # Type
       - nom: type_opportunite
@@ -2033,12 +2048,12 @@ entites_liees:
         type: relation
         groupe: Identification
         libelle: "Contact"
-        relation: crm_contacts
+        relation: contacts
       - nom: opportunite_id
         type: relation
         groupe: Identification
         libelle: "Opportunite"
-        relation: crm_opportunites
+        relation: opportunites
 
       # Dates
       - nom: date_debut
@@ -2327,12 +2342,12 @@ entites_liees:
         type: relation
         groupe: Identification
         libelle: "Contact"
-        relation: crm_contacts
+        relation: contacts
       - nom: opportunite_id
         type: relation
         groupe: Identification
         libelle: "Opportunite"
-        relation: crm_opportunites
+        relation: opportunites
 
       # Planning
       - nom: date_echeance
@@ -2423,12 +2438,12 @@ entites_liees:
         type: relation
         groupe: Identification
         libelle: "Contact"
-        relation: crm_contacts
+        relation: contacts
       - nom: opportunite_id
         type: relation
         groupe: Identification
         libelle: "Opportunite"
-        relation: crm_opportunites
+        relation: opportunites
 
       # Dates
       - nom: date_creation
