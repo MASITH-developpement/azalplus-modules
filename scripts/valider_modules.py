@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Vérifie les modules YAML proposés à azalplus-modules.
 
 Emploi :

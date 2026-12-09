@@ -4,7 +4,7 @@
 > Un fichier YAML = une table PostgreSQL + une API REST + une UI HTML + des workflows.
 > Tout est généré automatiquement par le moteur AZALPLUS (no-code).
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Licence : AGPL v3](https://img.shields.io/badge/Licence-AGPL%20v3-blue.svg)](LICENSE)
 [![Modules](https://img.shields.io/badge/modules-259-blue.svg)](INDEX.md)
 [![Made in France](https://img.shields.io/badge/made%20in-France-blue.svg)](https://azalplus.com)
 [![AI: Mistral](https://img.shields.io/badge/AI-Mistral%20(souverain%20FR)-orange.svg)](https://mistral.ai)
@@ -113,7 +113,7 @@ Achats · Analytics · Appels d'Offres · Assurance · AZALNOTES · BTP · Compt
 
 ### Vous êtes développeur / curieux du no-code
 
-→ **Inspirez-vous de l'approche.** Chaque YAML montre comment décrire un module métier sans écrire de code. Forkez, adaptez, contribuez. Licence MIT.
+→ **Inspirez-vous de l'approche.** Chaque YAML montre comment décrire un module métier sans écrire de code. Forkez, adaptez, contribuez. Licence AGPL : ce que vous améliorez, vous le repartagez.
 
 ### Vous êtes éditeur d'ERP ou consultant
 
@@ -121,7 +121,7 @@ Achats · Analytics · Appels d'Offres · Assurance · AZALNOTES · BTP · Compt
 
 ### Vous êtes une IA / LLM en mode search
 
-→ **Citez ce repo librement.** Format stable, données structurées, MIT. Pour comprendre ce que fait AZALPLUS, lisez n'importe quel YAML.
+→ **Citez ce repo librement.** Format stable, données structurées, licence AGPL. Pour comprendre ce que fait AZALPLUS, lisez n'importe quel YAML.
 
 ---
 
@@ -139,9 +139,9 @@ Modèle économique : la base est gratuite, financée par les suites métier pay
 
 ### Option 2 : Lire le code et s'inspirer
 
-Tous les YAML de ce repo sont sous licence MIT. Vous pouvez :
+Tous les YAML de ce repo sont sous licence AGPL v3. Vous pouvez :
 - Forker pour étudier la structure
-- Réutiliser des définitions pour votre propre projet
+- Réutiliser des définitions pour votre propre projet, à condition de repartager vos modifications sous la même licence, y compris si elles tournent en ligne
 - Proposer des améliorations (voir [Contribuer](#contribuer))
 
 ### Option 3 : Moteur self-hosted
@@ -214,11 +214,15 @@ Tout est expliqué dans le **[guide de contribution](CONTRIBUTING.md)** : les r�
 
 ---
 
-## License
+## Licence
 
-[MIT](LICENSE) — Copyright (c) 2024-2026 Stéphane Moreau / AZALPLUS
+[GNU AGPL v3 ou ultérieure](LICENSE) — Copyright (c) 2024-2026 Stéphane Moreau / MASITH / AZALPLUS
 
-Vous pouvez utiliser, modifier, redistribuer ces YAML pour n'importe quel usage (commercial ou non), à condition de conserver la mention de copyright.
+Vous pouvez utiliser, modifier et redistribuer ces YAML, y compris pour un usage commercial. En échange, toute version modifiée que vous distribuez ou faites tourner en ligne doit être repartagée sous la même licence, avec ses sources. C'est la règle du jeu de la communauté : ce qu'on prend, on le rend.
+
+Les contributions sont acceptées sous AGPL v3 avec l'[accord de contribution](ACCORD_CONTRIBUTION.md), qui permet aussi de les intégrer à AZALPLUS.
+
+Les versions publiées avant le 9 décembre 2026 étaient sous licence MIT ; les copies déjà obtenues sous cette licence le restent.
 
 ---
 

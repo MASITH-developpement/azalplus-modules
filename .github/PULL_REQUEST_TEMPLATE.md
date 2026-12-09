@@ -11,7 +11,7 @@
 - [ ] Les choix d'un `select` sont dans `options:` du YAML, pas ailleurs.
 - [ ] Aucune clé d'API, aucun mot de passe, aucun IBAN, aucune donnée réelle.
 - [ ] Un nouveau module est ajouté à `INDEX.md`.
-- [ ] J'accepte que ma contribution soit publiée sous licence MIT.
+- [ ] J'accepte l'[accord de contribution](https://github.com/MASITH-developpement/azalplus-modules/blob/main/ACCORD_CONTRIBUTION.md), version 1 : ma contribution est publiée sous AGPL v3, et MASITH peut l'intégrer à AZALPLUS.
 
 ## Pour la relecture
 

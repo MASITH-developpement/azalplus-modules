@@ -30,7 +30,7 @@ Pas sûr que votre idée ait sa place ? Ouvrez d'abord un ticket : on en discute
    python3 scripts/valider_modules.py modules/cave_a_vin.yml
    ```
 4. **Ajoutez** votre module à [`INDEX.md`](INDEX.md), dans la bonne catégorie.
-5. **Ouvrez une demande de fusion** (pull request) et remplissez la liste de contrôle qui s'affiche.
+5. **Ouvrez une demande de fusion** (pull request), remplissez la liste de contrôle qui s'affiche et acceptez l'[accord de contribution](ACCORD_CONTRIBUTION.md).
 
 ---
 
@@ -72,7 +72,13 @@ Aucune proposition n'entre dans le dépôt sans relecture.
 
 ## Licence de vos contributions
 
-Ce dépôt est sous [licence MIT](LICENSE). En proposant une contribution, vous acceptez qu'elle soit publiée sous cette même licence, et donc qu'elle puisse être utilisée par AZALPLUS comme par tout le monde. Vous certifiez en avoir le droit : c'est votre travail, et il ne contient ni donnée personnelle ni contenu protégé par un tiers.
+Ce dépôt est sous licence [GNU AGPL v3](LICENSE). Son principe : chacun peut utiliser les modules, mais une version modifiée qu'on distribue ou qu'on fait tourner en ligne doit être repartagée sous la même licence. Ce qu'on prend à la communauté, on le lui rend.
+
+Pour qu'une contribution soit intégrée, il faut accepter l'**[accord de contribution](ACCORD_CONTRIBUTION.md)** en cochant la case de la demande de fusion. En résumé :
+- vous restez propriétaire de votre travail ;
+- il est publié ici sous AGPL v3, et il le restera ;
+- vous autorisez aussi MASITH, l'éditeur d'AZALPLUS, à l'intégrer au logiciel AZALPLUS ;
+- vous certifiez que c'est votre travail et qu'il ne contient ni donnée personnelle, ni secret, ni contenu protégé par un tiers.
 
 ---
 
