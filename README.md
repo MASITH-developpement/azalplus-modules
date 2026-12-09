@@ -200,11 +200,7 @@ Les contributions sont les bienvenues, surtout pour :
 - 📚 **Exemples annotés** (voir [`examples/`](examples/))
 - 🐛 **Signalement de bugs** dans les définitions
 
-Avant de proposer une PR :
-
-1. Vérifiez que votre YAML parse : `python3 -c "import yaml; yaml.safe_load(open('modules/votre_module.yml'))"`
-2. Si vous ajoutez un module, mettez à jour [`INDEX.md`](INDEX.md) (ou laissez-le se régénérer)
-3. Respectez la convention de nommage : `snake_case.yml`, descriptions en français
+Tout est expliqué dans le **[guide de contribution](CONTRIBUTING.md)** : les règles d'un module, la vérification à lancer avant d'envoyer (`python3 scripts/valider_modules.py modules/votre_module.yml`), et le déroulé de la relecture. Chaque demande de fusion est vérifiée automatiquement, puis relue avant d'être acceptée.
 
 ---
 
