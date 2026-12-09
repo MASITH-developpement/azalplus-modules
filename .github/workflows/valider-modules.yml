@@ -1,0 +1,41 @@
+# Vérifie les modules proposés dans chaque demande de fusion.
+# Seuls les fichiers ajoutés ou modifiés par la demande sont vérifiés.
+name: Valider les modules
+
+on:
+  pull_request:
+    paths:
+      - "modules/**"
+      - "examples/**"
+      - "schemas/**"
+      - "scripts/valider_modules.py"
+
+permissions:
+  contents: read
+
+jobs:
+  valider:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dépendances
+        run: pip install pyyaml jsonschema
+      - name: Fichiers proposés
+        id: fichiers
+        run: |
+          git diff --name-only --diff-filter=AMR \
+            "origin/${{ github.base_ref }}...HEAD" -- 'modules/*.yml' 'modules/**/*.yml' 'examples/*.yml' \
+            > fichiers.txt
+          echo "Fichiers vérifiés :"; cat fichiers.txt
+      - name: Vérification
+        run: |
+          if [ -s fichiers.txt ]; then
+            xargs -d '\n' python3 scripts/valider_modules.py < fichiers.txt
+          else
+            echo "Aucun module modifié."
+          fi
