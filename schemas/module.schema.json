@@ -50,14 +50,15 @@
           },
           "type": {
             "type": "string",
-            "description": "Field type",
+            "description": "Field type. `entier` = whole number (SQL INTEGER), `fichier` = alias of `file`.",
             "enum": [
               "text", "textarea", "number", "money", "percent",
               "date", "datetime", "boolean",
               "select", "multiselect", "tags",
               "relation",
               "email", "tel", "url",
-              "json", "file", "image", "signature", "password"
+              "json", "file", "image", "signature", "password",
+              "entier", "fichier"
             ]
           },
           "label": {
